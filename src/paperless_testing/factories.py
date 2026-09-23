@@ -5,6 +5,7 @@ Factory-boy factories for documents app models.
 from __future__ import annotations
 
 import factory
+from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
 
 from documents.models import Correspondent
@@ -99,6 +100,13 @@ class DocumentBarcodeFactory(TypedModelFactory[DocumentBarcode]):
     page = 1
     value = factory.Faker("uri")
     format = DocumentBarcode.Format.QR_CODE
+
+
+class GroupFactory(TypedModelFactory[Group]):
+    class Meta:
+        model = Group
+
+    name = factory.Sequence(lambda n: f"group{n}")
 
 
 class UserFactory(TypedModelFactory[User]):
