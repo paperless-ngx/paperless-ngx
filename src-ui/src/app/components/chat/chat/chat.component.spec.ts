@@ -271,14 +271,11 @@ describe('ChatComponent', () => {
         messages: [{ role: 'user', content: 'Second' }],
       },
     ])
-    expect(component.conversationLabel()).toBe('New conversation')
+    expect(component.conversationLabel()).toBe('New chat')
     const dividers = Array.from<HTMLElement>(
       fixture.nativeElement.querySelectorAll('.chat-divider')
     ).map((d) => d.textContent.trim())
-    expect(dividers).toEqual([
-      'Now asking about this document',
-      'New conversation',
-    ])
+    expect(dividers).toEqual(['Now asking about this document', 'New chat'])
   })
 
   it('should not archive an empty conversation', () => {
@@ -338,9 +335,11 @@ describe('ChatComponent', () => {
     ])
     fixture.detectChanges()
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
-      'button[aria-label="New conversation"]'
-    )
+    const findButton = (): HTMLButtonElement =>
+      Array.from<HTMLButtonElement>(
+        fixture.nativeElement.querySelectorAll('button')
+      ).find((b) => b.textContent.includes('New chat'))
+    const button = findButton()
     expect(button.disabled).toBe(false)
     button.click()
     fixture.detectChanges()
@@ -352,14 +351,15 @@ describe('ChatComponent', () => {
     ).toContain('BrightClean.')
     // The divider waits for the new conversation's first message.
     expect(fixture.nativeElement.querySelector('.chat-divider')).toBeNull()
-    expect(button.disabled).toBe(true)
+    // Nothing to leave yet, so the button is hidden.
+    expect(findButton()).toBeUndefined()
 
     component.input.set('Unrelated question')
     component.sendMessage()
     fixture.detectChanges()
     expect(
       fixture.nativeElement.querySelector('.chat-divider').textContent
-    ).toContain('New conversation')
+    ).toContain('New chat')
     expect(chatService.streamChat).toHaveBeenCalledWith(
       undefined,
       'Unrelated question',

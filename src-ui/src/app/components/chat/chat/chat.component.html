@@ -44,11 +44,15 @@
     </div>
 
     <form class="chat-input border-top p-2">
+      @if (messages().length) {
+        <div class="d-flex justify-content-end mb-1">
+          <button class="btn btn-sm btn-link text-decoration-none text-muted p-0" type="button" (click)="startNewConversation()" [disabled]="!canStartNewConversation">
+            <pngx-bs-icon width="1em" height="1em" name="plus"></pngx-bs-icon><ng-container i18n>New chat</ng-container>
+          </button>
+        </div>
+      }
       <label class="visually-hidden" for="chatInput" i18n>Message</label>
       <div class="input-group">
-        <button class="btn btn-outline-secondary" type="button" (click)="startNewConversation()" [disabled]="!canStartNewConversation" title="New conversation" i18n-title aria-label="New conversation" i18n-aria-label>
-          <pngx-bs-icon width="1em" height="1em" name="pencil-square"></pngx-bs-icon>
-        </button>
         <input
           #chatInput
           id="chatInput"

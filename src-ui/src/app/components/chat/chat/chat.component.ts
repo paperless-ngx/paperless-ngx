@@ -143,7 +143,7 @@ export class ChatComponent implements OnInit {
   }
 
   public startNewConversation(): void {
-    this.archiveConversation($localize`New conversation`)
+    this.archiveConversation($localize`New chat`)
     this.chatInput?.nativeElement?.focus()
   }
 
