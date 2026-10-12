@@ -20,24 +20,21 @@
       }
     </div>
 
-    <div class="d-flex justify-content-end mt-2 me-2">
-      <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" (click)="startNewConversation()" [disabled]="!canStartNewConversation">
-        <pngx-bs-icon width="1em" height="1em" name="plus"></pngx-bs-icon><ng-container i18n>New conversation</ng-container>
-      </button>
-    </div>
     <div class="chat-messages px-2">
       @if (!messages().length && !previousConversations().length) {
         <p class="text-muted text-center py-4 px-3 mb-0" i18n>Answers come from your documents, with links to their sources.</p>
       }
       @for (conversation of previousConversations(); track conversation) {
-        @if (conversation.label) {
-          <ng-container *ngTemplateOutlet="dividerTemplate; context: { $implicit: conversation.label }"></ng-container>
-        }
-        @for (message of conversation.messages; track message) {
-          <ng-container *ngTemplateOutlet="messageTemplate; context: { $implicit: message, first: $first }"></ng-container>
-        }
+        <div class="chat-previous">
+          @if (conversation.label) {
+            <ng-container *ngTemplateOutlet="dividerTemplate; context: { $implicit: conversation.label }"></ng-container>
+          }
+          @for (message of conversation.messages; track message) {
+            <ng-container *ngTemplateOutlet="messageTemplate; context: { $implicit: message, first: $first }"></ng-container>
+          }
+        </div>
       }
-      @if (previousConversations().length) {
+      @if (previousConversations().length && messages().length) {
         <ng-container *ngTemplateOutlet="dividerTemplate; context: { $implicit: conversationLabel() }"></ng-container>
       }
       @for (message of messages(); track message) {
@@ -49,6 +46,9 @@
     <form class="chat-input border-top p-2">
       <label class="visually-hidden" for="chatInput" i18n>Message</label>
       <div class="input-group">
+        <button class="btn btn-outline-secondary" type="button" (click)="startNewConversation()" [disabled]="!canStartNewConversation" title="New conversation" i18n-title aria-label="New conversation" i18n-aria-label>
+          <pngx-bs-icon width="1em" height="1em" name="pencil-square"></pngx-bs-icon>
+        </button>
         <input
           #chatInput
           id="chatInput"
@@ -110,7 +110,7 @@
 </ng-template>
 
 <ng-template #dividerTemplate let-label>
-  <div class="chat-divider d-flex align-items-center text-muted my-2" role="separator">
+  <div class="chat-divider d-flex align-items-center text-muted my-3" role="separator">
     <hr class="flex-grow-1 my-0" />
     <span class="mx-2">{{ label }}</span>
     <hr class="flex-grow-1 my-0" />

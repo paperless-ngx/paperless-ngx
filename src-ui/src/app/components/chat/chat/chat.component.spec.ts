@@ -287,6 +287,16 @@ describe('ChatComponent', () => {
     routerEvents$.next(new NavigationEnd(2, '/documents/8', '/documents/8'))
 
     expect(component.previousConversations()).toEqual([])
+    expect(component.conversationLabel()).toBeUndefined()
+  })
+
+  it('should relabel an empty conversation instead of archiving it', () => {
+    component.ngOnInit()
+    component.messages.set([{ role: 'user', content: 'Question' }])
+    component.startNewConversation()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    expect(component.previousConversations()).toHaveLength(1)
     expect(component.conversationLabel()).toBe('Now asking about this document')
   })
 
@@ -328,9 +338,9 @@ describe('ChatComponent', () => {
     ])
     fixture.detectChanges()
 
-    const button: HTMLButtonElement = Array.from<HTMLButtonElement>(
-      fixture.nativeElement.querySelectorAll('button')
-    ).find((b) => b.textContent.includes('New conversation'))
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[aria-label="New conversation"]'
+    )
     expect(button.disabled).toBe(false)
     button.click()
     fixture.detectChanges()
@@ -338,13 +348,18 @@ describe('ChatComponent', () => {
     expect(component.messages()).toEqual([])
     expect(component.previousConversations()[0].messages).toHaveLength(2)
     expect(
-      fixture.nativeElement.querySelector('.chat-divider').textContent
-    ).toContain('New conversation')
-    expect(fixture.nativeElement.textContent).toContain('BrightClean.')
+      fixture.nativeElement.querySelector('.chat-previous').textContent
+    ).toContain('BrightClean.')
+    // The divider waits for the new conversation's first message.
+    expect(fixture.nativeElement.querySelector('.chat-divider')).toBeNull()
     expect(button.disabled).toBe(true)
 
     component.input.set('Unrelated question')
     component.sendMessage()
+    fixture.detectChanges()
+    expect(
+      fixture.nativeElement.querySelector('.chat-divider').textContent
+    ).toContain('New conversation')
     expect(chatService.streamChat).toHaveBeenCalledWith(
       undefined,
       'Unrelated question',
@@ -462,7 +477,9 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
     fixture.detectChanges()
-    const stopButton = fixture.nativeElement.querySelector('.chat-input button')
+    const stopButton = fixture.nativeElement.querySelector(
+      '.chat-input button[aria-label="Stop"]'
+    )
     expect(stopButton.getAttribute('aria-label')).toBe('Stop')
 
     mockStream$.next('Hi there')

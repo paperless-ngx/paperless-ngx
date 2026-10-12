@@ -115,6 +115,7 @@ import newspaper from 'bootstrap-icons/icons/newspaper.svg'
 import nodePlus from 'bootstrap-icons/icons/node-plus.svg'
 import paperclip from 'bootstrap-icons/icons/paperclip.svg'
 import pencil from 'bootstrap-icons/icons/pencil.svg'
+import pencilSquare from 'bootstrap-icons/icons/pencil-square.svg'
 import peopleFill from 'bootstrap-icons/icons/people-fill.svg'
 import people from 'bootstrap-icons/icons/people.svg'
 import personCircle from 'bootstrap-icons/icons/person-circle.svg'
@@ -282,6 +283,7 @@ export const icons: Record<string, string> = {
   newspaper,
   nodePlus,
   pencil,
+  pencilSquare,
   paperclip,
   people,
   peopleFill,

@@ -130,6 +130,8 @@ export class ChatComponent implements OnInit {
   }
 
   private archiveConversation(label: string): void {
+    // Nothing to separate yet, so the first conversation gets no divider.
+    if (!this.messages().length && !this.previousConversations().length) return
     if (this.messages().length) {
       this.previousConversations.update((previous) => [
         ...previous,
