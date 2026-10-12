@@ -12,6 +12,7 @@ from django.db.models import QuerySet
 
 from documents.models import Document
 from paperless.config import AIConfig
+from paperless_ai.chat_history import MAX_CHAT_HISTORY_MESSAGE_LENGTH
 from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_ai.client import AIClient
 from paperless_ai.db import db_connection_released
@@ -20,6 +21,7 @@ from paperless_ai.indexing import exclude_document_ids_filter
 from paperless_ai.indexing import get_rag_prompt_helper
 from paperless_ai.indexing import load_or_build_index
 from paperless_ai.indexing import read_store
+from paperless_ai.prompts.context import ChatCondensePromptContext
 from paperless_ai.prompts.context import ChatQaPromptContext
 from paperless_ai.prompts.context import ChatRefinePromptContext
 from paperless_ai.prompts.render import render_prompt
@@ -36,6 +38,12 @@ CHAT_ERROR_MESSAGE = "Sorry, something went wrong while generating a response."
 CHAT_NO_CONTENT_MESSAGE = "Sorry, I couldn't find any content to answer your question."
 CHAT_RETRIEVER_TOP_K = 5
 MAX_CHAT_REFERENCES = CHAT_RETRIEVER_TOP_K
+# Assistant answers are cut to their opening before the rewrite: the subject a
+# follow-up refers to is almost always stated there, and the rest only costs
+# context.
+CONDENSE_ASSISTANT_MESSAGE_LENGTH = 500
+# Room left for the rewritten question, which is one short line.
+CONDENSE_NUM_OUTPUT = 256
 
 
 def _build_chat_prompt(output_language: str | None) -> str:
@@ -46,6 +54,71 @@ def _build_refine_prompt(output_language: str | None) -> str:
     return render_prompt(
         ChatRefinePromptContext(output_language=output_language),
     )
+
+
+def _build_condense_prompt(
+    question: str,
+    history: Sequence[ChatHistoryMessage],
+) -> str:
+    return render_prompt(
+        ChatCondensePromptContext(history=tuple(history), question=question),
+    )
+
+
+def _trim_history_for_condense(
+    question: str,
+    history: Sequence[ChatHistoryMessage],
+    context_size: int,
+) -> list[ChatHistoryMessage]:
+    """Shorten assistant answers, then drop the oldest messages until the
+    rewrite prompt fits the context window with room for the output."""
+    from llama_index.core.utils import get_tokenizer
+
+    tokenizer = get_tokenizer()
+    trimmed = [
+        ChatHistoryMessage(
+            role=message.role,
+            content=message.content[:CONDENSE_ASSISTANT_MESSAGE_LENGTH],
+        )
+        if message.role == "assistant"
+        else message
+        for message in history
+    ]
+    budget = context_size - CONDENSE_NUM_OUTPUT
+    while (
+        trimmed and len(tokenizer(_build_condense_prompt(question, trimmed))) > budget
+    ):
+        trimmed.pop(0)
+    return trimmed
+
+
+def _condense_question(
+    llm: "LLM",
+    question: str,
+    history: Sequence[ChatHistoryMessage],
+    context_size: int,
+) -> str:
+    """Rewrite a follow-up into a standalone question, so retrieval and the
+    answer can find what it refers to. Falls back to the question as asked
+    when there is no usable history or the rewrite fails."""
+    trimmed = _trim_history_for_condense(question, history, context_size)
+    if not trimmed:
+        return question
+
+    try:
+        # Slow LLM round trip with no ORM access; see #12976.
+        with db_connection_released():
+            response = llm.complete(_build_condense_prompt(question, trimmed))
+    except Exception as e:
+        logger.warning("Failed to rewrite chat follow-up question: %s", e)
+        return question
+
+    condensed = response.text.strip().strip("\"'").strip()
+    # An empty reply is no better than the question as asked
+    if not condensed or len(condensed) > MAX_CHAT_HISTORY_MESSAGE_LENGTH:
+        return question
+    logger.debug("Rewrote chat question %r as %r", question, condensed)
+    return condensed
 
 
 def _build_document_reference(
@@ -153,16 +226,17 @@ async def _stream_chat_with_documents(
         documents,
         unrestricted=unrestricted,
         output_language=output_language,
+        history=history,
     )
     if prepared is None:
         yield CHAT_NO_CONTENT_MESSAGE
         return
 
-    logger.debug("Document chat query: %s", query_str)
+    logger.debug("Document chat query: %s", prepared.question)
     try:
         first_chunk, chunks, provider_stream = await _start_answer(
             prepared.synthesizer,
-            query_str,
+            prepared.question,
             prepared.top_nodes,
         )
     except Exception as e:
@@ -176,7 +250,7 @@ async def _stream_chat_with_documents(
         )
         first_chunk, chunks, provider_stream = await _start_answer(
             prepared.fallback_synthesizer,
-            query_str,
+            prepared.question,
             prepared.top_nodes,
         )
 
@@ -194,6 +268,8 @@ async def _stream_chat_with_documents(
 
 
 class _PreparedChat(NamedTuple):
+    # The question as asked, or its standalone rewrite for a follow-up
+    question: str
     synthesizer: "BaseSynthesizer"
     # Packs the retrieved chunks by the embedding chunk size, as chat did before
     # it filled the context window. Used when the server rejects the larger prompt.
@@ -249,8 +325,10 @@ def _prepare_chat(
     *,
     unrestricted: bool,
     output_language: str | None,
+    history: Sequence[ChatHistoryMessage],
 ) -> _PreparedChat | None:
-    """Everything before the answer streams, all of it blocking: ORM queries,
+    """Everything before the answer streams, all of it blocking: rewriting a
+    follow-up question against the chat history, ORM queries,
     the index read lock and its thread-bound sqlite connection, the query
     embedding, and building the LLM client. Returns None when there is no
     content to answer from.
@@ -261,6 +339,16 @@ def _prepare_chat(
     from llama_index.core.retrievers import VectorIndexRetriever
 
     config = AIConfig()
+    client: AIClient | None = None
+    if history:
+        client = AIClient()
+        query_str = _condense_question(
+            client.llm,
+            query_str,
+            history,
+            config.llm_context_size,
+        )
+
     permitted_ids: set[int] | None = None
     if unrestricted:
         # Exclude trashed ids (usually few) rather than send every permitted
@@ -304,7 +392,7 @@ def _prepare_chat(
 
     references = _get_document_references(documents, top_nodes)
 
-    client = AIClient()
+    client = client or AIClient()
     # Chunk size limit equal to the context size lets llama_index pack the retrieved
     # chunks into as few LLM calls as the window allows, instead of one call per
     # embedding-sized chunk.
@@ -325,4 +413,10 @@ def _prepare_chat(
     # connection back now rather than pin it for the whole stream. See #12976.
     connections.close_all()
 
-    return _PreparedChat(synthesizer, fallback_synthesizer, top_nodes, references)
+    return _PreparedChat(
+        query_str,
+        synthesizer,
+        fallback_synthesizer,
+        top_nodes,
+        references,
+    )

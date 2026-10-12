@@ -40,7 +40,13 @@ async def test_closing_after_a_chunk_closes_the_provider_stream() -> None:
 
     with patch(
         "paperless_ai.chat._prepare_chat",
-        return_value=_PreparedChat(synthesizer, synthesizer, [], references),
+        return_value=_PreparedChat(
+            "Any info?",
+            synthesizer,
+            synthesizer,
+            [],
+            references,
+        ),
     ):
         chunks = stream_chat_with_documents("Any info?", MagicMock())
         assert await anext(chunks) == "first"

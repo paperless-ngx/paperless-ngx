@@ -22,9 +22,13 @@ from paperless_ai import chat
 from paperless_ai import indexing
 from paperless_ai.chat import CHAT_ERROR_MESSAGE
 from paperless_ai.chat import CHAT_METADATA_DELIMITER
+from paperless_ai.chat import CONDENSE_ASSISTANT_MESSAGE_LENGTH
 from paperless_ai.chat import _build_chat_prompt
 from paperless_ai.chat import _build_refine_prompt
+from paperless_ai.chat import _condense_question
+from paperless_ai.chat import _trim_history_for_condense
 from paperless_ai.chat import stream_chat_with_documents
+from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_testing.factories import DocumentFactory
 
 if TYPE_CHECKING:
@@ -675,3 +679,233 @@ class TestChatReadLock:
             "lock released",
             "synthesize",
         ]
+
+
+CARPET_HISTORY = (
+    ChatHistoryMessage(
+        role="user",
+        content="At which company were the carpets cleaned?",
+    ),
+    ChatHistoryMessage(
+        role="assistant",
+        content="The carpets were cleaned by BrightClean Carpet Services Ltd.",
+    ),
+)
+CONDENSED_QUESTION = "What was the BrightClean Carpet Services Ltd. invoice amount?"
+
+
+@pytest.mark.django_db
+def test_stream_chat_with_history_uses_condensed_question() -> None:
+    """
+    GIVEN:
+        - A follow-up question with the previous turn as history
+    WHEN:
+        - The chat is streamed
+    THEN:
+        - Retrieval and the answer both use the rewritten question
+    """
+    document = DocumentFactory.create(title="Carpet invoice", content="ignored")
+    documents = Document.objects.filter(pk=document.pk)
+    with (
+        patch("paperless_ai.chat.AIClient") as mock_client_cls,
+        patch("paperless_ai.chat.load_or_build_index"),
+        patch(
+            "llama_index.core.response_synthesizers.get_response_synthesizer",
+        ) as mock_get_synthesizer,
+        patch(
+            "llama_index.core.retrievers.VectorIndexRetriever",
+        ) as mock_retriever_cls,
+    ):
+        mock_llm = mock_client_cls.return_value.llm
+        mock_llm.complete.return_value = MagicMock(text=f" {CONDENSED_QUESTION}\n")
+        nodes = [
+            MagicMock(
+                metadata={"document_id": str(document.pk), "title": "Carpet invoice"},
+            ),
+        ]
+        mock_retriever_cls.return_value.retrieve.return_value = nodes
+        mock_synthesizer = mock_get_synthesizer.return_value
+        mock_synthesizer.asynthesize = AsyncMock(
+            return_value=fake_response_stream(["300 EUR"]),
+        )
+
+        output = collect(
+            stream_chat_with_documents(
+                "What was the invoice amount?",
+                documents,
+                history=CARPET_HISTORY,
+            ),
+        )
+
+    mock_llm.complete.assert_called_once()
+    mock_retriever_cls.return_value.retrieve.assert_called_once_with(
+        CONDENSED_QUESTION,
+    )
+    mock_synthesizer.asynthesize.assert_awaited_once_with(
+        CONDENSED_QUESTION,
+        nodes,
+    )
+    mock_client_cls.assert_called_once()
+    assert output[0] == "300 EUR"
+
+
+class TestCondenseQuestion:
+    def test_no_history_skips_llm(self) -> None:
+        """
+        GIVEN:
+            - A question with no history
+        WHEN:
+            - It is condensed
+        THEN:
+            - The LLM is not called and the question is returned as asked
+        """
+        llm = MagicMock()
+
+        assert _condense_question(llm, "Any invoices?", (), 8192) == "Any invoices?"
+        llm.complete.assert_not_called()
+
+    def test_returns_rewritten_question_without_quotes(self) -> None:
+        """
+        GIVEN:
+            - An LLM that wraps its rewrite in quotes and whitespace
+        WHEN:
+            - A follow-up is condensed
+        THEN:
+            - The bare rewritten question is returned
+        """
+        llm = MagicMock()
+        llm.complete.return_value = MagicMock(text=f'  "{CONDENSED_QUESTION}"\n')
+
+        result = _condense_question(
+            llm,
+            "What was the invoice amount?",
+            CARPET_HISTORY,
+            8192,
+        )
+
+        assert result == CONDENSED_QUESTION
+        prompt = llm.complete.call_args.args[0]
+        assert "BrightClean Carpet Services Ltd." in prompt
+        assert "Follow-up question: What was the invoice amount?" in prompt
+
+    @pytest.mark.parametrize(
+        "llm_text",
+        [
+            pytest.param("", id="empty"),
+            pytest.param('  ""  ', id="only_quotes"),
+            pytest.param("x" * 4001, id="too_long"),
+        ],
+    )
+    def test_unusable_rewrite_falls_back_to_question(self, llm_text: str) -> None:
+        """
+        GIVEN:
+            - An LLM whose rewrite is empty or implausibly long
+        WHEN:
+            - A follow-up is condensed
+        THEN:
+            - The question is returned as asked
+        """
+        llm = MagicMock()
+        llm.complete.return_value = MagicMock(text=llm_text)
+
+        result = _condense_question(
+            llm,
+            "What was the invoice amount?",
+            CARPET_HISTORY,
+            8192,
+        )
+
+        assert result == "What was the invoice amount?"
+
+    def test_llm_failure_falls_back_to_question(self, caplog) -> None:
+        """
+        GIVEN:
+            - An LLM that raises during the rewrite
+        WHEN:
+            - A follow-up is condensed
+        THEN:
+            - The question is returned as asked and the failure is logged
+        """
+        llm = MagicMock()
+        llm.complete.side_effect = RuntimeError("provider down")
+
+        result = _condense_question(
+            llm,
+            "What was the invoice amount?",
+            CARPET_HISTORY,
+            8192,
+        )
+
+        assert result == "What was the invoice amount?"
+        assert "Failed to rewrite chat follow-up question" in caplog.text
+
+    def test_history_that_cannot_fit_skips_llm(self) -> None:
+        """
+        GIVEN:
+            - A context window too small for any history
+        WHEN:
+            - A follow-up is condensed
+        THEN:
+            - The LLM is not called and the question is returned as asked
+        """
+        llm = MagicMock()
+
+        result = _condense_question(
+            llm,
+            "What was the invoice amount?",
+            CARPET_HISTORY,
+            300,
+        )
+
+        assert result == "What was the invoice amount?"
+        llm.complete.assert_not_called()
+
+
+class TestTrimHistoryForCondense:
+    def test_assistant_messages_are_shortened(self) -> None:
+        """
+        GIVEN:
+            - History with a long user message and a long assistant answer
+        WHEN:
+            - It is trimmed with plenty of context
+        THEN:
+            - Only the assistant answer is cut to its opening
+        """
+        history = (
+            ChatHistoryMessage(role="user", content="u" * 1000),
+            ChatHistoryMessage(role="assistant", content="a" * 1000),
+        )
+
+        trimmed = _trim_history_for_condense("q", history, 8192)
+
+        assert trimmed == [
+            ChatHistoryMessage(role="user", content="u" * 1000),
+            ChatHistoryMessage(
+                role="assistant",
+                content="a" * CONDENSE_ASSISTANT_MESSAGE_LENGTH,
+            ),
+        ]
+
+    def test_oldest_messages_are_dropped_first(self) -> None:
+        """
+        GIVEN:
+            - Three turns of history and a context window that fits about one
+        WHEN:
+            - It is trimmed
+        THEN:
+            - The oldest messages are dropped and the newest kept
+        """
+        history = tuple(
+            ChatHistoryMessage(
+                role="user" if i % 2 == 0 else "assistant",
+                content=f"message {i} " + "word " * 80,
+            )
+            for i in range(6)
+        )
+
+        trimmed = _trim_history_for_condense("q", history, 600)
+
+        assert trimmed
+        assert len(trimmed) < len(history)
+        assert trimmed[-1] == history[-1]
+        assert trimmed == list(history[-len(trimmed) :])
