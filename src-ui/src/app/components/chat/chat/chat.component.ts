@@ -13,6 +13,9 @@ import { filter, map, Subscription } from 'rxjs'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { MarkdownPipe } from 'src/app/pipes/markdown.pipe'
 import {
+  CHAT_HISTORY_MAX_MESSAGE_LENGTH,
+  CHAT_HISTORY_MAX_MESSAGES,
+  ChatHistoryMessage,
   ChatMessage,
   ChatReference,
   ChatService,
@@ -82,6 +85,8 @@ export class ChatComponent implements OnInit {
   private streamFinished = false
   private slowResponseTimeout: ReturnType<typeof setTimeout>
 
+  private historyStartIndex = 0
+
   public get placeholder(): string {
     return this.documentId()
       ? $localize`Ask a question about this document...`
@@ -102,12 +107,28 @@ export class ChatComponent implements OnInit {
 
   private updateDocumentId(url: string): void {
     const docIdRe = url.match(/^\/documents\/(\d+)/)
-    this.documentId.set(docIdRe ? +docIdRe[1] : undefined)
+    const documentId = docIdRe ? +docIdRe[1] : undefined
+    if (documentId !== this.documentId()) {
+      this.historyStartIndex = this.messages().length
+    }
+    this.documentId.set(documentId)
+  }
+
+  private buildHistory(): ChatHistoryMessage[] {
+    return this.messages()
+      .slice(this.historyStartIndex)
+      .filter((m) => !m.isStreaming && !m.isError && m.content.trim())
+      .slice(-CHAT_HISTORY_MAX_MESSAGES)
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, CHAT_HISTORY_MAX_MESSAGE_LENGTH),
+      }))
   }
 
   sendMessage(): void {
     if (!this.input().trim()) return
 
+    const history = this.buildHistory()
     const userMessage: ChatMessage = { role: 'user', content: this.input() }
     this.messages.update((messages) => [...messages, userMessage])
     this.scrollToBottom()
@@ -129,7 +150,7 @@ export class ChatComponent implements OnInit {
     let lastVisibleContent = ''
 
     this.streamSubscription = this.chatService
-      .streamChat(this.documentId(), this.input())
+      .streamChat(this.documentId(), this.input(), history)
       .subscribe({
         next: (chunk) => {
           this.clearSlowResponse()
@@ -152,6 +173,7 @@ export class ChatComponent implements OnInit {
         error: () => {
           this.flushTypewriter(assistantMessage)
           assistantMessage.content += '\n\n⚠️ Error receiving response.'
+          assistantMessage.isError = true
           this.finishStreaming(assistantMessage)
         },
         complete: () => {
@@ -179,6 +201,7 @@ export class ChatComponent implements OnInit {
   clearChat(): void {
     this.stopStreaming()
     this.messages.set([])
+    this.historyStartIndex = 0
     setTimeout(() => this.chatInput?.nativeElement.focus())
   }
 

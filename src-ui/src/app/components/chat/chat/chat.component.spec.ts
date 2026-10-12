@@ -6,7 +6,10 @@ import { NavigationEnd, Router } from '@angular/router'
 import { RouterTestingModule } from '@angular/router/testing'
 import { Subject } from 'rxjs'
 import {
+  CHAT_HISTORY_MAX_MESSAGE_LENGTH,
+  CHAT_HISTORY_MAX_MESSAGES,
   CHAT_METADATA_DELIMITER,
+  ChatMessage,
   ChatService,
 } from 'src/app/services/chat.service'
 import { ChatComponent } from './chat.component'
@@ -161,6 +164,101 @@ describe('ChatComponent', () => {
     ])
   })
 
+  it('should send previous messages as history', () => {
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    component.input.set('How much was it?')
+    component.sendMessage()
+
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      undefined,
+      'How much was it?',
+      [
+        { role: 'user', content: 'Who cleaned the carpets?' },
+        { role: 'assistant', content: 'BrightClean.' },
+      ]
+    )
+  })
+
+  it('should leave out failed, empty and streaming messages from history', () => {
+    component.messages.set([
+      { role: 'user', content: 'First question' },
+      { role: 'assistant', content: 'Oops', isError: true },
+      { role: 'assistant', content: '   ' },
+      { role: 'assistant', content: 'Partial', isStreaming: true },
+    ])
+    component.input.set('Next question')
+    component.sendMessage()
+
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      undefined,
+      'Next question',
+      [{ role: 'user', content: 'First question' }]
+    )
+  })
+
+  it('should cap history to the most recent messages and the length limit', () => {
+    const messages: ChatMessage[] = Array.from(
+      { length: CHAT_HISTORY_MAX_MESSAGES + 2 },
+      (_, i) => ({
+        role: i % 2 === 0 ? 'user' : 'assistant',
+        content: `${i}`.padEnd(CHAT_HISTORY_MAX_MESSAGE_LENGTH + 10, 'x'),
+      })
+    )
+    component.messages.set(messages)
+    component.input.set('Next question')
+    component.sendMessage()
+
+    const history = (chatService.streamChat as jest.Mock).mock.calls[0][2]
+    expect(history).toHaveLength(CHAT_HISTORY_MAX_MESSAGES)
+    expect(history[0].content.startsWith('2')).toBe(true)
+    expect(
+      history.every(
+        (m: ChatMessage) => m.content.length === CHAT_HISTORY_MAX_MESSAGE_LENGTH
+      )
+    ).toBe(true)
+  })
+
+  it('should not send history from before the chat changed document', () => {
+    component.ngOnInit()
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    component.input.set('How much was it?')
+    component.sendMessage()
+
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      7,
+      'How much was it?',
+      []
+    )
+    expect(component.messages()).toHaveLength(4)
+  })
+
+  it('should keep history when navigating within the same document', () => {
+    component.ngOnInit()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    routerEvents$.next(
+      new NavigationEnd(2, '/documents/7/notes', '/documents/7/notes')
+    )
+
+    component.input.set('How much was it?')
+    component.sendMessage()
+
+    expect((chatService.streamChat as jest.Mock).mock.calls[0][2]).toHaveLength(
+      2
+    )
+  })
+
   it('should handle errors during streaming', () => {
     component.input.set('Hello')
     component.sendMessage()
@@ -170,6 +268,7 @@ describe('ChatComponent', () => {
     expect(component.messages()[1].content).toBe(
       'Partial\n\n⚠️ Error receiving response.'
     )
+    expect(component.messages()[1].isError).toBe(true)
     expect(component.loading()).toBe(false)
   })
 

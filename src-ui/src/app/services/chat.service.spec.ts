@@ -52,12 +52,30 @@ describe('ChatService', () => {
     expect(req.request.body).toEqual({
       document_id: documentId,
       q: prompt,
+      history: [],
     })
 
     req.event({
       type: HttpEventType.DownloadProgress,
       partialText: mockResponse,
     } as any)
+  })
+
+  it('should send conversation history with the question', () => {
+    const history = [
+      { role: 'user' as const, content: 'Who cleaned the carpets?' },
+      { role: 'assistant' as const, content: 'BrightClean.' },
+    ]
+
+    service.streamChat(undefined, 'How much was it?', history).subscribe()
+
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}documents/chat/`)
+    expect(req.request.body).toEqual({
+      document_id: undefined,
+      q: 'How much was it?',
+      history,
+    })
+    req.flush('')
   })
 
   it('should parse chat references from the metadata trailer', () => {

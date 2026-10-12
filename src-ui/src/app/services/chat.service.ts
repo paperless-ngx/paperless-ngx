@@ -11,8 +11,19 @@ export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
   isStreaming?: boolean
+  isError?: boolean
   references?: ChatReference[]
 }
+
+export interface ChatHistoryMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+// Must not exceed the backend's MAX_CHAT_HISTORY_MESSAGES and
+// MAX_CHAT_HISTORY_MESSAGE_LENGTH
+export const CHAT_HISTORY_MAX_MESSAGES = 6
+export const CHAT_HISTORY_MAX_MESSAGE_LENGTH = 4000
 
 export interface ChatReference {
   id: number
@@ -59,13 +70,18 @@ export function parseChatResponse(response: string): ParsedChatResponse {
 export class ChatService {
   private http: HttpClient = inject(HttpClient)
 
-  streamChat(documentId: number, prompt: string): Observable<string> {
+  streamChat(
+    documentId: number,
+    prompt: string,
+    history: ChatHistoryMessage[] = []
+  ): Observable<string> {
     return this.http
       .post(
         `${environment.apiBaseUrl}documents/chat/`,
         {
           document_id: documentId,
           q: prompt,
+          history,
         },
         {
           observe: 'events',
