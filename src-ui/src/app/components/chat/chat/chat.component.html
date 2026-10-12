@@ -13,51 +13,35 @@
           <ng-container i18n>Ask about your documents</ng-container>
         }
       </span>
-      @if (messages().length) {
+      @if (messages().length || previousConversations().length) {
         <button class="btn btn-sm btn-link text-muted ms-auto p-0" type="button" (click)="clearChat()" title="Clear chat" i18n-title>
           <pngx-bs-icon width="1em" height="1em" name="arrow-counterclockwise"></pngx-bs-icon>
         </button>
       }
     </div>
 
+    <div class="d-flex justify-content-end mt-2 me-2">
+      <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" (click)="startNewConversation()" [disabled]="!canStartNewConversation">
+        <pngx-bs-icon width="1em" height="1em" name="plus"></pngx-bs-icon><ng-container i18n>New conversation</ng-container>
+      </button>
+    </div>
     <div class="chat-messages px-2">
-      @if (!messages().length) {
+      @if (!messages().length && !previousConversations().length) {
         <p class="text-muted text-center py-4 px-3 mb-0" i18n>Answers come from your documents, with links to their sources.</p>
       }
+      @for (conversation of previousConversations(); track conversation) {
+        @if (conversation.label) {
+          <ng-container *ngTemplateOutlet="dividerTemplate; context: { $implicit: conversation.label }"></ng-container>
+        }
+        @for (message of conversation.messages; track message) {
+          <ng-container *ngTemplateOutlet="messageTemplate; context: { $implicit: message, first: $first }"></ng-container>
+        }
+      }
+      @if (previousConversations().length) {
+        <ng-container *ngTemplateOutlet="dividerTemplate; context: { $implicit: conversationLabel() }"></ng-container>
+      }
       @for (message of messages(); track message) {
-        <div class="message d-flex flex-row" [class.justify-content-end]="message.role === 'user'" [class.mt-3]="message.role === 'user' && !$first">
-          <div class="p-2 m-2" [class.bg-body-secondary]="message.role === 'user'" [class.rounded-3]="message.role === 'user'" [class.flex-grow-1]="message.role === 'assistant'">
-            @if (message.isStreaming && !message.content) {
-              <div class="d-flex align-items-center text-muted">
-                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-                @if (slowResponse()) {
-                  <ng-container i18n>Still thinking...</ng-container>
-                } @else {
-                  <ng-container i18n>Thinking...</ng-container>
-                }
-              </div>
-            } @else if (message.role === 'assistant') {
-              <div class="chat-markdown text-break text-wrap" [class.streaming]="message.isStreaming" [innerHTML]="message.content | markdown"></div>
-            } @else {
-              <span class="text-break">{{ message.content }}</span>
-            }
-            @if (message.role === 'assistant' && !message.isStreaming && message.references?.length) {
-              <div class="chat-references mt-2 pt-2 border-top">
-                <div class="d-flex align-items-center text-muted mb-1">
-                  <span i18n>Sources</span>
-                  @if (hiddenReferenceCount(message) > 0 && !expandedReferences().has(message)) {
-                    <button type="button" class="badge rounded-pill bg-body-secondary text-body-secondary fw-normal border-0 ms-2" (click)="expandReferences(message)" i18n>+{{ hiddenReferenceCount(message) }} more</button>
-                  }
-                </div>
-                @for (reference of visibleReferences(message); track reference.id) {
-                  <a class="reference-link d-flex align-items-center lh-sm text-primary text-decoration-none py-1" [routerLink]="['/documents', reference.id]" [title]="reference.title">
-                    <pngx-bs-icon width="0.8em" height="0.8em" name="file-text" class="me-2 flex-shrink-0"></pngx-bs-icon><span class="text-truncate">{{ reference.title }}</span>
-                  </a>
-                }
-              </div>
-            }
-          </div>
-        </div>
+        <ng-container *ngTemplateOutlet="messageTemplate; context: { $implicit: message, first: $first }"></ng-container>
       }
       <div #scrollAnchor></div>
     </div>
@@ -88,3 +72,47 @@
     </form>
   </div>
 </li>
+
+<ng-template #messageTemplate let-message let-first="first">
+  <div class="message d-flex flex-row" [class.justify-content-end]="message.role === 'user'" [class.mt-3]="message.role === 'user' && !first">
+    <div class="p-2 m-2" [class.bg-body-secondary]="message.role === 'user'" [class.rounded-3]="message.role === 'user'" [class.flex-grow-1]="message.role === 'assistant'">
+      @if (message.isStreaming && !message.content) {
+        <div class="d-flex align-items-center text-muted">
+          <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+          @if (slowResponse()) {
+            <ng-container i18n>Still thinking...</ng-container>
+          } @else {
+            <ng-container i18n>Thinking...</ng-container>
+          }
+        </div>
+      } @else if (message.role === 'assistant') {
+        <div class="chat-markdown text-break text-wrap" [class.streaming]="message.isStreaming" [innerHTML]="message.content | markdown"></div>
+      } @else {
+        <span class="text-break">{{ message.content }}</span>
+      }
+      @if (message.role === 'assistant' && !message.isStreaming && message.references?.length) {
+        <div class="chat-references mt-2 pt-2 border-top">
+          <div class="d-flex align-items-center text-muted mb-1">
+            <span i18n>Sources</span>
+            @if (hiddenReferenceCount(message) > 0 && !expandedReferences().has(message)) {
+              <button type="button" class="badge rounded-pill bg-body-secondary text-body-secondary fw-normal border-0 ms-2" (click)="expandReferences(message)" i18n>+{{ hiddenReferenceCount(message) }} more</button>
+            }
+          </div>
+          @for (reference of visibleReferences(message); track reference.id) {
+            <a class="reference-link d-flex align-items-center lh-sm text-primary text-decoration-none py-1" [routerLink]="['/documents', reference.id]" [title]="reference.title">
+              <pngx-bs-icon width="0.8em" height="0.8em" name="file-text" class="me-2 flex-shrink-0"></pngx-bs-icon><span class="text-truncate">{{ reference.title }}</span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #dividerTemplate let-label>
+  <div class="chat-divider d-flex align-items-center text-muted my-2" role="separator">
+    <hr class="flex-grow-1 my-0" />
+    <span class="mx-2">{{ label }}</span>
+    <hr class="flex-grow-1 my-0" />
+  </div>
+</ng-template>

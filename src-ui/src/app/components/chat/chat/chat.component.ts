@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common'
 import {
   Component,
   ElementRef,
@@ -28,6 +29,11 @@ const TYPEWRITER_MIN_DURATION_MS = 750
 const TYPEWRITER_MAX_DURATION_MS = 3000
 const TYPEWRITER_INTERVAL_MS = 16
 
+export interface ChatConversation {
+  label?: string
+  messages: ChatMessage[]
+}
+
 @Component({
   selector: 'pngx-chat',
   imports: [
@@ -37,12 +43,15 @@ const TYPEWRITER_INTERVAL_MS = 16
     BootstrapIconComponent,
     NgbDropdownModule,
     MarkdownPipe,
+    NgTemplateOutlet,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
 })
 export class ChatComponent implements OnInit {
   readonly messages = signal<ChatMessage[]>([])
+  readonly previousConversations = signal<ChatConversation[]>([])
+  readonly conversationLabel = signal<string>(undefined)
   readonly loading = signal(false)
   readonly input = signal('')
   readonly documentId = signal<number>(undefined)
@@ -85,8 +94,6 @@ export class ChatComponent implements OnInit {
   private streamFinished = false
   private slowResponseTimeout: ReturnType<typeof setTimeout>
 
-  private historyStartIndex = 0
-
   public get placeholder(): string {
     return this.documentId()
       ? $localize`Ask a question about this document...`
@@ -109,14 +116,37 @@ export class ChatComponent implements OnInit {
     const docIdRe = url.match(/^\/documents\/(\d+)/)
     const documentId = docIdRe ? +docIdRe[1] : undefined
     if (documentId !== this.documentId()) {
-      this.historyStartIndex = this.messages().length
+      this.archiveConversation(
+        documentId
+          ? $localize`Now asking about this document`
+          : $localize`Now asking about all documents`
+      )
     }
     this.documentId.set(documentId)
   }
 
+  public get canStartNewConversation(): boolean {
+    return !this.loading() && this.messages().length > 0
+  }
+
+  private archiveConversation(label: string): void {
+    if (this.messages().length) {
+      this.previousConversations.update((previous) => [
+        ...previous,
+        { label: this.conversationLabel(), messages: this.messages() },
+      ])
+      this.messages.set([])
+    }
+    this.conversationLabel.set(label)
+  }
+
+  public startNewConversation(): void {
+    this.archiveConversation($localize`New conversation`)
+    this.chatInput?.nativeElement?.focus()
+  }
+
   private buildHistory(): ChatHistoryMessage[] {
     return this.messages()
-      .slice(this.historyStartIndex)
       .filter((m) => !m.isStreaming && !m.isError && m.content.trim())
       .slice(-CHAT_HISTORY_MAX_MESSAGES)
       .map((m) => ({
@@ -201,7 +231,8 @@ export class ChatComponent implements OnInit {
   clearChat(): void {
     this.stopStreaming()
     this.messages.set([])
-    this.historyStartIndex = 0
+    this.previousConversations.set([])
+    this.conversationLabel.set(undefined)
     setTimeout(() => this.chatInput?.nativeElement.focus())
   }
 
@@ -282,6 +313,7 @@ export class ChatComponent implements OnInit {
 
   private notifyMessagesChanged(): void {
     this.messages.update((messages) => [...messages])
+    this.previousConversations.update((conversations) => [...conversations])
   }
 
   private scrollToBottom(): void {

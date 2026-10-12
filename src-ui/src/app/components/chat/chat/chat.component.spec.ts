@@ -221,13 +221,20 @@ describe('ChatComponent', () => {
     ).toBe(true)
   })
 
-  it('should not send history from before the chat changed document', () => {
+  it('should archive the conversation when the document changes', () => {
     component.ngOnInit()
-    component.messages.set([
+    const previous: ChatMessage[] = [
       { role: 'user', content: 'Who cleaned the carpets?' },
       { role: 'assistant', content: 'BrightClean.' },
-    ])
+    ]
+    component.messages.set(previous)
     routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    expect(component.messages()).toEqual([])
+    expect(component.previousConversations()).toEqual([
+      { label: undefined, messages: previous },
+    ])
+    expect(component.conversationLabel()).toBe('Now asking about this document')
 
     component.input.set('How much was it?')
     component.sendMessage()
@@ -237,7 +244,62 @@ describe('ChatComponent', () => {
       'How much was it?',
       []
     )
-    expect(component.messages()).toHaveLength(4)
+  })
+
+  it('should label the divider when returning to all documents', () => {
+    component.ngOnInit()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    component.messages.set([{ role: 'user', content: 'Doc question' }])
+    routerEvents$.next(new NavigationEnd(2, '/dashboard', '/dashboard'))
+
+    expect(component.conversationLabel()).toBe('Now asking about all documents')
+  })
+
+  it('should keep each earlier conversation with the label it started with', () => {
+    component.ngOnInit()
+    component.messages.set([{ role: 'user', content: 'First' }])
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    component.messages.set([{ role: 'user', content: 'Second' }])
+    component.startNewConversation()
+    component.messages.set([{ role: 'user', content: 'Third' }])
+    fixture.detectChanges()
+
+    expect(component.previousConversations()).toEqual([
+      { label: undefined, messages: [{ role: 'user', content: 'First' }] },
+      {
+        label: 'Now asking about this document',
+        messages: [{ role: 'user', content: 'Second' }],
+      },
+    ])
+    expect(component.conversationLabel()).toBe('New conversation')
+    const dividers = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('.chat-divider')
+    ).map((d) => d.textContent.trim())
+    expect(dividers).toEqual([
+      'Now asking about this document',
+      'New conversation',
+    ])
+  })
+
+  it('should not archive an empty conversation', () => {
+    component.ngOnInit()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    routerEvents$.next(new NavigationEnd(2, '/documents/8', '/documents/8'))
+
+    expect(component.previousConversations()).toEqual([])
+    expect(component.conversationLabel()).toBe('Now asking about this document')
+  })
+
+  it('should keep updating an answer archived while it streams', async () => {
+    component.ngOnInit()
+    component.input.set('Hello')
+    component.sendMessage()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    mockStream$.next('Hi')
+    await jest.runAllTimersAsync()
+
+    expect(component.previousConversations()[0].messages[1].content).toBe('Hi')
   })
 
   it('should keep history when navigating within the same document', () => {
@@ -257,6 +319,44 @@ describe('ChatComponent', () => {
     expect((chatService.streamChat as jest.Mock).mock.calls[0][2]).toHaveLength(
       2
     )
+  })
+
+  it('should start a new conversation without removing old messages', () => {
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    fixture.detectChanges()
+
+    const button: HTMLButtonElement = Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('button')
+    ).find((b) => b.textContent.includes('New conversation'))
+    expect(button.disabled).toBe(false)
+    button.click()
+    fixture.detectChanges()
+
+    expect(component.messages()).toEqual([])
+    expect(component.previousConversations()[0].messages).toHaveLength(2)
+    expect(
+      fixture.nativeElement.querySelector('.chat-divider').textContent
+    ).toContain('New conversation')
+    expect(fixture.nativeElement.textContent).toContain('BrightClean.')
+    expect(button.disabled).toBe(true)
+
+    component.input.set('Unrelated question')
+    component.sendMessage()
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      undefined,
+      'Unrelated question',
+      []
+    )
+  })
+
+  it('should not allow a new conversation while an answer is streaming', () => {
+    component.input.set('Hello')
+    component.sendMessage()
+
+    expect(component.canStartNewConversation).toBe(false)
   })
 
   it('should handle errors during streaming', () => {
@@ -408,6 +508,19 @@ describe('ChatComponent', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Answers come from your documents'
     )
+  })
+
+  it('should clear earlier conversations too', () => {
+    component.messages.set([{ role: 'user', content: 'First' }])
+    component.startNewConversation()
+    component.messages.set([{ role: 'user', content: 'Second' }])
+    fixture.detectChanges()
+
+    fixture.nativeElement.querySelector('button[title="Clear chat"]').click()
+
+    expect(component.messages()).toEqual([])
+    expect(component.previousConversations()).toEqual([])
+    expect(component.conversationLabel()).toBeUndefined()
   })
 
   it('should enqueue typewriter chunks correctly', () => {
