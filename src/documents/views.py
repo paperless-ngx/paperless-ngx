@@ -278,6 +278,9 @@ from paperless.parsers.remote import RemoteEngineConfig
 from paperless.serialisers import GroupSerializer
 from paperless.serialisers import UserSerializer
 from paperless.views import StandardPagination
+from paperless_ai.chat_history import MAX_CHAT_HISTORY_MESSAGE_LENGTH
+from paperless_ai.chat_history import MAX_CHAT_HISTORY_MESSAGES
+from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_ai.exceptions import LLMProviderError
 from paperless_ai.exceptions import LLMTimeoutError
 from paperless_mail.models import MailAccount
@@ -2525,9 +2528,20 @@ class DocumentViewSet(
         )
 
 
+class ChatHistoryMessageSerializer(serializers.Serializer[dict[str, Any]]):
+    role = serializers.ChoiceField(choices=["user", "assistant"])
+    content = serializers.CharField(max_length=MAX_CHAT_HISTORY_MESSAGE_LENGTH)
+
+
 class ChatStreamingSerializer(serializers.Serializer[dict[str, Any]]):
     q = serializers.CharField(required=True, max_length=4000)
     document_id = serializers.IntegerField(required=False, allow_null=True)
+    history = serializers.ListField(
+        child=ChatHistoryMessageSerializer(),
+        required=False,
+        default=list,
+        max_length=MAX_CHAT_HISTORY_MESSAGES,
+    )
 
 
 @method_decorator(
@@ -2549,6 +2563,10 @@ class ChatStreamingView(GenericAPIView[Any]):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         question = serializer.validated_data["q"]
+        history = [
+            ChatHistoryMessage(role=message["role"], content=message["content"])
+            for message in serializer.validated_data["history"]
+        ]
 
         doc_id = serializer.validated_data.get("document_id")
 
@@ -2589,6 +2607,7 @@ class ChatStreamingView(GenericAPIView[Any]):
                 documents=documents,
                 unrestricted=unrestricted,
                 output_language=output_language,
+                history=history,
             ),
             content_type="text/event-stream",
         )

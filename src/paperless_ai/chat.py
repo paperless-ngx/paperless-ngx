@@ -1,6 +1,7 @@
 import json
 import logging
 from collections.abc import AsyncIterator
+from collections.abc import Sequence
 from contextlib import aclosing
 from typing import TYPE_CHECKING
 from typing import NamedTuple
@@ -11,6 +12,7 @@ from django.db.models import QuerySet
 
 from documents.models import Document
 from paperless.config import AIConfig
+from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_ai.client import AIClient
 from paperless_ai.db import db_connection_released
 from paperless_ai.indexing import document_id_filters
@@ -119,6 +121,7 @@ async def stream_chat_with_documents(
     *,
     unrestricted: bool = False,
     output_language: str | None = None,
+    history: Sequence[ChatHistoryMessage] = (),
 ) -> AsyncIterator[str]:
     try:
         async with aclosing(
@@ -127,6 +130,7 @@ async def stream_chat_with_documents(
                 documents,
                 unrestricted=unrestricted,
                 output_language=output_language,
+                history=history,
             ),
         ) as chunks:
             async for chunk in chunks:
@@ -142,6 +146,7 @@ async def _stream_chat_with_documents(
     *,
     unrestricted: bool = False,
     output_language: str | None = None,
+    history: Sequence[ChatHistoryMessage] = (),
 ) -> AsyncIterator[str]:
     prepared = await sync_to_async(_prepare_chat)(
         query_str,
