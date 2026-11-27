@@ -1,6 +1,7 @@
 import logging
 import sqlite3
 import threading
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -109,13 +110,12 @@ class TestCompactionLock:
             indexing.llm_index_remove_document(MagicMock(id=999))
             done.set()
 
-        holder = _reader_lock()
-        with holder.write_lock():
-            t = threading.Thread(target=remove)
-            t.start()
-            finished = done.wait(timeout=5)
-        t.join(timeout=2)
-        holder.close()
+        with closing(_reader_lock()) as holder:
+            with holder.write_lock():
+                t = threading.Thread(target=remove)
+                t.start()
+                finished = done.wait(timeout=5)
+            t.join(timeout=2)
         assert finished, "a normal write blocked on the compaction lock"
 
 
