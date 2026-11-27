@@ -13,6 +13,7 @@ from llama_index.core.vector_stores.types import MetadataFilters
 from llama_index.core.vector_stores.types import VectorStoreQuery
 from pytest_mock import MockerFixture
 
+from paperless_ai import vector_store as vs_mod
 from paperless_ai.migrations import MIGRATIONS
 from paperless_ai.migrations import Migration
 from paperless_ai.migrations import m0001_v1_to_v2
@@ -730,7 +731,12 @@ class TestMigrations:
         store.add([make_node("a1", 1)])
         assert store.check_and_run_migrations() is False
 
-    def test_reembed_migration_returns_true(self, store, tmp_path: Path) -> None:
+    def test_reembed_migration_returns_true(
+        self,
+        store,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
         store.add([make_node("a1", 1)])
         migration = Migration(
             from_version=SCHEMA_VERSION,
@@ -738,22 +744,16 @@ class TestMigrations:
             kind="re-embed",
             description="test re-embed",
         )
-        MIGRATIONS.append(migration)
-        try:
-            from paperless_ai import vector_store as vs_mod
-
-            original = vs_mod.SCHEMA_VERSION
-            vs_mod.SCHEMA_VERSION = SCHEMA_VERSION + 1
-            result = store.check_and_run_migrations()
-        finally:
-            MIGRATIONS.remove(migration)
-            vs_mod.SCHEMA_VERSION = original
+        monkeypatch.setattr(vs_mod, "MIGRATIONS", [*MIGRATIONS, migration])
+        monkeypatch.setattr(vs_mod, "SCHEMA_VERSION", SCHEMA_VERSION + 1)
+        result = store.check_and_run_migrations()
         assert result is True
 
     def test_structural_migration_copies_rows_and_updates_version(
         self,
         store,
         tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         store.add([make_node("a1", 1), make_node("b1", 2)])
 
@@ -807,16 +807,9 @@ class TestMigrations:
             description="test structural",
             apply=apply,
         )
-        MIGRATIONS.append(migration)
-        try:
-            from paperless_ai import vector_store as vs_mod
-
-            original = vs_mod.SCHEMA_VERSION
-            vs_mod.SCHEMA_VERSION = SCHEMA_VERSION + 1
-            result = store.check_and_run_migrations()
-        finally:
-            MIGRATIONS.remove(migration)
-            vs_mod.SCHEMA_VERSION = original
+        monkeypatch.setattr(vs_mod, "MIGRATIONS", [*MIGRATIONS, migration])
+        monkeypatch.setattr(vs_mod, "SCHEMA_VERSION", SCHEMA_VERSION + 1)
+        result = store.check_and_run_migrations()
 
         assert result is False
         assert self._schema_version(store) == SCHEMA_VERSION + 1
@@ -829,7 +822,11 @@ class TestMigrations:
         store.compact(force=True)
         assert self._schema_version(store) == SCHEMA_VERSION
 
-    def test_stop_at_reembed_boundary(self, store) -> None:
+    def test_stop_at_reembed_boundary(
+        self,
+        store,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
         # Registry: structural v(N+1), re-embed v(N+2), structural v(N+3),
         # where N = SCHEMA_VERSION. Only v(N+1) should apply; the re-embed
         # boundary must stop execution before v(N+3) runs, and the stored
@@ -896,17 +893,9 @@ class TestMigrations:
                 apply=copy_apply,
             ),
         ]
-        MIGRATIONS.extend(migrations)
-        try:
-            from paperless_ai import vector_store as vs_mod
-
-            original = vs_mod.SCHEMA_VERSION
-            vs_mod.SCHEMA_VERSION = SCHEMA_VERSION + 3
-            result = store.check_and_run_migrations()
-        finally:
-            for m in migrations:
-                MIGRATIONS.remove(m)
-            vs_mod.SCHEMA_VERSION = original
+        monkeypatch.setattr(vs_mod, "MIGRATIONS", [*MIGRATIONS, *migrations])
+        monkeypatch.setattr(vs_mod, "SCHEMA_VERSION", SCHEMA_VERSION + 3)
+        result = store.check_and_run_migrations()
 
         assert result is True
         assert self._schema_version(store) == SCHEMA_VERSION + 1
