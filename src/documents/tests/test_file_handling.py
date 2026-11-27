@@ -1,7 +1,6 @@
 import datetime
 import hashlib
 import logging
-import tempfile
 from pathlib import Path
 from unittest import mock
 
@@ -350,11 +349,11 @@ class TestFileHandling(DirectoriesMixin, FileSystemAssertsMixin, TestCase):
         )
         self.assertIsNotDir(settings.ORIGINALS_DIR / "none")
 
-    @override_settings(
-        FILENAME_FORMAT="{correspondent}/{correspondent}",
-        EMPTY_TRASH_DIR=Path(tempfile.mkdtemp()),
-    )
+    @override_settings(FILENAME_FORMAT="{correspondent}/{correspondent}")
     def test_document_delete_trash_dir(self) -> None:
+        trash_dir = self.dirs.scratch_dir / "trash"
+        trash_dir.mkdir()
+        self.enterContext(override_settings(EMPTY_TRASH_DIR=trash_dir))
         document = Document()
         document.mime_type = "application/pdf"
 
