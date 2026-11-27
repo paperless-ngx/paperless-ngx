@@ -1438,6 +1438,42 @@ class TestCryptExportImport(
             12.5,
         )
 
+    def test_import_failure_removes_decrypted_manifests(self) -> None:
+        """
+        GIVEN:
+            - An export made with a passphrase
+        WHEN:
+            - The import fails after the manifests were decrypted
+        THEN:
+            - No decrypted manifest is left behind in the export directory
+        """
+        call_command(
+            "document_exporter",
+            "--no-progress-bar",
+            "--passphrase",
+            "securepassword",
+            self.target,
+            skip_checks=True,
+        )
+
+        with (
+            mock.patch(
+                "documents.management.commands.document_importer.Command.load_data_to_database",
+                side_effect=RuntimeError("boom"),
+            ),
+            self.assertRaises(RuntimeError),
+        ):
+            call_command(
+                "document_importer",
+                "--no-progress-bar",
+                "--passphrase",
+                "securepassword",
+                self.target,
+                skip_checks=True,
+            )
+
+        self.assertEqual(list(self.target.glob("*.decrypted.json")), [])
+
     def test_import_crypt_no_passphrase(self) -> None:
         """
         GIVEN:

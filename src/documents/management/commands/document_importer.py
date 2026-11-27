@@ -475,6 +475,7 @@ class Command(CryptMixin, PaperlessCommand):
         self.version: str | None = None
         self.salt: str | None = None
         self.manifest_paths = []
+        self._decrypted_tmp_paths: list[Path] = []
 
         # Create a temporary directory for extracting a zip file into it, even if supplied source is no zip file to keep code cleaner.
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -503,8 +504,23 @@ class Command(CryptMixin, PaperlessCommand):
         self.load_metadata()
         self.load_manifest_files()
         self.check_manifest_validity()
-        self.decrypt_secret_fields()
+        try:
+            self.decrypt_secret_fields()
+            self._import_with_signals_disabled()
+        finally:
+            # The decrypted manifests sit next to the originals, which may be
+            # in the user's export directory, so never leave them behind.
+            for tmp in self._decrypted_tmp_paths:
+                tmp.unlink(missing_ok=True)
 
+        self.stdout.write("Updating search index...")
+        call_command(
+            "document_index",
+            "reindex",
+            no_progress_bar=self.no_progress_bar,
+        )
+
+    def _import_with_signals_disabled(self) -> None:
         # see /src/documents/signals/handlers.py
         with (
             disable_signal(
@@ -547,16 +563,6 @@ class Command(CryptMixin, PaperlessCommand):
                 self._import_files_from_manifest()
             else:
                 self.stdout.write(self.style.NOTICE("Data only import completed"))
-
-            for tmp in getattr(self, "_decrypted_tmp_paths", []):
-                tmp.unlink(missing_ok=True)
-
-        self.stdout.write("Updating search index...")
-        call_command(
-            "document_index",
-            "reindex",
-            no_progress_bar=self.no_progress_bar,
-        )
 
     def check_manifest_validity(self) -> None:
         """
@@ -722,10 +728,11 @@ class Command(CryptMixin, PaperlessCommand):
             return
         # Salt has been loaded from metadata.json at this point, so it cannot be None
         self.setup_crypto(passphrase=self.passphrase, salt=self.salt)
-        self._decrypted_tmp_paths: list[Path] = []
         new_paths: list[Path] = []
         for manifest_path in self.manifest_paths:
             tmp = manifest_path.with_name(manifest_path.stem + ".decrypted.json")
+            # Track before writing so a failure part way through is cleaned up
+            self._decrypted_tmp_paths.append(tmp)
             with tmp.open("w", encoding="utf-8") as out:
                 out.write("[\n")
                 first = True
@@ -740,6 +747,5 @@ class Command(CryptMixin, PaperlessCommand):
                     )
                     first = False
                 out.write("\n]\n")
-            self._decrypted_tmp_paths.append(tmp)
             new_paths.append(tmp)
         self.manifest_paths = new_paths
