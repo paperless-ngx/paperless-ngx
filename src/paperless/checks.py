@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import os
 import shutil
@@ -48,12 +49,9 @@ def path_check(var: str, directory: Path) -> list[Error]:
                     ),
                 )
             finally:
-                try:
-                    if test_file.is_file():
-                        test_file.unlink()
-                except (PermissionError, OSError):
-                    # Skip cleanup if we can't access the file — expected in permission tests
-                    pass
+                # Skip cleanup if we can't access the file, expected in permission tests
+                with contextlib.suppress(OSError):
+                    test_file.unlink(missing_ok=True)
 
     return messages
 
