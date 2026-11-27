@@ -10,10 +10,6 @@ a browser natively, the parser always produces a PDF rendition for display.
 from __future__ import annotations
 
 import logging
-import shutil
-import tempfile
-from contextlib import ExitStack
-from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Self
 
@@ -28,11 +24,12 @@ from documents.parsers import ParseError
 from documents.parsers import make_thumbnail_from_pdf
 from paperless.config import OutputTypeConfig
 from paperless.models import OutputTypeChoices
+from paperless.parsers.utils import ScratchDirMixin
 from paperless.version import __full_version_str__
 
 if TYPE_CHECKING:
     import datetime
-    from types import TracebackType
+    from pathlib import Path
 
     from paperless.parsers import MetadataEntry
     from paperless.parsers import ParserContext
@@ -55,7 +52,7 @@ _SUPPORTED_MIME_TYPES: dict[str, str] = {
 }
 
 
-class TikaDocumentParser:
+class TikaDocumentParser(ScratchDirMixin):
     """Parse Office documents via Apache Tika and Gotenberg for Paperless-ngx.
 
     Text extraction is handled by the Tika server.  PDF conversion for display
@@ -166,18 +163,14 @@ class TikaDocumentParser:
     # ------------------------------------------------------------------
 
     def __init__(self, logging_group: object = None) -> None:
-        settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-        self._tempdir = Path(
-            tempfile.mkdtemp(prefix="paperless-", dir=settings.SCRATCH_DIR),
-        )
         self._text: str | None = None
         self._date: datetime.datetime | None = None
         self._archive_path: Path | None = None
-        self._exit_stack = ExitStack()
         self._tika_client: TikaClient | None = None
         self._gotenberg_client: GotenbergClient | None = None
 
     def __enter__(self) -> Self:
+        super().__enter__()
         self._tika_client = self._exit_stack.enter_context(
             TikaClient(
                 tika_url=settings.TIKA_ENDPOINT,
@@ -191,16 +184,6 @@ class TikaDocumentParser:
             ),
         )
         return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        self._exit_stack.close()
-        logger.debug("Cleaning up temporary directory %s", self._tempdir)
-        shutil.rmtree(self._tempdir, ignore_errors=True)
 
     # ------------------------------------------------------------------
     # Core parsing interface

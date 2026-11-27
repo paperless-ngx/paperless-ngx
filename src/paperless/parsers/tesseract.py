@@ -5,13 +5,11 @@ import importlib.resources
 import logging
 import os
 import shutil
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Final
 from typing import NoReturn
-from typing import Self
 
 from django.conf import settings
 from PIL import Image
@@ -27,6 +25,7 @@ from paperless.config import OcrConfig
 from paperless.models import CleanChoices
 from paperless.models import ModeChoices
 from paperless.models import OutputTypeChoices
+from paperless.parsers.utils import ScratchDirMixin
 from paperless.parsers.utils import extract_pdf_text
 from paperless.parsers.utils import is_born_digital_text
 from paperless.parsers.utils import post_process_text
@@ -35,7 +34,6 @@ from paperless.version import __full_version_str__
 
 if TYPE_CHECKING:
     import datetime
-    from types import TracebackType
 
     from paperless.parsers import MetadataEntry
     from paperless.parsers import ParserContext
@@ -65,7 +63,7 @@ class NoTextFoundException(Exception):
     pass
 
 
-class RasterisedDocumentParser:
+class RasterisedDocumentParser(ScratchDirMixin):
     """
     This parser uses Tesseract to try and get some text out of a rasterised
     image, whether it's a PDF, or other graphical format (JPEG, TIFF, etc.)
@@ -112,27 +110,15 @@ class RasterisedDocumentParser:
     # ------------------------------------------------------------------
 
     def __init__(self, logging_group: object | None = None) -> None:
-        settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-        self.tempdir = Path(
-            tempfile.mkdtemp(prefix="paperless-", dir=settings.SCRATCH_DIR),
-        )
         self.settings = OcrConfig()
         self.archive_path: Path | None = None
         self.text: str | None = None
         self.date: datetime.datetime | None = None
         self.log = logger
 
-    def __enter__(self) -> Self:
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        logger.debug("Cleaning up temporary directory %s", self.tempdir)
-        shutil.rmtree(self.tempdir, ignore_errors=True)
+    @property
+    def tempdir(self) -> Path:
+        return self._tempdir
 
     # ------------------------------------------------------------------
     # Core parsing interface

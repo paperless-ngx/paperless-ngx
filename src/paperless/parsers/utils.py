@@ -14,11 +14,19 @@ import os
 import re
 import subprocess
 import tempfile
+from contextlib import ExitStack
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Final
+from typing import Self
+
+from django.conf import settings
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from types import TracebackType
+
     from paperless.parsers import MetadataEntry
 
 logger = logging.getLogger("paperless.parsers.utils")
@@ -35,6 +43,56 @@ _PDFINFO_PAGE_ROTATION: Final[re.Pattern[str]] = re.compile(
     r"^Page\s+1 rot:\s+(\d+)",
     re.MULTILINE,
 )
+
+
+@contextmanager
+def parser_scratch_dir() -> Iterator[Path]:
+    """
+    Create a per-parser scratch directory under ``settings.SCRATCH_DIR`` and
+    remove it on exit, whether or not an exception was raised.
+
+    Parsers enter this from ``__enter__`` (via their ``ExitStack``) rather than
+    creating the directory in ``__init__``, so a parser that is constructed but
+    never entered does not leave a directory behind.
+    """
+    settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        prefix="paperless-",
+        dir=settings.SCRATCH_DIR,
+        ignore_cleanup_errors=True,
+    ) as tempdir:
+        try:
+            yield Path(tempdir)
+        finally:
+            logger.debug("Cleaning up temporary directory %s", tempdir)
+
+
+class ScratchDirMixin:
+    """
+    Gives a parser a scratch directory (``self._tempdir``) which exists only
+    while the parser is entered as a context manager.
+
+    The directory is created in ``__enter__`` rather than ``__init__``, so a
+    parser which is constructed but never entered does not leave one behind.
+    A parser needing more resources overrides ``__enter__``, calls
+    ``super().__enter__()`` first, and may register them on ``self._exit_stack``.
+    """
+
+    _tempdir: Path
+    _exit_stack: ExitStack
+
+    def __enter__(self) -> Self:
+        self._exit_stack = ExitStack()
+        self._tempdir = self._exit_stack.enter_context(parser_scratch_dir())
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        self._exit_stack.close()
 
 
 def is_tagged_pdf(

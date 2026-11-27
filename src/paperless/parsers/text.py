@@ -9,23 +9,20 @@ WebP image from the first 100,000 characters using Pillow.
 from __future__ import annotations
 
 import logging
-import shutil
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Self
 
 from django.conf import settings
 from PIL import Image
 from PIL import ImageDraw
 from PIL import ImageFont
 
+from paperless.parsers.utils import ScratchDirMixin
 from paperless.parsers.utils import read_file_handle_unicode_errors
 from paperless.version import __full_version_str__
 
 if TYPE_CHECKING:
     import datetime
-    from types import TracebackType
 
     from paperless.parsers import MetadataEntry
     from paperless.parsers import ParserContext
@@ -39,7 +36,7 @@ _SUPPORTED_MIME_TYPES: dict[str, str] = {
 }
 
 
-class TextDocumentParser:
+class TextDocumentParser(ScratchDirMixin):
     """Parse plain-text documents (txt, csv) for Paperless-ngx.
 
     This parser reads the file content directly as UTF-8 text and renders a
@@ -136,23 +133,7 @@ class TextDocumentParser:
     # ------------------------------------------------------------------
 
     def __init__(self, logging_group: object = None) -> None:
-        settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-        self._tempdir = Path(
-            tempfile.mkdtemp(prefix="paperless-", dir=settings.SCRATCH_DIR),
-        )
         self._text: str | None = None
-
-    def __enter__(self) -> Self:
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        logger.debug("Cleaning up temporary directory %s", self._tempdir)
-        shutil.rmtree(self._tempdir, ignore_errors=True)
 
     # ------------------------------------------------------------------
     # Core parsing interface

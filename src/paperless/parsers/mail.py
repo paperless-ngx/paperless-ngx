@@ -16,11 +16,9 @@ from __future__ import annotations
 import logging
 import re
 import shutil
-import tempfile
 from html import escape
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Self
 
 from django.conf import settings
 from django.utils import timezone
@@ -40,12 +38,12 @@ from tika_client import TikaClient
 from documents.parsers import ParseError
 from documents.parsers import make_thumbnail_from_pdf
 from paperless.models import OutputTypeChoices
+from paperless.parsers.utils import ScratchDirMixin
 from paperless.version import __full_version_str__
 from paperless_mail.models import MailRule
 
 if TYPE_CHECKING:
     import datetime
-    from types import TracebackType
 
     from paperless.parsers import MetadataEntry
     from paperless.parsers import ParserContext
@@ -57,7 +55,7 @@ _SUPPORTED_MIME_TYPES: dict[str, str] = {
 }
 
 
-class MailDocumentParser:
+class MailDocumentParser(ScratchDirMixin):
     """Parse .eml email files for Paperless-ngx.
 
     Uses imap_tools to parse .eml files, generates a PDF using Gotenberg,
@@ -163,26 +161,10 @@ class MailDocumentParser:
     # ------------------------------------------------------------------
 
     def __init__(self, logging_group: object = None) -> None:
-        settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-        self._tempdir = Path(
-            tempfile.mkdtemp(prefix="paperless-", dir=settings.SCRATCH_DIR),
-        )
         self._text: str | None = None
         self._date: datetime.datetime | None = None
         self._archive_path: Path | None = None
         self._mailrule_id: int | None = None
-
-    def __enter__(self) -> Self:
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        logger.debug("Cleaning up temporary directory %s", self._tempdir)
-        shutil.rmtree(self._tempdir, ignore_errors=True)
 
     # ------------------------------------------------------------------
     # Core parsing interface
