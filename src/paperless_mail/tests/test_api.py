@@ -28,10 +28,8 @@ class TestAPIMailAccounts(DirectoriesMixin, APITestCase):
     def setUp(self) -> None:
         self.bogus_mailbox = BogusMailBox()
 
-        patcher = mock.patch("paperless_mail.mail.PinnedMailBox")
-        m = patcher.start()
+        m = self.enterContext(mock.patch("paperless_mail.mail.PinnedMailBox"))
         m.return_value = self.bogus_mailbox
-        self.addCleanup(patcher.stop)
 
         super().setUp()
 

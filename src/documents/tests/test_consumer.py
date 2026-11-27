@@ -203,10 +203,10 @@ class TestConsumer(
     def setUp(self) -> None:
         super().setUp()
 
-        patcher = mock.patch("documents.consumer.get_parser_registry")
-        mock_registry = patcher.start()
+        mock_registry = self.enterContext(
+            mock.patch("documents.consumer.get_parser_registry"),
+        )
         mock_registry.return_value.get_parser_for_file.return_value = DummyParser
-        self.addCleanup(patcher.stop)
 
     def get_test_file(self):
         src = SIMPLE_DIGITAL_PDF
@@ -1805,10 +1805,10 @@ class TestConsumerRemoteOCR(
     def setUp(self) -> None:
         super().setUp()
 
-        patcher = mock.patch("documents.consumer.get_parser_registry")
-        self.mock_registry = patcher.start()
+        self.mock_registry = self.enterContext(
+            mock.patch("documents.consumer.get_parser_registry"),
+        )
         self.mock_registry.return_value.get_parser_for_file.return_value = DummyParser
-        self.addCleanup(patcher.stop)
 
     def _consume(self, *, overrides: DocumentMetadataOverrides | None = None) -> bool:
         src = SIMPLE_DIGITAL_PDF

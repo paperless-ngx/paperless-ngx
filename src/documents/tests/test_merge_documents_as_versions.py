@@ -396,12 +396,12 @@ class TestMergeDocumentsAsVersionsAPI(APITestCase):
             owner=self.user,
         )
         self.client.force_authenticate(user=self.user)
-        enqueue = mock.patch(
-            "documents.views.execute_bulk_operation.apply_async",
-            side_effect=lambda *, kwargs, headers: self.run_operation(kwargs),
+        self.enterContext(
+            mock.patch(
+                "documents.views.execute_bulk_operation.apply_async",
+                side_effect=lambda *, kwargs, headers: self.run_operation(kwargs),
+            ),
         )
-        enqueue.start()
-        self.addCleanup(enqueue.stop)
 
     @staticmethod
     def run_operation(kwargs):

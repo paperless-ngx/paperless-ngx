@@ -357,10 +357,10 @@ class TestUpdateContentRemoteOCR(DirectoriesMixin, TestCase):
     def setUp(self) -> None:
         super().setUp()
 
-        patcher = mock.patch("documents.tasks.get_parser_registry")
-        self.mock_registry = patcher.start()
+        self.mock_registry = self.enterContext(
+            mock.patch("documents.tasks.get_parser_registry"),
+        )
         self.mock_registry.return_value.get_parser_for_file.return_value = None
-        self.addCleanup(patcher.stop)
 
         self.doc = Document.objects.create(
             title="test",
