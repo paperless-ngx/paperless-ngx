@@ -2,6 +2,7 @@ import datetime as dt
 import os
 import shutil
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from django.test import TestCase
@@ -152,6 +153,29 @@ class TestDoubleSided(
             "double-sided-even.pdf",
         )
         self.assertIsNotFile(self.staging_file)
+
+    def test_cleanup_does_not_mask_original_error(self) -> None:
+        """
+        GIVEN:
+            - A valid staging file which vanishes while the collation runs
+        WHEN:
+            - The even numbered file has more pages than the staging file
+        THEN:
+            - The original ConsumerError is raised, not a FileNotFoundError
+              from the cleanup
+        """
+        self.create_staging_file("simple.pdf")
+        real_open = Pdf.open
+
+        def open_then_remove_staging(path, *args, **kwargs):
+            pdf = real_open(path, *args, **kwargs)
+            if Path(path) == self.staging_file:
+                self.staging_file.unlink()
+            return pdf
+
+        with mock.patch.object(Pdf, "open", side_effect=open_then_remove_staging):
+            with pytest.raises(ConsumerError, match="contains more pages"):
+                self.consume_file("double-sided-even.pdf")
 
     @override_settings(CONSUMER_COLLATE_DOUBLE_SIDED_TIFF_SUPPORT=True)
     def test_tiff_upload_enabled(self) -> None:

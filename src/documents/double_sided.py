@@ -128,8 +128,8 @@ class CollatePlugin(NoCleanupPluginMixin, NoSetupPluginMixin, ConsumeTaskPlugin)
                 # If any error occurs, the user needs to be able to restart
                 # the process from scratch; after all, the staging file
                 # with the odd numbered pages might be the culprit
-                pdf_file.unlink()
-                staging.unlink()
+                pdf_file.unlink(missing_ok=True)
+                staging.unlink(missing_ok=True)
 
         else:
             shutil.move(pdf_file, staging)
