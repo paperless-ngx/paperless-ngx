@@ -15,7 +15,7 @@
       "severity": "error"
     },
     {
-      "column": 38,
+      "column": 30,
       "path": "src/documents/barcodes.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `Image` has no attribute `filename`",
@@ -85,10 +85,24 @@
       "severity": "error"
     },
     {
+      "column": 53,
+      "path": "src/documents/bulk_edit.py",
+      "name": "bad-assignment",
+      "concise_description": "`int | None` is not assignable to dict key `archive_serial_number` with type `datetime`",
+      "severity": "error"
+    },
+    {
       "column": 57,
       "path": "src/documents/bulk_edit.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `list[int]` is not assignable to parameter `args` with type `tuple[Any, ...] | None` in function `celery.app.task.Task.apply_async`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "src/documents/bulk_edit.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `append`",
       "severity": "error"
     },
     {
@@ -124,6 +138,13 @@
       "path": "src/documents/classifier.py",
       "name": "missing-module-attribute",
       "concise_description": "Could not import `InconsistentVersionWarning` from `sklearn.exceptions`",
+      "severity": "error"
+    },
+    {
+      "column": 50,
+      "path": "src/documents/classifier.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Document` has no attribute `auto_tags`",
       "severity": "error"
     },
     {
@@ -351,6 +372,27 @@
       "severity": "error"
     },
     {
+      "column": 37,
+      "path": "src/documents/consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `Path` in function `documents.file_handling.validate_path_in_root`",
+      "severity": "error"
+    },
+    {
+      "column": 62,
+      "path": "src/documents/consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `source_path` with type `Path` in function `documents.file_handling.create_source_path_directory`",
+      "severity": "error"
+    },
+    {
+      "column": 37,
+      "path": "src/documents/consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `Path` in function `documents.utils.compute_checksum`",
+      "severity": "error"
+    },
+    {
       "column": 13,
       "path": "src/documents/consumer.py",
       "name": "bad-argument-type",
@@ -372,6 +414,20 @@
       "severity": "error"
     },
     {
+      "column": 29,
+      "path": "src/documents/consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `str` is not assignable to parameter `data_type` with type `CustomField.FieldDataType` in function `documents.models.CustomFieldInstance.get_value_field_name`",
+      "severity": "error"
+    },
+    {
+      "column": 28,
+      "path": "src/documents/consumer.py",
+      "name": "unsupported-operation",
+      "concise_description": "`None` is not subscriptable",
+      "severity": "error"
+    },
+    {
       "column": 31,
       "path": "src/documents/consumer.py",
       "name": "bad-argument-type",
@@ -390,13 +446,6 @@
       "path": "src/documents/consumer.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `original_filename`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "src/documents/consumer.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `object | Unknown` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
       "severity": "error"
     },
     {
@@ -435,59 +484,10 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "src/documents/converters.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `list[Path | str | Any]` is not assignable to parameter `arguments` with type `list[str]` in function `documents.utils.run_subprocess`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "src/documents/converters.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `bytes | None` is not assignable to parameter `buffer` with type `Buffer` in function `_io.BufferedWriter.write`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "src/documents/data_models.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `list` has no attribute `values_list`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "src/documents/data_models.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `list` has no attribute `values_list`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "src/documents/data_models.py",
-      "name": "not-iterable",
-      "concise_description": "Type `Group` is not iterable",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "src/documents/data_models.py",
-      "name": "bad-index",
-      "concise_description": "Cannot index into `Group`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "src/documents/data_models.py",
-      "name": "not-iterable",
-      "concise_description": "Type `Group` is not iterable",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "src/documents/data_models.py",
-      "name": "bad-index",
-      "concise_description": "Cannot index into `Group`",
       "severity": "error"
     },
     {
@@ -502,13 +502,6 @@
       "path": "src/documents/file_handling.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `storage_path`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "src/documents/file_handling.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `object` has no attribute `path`",
       "severity": "error"
     },
     {
@@ -564,7 +557,7 @@
       "column": 48,
       "path": "src/documents/filters.py",
       "name": "bad-assignment",
-      "concise_description": "`Unknown | None` is not assignable to dict key type `str`",
+      "concise_description": "`Unknown | None` is not assignable to dict key type `int`",
       "severity": "error"
     },
     {
@@ -589,6 +582,13 @@
       "severity": "error"
     },
     {
+      "column": 18,
+      "path": "src/documents/filters.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `iterable` with type `Iterable[Any]` in function `set.__init__`",
+      "severity": "error"
+    },
+    {
       "column": 25,
       "path": "src/documents/filters.py",
       "name": "missing-attribute",
@@ -603,17 +603,38 @@
       "severity": "error"
     },
     {
-      "column": 41,
-      "path": "src/documents/management/commands/document_exporter.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Path | str` is not assignable to parameter `element` with type `str` in function `set.add`",
+      "column": 14,
+      "path": "src/documents/management/commands/document_importer.py",
+      "name": "bad-override",
+      "concise_description": "Class member `Command.salt` overrides parent class `CryptMixin` in an inconsistent manner",
       "severity": "error"
     },
     {
-      "column": 14,
+      "column": 50,
       "path": "src/documents/management/commands/document_importer.py",
-      "name": "bad-override-mutable-attribute",
-      "concise_description": "Class member `Command.salt` overrides parent class `CryptMixin` in an inconsistent manner",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `source_path` with type `Path` in function `documents.file_handling.create_source_path_directory`",
+      "severity": "error"
+    },
+    {
+      "column": 62,
+      "path": "src/documents/management/commands/document_importer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `dest` with type `Path | str` in function `documents.utils.copy_file_with_basic_stats`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/management/commands/prune_audit_logs.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `objects`",
+      "severity": "error"
+    },
+    {
+      "column": 28,
+      "path": "src/documents/management/commands/prune_audit_logs.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `__name__`",
       "severity": "error"
     },
     {
@@ -642,13 +663,6 @@
       "path": "src/documents/matching.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `str | None` is not assignable to parameter `content` with type `str` in function `documents.classifier.DocumentClassifier.predict_storage_path`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "src/documents/matching.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `WorkflowTrigger` is not assignable to parameter `matching_model` with type `MatchingModel` in function `matches`",
       "severity": "error"
     },
     {
@@ -684,13 +698,6 @@
       "path": "src/documents/matching.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `ConsumableDocument | Document` is not assignable to parameter `document` with type `Document` in function `existing_document_matches_workflow`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "src/documents/models.py",
-      "name": "inconsistent-inheritance",
-      "concise_description": "Field `ordering` has inconsistent types inherited from multiple base classes",
       "severity": "error"
     },
     {
@@ -736,31 +743,17 @@
       "severity": "error"
     },
     {
-      "column": 28,
-      "path": "src/documents/parsers.py",
+      "column": 36,
+      "path": "src/documents/permissions.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `list[Path | str | Unknown]` is not assignable to parameter `arguments` with type `list[str]` in function `documents.utils.run_subprocess`",
+      "concise_description": "Argument `list[GroupObjectPermission | UserObjectPermission]` is not assignable to parameter `objs` with type `Iterable[GroupObjectPermission]` in function `django.db.models.manager.Manager.bulk_create`",
       "severity": "error"
     },
     {
-      "column": 42,
+      "column": 36,
       "path": "src/documents/permissions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `list` has no attribute `exists`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "src/documents/permissions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `list` has no attribute `exclude`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "src/documents/permissions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `list` has no attribute `exists`",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `list[GroupObjectPermission | UserObjectPermission]` is not assignable to parameter `objs` with type `Iterable[UserObjectPermission]` in function `django.db.models.manager.Manager.bulk_create`",
       "severity": "error"
     },
     {
@@ -799,7 +792,7 @@
       "severity": "error"
     },
     {
-      "column": 12,
+      "column": 9,
       "path": "src/documents/permissions.py",
       "name": "bad-return",
       "concise_description": "Returned type `QuerySet[Model, Any]` is not assignable to declared return type `QuerySet[int, int]`",
@@ -824,6 +817,13 @@
       "path": "src/documents/regex.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `error` has no attribute `msg`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "src/documents/search/_backend.py",
+      "name": "bad-assignment",
+      "concise_description": "`Document | None` is not assignable to variable `document` with type `Document`",
       "severity": "error"
     },
     {
@@ -887,27 +887,6 @@
       "path": "src/documents/search/_query.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `FieldRef | None` is not assignable to parameter `field` with type `FieldRef` in function `whoosh_compat.ast.Fuzzy.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "src/documents/search/_schema.py",
-      "name": "unexpected-keyword",
-      "concise_description": "Unexpected keyword argument `fast` in function `tantivy.tantivy.SchemaBuilder.add_json_field`",
-      "severity": "error"
-    },
-    {
-      "column": 62,
-      "path": "src/documents/serialisers.py",
-      "name": "unsupported-operation",
-      "concise_description": "Cannot set item in `dict[str, QuerySet[User, User]]`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "src/documents/serialisers.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `list` has no attribute `values_list`",
       "severity": "error"
     },
     {
@@ -1039,7 +1018,7 @@
     {
       "column": 9,
       "path": "src/documents/serialisers.py",
-      "name": "bad-override-mutable-attribute",
+      "name": "bad-override",
       "concise_description": "Class member `Meta.list_serializer_class` overrides parent class `Meta` in an inconsistent manner",
       "severity": "error"
     },
@@ -1055,13 +1034,6 @@
       "path": "src/documents/serialisers.py",
       "name": "unsupported-operation",
       "concise_description": "`None` is not subscriptable",
-      "severity": "error"
-    },
-    {
-      "column": 7,
-      "path": "src/documents/serialisers.py",
-      "name": "invalid-inheritance",
-      "concise_description": "Class `BulkEditSerializer` has inconsistent type arguments for base class `Field`: `Field[Any, Any, Any, dict[str, Any]]` and `Field[Any, Any, Any, dict[str, list[int]]]`",
       "severity": "error"
     },
     {
@@ -1275,6 +1247,20 @@
       "severity": "error"
     },
     {
+      "column": 16,
+      "path": "src/documents/signals/handlers.py",
+      "name": "unbound-name",
+      "concise_description": "`old_source_path` may be uninitialized",
+      "severity": "error"
+    },
+    {
+      "column": 49,
+      "path": "src/documents/signals/handlers.py",
+      "name": "unbound-name",
+      "concise_description": "`old_archive_path` may be uninitialized",
+      "severity": "error"
+    },
+    {
       "column": 49,
       "path": "src/documents/signals/handlers.py",
       "name": "missing-attribute",
@@ -1286,6 +1272,13 @@
       "path": "src/documents/signals/handlers.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Path | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "src/documents/signals/handlers.py",
+      "name": "unbound-name",
+      "concise_description": "`old_archive_path` may be uninitialized",
       "severity": "error"
     },
     {
@@ -1354,20 +1347,6 @@
     {
       "column": 25,
       "path": "src/documents/signals/handlers.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Path | None` is not assignable to parameter `original_file` with type `Path` in function `documents.workflows.actions.execute_email_action`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "src/documents/signals/handlers.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Path | None` is not assignable to parameter `original_file` with type `Path` in function `documents.workflows.actions.execute_webhook_action`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "src/documents/signals/handlers.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `Task` has no attribute `delay_on_commit`",
       "severity": "error"
@@ -1398,6 +1377,13 @@
       "path": "src/documents/signals/handlers.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `ConsumableDocument` has no attribute `save`",
+      "severity": "error"
+    },
+    {
+      "column": 23,
+      "path": "src/documents/signals/handlers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `group_send`",
       "severity": "error"
     },
     {
@@ -1443,6 +1429,20 @@
       "severity": "error"
     },
     {
+      "column": 54,
+      "path": "src/documents/tasks.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `source_path` with type `Path` in function `documents.file_handling.create_source_path_directory`",
+      "severity": "error"
+    },
+    {
+      "column": 36,
+      "path": "src/documents/tasks.py",
+      "name": "bad-specialization",
+      "concise_description": "`Path | None` is not assignable to upper bound `PathLike[str] | str` of type variable `_StrPathT`",
+      "severity": "error"
+    },
+    {
       "column": 37,
       "path": "src/documents/tasks.py",
       "name": "bad-argument-type",
@@ -1485,24 +1485,17 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "src/documents/templating/filters.py",
-      "name": "bad-assignment",
-      "concise_description": "`date | None` is not assignable to variable `value` with type `datetime | str`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "src/documents/templating/filters.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `str` has no attribute `strftime`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "src/documents/templating/workflows.py",
       "name": "unsupported-operation",
       "concise_description": "Cannot set item in `dict[str, ((obj: Sized, /) -> int) | ((s: Any, /) -> Markup) | ((s: Any, /) -> str) | ((env: Environment, s: str, length: int = 255, killwords: bool = False, end: str = '...', leeway: int | None = None) -> str) | ((environment: Environment, obj: Any, name: str) -> Undefined | Any) | ((environment: Environment, s: str, width: int = 79, break_long_words: bool = True, wrapstring: str | None = None, break_on_hyphens: bool = True) -> str) | ((eval_ctx: EvalContext, d: Mapping[str, Any], autospace: bool = True) -> str) | ((eval_ctx: EvalContext, s: str, old: str, new: str, count: int | None = None) -> str) | ((eval_ctx: EvalContext, value: str, trim_url_limit: int | None = None, nofollow: bool = False, target: str | None = None, rel: str | None = None, extra_schemes: Iterable[str] | None = None) -> str) | ((eval_ctx: EvalContext, value: Any, indent: int | None = None) -> Markup) | ((s: str) -> int) | ((s: str) -> str) | ((s: str, width: int | str = 4, first: bool = False, blank: bool = False) -> str) | ((value: HasHTML | str) -> Markup) | ((value: HasHTML | str) -> str) | ((value: Iterable[tuple[str, Any]] | Mapping[str, Any] | str) -> str) | ((value: float | int | str, binary: bool = False) -> str) | ((value: float, precision: int = 0, method: Literal['ceil', 'common', 'floor'] = 'common') -> float) | ((value: str) -> Markup) | ((value: str, chars: str | None = None) -> str) | ((value: str, width: int = 80) -> str) | ((value: str, *args: Any, **kwargs: Any) -> str) | ((value: Any) -> str) | ((value: Any, default: float = 0.0) -> float) | ((value: Any, default: int = 0, base: int = 10) -> int) | ((*args: Unknown, **kwargs: Unknown) -> Unknown) | Overload[(context: Context, value: AsyncIterable[Any] | Iterable[Any], name: str, *args: Any, **kwargs: Any) -> Iterable[Any], (context: Context, value: AsyncIterable[Any] | Iterable[Any], *, attribute: str = ..., default: Any | None = None) -> Iterable[Any]] | Overload[(value: str) -> str, [V](value: Iterable[V]) -> Iterable[V]] | [_T](x: SupportsAbs[_T], /) -> _T | [K, V](value: Mapping[K, V] | Undefined) -> Iterator[tuple[K, V]] | [K, V](value: Mapping[K, V], case_sensitive: bool = False, by: Literal['key', 'value'] = 'key', reverse: bool = False) -> list[tuple[K, V]] | [V](environment: Environment, value: Iterable[V], reverse: bool = False, case_sensitive: bool = False, attribute: int | str | None = None) -> list[V] | [V](environment: Environment, value: Iterable[V], case_sensitive: bool = False, attribute: int | str | None = None) -> Undefined | V | [V](value: V, default_value: V = '', boolean: bool = False) -> V | [V](environment: Environment, seq: Reversible[V]) -> Undefined | V | [V](context: Context, seq: Sequence[V]) -> Undefined | V | [V](value: Iterable[V], linecount: int, fill_with: V | None = None) -> Iterator[list[V]]]`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "src/documents/templating/workflows.py",
+      "name": "no-matching-overload",
+      "concise_description": "No matching overload found for function `typing.MutableMapping.update` called with arguments: (dict[str, dict[str, dict[str, str]]])",
       "severity": "error"
     },
     {
@@ -1608,6 +1601,13 @@
       "path": "src/documents/tests/management/test_management_base_cmd.py",
       "name": "bad-assignment",
       "concise_description": "`StringIO` is not assignable to attribute `stderr` with type `OutputWrapper`",
+      "severity": "error"
+    },
+    {
+      "column": 66,
+      "path": "src/documents/tests/search/test_backend.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `(pairs: Unknown) -> Generator[None, Unknown]` is not assignable to parameter `iter_wrapper` with type `(Iterable[tuple[Document, ViewerGrant]]) -> Iterable[tuple[Document, ViewerGrant]]` in function `documents.search._backend.TantivyBackend.rebuild`",
       "severity": "error"
     },
     {
@@ -1947,10 +1947,10 @@
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 20,
       "path": "src/documents/tests/test_api_bulk_download.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `_MonkeyPatchedResponse` is not assignable to parameter `response` with type `StreamingHttpResponse` in function `paperless_testing.http.read_streaming_response`",
+      "name": "no-matching-overload",
+      "concise_description": "No matching overload found for function `shutil.copy` called with arguments: (Path, Path | None)",
       "severity": "error"
     },
     {
@@ -2003,7 +2003,14 @@
       "severity": "error"
     },
     {
-      "column": 21,
+      "column": 65,
+      "path": "src/documents/tests/test_api_bulk_download.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_MonkeyPatchedResponse` is not assignable to parameter `response` with type `StreamingHttpResponse` in function `paperless_testing.http.read_streaming_response`",
+      "severity": "error"
+    },
+    {
+      "column": 44,
       "path": "src/documents/tests/test_api_chat.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `_MonkeyPatchedResponse` has no attribute `streaming_content`",
@@ -2066,10 +2073,10 @@
       "severity": "error"
     },
     {
-      "column": 50,
+      "column": 19,
       "path": "src/documents/tests/test_api_documents.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `_MonkeyPatchedResponse` is not assignable to parameter `response` with type `StreamingHttpResponse` in function `paperless_testing.http.read_streaming_response`",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
       "severity": "error"
     },
     {
@@ -2091,6 +2098,20 @@
       "path": "src/documents/tests/test_api_documents.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `_MonkeyPatchedResponse` is not assignable to parameter `response` with type `StreamingHttpResponse` in function `paperless_testing.http.read_streaming_response`",
+      "severity": "error"
+    },
+    {
+      "column": 50,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_MonkeyPatchedResponse` is not assignable to parameter `response` with type `StreamingHttpResponse` in function `paperless_testing.http.read_streaming_response`",
+      "severity": "error"
+    },
+    {
+      "column": 19,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
       "severity": "error"
     },
     {
@@ -2136,6 +2157,13 @@
       "severity": "error"
     },
     {
+      "column": 20,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "no-matching-overload",
+      "concise_description": "No matching overload found for function `shutil.copy` called with arguments: (Path, Path | None)",
+      "severity": "error"
+    },
+    {
       "column": 31,
       "path": "src/documents/tests/test_api_documents.py",
       "name": "missing-attribute",
@@ -2157,10 +2185,59 @@
       "severity": "error"
     },
     {
+      "column": 27,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 33,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `username`",
+      "severity": "error"
+    },
+    {
+      "column": 35,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `first_name`",
+      "severity": "error"
+    },
+    {
+      "column": 34,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `last_name`",
+      "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "src/documents/tests/test_api_documents.py",
+      "name": "no-matching-overload",
+      "concise_description": "No matching overload found for function `shutil.copy` called with arguments: (Path, Path | None)",
+      "severity": "error"
+    },
+    {
       "column": 23,
       "path": "src/documents/tests/test_api_documents.py",
       "name": "bad-unpacking",
-      "concise_description": "Expected argument after ** to have `str` keys, got: dict[str, list[dict[str, str]]] | list[bool] | list[date] | list[float] | list[int] | list[str] | list[Unknown] | str in function `django.db.models.manager.Manager.create`",
+      "concise_description": "Expected argument after ** to have `str` keys, got: dict[str, list[dict[str, str]]] | list[bool] | list[date] | list[float] | list[int] | list[str] | str in function `django.db.models.manager.Manager.create`",
+      "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "src/documents/tests/test_api_email.py",
+      "name": "no-matching-overload",
+      "concise_description": "No matching overload found for function `shutil.copy` called with arguments: (Path, Path | None)",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "src/documents/tests/test_api_email.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `stat`",
       "severity": "error"
     },
     {
@@ -2182,6 +2259,41 @@
       "path": "src/documents/tests/test_api_objects.py",
       "name": "missing-attribute",
       "concise_description": "Object of type `Group | dict[Unknown, Unknown]` has no attribute `count`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "src/documents/tests/test_api_ocr_templates.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "src/documents/tests/test_api_ocr_templates.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `fp` with type `IO[bytes] | PathLike[bytes] | PathLike[str] | bytes | str` in function `PIL.Image.Image.save`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "src/documents/tests/test_api_ocr_templates.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Response` has no attribute `json`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "src/documents/tests/test_api_ocr_templates.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Response` has no attribute `json`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "src/documents/tests/test_api_ocr_templates.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Response` has no attribute `json`",
       "severity": "error"
     },
     {
@@ -2224,20 +2336,6 @@
       "path": "src/documents/tests/test_api_permissions.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Tag | None` is not assignable to parameter `obj` with type `Model` in function `guardian.shortcuts.get_perms`",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "src/documents/tests/test_api_post_document_nfc.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str | None` is not assignable to parameter `unistr` with type `str` in function `unicodedata.is_normalized`",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "src/documents/tests/test_api_post_document_nfc.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str | None` is not assignable to parameter `unistr` with type `str` in function `unicodedata.is_normalized`",
       "severity": "error"
     },
     {
@@ -2444,6 +2542,76 @@
       "severity": "error"
     },
     {
+      "column": 18,
+      "path": "src/documents/tests/test_api_schema.py",
+      "name": "bad-index",
+      "concise_description": "Cannot index into `SchemaGenerator`",
+      "severity": "error"
+    },
+    {
+      "column": 33,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "unsupported-operation",
+      "concise_description": "Cannot set item in `dict[str, DocumentFactory]`",
+      "severity": "error"
+    },
+    {
+      "column": 35,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `DocumentFactory` is not assignable to parameter `document` with type `Document` in function `documents.search._backend.TantivyBackend.add_or_update`",
+      "severity": "error"
+    },
+    {
+      "column": 23,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `DocumentFactory` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `DocumentFactory` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "unsupported-operation",
+      "concise_description": "`<` is not supported between `int` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "unsupported-operation",
+      "concise_description": "`<` is not supported between `None` and `int`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "unsupported-operation",
+      "concise_description": "`<` is not supported between `None` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 28,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "bad-specialization",
+      "concise_description": "`int | None` is not assignable to upper bound `SupportsDunderGT[Any] | SupportsDunderLT[Any]` of type variable `SupportsRichComparisonT`",
+      "severity": "error"
+    },
+    {
+      "column": 46,
+      "path": "src/documents/tests/test_api_search.py",
+      "name": "bad-specialization",
+      "concise_description": "`int | None` is not assignable to upper bound `SupportsDunderGT[Any] | SupportsDunderLT[Any]` of type variable `SupportsRichComparisonT`",
+      "severity": "error"
+    },
+    {
       "column": 23,
       "path": "src/documents/tests/test_api_uisettings.py",
       "name": "missing-attribute",
@@ -2605,6 +2773,34 @@
       "severity": "error"
     },
     {
+      "column": 16,
+      "path": "src/documents/tests/test_bulk_operations.py",
+      "name": "unsupported-operation",
+      "concise_description": "`None` is not subscriptable",
+      "severity": "error"
+    },
+    {
+      "column": 15,
+      "path": "src/documents/tests/test_bulk_operations.py",
+      "name": "bad-typed-dict-key",
+      "concise_description": "TypedDict `_WebsocketTestScope` does not have key `user`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "src/documents/tests/test_bulk_operations.py",
+      "name": "bad-typed-dict-key",
+      "concise_description": "TypedDict `_WebsocketTestScope` does not have key `user`",
+      "severity": "error"
+    },
+    {
+      "column": 15,
+      "path": "src/documents/tests/test_bulk_operations.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `group_send`",
+      "severity": "error"
+    },
+    {
       "column": 18,
       "path": "src/documents/tests/test_classifier.py",
       "name": "missing-attribute",
@@ -2738,6 +2934,55 @@
       "severity": "error"
     },
     {
+      "column": 27,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `obj` with type `Sized` in function `len`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_consumer.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
       "column": 26,
       "path": "src/documents/tests/test_consumer.py",
       "name": "missing-attribute",
@@ -2777,6 +3022,13 @@
       "path": "src/documents/tests/test_consumer.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `archive_filename`",
+      "severity": "error"
+    },
+    {
+      "column": 40,
+      "path": "src/documents/tests/test_consumer_zone_ocr.py",
+      "name": "missing-module-attribute",
+      "concise_description": "Could not import `SettingsWrapper` from `pytest_django.fixtures`",
       "severity": "error"
     },
     {
@@ -2808,6 +3060,34 @@
       "severity": "error"
     },
     {
+      "column": 38,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `source_path` with type `Path` in function `documents.file_handling.create_source_path_directory`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `write_bytes`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 18,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
       "column": 27,
       "path": "src/documents/tests/test_file_handling.py",
       "name": "bad-argument-type",
@@ -2816,9 +3096,149 @@
     },
     {
       "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsNotFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsNotFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "src/documents/tests/test_file_handling.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
       "path": "src/documents/tests/test_filters.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Literal[1698330605] | dict[Any, Any] | list[object] | None` is not assignable to parameter `value` with type `date | datetime | str` in function `documents.templating.filters.localize_date`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_management.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "src/documents/tests/test_management.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "src/documents/tests/test_management.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsNotFile`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/tests/test_management.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `PathLike[str] | str` in function `paperless_testing.assertions.FileSystemAssertsMixin.assertIsFile`",
       "severity": "error"
     },
     {
@@ -2857,6 +3277,20 @@
       "severity": "error"
     },
     {
+      "column": 26,
+      "path": "src/documents/tests/test_management_importer.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_management_importer.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
       "column": 16,
       "path": "src/documents/tests/test_management_importer.py",
       "name": "missing-attribute",
@@ -2875,6 +3309,13 @@
       "path": "src/documents/tests/test_management_importer.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `Model` has no attribute `correspondent_id`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_merge_documents_as_versions.py",
+      "name": "unsupported-operation",
+      "concise_description": "`None` is not subscriptable",
       "severity": "error"
     },
     {
@@ -2917,6 +3358,27 @@
       "path": "src/documents/tests/test_parsers.py",
       "name": "not-callable",
       "concise_description": "Expected a callable, got `None`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "src/documents/tests/test_parsers.py",
+      "name": "not-iterable",
+      "concise_description": "Type `float` is not iterable",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "src/documents/tests/test_parsers.py",
+      "name": "not-iterable",
+      "concise_description": "Type `None` is not iterable",
+      "severity": "error"
+    },
+    {
+      "column": 36,
+      "path": "src/documents/tests/test_permission_filtering_security.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `AnonymousUser` is not assignable to parameter `user` with type `User | None` in function `documents.permissions.permitted_document_ids`",
       "severity": "error"
     },
     {
@@ -2983,6 +3445,20 @@
       "severity": "error"
     },
     {
+      "column": 16,
+      "path": "src/documents/tests/test_tag_adjacency.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Model` has no attribute `tn_parent_id`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "src/documents/tests/test_tag_adjacency.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Model` has no attribute `name`",
+      "severity": "error"
+    },
+    {
       "column": 23,
       "path": "src/documents/tests/test_tag_hierarchy.py",
       "name": "bad-argument-type",
@@ -3022,6 +3498,13 @@
       "path": "src/documents/tests/test_task_signals.py",
       "name": "unsupported-operation",
       "concise_description": "`None` is not subscriptable",
+      "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "src/documents/tests/test_utils.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `ImageFile` has no attribute `n_frames`",
       "severity": "error"
     },
     {
@@ -3277,6 +3760,13 @@
       "severity": "error"
     },
     {
+      "column": 31,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
+      "severity": "error"
+    },
+    {
       "column": 40,
       "path": "src/documents/tests/test_workflows.py",
       "name": "bad-argument-type",
@@ -3438,6 +3928,20 @@
       "severity": "error"
     },
     {
+      "column": 13,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `use_params`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `params`",
+      "severity": "error"
+    },
+    {
       "column": 19,
       "path": "src/documents/tests/test_workflows.py",
       "name": "bad-argument-type",
@@ -3550,10 +4054,87 @@
       "severity": "error"
     },
     {
+      "column": 26,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
       "column": 35,
       "path": "src/documents/tests/test_workflows.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Path | str` is not assignable to parameter `original_file` with type `Path` in function `documents.data_models.ConsumableDocument.__init__`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `owner`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `owner`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "src/documents/tests/test_workflows.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `name`",
+      "severity": "error"
+    },
+    {
+      "column": 40,
+      "path": "src/documents/tests/test_zone_ocr.py",
+      "name": "missing-module-attribute",
+      "concise_description": "Could not import `SettingsWrapper` from `pytest_django.fixtures`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "src/documents/tests/test_zone_ocr.py",
+      "name": "bad-context-manager",
+      "concise_description": "Cannot use `None` as a context manager",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "src/documents/tests/test_zone_ocr.py",
+      "name": "bad-context-manager",
+      "concise_description": "Cannot use `None` as a context manager",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "src/documents/tests/test_zone_ocr.py",
+      "name": "bad-context-manager",
+      "concise_description": "Cannot use `None` as a context manager",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "src/documents/tests/test_zone_ocr.py",
+      "name": "bad-context-manager",
+      "concise_description": "Cannot use `None` as a context manager",
       "severity": "error"
     },
     {
@@ -3599,6 +4180,20 @@
       "severity": "error"
     },
     {
+      "column": 46,
+      "path": "src/documents/versioning.py",
+      "name": "bad-specialization",
+      "concise_description": "`int` is not assignable to upper bound `Model` of type variable `_Model`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "src/documents/versioning.py",
+      "name": "bad-return",
+      "concise_description": "Returned type `QuerySet[Document, Any]` is not assignable to declared return type `QuerySet[int, int]`",
+      "severity": "error"
+    },
+    {
       "column": 31,
       "path": "src/documents/views.py",
       "name": "missing-attribute",
@@ -3610,13 +4205,6 @@
       "path": "src/documents/views.py",
       "name": "missing-attribute",
       "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `get_full_name`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "src/documents/views.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `BulkPermissionMixin` has no attribute `queryset`",
       "severity": "error"
     },
     {
@@ -3641,7 +4229,7 @@
       "severity": "error"
     },
     {
-      "column": 22,
+      "column": 13,
       "path": "src/documents/views.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `BulkPermissionMixin` has no attribute `queryset`",
@@ -3676,24 +4264,10 @@
       "severity": "error"
     },
     {
-      "column": 48,
+      "column": 41,
       "path": "src/documents/views.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `Correspondent` has no attribute `document_count`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "src/documents/views.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `DocumentType` has no attribute `document_count`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "src/documents/views.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `StoragePath` has no attribute `document_count`",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `AbstractBaseUser | AnonymousUser` is not assignable to parameter `user` with type `User | None` in function `documents.permissions.permitted_object_ids`",
       "severity": "error"
     },
     {
@@ -3701,6 +4275,13 @@
       "path": "src/documents/views.py",
       "name": "missing-attribute",
       "concise_description": "Class `DocumentFilterSet` has no class attribute `declared_filters`",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "src/documents/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Prefetch[Unknown]` is not assignable to parameter `object` with type `Prefetch[str, QuerySet[CustomFieldInstance, CustomFieldInstance]] | Prefetch[str, QuerySet[Document, Document]] | Prefetch[str, QuerySet[Note, Note]] | str` in function `list.append`",
       "severity": "error"
     },
     {
@@ -3715,6 +4296,13 @@
       "path": "src/documents/views.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `list[MetadataEntry] | list[Unknown] | None` is not assignable to parameter `original_metadata` with type `list[Unknown]` in function `documents.caching.set_metadata_cache`",
+      "severity": "error"
+    },
+    {
+      "column": 41,
+      "path": "src/documents/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Any | None` is not assignable to parameter `filename` with type `str` in function `documents.plugins.date_parsing.base.DateParserPluginBase.parse`",
       "severity": "error"
     },
     {
@@ -3764,6 +4352,20 @@
       "path": "src/documents/views.py",
       "name": "missing-argument",
       "concise_description": "Missing argument `request` in function `DocumentViewSet.email_documents`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "src/documents/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Path | None` is not assignable to parameter `path` with type `Path` in function `documents.mail.EmailAttachment.__init__`",
+      "severity": "error"
+    },
+    {
+      "column": 36,
+      "path": "src/documents/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Class `DocumentFilterSet` has no class attribute `base_filters`",
       "severity": "error"
     },
     {
@@ -3826,7 +4428,7 @@
       "column": 18,
       "path": "src/documents/views.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBaseUser | AnonymousUser` is not assignable to parameter `user` with type `User` in function `DocumentOperationPermissionMixin._has_document_permissions`",
+      "concise_description": "Argument `AbstractBaseUser | AnonymousUser` is not assignable to parameter `user` with type `User` in function `documents.permissions.has_document_operation_permissions`",
       "severity": "error"
     },
     {
@@ -3840,14 +4442,7 @@
       "column": 18,
       "path": "src/documents/views.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBaseUser | AnonymousUser` is not assignable to parameter `user` with type `User` in function `DocumentOperationPermissionMixin._has_document_permissions`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "src/documents/views.py",
-      "name": "unbound-name",
-      "concise_description": "`old_values` may be uninitialized",
+      "concise_description": "Argument `AbstractBaseUser | AnonymousUser` is not assignable to parameter `user` with type `User` in function `documents.permissions.has_document_operation_permissions`",
       "severity": "error"
     },
     {
@@ -3907,6 +4502,13 @@
       "severity": "error"
     },
     {
+      "column": 13,
+      "path": "src/documents/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `AbstractBaseUser | AnonymousUser | None` is not assignable to parameter `user` with type `User | None` in function `documents.permissions.has_system_status_permission`",
+      "severity": "error"
+    },
+    {
       "column": 44,
       "path": "src/documents/views.py",
       "name": "bad-argument-type",
@@ -3963,13 +4565,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "src/documents/views.py",
-      "name": "unbound-name",
-      "concise_description": "`all_migrations` may be uninitialized",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "src/documents/views.py",
       "name": "bad-argument-type",
@@ -3998,13 +4593,6 @@
       "severity": "error"
     },
     {
-      "column": 30,
-      "path": "src/documents/workflows/actions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `object` has no attribute `name`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "src/documents/workflows/actions.py",
       "name": "missing-attribute",
@@ -4012,24 +4600,10 @@
       "severity": "error"
     },
     {
-      "column": 30,
-      "path": "src/documents/workflows/actions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `object` has no attribute `name`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "src/documents/workflows/actions.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `ConsumableDocument` has no attribute `document_type`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "src/documents/workflows/actions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `object` has no attribute `username`",
       "severity": "error"
     },
     {
@@ -4082,10 +4656,17 @@
       "severity": "error"
     },
     {
-      "column": 17,
+      "column": 25,
       "path": "src/documents/workflows/actions.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `object | str` is not assignable to parameter `text` with type `str` in function `documents.templating.workflows.parse_w_workflow_placeholders`",
+      "concise_description": "Argument `str` is not assignable to parameter `data_type` with type `CustomField.FieldDataType` in function `documents.models.CustomFieldInstance.get_value_field_name`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "src/documents/workflows/actions.py",
+      "name": "unsupported-operation",
+      "concise_description": "`None` is not subscriptable",
       "severity": "error"
     },
     {
@@ -4093,13 +4674,6 @@
       "path": "src/documents/workflows/actions.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `subject`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "src/documents/workflows/actions.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `object | str` is not assignable to parameter `text` with type `str` in function `documents.templating.workflows.parse_w_workflow_placeholders`",
       "severity": "error"
     },
     {
@@ -4145,13 +4719,6 @@
       "severity": "error"
     },
     {
-      "column": 39,
-      "path": "src/documents/workflows/actions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `object` has no attribute `items`",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "src/documents/workflows/actions.py",
       "name": "missing-attribute",
@@ -4159,24 +4726,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "src/documents/workflows/actions.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `object | str` is not assignable to parameter `text` with type `str` in function `documents.templating.workflows.parse_w_workflow_placeholders`",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "src/documents/workflows/actions.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `headers`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "src/documents/workflows/actions.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `object` has no attribute `items`",
       "severity": "error"
     },
     {
@@ -4222,6 +4775,27 @@
       "severity": "error"
     },
     {
+      "column": 8,
+      "path": "src/documents/workflows/mutations.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `WorkflowAction` has no attribute `has_assign_custom_fields`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/documents/workflows/mutations.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `str` is not assignable to parameter `data_type` with type `CustomField.FieldDataType` in function `documents.models.CustomFieldInstance.get_value_field_name`",
+      "severity": "error"
+    },
+    {
+      "column": 35,
+      "path": "src/documents/workflows/mutations.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `get`",
+      "severity": "error"
+    },
+    {
       "column": 13,
       "path": "src/documents/workflows/mutations.py",
       "name": "missing-attribute",
@@ -4247,27 +4821,6 @@
       "path": "src/documents/workflows/mutations.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `WorkflowAction` has no attribute `has_assign_change_groups`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "src/documents/workflows/mutations.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `WorkflowAction` has no attribute `has_assign_custom_fields`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "src/documents/workflows/mutations.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str` is not assignable to parameter `data_type` with type `CustomField.FieldDataType` in function `documents.models.CustomFieldInstance.get_value_field_name`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "src/documents/workflows/mutations.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `get`",
       "severity": "error"
     },
     {
@@ -4401,6 +4954,13 @@
       "path": "src/documents/workflows/mutations.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `WorkflowAction` has no attribute `has_remove_custom_fields`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "src/documents/zone_ocr.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Document` has no attribute `effective_content`",
       "severity": "error"
     },
     {
@@ -4575,7 +5135,7 @@
       "column": 25,
       "path": "src/paperless/config.py",
       "name": "bad-assignment",
-      "concise_description": "`Unknown | None` is not assignable to attribute `app_logo` with type `str`",
+      "concise_description": "`Any | None` is not assignable to attribute `app_logo` with type `str`",
       "severity": "error"
     },
     {
@@ -4597,6 +5157,20 @@
       "path": "src/paperless/consumers.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `AbstractBaseUser` has no attribute `groups`",
+      "severity": "error"
+    },
+    {
+      "column": 32,
+      "path": "src/paperless/consumers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 36,
+      "path": "src/paperless/consumers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
       "severity": "error"
     },
     {
@@ -4656,10 +5230,10 @@
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 5,
       "path": "src/paperless/settings/__init__.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str | None` is not assignable to parameter `object` with type `str` in function `list.append`",
+      "name": "bad-assignment",
+      "concise_description": "`int` is not assignable to dict key `NUM_PROXIES` with type `list[str] | str | dict[str, str]`",
       "severity": "error"
     },
     {
@@ -4859,55 +5433,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
-      "name": "bad-context-manager",
-      "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "src/paperless/tests/parsers/test_tika_parser.py",
       "name": "bad-argument-type",
@@ -4957,7 +5482,21 @@
       "severity": "error"
     },
     {
-      "column": 16,
+      "column": 13,
+      "path": "src/paperless/tests/test_adapter.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `SimpleNamespace` is not assignable to parameter `form` with type `BaseForm` in function `allauth.account.adapter.DefaultAccountAdapter.save_user`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "src/paperless/tests/test_adapter.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `SimpleNamespace` is not assignable to parameter `form` with type `BaseForm` in function `allauth.account.adapter.DefaultAccountAdapter.save_user`",
+      "severity": "error"
+    },
+    {
+      "column": 20,
       "path": "src/paperless/tests/test_adapter.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `AbstractBaseUser` has no attribute `is_superuser`",
@@ -4967,7 +5506,28 @@
       "column": 20,
       "path": "src/paperless/tests/test_adapter.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `AbstractBaseUser` has no attribute `is_superuser`",
+      "concise_description": "Object of class `AbstractBaseUser` has no attribute `is_staff`",
+      "severity": "error"
+    },
+    {
+      "column": 42,
+      "path": "src/paperless/tests/test_adapter.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BaseDatabaseWrapper` has no attribute `is_in_memory_db`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "src/paperless/tests/test_adapter.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `SimpleNamespace` is not assignable to parameter `form` with type `BaseForm` in function `allauth.account.adapter.DefaultAccountAdapter.save_user`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "src/paperless/tests/test_adapter.py",
+      "name": "bad-assignment",
+      "concise_description": "`dict[@_, @_]` is not assignable to attribute `session` with type `SessionBase`",
       "severity": "error"
     },
     {
@@ -5058,7 +5618,14 @@
       "column": 16,
       "path": "src/paperless/tests/test_checks.py",
       "name": "not-iterable",
-      "concise_description": "`in` is not supported between `str` and `None`",
+      "concise_description": "`in` is not supported between `Literal['PAPERLESS_DB_OPTIONS']` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "src/paperless/tests/test_checks.py",
+      "name": "not-iterable",
+      "concise_description": "`in` is not supported between `Literal['https://docs.paperless-ngx.com/migration-v3/']` and `None`",
       "severity": "error"
     },
     {
@@ -5212,14 +5779,14 @@
       "column": 32,
       "path": "src/paperless/validators.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `EllipsisType | Unknown` is not assignable to parameter `text_or_uri_element` with type `_Element | bytes | str | None` in function `lxml.etree.QName.__init__`",
+      "concise_description": "Argument `EllipsisType | Any` is not assignable to parameter `text_or_uri_element` with type `_Element | bytes | str | None` in function `lxml.etree.QName.__init__`",
       "severity": "error"
     },
     {
       "column": 38,
       "path": "src/paperless/validators.py",
       "name": "no-matching-overload",
-      "concise_description": "No matching overload found for function `str.join` called with arguments: (Iterator[_AnyStr] | Unknown)",
+      "concise_description": "No matching overload found for function `str.join` called with arguments: (Iterator[_AnyStr] | Any)",
       "severity": "error"
     },
     {
@@ -5311,6 +5878,13 @@
       "path": "src/paperless/views.py",
       "name": "missing-attribute",
       "concise_description": "Object of type `RecoveryCodes | TOTP | WebAuthn` has no attribute `get_unused_codes`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "src/paperless/views.py",
+      "name": "bad-override",
+      "concise_description": "Class member `ApplicationConfigurationViewSet.queryset` overrides parent class `ModelViewSet` in an inconsistent manner",
       "severity": "error"
     },
     {
@@ -5412,10 +5986,45 @@
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 28,
+      "path": "src/paperless_ai/chat.py",
+      "name": "bad-specialization",
+      "concise_description": "`AsyncIterator[str]` is not assignable to upper bound `_SupportsAclose` of type variable `_SupportsAcloseT`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "src/paperless_ai/chat.py",
+      "name": "bad-specialization",
+      "concise_description": "`AsyncIterator[str]` is not assignable to upper bound `_SupportsAclose` of type variable `_SupportsAcloseT`",
+      "severity": "error"
+    },
+    {
+      "column": 51,
+      "path": "src/paperless_ai/chat.py",
+      "name": "bad-specialization",
+      "concise_description": "`AsyncIterator[str]` is not assignable to upper bound `_SupportsAclose` of type variable `_SupportsAcloseT`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "src/paperless_ai/chat.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AsyncStreamingResponse | PydanticResponse | Response | StreamingResponse` has no attribute `async_response_gen`",
+      "severity": "error"
+    },
+    {
+      "column": 47,
       "path": "src/paperless_ai/chat.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `Response` has no attribute `response_gen`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "src/paperless_ai/chat.py",
+      "name": "unbound-name",
+      "concise_description": "`filters` may be uninitialized",
       "severity": "error"
     },
     {
@@ -5433,6 +6042,13 @@
       "severity": "error"
     },
     {
+      "column": 20,
+      "path": "src/paperless_ai/indexing.py",
+      "name": "bad-assignment",
+      "concise_description": "`Document | None` is not assignable to variable `document` with type `Document`",
+      "severity": "error"
+    },
+    {
       "column": 59,
       "path": "src/paperless_ai/taxonomy.py",
       "name": "not-iterable",
@@ -5444,6 +6060,27 @@
       "path": "src/paperless_ai/tests/test_ai_classifier.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `dict[str, list[dict[str, float | int | str]] | list[Unknown]]` is not assignable to parameter `candidates` with type `TaxonomyCandidates | None` in function `paperless_ai.ai_classifier.build_prompt_without_rag`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "src/paperless_ai/tests/test_ai_indexing.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `FunctionType` has no attribute `assert_called_once_with`",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "src/paperless_ai/tests/test_ai_indexing.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `FunctionType` has no attribute `call_args`",
+      "severity": "error"
+    },
+    {
+      "column": 15,
+      "path": "src/paperless_ai/tests/test_chat_cancellation.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `AsyncIterator` has no attribute `aclose`",
       "severity": "error"
     },
     {
@@ -5510,6 +6147,13 @@
       "severity": "error"
     },
     {
+      "column": 23,
+      "path": "src/paperless_ai/tests/test_vector_store.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `list[str] | None` is not assignable to parameter `iterable` with type `Iterable[str]` in function `sorted`",
+      "severity": "error"
+    },
+    {
       "column": 36,
       "path": "src/paperless_ai/tests/test_vector_store.py",
       "name": "bad-argument-type",
@@ -5541,42 +6185,42 @@
       "column": 37,
       "path": "src/paperless_ai/tests/test_vector_store.py",
       "name": "bad-assignment",
-      "concise_description": "`int` is not assignable to attribute `SCHEMA_VERSION` with type `Literal[2]`",
+      "concise_description": "`Literal[3]` is not assignable to attribute `SCHEMA_VERSION` with type `Literal[2]`",
       "severity": "error"
     },
     {
       "column": 37,
       "path": "src/paperless_ai/tests/test_vector_store.py",
       "name": "bad-assignment",
-      "concise_description": "`int` is not assignable to attribute `SCHEMA_VERSION` with type `Literal[2]`",
+      "concise_description": "`Literal[3]` is not assignable to attribute `SCHEMA_VERSION` with type `Literal[2]`",
       "severity": "error"
     },
     {
       "column": 37,
       "path": "src/paperless_ai/tests/test_vector_store.py",
       "name": "bad-assignment",
-      "concise_description": "`int` is not assignable to attribute `SCHEMA_VERSION` with type `Literal[2]`",
+      "concise_description": "`Literal[5]` is not assignable to attribute `SCHEMA_VERSION` with type `Literal[2]`",
       "severity": "error"
     },
     {
       "column": 31,
       "path": "src/paperless_ai/vector_store.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `float | int | list[float] | list[int] | list[str] | str | None` is not assignable to parameter `x` with type `Buffer | SupportsIndex | SupportsInt | str` in function `int.__new__`",
+      "concise_description": "Argument `float | int | list[float] | list[int] | list[str] | str | None` is not assignable to parameter `x` with type `Buffer | SupportsIndex | SupportsInt | SupportsTrunc | str` in function `int.__new__`",
       "severity": "error"
     },
     {
       "column": 31,
       "path": "src/paperless_ai/vector_store.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `float | int | list[float] | list[int] | list[str] | str | None` is not assignable to parameter `x` with type `Buffer | SupportsIndex | SupportsInt | str` in function `int.__new__`",
+      "concise_description": "Argument `float | int | list[float] | list[int] | list[str] | str | None` is not assignable to parameter `x` with type `Buffer | SupportsIndex | SupportsInt | SupportsTrunc | str` in function `int.__new__`",
       "severity": "error"
     },
     {
       "column": 29,
       "path": "src/paperless_ai/vector_store.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `str | Any | None` is not assignable to parameter `x` with type `Buffer | SupportsIndex | SupportsInt | str` in function `int.__new__`",
+      "concise_description": "Argument `str | Any | None` is not assignable to parameter `x` with type `Buffer | SupportsIndex | SupportsInt | SupportsTrunc | str` in function `int.__new__`",
       "severity": "error"
     },
     {
@@ -6035,27 +6679,6 @@
       "severity": "error"
     },
     {
-      "column": 39,
-      "path": "src/paperless_mail/oauth.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str | None` is not assignable to parameter `refresh_token` with type `str` in function `httpx_oauth.oauth2.BaseOAuth2.refresh_token`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "src/paperless_mail/oauth.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str | None` is not assignable to parameter `refresh_token` with type `str` in function `httpx_oauth.oauth2.BaseOAuth2.refresh_token`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "src/paperless_mail/oauth.py",
-      "name": "unbound-name",
-      "concise_description": "`result` may be uninitialized",
-      "severity": "error"
-    },
-    {
       "column": 71,
       "path": "src/paperless_mail/preprocessor.py",
       "name": "missing-attribute",
@@ -6280,6 +6903,13 @@
       "severity": "error"
     },
     {
+      "column": 50,
+      "path": "src/paperless_mail/tests/test_mail.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `None` is not assignable to parameter `command_result` with type `tuple[Unknown, ...]` in function `imap_tools.errors.UnexpectedCommandStatusError.__init__`",
+      "severity": "error"
+    },
+    {
       "column": 9,
       "path": "src/paperless_mail/tests/test_mail.py",
       "name": "missing-attribute",
@@ -6361,27 +6991,6 @@
       "path": "src/paperless_mail/tests/test_preprocessor.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `str` has no attribute `decode`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "src/paperless_mail/views.py",
-      "name": "unbound-name",
-      "concise_description": "`result` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "src/paperless_mail/views.py",
-      "name": "unbound-name",
-      "concise_description": "`imap_server` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "src/paperless_mail/views.py",
-      "name": "unbound-name",
-      "concise_description": "`defaults` may be uninitialized",
       "severity": "error"
     },
     {
