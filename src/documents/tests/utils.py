@@ -21,15 +21,10 @@ class ConsumeTaskMixin:
     """
 
     def setUp(self) -> None:
-        self.consume_file_patcher = mock.patch(
-            "documents.tasks.consume_file.apply_async",
+        self.consume_file_mock = self.enterContext(
+            mock.patch("documents.tasks.consume_file.apply_async"),
         )
-        self.consume_file_mock = self.consume_file_patcher.start()
         super().setUp()
-
-    def tearDown(self) -> None:
-        super().tearDown()
-        self.consume_file_patcher.stop()
 
     def assert_queue_consumption_task_call_args(
         self,

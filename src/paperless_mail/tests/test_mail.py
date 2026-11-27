@@ -91,14 +91,12 @@ class MailMocker(DirectoriesMixin, FileSystemAssertsMixin, TestCase):
 
         reset_bogus_mailbox(self.bogus_mailbox, self.messageBuilder)
 
-        patcher = mock.patch("paperless_mail.mail.PinnedMailBox")
-        m = patcher.start()
+        m = self.enterContext(mock.patch("paperless_mail.mail.PinnedMailBox"))
         m.return_value = self.bogus_mailbox
-        self.addCleanup(patcher.stop)
 
-        patcher = mock.patch("paperless_mail.mail.queue_consumption_tasks")
-        self._queue_consumption_tasks_mock = patcher.start()
-        self.addCleanup(patcher.stop)
+        self._queue_consumption_tasks_mock = self.enterContext(
+            mock.patch("paperless_mail.mail.queue_consumption_tasks"),
+        )
 
         super().setUp()
 
