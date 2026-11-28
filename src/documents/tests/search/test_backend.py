@@ -1069,6 +1069,13 @@ class TestAutocomplete:
         results = backend.autocomplete("micro", limit=10)
         assert "microsoft" in results
 
+    def test_huge_limit_is_clamped(self, backend: TantivyBackend) -> None:
+        """An oversized limit must be capped, not handed to tantivy as-is."""
+        doc = DocumentFactory.create(title="Microsoft invoice", content="payment")
+        backend.add_or_update(doc)
+
+        assert "microsoft" in backend.autocomplete("micro", limit=10**15)
+
     def test_results_ordered_by_document_frequency(
         self,
         backend: TantivyBackend,

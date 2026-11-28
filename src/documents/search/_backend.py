@@ -74,6 +74,10 @@ _LOCK_BACKOFF_CAP: Final[float] = 10.0  # seconds
 
 T = TypeVar("T")
 
+# Upper bound on autocomplete suggestions. tantivy sizes its collector from the
+# requested limit, so an unbounded value aborts the whole process on allocation.
+MAX_AUTOCOMPLETE_LIMIT = 1000
+
 
 class ViewerGrant(NamedTuple):
     """Direct user and group view grants for a single document.
@@ -998,7 +1002,8 @@ class TantivyBackend:
 
         Args:
             term: Prefix to match against autocomplete words
-            limit: Maximum number of suggestions to return
+            limit: Maximum number of suggestions to return, capped at
+                MAX_AUTOCOMPLETE_LIMIT
             user: User for permission filtering (None for no filtering)
 
         Returns:
@@ -1021,7 +1026,7 @@ class TantivyBackend:
             "autocomplete_word",
             normalized_term,
             permission_query,
-            limit,
+            min(limit, MAX_AUTOCOMPLETE_LIMIT),
         )
 
         return [x[0] for x in matches]
