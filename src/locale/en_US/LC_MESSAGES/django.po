@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 02:54+0000\n"
+"POT-Creation-Date: 2026-11-28 22:04+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1879,49 +1879,49 @@ msgstr ""
 msgid "OCR template zones"
 msgstr ""
 
-#: documents/serialisers.py:491 documents/serialisers.py:815
-#: documents/serialisers.py:2913 documents/views.py:372 documents/views.py:638
-#: documents/views.py:2868 paperless_mail/serialisers.py:145
+#: documents/serialisers.py:495 documents/serialisers.py:819
+#: documents/serialisers.py:2918 documents/views.py:372 documents/views.py:638
+#: documents/views.py:2870 paperless_mail/serialisers.py:145
 msgid "Insufficient permissions."
 msgstr ""
 
-#: documents/serialisers.py:647
+#: documents/serialisers.py:651
 msgid "Invalid color."
 msgstr ""
 
-#: documents/serialisers.py:2380
+#: documents/serialisers.py:2385
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr ""
 
-#: documents/serialisers.py:2424
+#: documents/serialisers.py:2429
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr ""
 
-#: documents/serialisers.py:2431
+#: documents/serialisers.py:2436
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr ""
 
-#: documents/serialisers.py:2448 documents/serialisers.py:2458
+#: documents/serialisers.py:2453 documents/serialisers.py:2463
 msgid ""
 "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr ""
 
-#: documents/serialisers.py:2453
+#: documents/serialisers.py:2458
 msgid "Some custom fields don't exist or were specified twice."
 msgstr ""
 
-#: documents/serialisers.py:2600
+#: documents/serialisers.py:2605
 msgid "Invalid variable detected."
 msgstr ""
 
-#: documents/serialisers.py:2969
+#: documents/serialisers.py:2974
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:2999 documents/views.py:5001
+#: documents/serialisers.py:3004 documents/views.py:5005
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
@@ -2192,7 +2192,7 @@ msgstr ""
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr ""
 
-#: documents/views.py:365 documents/views.py:2865
+#: documents/views.py:365 documents/views.py:2867
 msgid "Invalid more_like_id"
 msgstr ""
 
@@ -2208,20 +2208,20 @@ msgstr ""
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5017
+#: documents/views.py:5021
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5064
+#: documents/views.py:5068
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5130
+#: documents/views.py:5134
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5144
+#: documents/views.py:5148
 msgid "The share link bundle is unavailable."
 msgstr ""
 
