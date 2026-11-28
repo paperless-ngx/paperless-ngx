@@ -996,6 +996,9 @@ class TestDocumentSearchApi(DirectoriesMixin, APITestCase):
         response = self.client.get("/api/search/autocomplete/?term=test&limit=-1")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+        response = self.client.get("/api/search/autocomplete/?term=test&limit=null")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
         response = self.client.get("/api/search/autocomplete/")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 

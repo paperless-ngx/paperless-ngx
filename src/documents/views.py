@@ -3737,7 +3737,10 @@ class SearchAutoCompleteView(GenericAPIView[Any]):
             return HttpResponseBadRequest("Term required")
 
         if "limit" in request.query_params:
-            limit = int(request.query_params["limit"])
+            try:
+                limit = int(request.query_params["limit"])
+            except ValueError:
+                return HttpResponseBadRequest("Invalid limit")
             if limit <= 0:
                 return HttpResponseBadRequest("Invalid limit")
         else:
