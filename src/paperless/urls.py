@@ -57,6 +57,7 @@ from documents.views import WorkflowTriggerViewSet
 from documents.views import WorkflowViewSet
 from documents.views import serve_logo
 from paperless.consumers import StatusConsumer
+from paperless.views import ApiNotFoundView
 from paperless.views import ApplicationConfigurationViewSet
 from paperless.views import DisconnectSocialAccountView
 from paperless.views import FaviconView
@@ -309,6 +310,8 @@ urlpatterns = [
                     RedirectView.as_view(url="schema/view/"),
                 ),
                 *api_router.urls,
+                # Must stay last, anything unmatched under /api/ is a JSON 404
+                re_path(r"^.*$", ApiNotFoundView.as_view(), name="api_not_found"),
             ],
         ),
     ),
