@@ -24,6 +24,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.utils import extend_schema_view
+from drf_spectacular.utils import inline_serializer
+from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.decorators import action
@@ -274,8 +276,16 @@ class ProfileView(GenericAPIView[Any]):
 
 @extend_schema_view(
     get=extend_schema(
+        description="Generate a new TOTP secret, its otpauth URL and a QR code",
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="TotpSetup",
+                fields={
+                    "url": serializers.CharField(),
+                    "qr_svg": serializers.CharField(help_text="QR code as an SVG"),
+                    "secret": serializers.CharField(),
+                },
+            ),
         },
     ),
     post=extend_schema(
@@ -290,7 +300,17 @@ class ProfileView(GenericAPIView[Any]):
             },
         },
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="TotpActivation",
+                fields={
+                    "success": serializers.BooleanField(),
+                    "recovery_codes": serializers.ListField(
+                        child=serializers.CharField(),
+                        allow_null=True,
+                        help_text="Only returned when the code was valid",
+                    ),
+                },
+            ),
         },
     ),
     delete=extend_schema(
@@ -523,7 +543,14 @@ class DisconnectSocialAccountView(GenericAPIView[Any]):
 @extend_schema_view(
     get=extend_schema(
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="SocialAccountProvider",
+                fields={
+                    "name": serializers.CharField(),
+                    "login_url": serializers.CharField(),
+                },
+                many=True,
+            ),
         },
     ),
 )

@@ -942,7 +942,7 @@ class EmailDocumentDetailSchema(EmailSerializer):
         parameters=[
             OpenApiParameter(
                 name="id",
-                type=OpenApiTypes.STR,
+                type=OpenApiTypes.INT,
                 location=OpenApiParameter.PATH,
             ),
         ],
@@ -2886,6 +2886,13 @@ class UnifiedSearchViewSet(DocumentViewSet):
         return Response(max_asn + 1)
 
 
+LOG_FILES = {
+    "paperless": "paperless.log",
+    "mail": "mail.log",
+    "celery": "celery.log",
+}
+
+
 @extend_schema_view(
     list=extend_schema(
         description="Logs view",
@@ -2903,6 +2910,7 @@ class UnifiedSearchViewSet(DocumentViewSet):
                 name="id",
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.PATH,
+                enum=list(LOG_FILES),
             ),
             OpenApiParameter(
                 name="limit",
@@ -2923,11 +2931,7 @@ class UnifiedSearchViewSet(DocumentViewSet):
 class LogViewSet(ViewSet):
     permission_classes = (IsAuthenticated, PaperlessAdminPermissions)
 
-    ALLOWED_LOG_FILES = {
-        "paperless": "paperless.log",
-        "mail": "mail.log",
-        "celery": "celery.log",
-    }
+    ALLOWED_LOG_FILES = LOG_FILES
 
     def get_log_file(self, log_key: str) -> Path:
         return Path(settings.LOGGING_DIR) / self.ALLOWED_LOG_FILES[log_key]
@@ -4016,7 +4020,36 @@ class GlobalSearchView(PassUserMixin):
     get=extend_schema(
         description="Get statistics for the current user",
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="Statistics",
+                fields={
+                    "documents_total": serializers.IntegerField(),
+                    "documents_inbox": serializers.IntegerField(allow_null=True),
+                    "inbox_tag": serializers.IntegerField(
+                        allow_null=True,
+                        help_text="The first inbox tag, kept for backwards compatibility",
+                    ),
+                    "inbox_tags": serializers.ListField(
+                        child=serializers.IntegerField(),
+                        allow_null=True,
+                    ),
+                    "document_file_type_counts": serializers.ListField(
+                        child=inline_serializer(
+                            name="MimeTypeCount",
+                            fields={
+                                "mime_type": serializers.CharField(),
+                                "mime_type_count": serializers.IntegerField(),
+                            },
+                        ),
+                    ),
+                    "character_count": serializers.IntegerField(),
+                    "tag_count": serializers.IntegerField(),
+                    "correspondent_count": serializers.IntegerField(),
+                    "document_type_count": serializers.IntegerField(),
+                    "storage_path_count": serializers.IntegerField(),
+                    "current_asn": serializers.IntegerField(),
+                },
+            ),
         },
     ),
 )
@@ -4501,7 +4534,13 @@ def get_github_stars() -> int | None:
     get=extend_schema(
         description="Get the current version of the Paperless-NGX server",
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="RemoteVersion",
+                fields={
+                    "version": serializers.CharField(),
+                    "update_available": serializers.BooleanField(),
+                },
+            ),
         },
     ),
 )
@@ -4566,7 +4605,17 @@ class RemoteVersionView(GenericAPIView[Any]):
             ),
         ],
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="ReleaseNotes",
+                fields={
+                    "version": serializers.CharField(),
+                    "releases": serializers.ListField(
+                        child=serializers.DictField(),
+                        help_text="GitHub release objects",
+                    ),
+                    "stars": serializers.IntegerField(allow_null=True),
+                },
+            ),
         },
     ),
 )
@@ -5830,6 +5879,26 @@ class SystemStatusView(PassUserMixin):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        description="List the documents in the trash",
+        responses={(200, "application/json"): DocumentSerializer(many=True)},
+    ),
+    post=extend_schema(
+        description="Restore documents from the trash, or delete them permanently",
+        responses={
+            (200, "application/json"): inline_serializer(
+                name="TrashActionResult",
+                fields={
+                    "result": serializers.CharField(),
+                    "doc_ids": serializers.ListField(
+                        child=serializers.IntegerField(),
+                    ),
+                },
+            ),
+        },
+    ),
+)
 class TrashView(ListModelMixin, PassUserMixin):
     permission_classes = (IsAuthenticated, TrashPermissions)
     serializer_class = TrashSerializer
@@ -5978,6 +6047,22 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
             ]
         return super().get_permissions()
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="doc_id",
+                type=OpenApiTypes.INT,
+                location=OpenApiParameter.PATH,
+            ),
+            OpenApiParameter(
+                name="page",
+                type={"type": "integer", "minimum": 1},
+                location=OpenApiParameter.PATH,
+                description="1-based page number",
+            ),
+        ],
+        responses={(200, "image/png"): OpenApiTypes.BINARY},
+    )
     @action(
         detail=False,
         methods=["get"],

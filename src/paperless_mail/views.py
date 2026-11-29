@@ -10,6 +10,7 @@ from django.http import HttpResponseRedirect
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.utils import extend_schema_view
 from drf_spectacular.utils import inline_serializer
@@ -254,8 +255,39 @@ class MailRuleViewSet(PassUserMixin, ModelViewSet[MailRule]):
 
 @extend_schema_view(
     get=extend_schema(
-        description="Callback view for OAuth2 authentication",
-        responses={200: None},
+        description=(
+            "Callback view for OAuth2 authentication. Redirects back to the "
+            "frontend, with the outcome in the query string"
+        ),
+        parameters=[
+            OpenApiParameter(
+                name="code",
+                # An empty value is rejected
+                type={"type": "string", "minLength": 1},
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="Authorization code returned by the OAuth provider",
+            ),
+            OpenApiParameter(
+                name="state",
+                # An empty value is rejected
+                type={"type": "string", "minLength": 1},
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="State value, must match the one stored in the session",
+            ),
+            OpenApiParameter(
+                name="scope",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Granted scopes, sent by Gmail but not by Outlook",
+            ),
+        ],
+        responses={
+            302: None,
+            (400, "text/html"): OpenApiTypes.STR,
+        },
     ),
 )
 class OauthCallbackView(GenericAPIView[Any]):
