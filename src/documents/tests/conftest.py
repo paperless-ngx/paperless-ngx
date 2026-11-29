@@ -75,3 +75,17 @@ def searchable_document(_search_index: None) -> "Document":
 def mock_zone_ocr_run(mocker: "MockerFixture") -> "MagicMock":
     """Patch the subprocess runner used by zone OCR (tesseract and pdftoppm)."""
     return mocker.patch("documents.zone_ocr.subprocess.run")
+
+
+@pytest.fixture
+def config_id(db: None) -> int:
+    """
+    The id of the application configuration row. A migration creates it, but a test
+    that flushes the database in the same worker removes it, so make sure it exists.
+    """
+    from paperless.models import ApplicationConfiguration
+
+    config = ApplicationConfiguration.objects.first()
+    if config is None:
+        config = ApplicationConfiguration.objects.create()
+    return config.pk

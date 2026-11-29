@@ -53,7 +53,7 @@ if settings.AUDIT_LOG_ENABLED:
 from documents import bulk_edit
 from documents.data_models import DocumentSource
 from documents.filters import CustomFieldQueryParser
-from documents.filters import in_id_range
+from documents.filters import in_range_ids
 from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import CustomFieldInstance
@@ -231,7 +231,7 @@ class SetPermissionsMixin:
     def _validate_user_ids(self, user_ids):
         users = User.objects.none()
         if user_ids is not None:
-            users = User.objects.filter(id__in=[i for i in user_ids if in_id_range(i)])
+            users = User.objects.filter(id__in=in_range_ids(user_ids))
             if not users.count() == len(user_ids):
                 raise serializers.ValidationError(
                     "Some users in don't exist or were specified twice.",
@@ -241,9 +241,7 @@ class SetPermissionsMixin:
     def _validate_group_ids(self, group_ids):
         groups = Group.objects.none()
         if group_ids is not None:
-            groups = Group.objects.filter(
-                id__in=[i for i in group_ids if in_id_range(i)],
-            )
+            groups = Group.objects.filter(id__in=in_range_ids(group_ids))
             if not groups.count() == len(group_ids):
                 raise serializers.ValidationError(
                     "Some groups in don't exist or were specified twice.",
@@ -728,6 +726,15 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
         ]
 
     def validate(self, attrs):
+        # Extra data is read as an object everywhere, any other JSON would be stored
+        # to fail on the next read
+        if attrs.get("extra_data") is not None and not isinstance(
+            attrs["extra_data"],
+            dict,
+        ):
+            raise serializers.ValidationError(
+                {"extra_data": "Must be an object"},
+            )
         # TODO: remove pending https://github.com/encode/django-rest-framework/issues/7173
         name = attrs.get(
             "name",
@@ -753,14 +760,19 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
             self.instance
             and self.instance.data_type == CustomField.FieldDataType.SELECT
         ):
+            select_options = (
+                attrs["extra_data"].get("select_options")
+                if isinstance(attrs.get("extra_data"), dict)
+                else None
+            )
             if (
-                "extra_data" not in attrs
-                or "select_options" not in attrs["extra_data"]
-                or not isinstance(attrs["extra_data"]["select_options"], list)
-                or len(attrs["extra_data"]["select_options"]) == 0
+                not isinstance(select_options, list)
+                or len(select_options) == 0
                 or not all(
-                    len(option.get("label", "")) > 0
-                    for option in attrs["extra_data"]["select_options"]
+                    isinstance(option, dict)
+                    and isinstance(option.get("label", ""), str)
+                    and len(option.get("label", "")) > 0
+                    for option in select_options
                 )
             ):
                 raise serializers.ValidationError(
@@ -773,7 +785,7 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
         elif (
             "data_type" in attrs
             and attrs["data_type"] == CustomField.FieldDataType.MONETARY
-            and "extra_data" in attrs
+            and isinstance(attrs.get("extra_data"), dict)
             and "default_currency" in attrs["extra_data"]
             and attrs["extra_data"]["default_currency"] is not None
             and (
@@ -805,7 +817,7 @@ class ReadWriteSerializerMethodField(serializers.SerializerMethodField):
 
 
 def validate_documentlink_targets(user, doc_ids):
-    if Document.objects.filter(id__in=doc_ids).count() != len(doc_ids):
+    if Document.objects.filter(id__in=in_range_ids(doc_ids)).count() != len(doc_ids):
         raise serializers.ValidationError(
             "Some documents in value don't exist or were specified twice.",
         )
@@ -1473,11 +1485,21 @@ class SavedViewSerializer(OwnedObjectSerializer):
     def validate(self, attrs):
         attrs = super().validate(attrs)
         if "display_fields" in attrs and attrs["display_fields"] is not None:
+            if not isinstance(attrs["display_fields"], list):
+                raise serializers.ValidationError(
+                    {"display_fields": "Must be a list"},
+                )
             for field in attrs["display_fields"]:
-                if (
-                    SavedView.DisplayFields.CUSTOM_FIELD[:-2] in field
-                ):  # i.e. check for 'custom_field_' prefix
-                    field_id = int(re.search(r"\d+", field)[0])
+                if not isinstance(field, str):
+                    raise serializers.ValidationError(
+                        f"Invalid field: {field}",
+                    )
+                custom_field = re.fullmatch(
+                    rf"{re.escape(SavedView.DisplayFields.CUSTOM_FIELD[:-2])}(\d+)",
+                    field,
+                )  # i.e. 'custom_field_' followed by an id
+                if custom_field:
+                    field_id = int(custom_field[1])
                     if not CustomField.objects.filter(id=field_id).exists():
                         raise serializers.ValidationError(
                             f"Invalid field: {field}",
@@ -1556,7 +1578,9 @@ class DocumentListSerializer(serializers.Serializer[dict[str, list[int]]]):
             raise serializers.ValidationError(f"{name} must be a list")
         if not all(isinstance(i, int) for i in documents):
             raise serializers.ValidationError(f"{name} must be a list of integers")
-        count = Document.objects.filter(id__in=documents).count()
+        # An id beyond what a database column holds can't exist, and some backends raise
+        # an error instead of finding nothing
+        count = Document.objects.filter(id__in=in_range_ids(documents)).count()
         if not count == len(documents):
             raise serializers.ValidationError(
                 f"Some documents in {name} don't exist or were specified twice.",
@@ -1729,6 +1753,10 @@ class EditPdfDocumentsSerializer(DocumentListSerializer, SourceModeValidationMix
             raise serializers.ValidationError(
                 "Edit PDF method only supports one document",
             )
+        if len(documents) == 0:
+            raise serializers.ValidationError(
+                "Edit PDF method requires a document",
+            )
 
         operations = attrs["operations"]
 
@@ -1880,7 +1908,7 @@ class BulkEditSerializer(
             raise serializers.ValidationError(f"{name} must be a list")
         if not all(isinstance(i, int) for i in tags):
             raise serializers.ValidationError(f"{name} must be a list of integers")
-        count = Tag.objects.filter(id__in=tags).count()
+        count = Tag.objects.filter(id__in=in_range_ids(tags)).count()
         if not count == len(tags):
             raise serializers.ValidationError(
                 f"Some tags in {name} don't exist or were specified twice.",
@@ -1906,7 +1934,7 @@ class BulkEditSerializer(
             raise serializers.ValidationError(
                 f"{name} must be a list of integers or a dict of id:value pairs",
             )
-        count = CustomField.objects.filter(id__in=ids).count()
+        count = CustomField.objects.filter(id__in=in_range_ids(ids)).count()
         if not count == len(ids):
             raise serializers.ValidationError(
                 f"Some custom fields in {name} don't exist or were specified twice.",
@@ -2272,11 +2300,19 @@ class BulkEditSerializer(
                 raise serializers.ValidationError(
                     "Split method only supports one document",
                 )
+            if len(attrs["documents"]) == 0:
+                raise serializers.ValidationError(
+                    "Split method requires a document",
+                )
             self._validate_parameters_split(parameters, attrs["documents"][0])
         elif method == bulk_edit.delete_pages:
             if len(attrs["documents"]) > 1:
                 raise serializers.ValidationError(
                     "Delete pages method only supports one document",
+                )
+            if len(attrs["documents"]) == 0:
+                raise serializers.ValidationError(
+                    "Delete pages method requires a document",
                 )
             self._validate_parameters_delete_pages(parameters)
         elif method == bulk_edit.merge:
@@ -2285,6 +2321,10 @@ class BulkEditSerializer(
             if len(attrs["documents"]) > 1:
                 raise serializers.ValidationError(
                     "Edit PDF method only supports one document",
+                )
+            if len(attrs["documents"]) == 0:
+                raise serializers.ValidationError(
+                    "Edit PDF method requires a document",
                 )
             self._validate_parameters_edit_pdf(parameters, attrs["documents"][0])
         elif method == bulk_edit.remove_password:
@@ -2456,7 +2496,9 @@ class PostDocumentSerializer(serializers.Serializer[dict[str, Any]]):
                         "Custom fields must be a list of integers or an object mapping ids to values.",
                     ),
                 )
-            if CustomField.objects.filter(id__in=ids).count() != len(set(ids)):
+            if CustomField.objects.filter(id__in=in_range_ids(ids)).count() != len(
+                set(ids),
+            ):
                 raise serializers.ValidationError(
                     _("Some custom fields don't exist or were specified twice."),
                 )
@@ -2636,12 +2678,17 @@ class UiSettingsViewSerializer(serializers.ModelSerializer[UiSettings]):
         ]
 
     def validate_settings(self, settings):
+        if settings is None:
+            return settings
+        if not isinstance(settings, dict):
+            raise serializers.ValidationError("Settings must be an object")
         # we never save update checking backend setting
         if "update_checking" in settings:
-            try:
-                settings["update_checking"].pop("backend_setting")
-            except KeyError:
-                pass
+            if not isinstance(settings["update_checking"], dict):
+                raise serializers.ValidationError(
+                    {"update_checking": "Must be an object"},
+                )
+            settings["update_checking"].pop("backend_setting", None)
         return settings
 
     def create(self, validated_data):
@@ -2858,7 +2905,7 @@ class AcknowledgeTasksViewSerializer(serializers.Serializer[dict[str, Any]]):
         if not all(isinstance(i, int) for i in tasks):
             raise serializers.ValidationError(f"{name} must be a list of integers")
         queryset = self.context.get("queryset", PaperlessTask.objects.all())
-        count = queryset.filter(id__in=tasks).count()
+        count = queryset.filter(id__in=in_range_ids(tasks)).count()
         if not count == len(tasks):
             raise serializers.ValidationError(
                 f"Some tasks in {name} don't exist or were specified twice.",
@@ -2901,6 +2948,8 @@ class ShareLinkSerializer(OwnedObjectSerializer):
             "document_title",
             "file_version",
         )
+        # The model field is blank=True but not nullable, so it would be optional
+        extra_kwargs = {"document": {"required": True}}
 
     def create(self, validated_data):
         validated_data["slug"] = get_random_string(50)
@@ -2992,7 +3041,7 @@ class ShareLinkBundleSerializer(OwnedObjectSerializer):
         share_link_bundle = super().create(validated_data)
 
         documents = list(
-            Document.objects.filter(pk__in=document_ids).only(
+            Document.objects.filter(pk__in=in_range_ids(document_ids)).only(
                 "pk",
             ),
         )
@@ -3098,7 +3147,7 @@ class BulkEditObjectsSerializer(SerializerWithPerms, SetPermissionsMixin):
         if not all(isinstance(i, int) for i in objects):
             raise serializers.ValidationError("objects must be a list of integers")
         object_class = self.get_object_class(object_type)
-        count = object_class.objects.filter(id__in=objects).count()
+        count = object_class.objects.filter(id__in=in_range_ids(objects)).count()
         if not count == len(objects):
             raise serializers.ValidationError(
                 "Some ids in objects don't exist or were specified twice.",
@@ -3337,6 +3386,42 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
             "ai_overwrite_existing",
         ]
 
+    def _save_nested(self, instance, email_data, webhook_data) -> None:
+        # Never trust an id from the payload here, it could name another action's row
+        created = False
+        for data, model, attribute in (
+            (email_data, WorkflowActionEmail, "email"),
+            (webhook_data, WorkflowActionWebhook, "webhook"),
+        ):
+            if data is None:
+                continue
+            values = {key: value for key, value in data.items() if key != "id"}
+            existing = getattr(instance, attribute)
+            if existing is not None:
+                # Change the loaded row, the response is built from it
+                for key, value in values.items():
+                    setattr(existing, key, value)
+                existing.save()
+            else:
+                setattr(instance, attribute, model.objects.create(**values))
+                created = True
+        if created:
+            instance.save()
+
+    def create(self, validated_data):
+        email_data = validated_data.pop("email", None)
+        webhook_data = validated_data.pop("webhook", None)
+        instance = super().create(validated_data)
+        self._save_nested(instance, email_data, webhook_data)
+        return instance
+
+    def update(self, instance, validated_data):
+        email_data = validated_data.pop("email", None)
+        webhook_data = validated_data.pop("webhook", None)
+        instance = super().update(instance, validated_data)
+        self._save_nested(instance, email_data, webhook_data)
+        return instance
+
     def validate(self, attrs):
         if "assign_title" in attrs and attrs["assign_title"] is not None:
             if len(attrs["assign_title"]) == 0:
@@ -3351,6 +3436,10 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
                     )
 
         if attrs.get("assign_custom_fields_values"):
+            if not isinstance(attrs["assign_custom_fields_values"], dict):
+                raise serializers.ValidationError(
+                    {"assign_custom_fields_values": "Must be an object"},
+                )
             # Empty strings treated as None to avoid unexpected behavior
             attrs["assign_custom_fields_values"] = {
                 field_id: (None if value == "" else value)
@@ -3714,12 +3803,21 @@ class TrashSerializer(SerializerWithPerms):
     )
 
     def validate_documents(self, documents: list[int]) -> list[int]:
-        count = Document.deleted_objects.filter(id__in=documents).count()
+        count = Document.deleted_objects.filter(
+            id__in=in_range_ids(documents),
+        ).count()
         if not count == len(documents):
             raise serializers.ValidationError(
                 "Some documents in the list have not yet been deleted.",
             )
         return documents
+
+    def validate(self, attrs):
+        if attrs.get("action") == "restore" and "documents" not in attrs:
+            raise serializers.ValidationError(
+                {"documents": "This field is required to restore documents."},
+            )
+        return attrs
 
 
 class StoragePathTestSerializer(SerializerWithPerms):

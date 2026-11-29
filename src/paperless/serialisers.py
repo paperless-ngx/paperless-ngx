@@ -294,7 +294,8 @@ class ApplicationConfigurationSerializer(
         if "llm_output_language" in data and data["llm_output_language"] == "":
             data["llm_output_language"] = None
         for field in self.OBFUSCATED_FIELDS:
-            if field in data and data[field] is not None:
+            # Anything that is not a string is left for the field to reject
+            if field in data and isinstance(data[field], str):
                 if data[field] == "":
                     data[field] = None
                 # Not a real value, don't overwrite the stored one

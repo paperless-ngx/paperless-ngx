@@ -20,4 +20,6 @@ class ObfuscatedPasswordField(serializers.CharField):
         return OBFUSCATED_PASSWORD_MASK
 
     def to_internal_value(self, data):
+        if not isinstance(data, str):
+            self.fail("invalid")
         return data

@@ -150,6 +150,7 @@ from documents.filters import StoragePathFilterSet
 from documents.filters import TagFilterSet
 from documents.filters import TitleContentFilter
 from documents.filters import WorkflowFilterSet
+from documents.filters import in_range_ids
 from documents.mail import EmailAttachment
 from documents.mail import send_email
 from documents.matching import match_correspondents
@@ -265,6 +266,7 @@ from documents.versioning import resolve_effective_document
 from documents.versioning import resolve_requested_version_for_root
 from documents.versioning import versions_newest_first
 from paperless import version
+from paperless.api_parsers import ObjectJSONParser
 from paperless.celery import app as celery_app
 from paperless.config import AIConfig
 from paperless.config import GeneralConfig
@@ -3135,7 +3137,7 @@ def queue_bulk_operation(
 
 class DocumentOperationPermissionMixin(PassUserMixin, DocumentSelectionMixin):
     permission_classes = (IsAuthenticated,)
-    parser_classes = (parsers.JSONParser,)
+    parser_classes = (ObjectJSONParser,)
 
     def _queue_bulk_operation(self, method, documents, parameters, from_webui):
         return queue_bulk_operation(
@@ -3637,7 +3639,7 @@ class PostDocumentView(GenericAPIView[Any]):
 class SelectionDataView(DocumentSelectionMixin, GenericAPIView[Any]):
     permission_classes = (IsAuthenticated, ViewDocumentsPermissions)
     serializer_class = DocumentSelectionSerializer
-    parser_classes = (parsers.MultiPartParser, parsers.JSONParser)
+    parser_classes = (parsers.MultiPartParser, ObjectJSONParser)
 
     def post(self, request, format=None):
         serializer = self.get_serializer(data=request.data)
@@ -4178,7 +4180,7 @@ class StatisticsView(GenericAPIView[Any]):
 class BulkDownloadView(DocumentSelectionMixin, GenericAPIView[Any]):
     permission_classes = (IsAuthenticated, ViewDocumentsPermissions)
     serializer_class = BulkDownloadSerializer
-    parser_classes = (parsers.JSONParser,)
+    parser_classes = (ObjectJSONParser,)
 
     def post(self, request, format=None):
         serializer = self.get_serializer(data=request.data)
@@ -4328,8 +4330,10 @@ class UiSettingsView(GenericAPIView[Any]):
         user = User.objects.select_related("ui_settings").get(pk=request.user.id)
         ui_settings = {}
         if hasattr(user, "ui_settings"):
-            ui_settings = user.ui_settings.settings
-        if "update_checking" in ui_settings:
+            # Saved as null or, before it was validated, as something else
+            stored = user.ui_settings.settings
+            ui_settings = stored if isinstance(stored, dict) else {}
+        if isinstance(ui_settings.get("update_checking"), dict):
             ui_settings["update_checking"]["backend_setting"] = (
                 settings.ENABLE_UPDATE_CHECK
             )
@@ -5059,9 +5063,9 @@ class ShareLinkBundleViewSet(PassUserMixin, ModelViewSet[ShareLinkBundle]):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         document_ids = serializer.validated_data["document_ids"]
-        documents_qs = Document.objects.filter(pk__in=document_ids).select_related(
-            "owner",
-        )
+        documents_qs = Document.objects.filter(
+            pk__in=in_range_ids(document_ids),
+        ).select_related("owner")
         found_ids = set(documents_qs.values_list("pk", flat=True))
         missing = sorted(set(document_ids) - found_ids)
         if missing:
@@ -5313,7 +5317,7 @@ def serve_file(
 class BulkEditObjectsView(PassUserMixin):
     permission_classes = (IsAuthenticated,)
     serializer_class = BulkEditObjectsSerializer
-    parser_classes = (parsers.JSONParser,)
+    parser_classes = (ObjectJSONParser,)
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

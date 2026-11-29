@@ -66,6 +66,7 @@ from documents.versioning import annotate_effective_content
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from collections.abc import Iterable
     from datetime import datetime
 
 CHAR_KWARGS = ["istartswith", "iendswith", "icontains", "iexact"]
@@ -113,6 +114,14 @@ def in_id_range(value: int) -> bool:
     return INT64_MIN <= value <= INT64_MAX
 
 
+def in_range_ids(ids: Iterable[int]) -> list[int]:
+    """
+    The ids a row could have. Any other id cannot match, and some databases raise an
+    error instead of finding nothing when asked for one.
+    """
+    return [i for i in ids if in_id_range(i)]
+
+
 class BoundedDecimalField(forms.DecimalField):
     """
     django-filter only bounds numbers at 1e50, which is far past any integer column
@@ -126,6 +135,13 @@ class BoundedDecimalField(forms.DecimalField):
 
 class BoundedNumberFilter(NumberFilter):
     field_class = BoundedDecimalField
+
+
+class BoundedIntegerField(forms.IntegerField):
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.setdefault("min_value", INT64_MIN)
+        kwargs.setdefault("max_value", INT64_MAX)
+        super().__init__(**kwargs)
 
 
 class BoundedDateTimeField(forms.DateTimeField):
@@ -311,8 +327,14 @@ class EffectiveContentFilter(Filter):
         )
 
 
-@extend_schema_field(serializers.BooleanField)
+@extend_schema_field(serializers.IntegerField)
 class SharedByUser(Filter):
+    """
+    Documents owned by the given user id that are shared with someone
+    """
+
+    field_class = BoundedIntegerField
+
     def filter(self, qs, value):
         ctype = ContentType.objects.get_for_model(self.model)
         UserObjectPermission = get_user_obj_perms_model()
@@ -381,9 +403,25 @@ class CustomFieldsFilter(Filter):
             option_ids = []
             if fields_with_matching_selects.count() > 0:
                 for field in fields_with_matching_selects:
-                    options = field.extra_data.get("select_options", [])
-                    for _, option in enumerate(options):
-                        if option.get("label").lower().find(value.lower()) != -1:
+                    # Extra data saved by older versions may not be an object
+                    options = (
+                        field.extra_data.get("select_options")
+                        if isinstance(field.extra_data, dict)
+                        else None
+                    )
+                    if not isinstance(options, list):
+                        options = []
+                    for option in options:
+                        label = (
+                            option.get("label") if isinstance(option, dict) else None
+                        )
+                        if (
+                            isinstance(label, str)
+                            and label.lower().find(
+                                value.lower(),
+                            )
+                            != -1
+                        ):
                             option_ids.extend([option.get("id")])
             # A document with multiple custom field instances can match more
             # than one of these OR-ed branches (or the same branch via
