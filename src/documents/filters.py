@@ -105,6 +105,11 @@ logger = logging.getLogger("paperless.api")
 # match a row, and handing it to the database raises an error on some backends.
 INT64_MIN = -(2**63)
 INT64_MAX = 2**63 - 1
+# SmallIntegerField and IntegerField columns, the same size on every supported database
+INT16_MIN = -(2**15)
+INT16_MAX = 2**15 - 1
+INT32_MIN = -(2**31)
+INT32_MAX = 2**31 - 1
 # Real UTC offsets run from -12:00 to +14:00, databases reject anything much larger.
 MAX_UTC_OFFSET = timedelta(hours=14)
 DATE_PART_BOUNDS = {"year": (1, 9999), "month": (1, 12), "day": (1, 31)}

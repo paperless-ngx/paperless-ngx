@@ -2,6 +2,8 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
+from documents.filters import INT16_MAX
+from documents.filters import INT16_MIN
 from documents.permissions import has_perms_owner_aware
 from documents.permissions import restrict_queryset_to_visible
 from documents.serialisers import CorrespondentField
@@ -17,7 +19,12 @@ from paperless_mail.models import ProcessedMail
 
 class MailAccountSerializer(OwnedObjectSerializer):
     password = ObfuscatedPasswordField()
-    imap_port = serializers.IntegerField(required=True, allow_null=False)
+    imap_port = serializers.IntegerField(
+        required=True,
+        allow_null=False,
+        min_value=1,
+        max_value=65535,
+    )
 
     class Meta:
         model = MailAccount
@@ -70,11 +77,16 @@ class MailRuleSerializer(OwnedObjectSerializer):
         allow_null=True,
         required=False,
         default="",
+        max_length=256,
     )
     assign_correspondent = CorrespondentField(allow_null=True, required=False)
     assign_tags = TagsField(many=True, allow_null=True, required=False)
     assign_document_type = DocumentTypeField(allow_null=True, required=False)
-    order = serializers.IntegerField(required=False)
+    order = serializers.IntegerField(
+        required=False,
+        min_value=INT16_MIN,
+        max_value=INT16_MAX,
+    )
 
     class Meta:
         model = MailRule
