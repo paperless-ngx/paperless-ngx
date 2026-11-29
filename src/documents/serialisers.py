@@ -1504,7 +1504,10 @@ class SavedViewSerializer(OwnedObjectSerializer):
                         raise serializers.ValidationError(
                             f"Invalid field: {field}",
                         )
-                elif field not in SavedView.DisplayFields.values:
+                elif (
+                    field == SavedView.DisplayFields.CUSTOM_FIELD
+                    or field not in SavedView.DisplayFields.values
+                ):  # the bare 'custom_field_%d' template names no custom field
                     raise serializers.ValidationError(
                         f"Invalid field: {field}",
                     )
@@ -3435,7 +3438,7 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
                         {"assign_title": f"{e.args[0]}"},
                     )
 
-        if attrs.get("assign_custom_fields_values"):
+        if attrs.get("assign_custom_fields_values") is not None:
             if not isinstance(attrs["assign_custom_fields_values"], dict):
                 raise serializers.ValidationError(
                     {"assign_custom_fields_values": "Must be an object"},
@@ -3446,23 +3449,37 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
                 for field_id, value in attrs["assign_custom_fields_values"].items()
             }
 
-        if (
-            "type" in attrs
-            and attrs["type"] == WorkflowAction.WorkflowActionType.EMAIL
-            and "email" not in attrs
+        action_type = attrs.get("type", self.instance.type if self.instance else None)
+        for attribute, nested_type, serializer_class, label in (
+            (
+                "email",
+                WorkflowAction.WorkflowActionType.EMAIL,
+                WorkflowActionEmailSerializer,
+                "Email",
+            ),
+            (
+                "webhook",
+                WorkflowAction.WorkflowActionType.WEBHOOK,
+                WorkflowActionWebhookSerializer,
+                "Webhook",
+            ),
         ):
-            raise serializers.ValidationError(
-                "Email data is required for email actions",
-            )
-
-        if (
-            "type" in attrs
-            and attrs["type"] == WorkflowAction.WorkflowActionType.WEBHOOK
-            and "webhook" not in attrs
-        ):
-            raise serializers.ValidationError(
-                "Webhook data is required for webhook actions",
-            )
+            if action_type != nested_type or not (
+                "type" in attrs or attribute in attrs
+            ):
+                continue
+            if self.instance is not None and getattr(self.instance, attribute):
+                # An existing row can be updated partially
+                continue
+            data = attrs.get(attribute)
+            if not isinstance(data, dict):
+                raise serializers.ValidationError(
+                    f"{label} data is required for {attribute} actions",
+                )
+            # A partial update skipped the required fields of this new row
+            nested = serializer_class(data=data, context=self.context)
+            if not nested.is_valid():
+                raise serializers.ValidationError({attribute: nested.errors})
 
         if (
             "type" in attrs

@@ -190,7 +190,12 @@ class TestNullAndWrongTypeFields:
 
     @pytest.mark.parametrize(
         "display_fields",
-        [["custom_field_abc"], ["custom_field_"], ["xcustom_field_1"]],
+        [
+            ["custom_field_abc"],
+            ["custom_field_"],
+            ["xcustom_field_1"],
+            ["custom_field_%d"],
+        ],
     )
     def test_saved_view_custom_field_name_must_be_well_formed(
         self,
@@ -593,6 +598,102 @@ class TestStandaloneWorkflowActions:
         action.refresh_from_db()
         assert action.email is not None
         assert action.email.subject == "Subject"
+
+    @pytest.mark.parametrize(
+        ("action_type", "nested", "payload"),
+        [
+            pytest.param(
+                WorkflowAction.WorkflowActionType.EMAIL,
+                "email",
+                {"email": {}},
+                id="email-empty",
+            ),
+            pytest.param(
+                WorkflowAction.WorkflowActionType.EMAIL,
+                "email",
+                {"email": None},
+                id="email-null",
+            ),
+            pytest.param(
+                WorkflowAction.WorkflowActionType.EMAIL,
+                "email",
+                {"email": {"subject": "Only a subject"}},
+                id="email-incomplete",
+            ),
+            pytest.param(
+                WorkflowAction.WorkflowActionType.WEBHOOK,
+                "webhook",
+                {"webhook": {}},
+                id="webhook-empty",
+            ),
+            pytest.param(
+                WorkflowAction.WorkflowActionType.WEBHOOK,
+                "webhook",
+                {"webhook": None},
+                id="webhook-null",
+            ),
+        ],
+    )
+    def test_patch_cannot_make_an_incomplete_nested_row(
+        self,
+        admin_client: APIClient,
+        action_type: int,
+        nested: str,
+        payload: dict,
+    ) -> None:
+        """
+        GIVEN:
+            - An action that has no email or webhook
+        WHEN:
+            - It is patched to an email or webhook action with no, or incomplete,
+              email or webhook data
+        THEN:
+            - The response is a 400 and nothing is stored, a partial update only
+              applies to a row that already exists
+        """
+        action = WorkflowAction.objects.create(
+            type=WorkflowAction.WorkflowActionType.ASSIGNMENT,
+        )
+
+        response = send_json(
+            admin_client,
+            "PATCH",
+            f"/api/workflow_actions/{action.pk}/",
+            {"type": action_type, **payload},
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        action.refresh_from_db()
+        assert getattr(action, nested) is None
+        assert action.type == WorkflowAction.WorkflowActionType.ASSIGNMENT
+
+    @pytest.mark.parametrize("value", [[], "", 0, False, "text", 5])
+    def test_custom_field_values_must_be_an_object(
+        self,
+        admin_client: APIClient,
+        value: object,
+    ) -> None:
+        """
+        GIVEN:
+            - An authenticated client
+        WHEN:
+            - An action is created with custom field values that are not an object,
+              including values that are falsy
+        THEN:
+            - The response is a 400 and nothing is stored
+        """
+        response = send_json(
+            admin_client,
+            "POST",
+            "/api/workflow_actions/",
+            {
+                "type": WorkflowAction.WorkflowActionType.ASSIGNMENT,
+                "assign_custom_fields_values": value,
+            },
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert WorkflowAction.objects.count() == 0
 
     def test_an_id_in_the_payload_cannot_reach_another_actions_email(
         self,
