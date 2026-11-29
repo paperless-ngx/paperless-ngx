@@ -129,10 +129,10 @@ ARG RUNTIME_PACKAGES="\
   ghostscript \
   gnupg \
   icc-profiles-free \
-  # PostgreSQL
-  postgresql-client \
-  # MySQL / MariaDB
-  mariadb-client \
+  # PostgreSQL client library, used by psycopg
+  libpq5 \
+  # MariaDB client library, used by mysqlclient
+  libmariadb3 \
   # OCRmyPDF dependencies
   tesseract-ocr \
   tesseract-ocr-eng \

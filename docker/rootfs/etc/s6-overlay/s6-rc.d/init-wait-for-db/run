@@ -7,6 +7,7 @@ set -euo pipefail
 declare -r LOG_PREFIX="[init-db-wait]"
 
 declare -ri TIMEOUT=60
+declare -r PROBE="/etc/s6-overlay/s6-rc.d/init-wait-for-db/db_ready.py"
 declare -i ATTEMPT=0
 declare -i DELAY=0
 declare -i STARTED_AT=${EPOCHSECONDS:?EPOCHSECONDS var unset}
@@ -35,11 +36,7 @@ delay_next_attempt() {
 wait_for_postgres() {
 	echo "${LOG_PREFIX} Waiting for PostgreSQL to start..."
 
-	local -r host="${PAPERLESS_DBHOST:-localhost}"
-	local -r port="${PAPERLESS_DBPORT:-5432}"
-	local -r user="${PAPERLESS_DBUSER:-paperless}"
-
-	while ! pg_isready -h "${host}" -p "${port}" --username "${user}"; do
+	while ! python3 "${PROBE}"; do
 		delay_next_attempt
 	done
 	echo "${LOG_PREFIX} Connected to PostgreSQL"
@@ -48,10 +45,7 @@ wait_for_postgres() {
 wait_for_mariadb() {
 	echo "${LOG_PREFIX} Waiting for MariaDB to start..."
 
-	local -r host="${PAPERLESS_DBHOST:-localhost}"
-	local -r port="${PAPERLESS_DBPORT:-3306}"
-
-	while ! mariadb-admin --host="${host}" --port="${port}" --skip-ssl ping --silent >/dev/null 2>&1; do
+	while ! python3 "${PROBE}"; do
 		delay_next_attempt
 	done
 	echo "${LOG_PREFIX} Connected to MariaDB"
