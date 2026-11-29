@@ -77,9 +77,21 @@ class PaperlessAuthTokenSerializer(AuthTokenSerializer):
         return attrs
 
 
+class CodenameRelatedField(serializers.SlugRelatedField):
+    """
+    Looks a permission up by its codename. A codename with a null byte cannot exist, and
+    Postgres raises an error, instead of finding nothing, if asked for one.
+    """
+
+    def to_internal_value(self, data):
+        if isinstance(data, str) and "\x00" in data:
+            self.fail("does_not_exist", slug_name=self.slug_field, value=repr(data))
+        return super().to_internal_value(data)
+
+
 class UserSerializer(PasswordValidationMixin, serializers.ModelSerializer[User]):
     password = ObfuscatedPasswordField(required=False)
-    user_permissions = serializers.SlugRelatedField(
+    user_permissions = CodenameRelatedField(
         many=True,
         queryset=Permission.objects.exclude(content_type__app_label="admin"),
         slug_field="codename",
@@ -146,7 +158,7 @@ class UserSerializer(PasswordValidationMixin, serializers.ModelSerializer[User])
 
 
 class GroupSerializer(serializers.ModelSerializer[Group]):
-    permissions = serializers.SlugRelatedField(
+    permissions = CodenameRelatedField(
         many=True,
         queryset=Permission.objects.exclude(content_type__app_label="admin"),
         slug_field="codename",
@@ -365,3 +377,8 @@ class ApplicationConfigurationSerializer(
     class Meta:
         model = ApplicationConfiguration
         fields = "__all__"
+
+
+class TOTPActivationSerializer(serializers.Serializer[dict[str, str]]):
+    secret = serializers.CharField()
+    code = serializers.CharField()
