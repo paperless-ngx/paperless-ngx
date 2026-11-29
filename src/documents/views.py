@@ -3073,11 +3073,15 @@ class DocumentSelectionMixin:
             root_document__isnull=True,
         )
         # orm-filtered docs
-        filtered_documents = DocumentFilterSet(
+        # An invalid filter is dropped by .qs, which would select every document
+        filterset = DocumentFilterSet(
             data=orm_filters,
             queryset=permitted_documents,
             user=user,
-        ).qs.distinct()
+        )
+        if not filterset.is_valid():
+            raise ValidationError({"filters": filterset.errors})
+        filtered_documents = filterset.qs.distinct()
         # tantivy-filtered docs (if search params provided)
         search_filtered_ids = self._get_search_document_ids(
             user=user,
@@ -5338,10 +5342,14 @@ class BulkEditObjectsView(PassUserMixin):
             user_permitted_objects = object_class.objects.filter(
                 id__in=permitted_object_ids(user, object_class, perm_codename),
             )
-            objs = filterset_class(
+            # An invalid filter is dropped by .qs, which would select every object
+            filterset = filterset_class(
                 data=filters,
                 queryset=user_permitted_objects,
-            ).qs
+            )
+            if not filterset.is_valid():
+                raise ValidationError({"filters": filterset.errors})
+            objs = filterset.qs
             if object_type == "tags":
                 editable_ids = set(user_permitted_objects.values_list("pk", flat=True))
                 all_ids = set(objs.values_list("pk", flat=True))

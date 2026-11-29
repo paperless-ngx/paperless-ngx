@@ -33,14 +33,15 @@ from django.db.models.functions import NullIf
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_filters import DateFilter
-from django_filters.filterset import FILTER_FOR_DBFIELD_DEFAULTS
+from django_filters.fields import IsoDateTimeField
+from django_filters.filters import IsoDateTimeFilter
 from django_filters.rest_framework import BooleanFilter
 from django_filters.rest_framework import CharFilter
-from django_filters.rest_framework import DateTimeFilter
 from django_filters.rest_framework import Filter
 from django_filters.rest_framework import FilterSet
 from django_filters.rest_framework import MultipleChoiceFilter
 from django_filters.rest_framework import NumberFilter
+from django_filters.rest_framework.filterset import FILTER_FOR_DBFIELD_DEFAULTS
 from drf_spectacular.utils import extend_schema_field
 from guardian.utils import get_group_obj_perms_model
 from guardian.utils import get_user_obj_perms_model
@@ -107,6 +108,9 @@ INT64_MAX = 2**63 - 1
 # Real UTC offsets run from -12:00 to +14:00, databases reject anything much larger.
 MAX_UTC_OFFSET = timedelta(hours=14)
 DATE_PART_BOUNDS = {"year": (1, 9999), "month": (1, 12), "day": (1, 31)}
+# A datetime year is turned into UTC boundaries in the active timezone, so the first
+# and last year overflow for any timezone other than UTC
+DATETIME_YEAR_BOUNDS = (2, 9998)
 
 
 def in_id_range(value: int) -> bool:
@@ -128,7 +132,7 @@ class BoundedNumberFilter(NumberFilter):
     field_class = BoundedDecimalField
 
 
-class BoundedDateTimeField(forms.DateTimeField):
+class BoundedDateTimeField(IsoDateTimeField):
     def clean(self, value: Any) -> Any:
         value = super().clean(value)
         if value is not None and timezone.is_aware(value):
@@ -148,7 +152,7 @@ class BoundedDateTimeField(forms.DateTimeField):
         return value
 
 
-class BoundedDateTimeFilter(DateTimeFilter):
+class BoundedDateTimeFilter(IsoDateTimeFilter):
     field_class = BoundedDateTimeField
 
 
@@ -183,6 +187,8 @@ class BoundedFilterSet(FilterSet):
         # The lookup resolves to a plain integer field, so only here is it known to be
         # a year, month or day
         bounds = DATE_PART_BOUNDS.get(lookup_expr)
+        if lookup_expr == "year" and isinstance(field, models.DateTimeField):
+            bounds = DATETIME_YEAR_BOUNDS
         if bounds is not None and isinstance(filter_, NumberFilter):
             filter_.extra["min_value"], filter_.extra["max_value"] = bounds
         return filter_
