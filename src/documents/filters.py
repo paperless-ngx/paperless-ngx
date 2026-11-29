@@ -6,13 +6,17 @@ import json
 import logging
 import operator
 from contextlib import contextmanager
+from datetime import UTC
+from datetime import timedelta
 from decimal import Decimal
 from decimal import InvalidOperation
 from typing import TYPE_CHECKING
 from typing import Any
 
+from django import forms
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
+from django.db import models
 from django.db.models import Case
 from django.db.models import CharField
 from django.db.models import Count
@@ -29,6 +33,7 @@ from django.db.models.functions import NullIf
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_filters import DateFilter
+from django_filters.filterset import FILTER_FOR_DBFIELD_DEFAULTS
 from django_filters.rest_framework import BooleanFilter
 from django_filters.rest_framework import CharFilter
 from django_filters.rest_framework import DateTimeFilter
@@ -95,7 +100,95 @@ CUSTOM_FIELD_QUERY_MAX_ATOMS = 20
 logger = logging.getLogger("paperless.api")
 
 
-class CorrespondentFilterSet(FilterSet):
+# The smallest and largest values a 64 bit integer column can hold. Nothing outside can
+# match a row, and handing it to the database raises an error on some backends.
+INT64_MIN = -(2**63)
+INT64_MAX = 2**63 - 1
+# Real UTC offsets run from -12:00 to +14:00, databases reject anything much larger.
+MAX_UTC_OFFSET = timedelta(hours=14)
+DATE_PART_BOUNDS = {"year": (1, 9999), "month": (1, 12), "day": (1, 31)}
+
+
+def in_id_range(value: int) -> bool:
+    return INT64_MIN <= value <= INT64_MAX
+
+
+class BoundedDecimalField(forms.DecimalField):
+    """
+    django-filter only bounds numbers at 1e50, which is far past any integer column
+    """
+
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.setdefault("min_value", INT64_MIN)
+        kwargs.setdefault("max_value", INT64_MAX)
+        super().__init__(**kwargs)
+
+
+class BoundedNumberFilter(NumberFilter):
+    field_class = BoundedDecimalField
+
+
+class BoundedDateTimeField(forms.DateTimeField):
+    def clean(self, value: Any) -> Any:
+        value = super().clean(value)
+        if value is not None and timezone.is_aware(value):
+            offset = value.utcoffset()
+            if offset is not None and abs(offset) > MAX_UTC_OFFSET:
+                raise forms.ValidationError(
+                    _("Enter a valid UTC offset."),
+                    code="invalid",
+                )
+            try:
+                value.astimezone(UTC)
+            except OverflowError:
+                raise forms.ValidationError(
+                    _("Enter a valid date and time."),
+                    code="invalid",
+                )
+        return value
+
+
+class BoundedDateTimeFilter(DateTimeFilter):
+    field_class = BoundedDateTimeField
+
+
+class BoundedFilterSet(FilterSet):
+    """
+    A FilterSet whose generated number and datetime filters reject values the database
+    cannot hold, as a 400, instead of failing later as a server error
+    """
+
+    FILTER_DEFAULTS = {
+        **FILTER_FOR_DBFIELD_DEFAULTS,
+        **{
+            field: {"filter_class": BoundedNumberFilter}
+            for field in (
+                models.AutoField,
+                models.BigAutoField,
+                models.SmallAutoField,
+                models.IntegerField,
+                models.BigIntegerField,
+                models.SmallIntegerField,
+                models.PositiveIntegerField,
+                models.PositiveSmallIntegerField,
+                models.PositiveBigIntegerField,
+            )
+        },
+        models.DateTimeField: {"filter_class": BoundedDateTimeFilter},
+    }
+
+    @classmethod
+    def filter_for_field(cls, field, field_name, lookup_expr=None):
+        filter_ = super().filter_for_field(field, field_name, lookup_expr)
+        # The lookup resolves to a plain integer field, so only here is it known to be
+        # a year, month or day
+        bounds = DATE_PART_BOUNDS.get(lookup_expr)
+        if bounds is not None and isinstance(filter_, NumberFilter):
+            filter_.extra["min_value"], filter_.extra["max_value"] = bounds
+        return filter_
+
+
+class CorrespondentFilterSet(BoundedFilterSet):
     class Meta:
         model = Correspondent
         fields = {
@@ -104,7 +197,7 @@ class CorrespondentFilterSet(FilterSet):
         }
 
 
-class TagFilterSet(FilterSet):
+class TagFilterSet(BoundedFilterSet):
     class Meta:
         model = Tag
         fields = {
@@ -119,7 +212,7 @@ class TagFilterSet(FilterSet):
     )
 
 
-class DocumentTypeFilterSet(FilterSet):
+class DocumentTypeFilterSet(BoundedFilterSet):
     class Meta:
         model = DocumentType
         fields = {
@@ -128,7 +221,7 @@ class DocumentTypeFilterSet(FilterSet):
         }
 
 
-class StoragePathFilterSet(FilterSet):
+class StoragePathFilterSet(BoundedFilterSet):
     class Meta:
         model = StoragePath
         fields = {
@@ -155,9 +248,21 @@ class ObjectFilter(Filter):
             return qs
 
         if self.in_list:
-            qs = qs.filter(**{f"{self.field_name}__id__in": object_ids}).distinct()
+            qs = qs.filter(
+                **{
+                    f"{self.field_name}__id__in": [
+                        obj_id for obj_id in object_ids if in_id_range(obj_id)
+                    ],
+                },
+            ).distinct()
         else:
             for obj_id in object_ids:
+                if not in_id_range(obj_id):
+                    # No row has this id: excluding it changes nothing, requiring it
+                    # matches nothing
+                    if self.exclude:
+                        continue
+                    return qs.none()
                 if self.exclude:
                     qs = qs.exclude(**{f"{self.field_name}__id": obj_id})
                 else:
@@ -242,7 +347,7 @@ class SharedByUser(Filter):
         )
 
 
-class CustomFieldFilterSet(FilterSet):
+class CustomFieldFilterSet(BoundedFilterSet):
     class Meta:
         model = CustomField
         fields = {
@@ -251,8 +356,8 @@ class CustomFieldFilterSet(FilterSet):
         }
 
 
-class WorkflowFilterSet(FilterSet):
-    trigger_type = NumberFilter(field_name="triggers__type", distinct=True)
+class WorkflowFilterSet(BoundedFilterSet):
+    trigger_type = BoundedNumberFilter(field_name="triggers__type", distinct=True)
 
     class Meta:
         model = Workflow
@@ -852,7 +957,7 @@ class CustomFieldQueryFilter(Filter):
         return qs.filter(pk__in=matching_ids)
 
 
-class DocumentFilterSet(FilterSet):
+class DocumentFilterSet(BoundedFilterSet):
     has_duplicates = BooleanFilter(method="filter_has_duplicates")
 
     def __init__(self, *args: Any, user: Any = None, **kwargs: Any) -> None:
@@ -984,7 +1089,7 @@ class DocumentFilterSet(FilterSet):
         }
 
 
-class ShareLinkFilterSet(FilterSet):
+class ShareLinkFilterSet(BoundedFilterSet):
     class Meta:
         model = ShareLink
         fields = {
@@ -993,7 +1098,7 @@ class ShareLinkFilterSet(FilterSet):
         }
 
 
-class ShareLinkBundleFilterSet(FilterSet):
+class ShareLinkBundleFilterSet(BoundedFilterSet):
     documents = Filter(method="filter_documents")
 
     class Meta:
@@ -1013,10 +1118,13 @@ class ShareLinkBundleFilterSet(FilterSet):
                 return queryset.none()
         if not ids:
             return queryset
+        ids = [item for item in ids if in_id_range(item)]
+        if not ids:
+            return queryset.none()
         return queryset.filter(documents__in=ids).distinct()
 
 
-class PaperlessTaskFilterSet(FilterSet):
+class PaperlessTaskFilterSet(BoundedFilterSet):
     name = CharFilter(
         method="filter_name",
         label="Name",
@@ -1052,13 +1160,13 @@ class PaperlessTaskFilterSet(FilterSet):
         field_name="acknowledged",
     )
 
-    date_created_after = DateTimeFilter(
+    date_created_after = BoundedDateTimeFilter(
         field_name="date_created",
         lookup_expr="gte",
         label="Created After",
     )
 
-    date_created_before = DateTimeFilter(
+    date_created_before = BoundedDateTimeFilter(
         field_name="date_created",
         lookup_expr="lte",
         label="Created Before",
@@ -1110,9 +1218,10 @@ class PaperlessTaskFilterSet(FilterSet):
         except (TypeError, ValueError):
             pass
         else:
-            query |= Q(result_data__document_id=numeric_value) | Q(
-                result_data__duplicate_of=numeric_value,
-            )
+            if in_id_range(numeric_value):
+                query |= Q(result_data__document_id=numeric_value) | Q(
+                    result_data__duplicate_of=numeric_value,
+                )
 
         if "duplicate" in value.lower():
             query |= Q(result_data__duplicate_of__isnull=False)
@@ -1184,12 +1293,13 @@ class DocumentsOrderingFilter(OrderingFilter):
     def filter_queryset(self, request, queryset, view):
         param = request.query_params.get("ordering")
         if param and self.prefix in param:
-            custom_field_id = int(param.split(self.prefix)[1])
+            custom_field_suffix = param.split(self.prefix)[1]
             try:
+                custom_field_id = int(custom_field_suffix)
                 field = CustomField.objects.get(pk=custom_field_id)
-            except CustomField.DoesNotExist:
+            except (ValueError, CustomField.DoesNotExist):
                 raise serializers.ValidationError(
-                    {self.prefix + str(custom_field_id): [_("Custom field not found")]},
+                    {self.prefix + custom_field_suffix: [_("Custom field not found")]},
                 )
 
             annotation = None

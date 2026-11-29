@@ -53,6 +53,7 @@ if settings.AUDIT_LOG_ENABLED:
 from documents import bulk_edit
 from documents.data_models import DocumentSource
 from documents.filters import CustomFieldQueryParser
+from documents.filters import in_id_range
 from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import CustomFieldInstance
@@ -230,7 +231,7 @@ class SetPermissionsMixin:
     def _validate_user_ids(self, user_ids):
         users = User.objects.none()
         if user_ids is not None:
-            users = User.objects.filter(id__in=user_ids)
+            users = User.objects.filter(id__in=[i for i in user_ids if in_id_range(i)])
             if not users.count() == len(user_ids):
                 raise serializers.ValidationError(
                     "Some users in don't exist or were specified twice.",
@@ -240,7 +241,9 @@ class SetPermissionsMixin:
     def _validate_group_ids(self, group_ids):
         groups = Group.objects.none()
         if group_ids is not None:
-            groups = Group.objects.filter(id__in=group_ids)
+            groups = Group.objects.filter(
+                id__in=[i for i in group_ids if in_id_range(i)],
+            )
             if not groups.count() == len(group_ids):
                 raise serializers.ValidationError(
                     "Some groups in don't exist or were specified twice.",
