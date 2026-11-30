@@ -374,15 +374,19 @@ class TikaDocumentParser:
 
         try:
             parsed = self._tika_client.metadata.from_file(document_path, mime_type)
-            return [
-                {
-                    "namespace": "",
-                    "prefix": "",
-                    "key": key,
-                    "value": parsed.data[key],
-                }
-                for key in parsed.data
-            ]
+            metadata: list[MetadataEntry] = []
+            for key, value in parsed.data.items():
+                if isinstance(value, list):
+                    value = " ".join(str(item) for item in value)
+                metadata.append(
+                    {
+                        "namespace": "",
+                        "prefix": "",
+                        "key": key,
+                        "value": str(value),
+                    },
+                )
+            return metadata
         except Exception as e:
             logger.warning(
                 "Error while fetching document metadata for %s: %s",
