@@ -1330,6 +1330,11 @@ class SavedViewFilterRuleSerializer(serializers.ModelSerializer[SavedViewFilterR
 
 class SavedViewSerializer(OwnedObjectSerializer):
     filter_rules = SavedViewFilterRuleSerializer(many=True)
+    display_fields = serializers.ListField(
+        child=serializers.CharField(),
+        required=False,
+        allow_null=True,
+    )
 
     class Meta:
         model = SavedView
@@ -1471,11 +1476,13 @@ class SavedViewSerializer(OwnedObjectSerializer):
         attrs = super().validate(attrs)
         if "display_fields" in attrs and attrs["display_fields"] is not None:
             for field in attrs["display_fields"]:
-                if (
-                    SavedView.DisplayFields.CUSTOM_FIELD[:-2] in field
-                ):  # i.e. check for 'custom_field_' prefix
-                    field_id = int(re.search(r"\d+", field)[0])
-                    if not CustomField.objects.filter(id=field_id).exists():
+                # i.e. 'custom_field_' followed by the id of a custom field
+                custom_field = re.fullmatch(
+                    rf"{re.escape(SavedView.DisplayFields.CUSTOM_FIELD[:-2])}(\d+)",
+                    field,
+                )
+                if custom_field:
+                    if not CustomField.objects.filter(id=custom_field[1]).exists():
                         raise serializers.ValidationError(
                             f"Invalid field: {field}",
                         )
