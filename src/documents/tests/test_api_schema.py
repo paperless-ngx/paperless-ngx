@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -337,3 +339,41 @@ class TestDocumentListObjectFilterSchema:
         param = next(p for p in params if p["name"] == param_name)
         assert param["schema"] == {"type": "array", "items": {"type": "integer"}}
         assert param["explode"] is False
+
+
+class TestOauthCallbackSchema:
+    @pytest.mark.parametrize("name", ["code", "state"])
+    def test_empty_code_and_state_are_not_schema_valid(
+        self,
+        api_schema: dict[str, Any],
+        name: str,
+    ) -> None:
+        """
+        GIVEN:
+            - The generated schema
+        WHEN:
+            - The code and state parameters of the OAuth callback are read
+        THEN:
+            - They are required and not empty, the view answers 400 to an empty one
+        """
+        params = api_schema["paths"]["/api/oauth/callback/"]["get"]["parameters"]
+        param = next(p for p in params if p["name"] == name)
+
+        assert param["required"] is True
+        assert param["schema"]["minLength"] == 1
+
+
+class TestOcrPageImageSchema:
+    def test_page_image_is_declared_as_png(self, api_schema: dict[str, Any]) -> None:
+        """
+        GIVEN:
+            - The generated schema
+        WHEN:
+            - The 200 response of the OCR template page image is read
+        THEN:
+            - It is a PNG, which is what the view serves
+        """
+        path = "/api/ocr_templates/document-page-image/{doc_id}/{page}/"
+        content = api_schema["paths"][path]["get"]["responses"]["200"]["content"]
+
+        assert list(content) == ["image/png"]
