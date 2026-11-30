@@ -658,9 +658,9 @@ class TestUserGroupDeletionCleanup(TestCase):
                 "permissions": {
                     "default_owner": user2.id,
                     "default_view_users": [user2.id],
-                    "default_change_users": [user2.id],
+                    "default_edit_users": [user2.id],
                     "default_view_groups": [group.id],
-                    "default_change_groups": [group.id],
+                    "default_edit_groups": [group.id],
                 },
             },
         )
@@ -670,13 +670,13 @@ class TestUserGroupDeletionCleanup(TestCase):
         permissions = ui_settings.settings.get("permissions", {})
         self.assertIsNone(permissions.get("default_owner"))
         self.assertEqual(permissions.get("default_view_users"), [])
-        self.assertEqual(permissions.get("default_change_users"), [])
+        self.assertEqual(permissions.get("default_edit_users"), [])
 
         group.delete()
         ui_settings.refresh_from_db()
         permissions = ui_settings.settings.get("permissions", {})
         self.assertEqual(permissions.get("default_view_groups"), [])
-        self.assertEqual(permissions.get("default_change_groups"), [])
+        self.assertEqual(permissions.get("default_edit_groups"), [])
 
     def test_user_group_deletion_error_handling(self) -> None:
         """
