@@ -51,6 +51,7 @@ from paperless.serialisers import ApplicationConfigurationSerializer
 from paperless.serialisers import GroupSerializer
 from paperless.serialisers import PaperlessAuthTokenSerializer
 from paperless.serialisers import ProfileSerializer
+from paperless.serialisers import TOTPActivationSerializer
 from paperless.serialisers import UserSerializer
 
 
@@ -326,6 +327,7 @@ class TOTPView(GenericAPIView[Any]):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = TOTPActivationSerializer
 
     def get(self, request, *args, **kwargs):
         """
@@ -348,15 +350,18 @@ class TOTPView(GenericAPIView[Any]):
         """
         Validates a TOTP code and activates the TOTP authenticator
         """
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        secret = serializer.validated_data["secret"]
         valid = totp_auth.validate_totp_code(
-            request.data["secret"],
-            request.data["code"],
+            secret,
+            serializer.validated_data["code"],
         )
         recovery_codes = None
         if valid:
             auth = totp_auth.TOTP.activate(
                 request.user,
-                request.data["secret"],
+                secret,
             ).instance
             signals.authenticator_added.send(
                 sender=Authenticator,

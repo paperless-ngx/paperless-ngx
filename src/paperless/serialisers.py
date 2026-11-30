@@ -365,3 +365,8 @@ class ApplicationConfigurationSerializer(
     class Meta:
         model = ApplicationConfiguration
         fields = "__all__"
+
+
+class TOTPActivationSerializer(serializers.Serializer[dict[str, str]]):
+    secret = serializers.CharField()
+    code = serializers.CharField()
