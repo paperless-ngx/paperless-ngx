@@ -16,6 +16,7 @@ from documents.models import MatchingModel
 from documents.models import OcrTemplate
 from documents.models import OcrTemplateZone
 from documents.models import PaperlessTask
+from documents.models import SavedView
 from documents.models import StoragePath
 from documents.models import Tag
 from paperless_testing.typed_factory import TypedModelFactory
@@ -143,3 +144,11 @@ class OcrTemplateZoneFactory(TypedModelFactory[OcrTemplateZone]):
     y = 0
     width = 100
     height = 50
+
+
+class SavedViewFactory(TypedModelFactory[SavedView]):
+    class Meta:
+        model = SavedView
+
+    name = factory.Sequence(lambda n: f"Saved view {n}")
+    sort_field = "created"
