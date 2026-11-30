@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 04:05+0000\n"
+"POT-Creation-Date: 2026-11-30 18:39+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1881,7 +1881,7 @@ msgstr ""
 
 #: documents/serialisers.py:495 documents/serialisers.py:819
 #: documents/serialisers.py:2918 documents/views.py:372 documents/views.py:638
-#: documents/views.py:2870 paperless_mail/serialisers.py:145
+#: documents/views.py:2878 paperless_mail/serialisers.py:145
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -1921,7 +1921,7 @@ msgstr ""
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3004 documents/views.py:5053
+#: documents/serialisers.py:3004 documents/views.py:5061
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
@@ -2192,36 +2192,36 @@ msgstr ""
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr ""
 
-#: documents/views.py:365 documents/views.py:2867
+#: documents/views.py:365 documents/views.py:2875
 msgid "Invalid more_like_id"
 msgstr ""
 
-#: documents/views.py:1697
+#: documents/views.py:1705
 msgid "Invalid AI configuration."
 msgstr ""
 
-#: documents/views.py:1708
+#: documents/views.py:1716
 msgid "AI backend request timed out."
 msgstr ""
 
-#: documents/views.py:1720
+#: documents/views.py:1728
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5069
+#: documents/views.py:5077
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5116
+#: documents/views.py:5124
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5182
+#: documents/views.py:5190
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5196
+#: documents/views.py:5204
 msgid "The share link bundle is unavailable."
 msgstr ""
 
@@ -2661,7 +2661,7 @@ msgstr ""
 msgid "Chinese Traditional"
 msgstr ""
 
-#: paperless/urls.py:452
+#: paperless/urls.py:455
 msgid "Paperless-ngx administration"
 msgstr ""
 
