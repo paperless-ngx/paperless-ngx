@@ -29,6 +29,7 @@ from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import BooleanField
 from rest_framework.filters import OrderingFilter
@@ -37,6 +38,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from documents.models import PaperlessTask
@@ -589,3 +591,18 @@ class SocialAccountProvidersView(GenericAPIView[Any]):
             ]
 
         return Response(sorted(resp, key=lambda p: p["name"]))
+
+
+@extend_schema(exclude=True)
+class ApiNotFoundView(APIView):
+    """
+    A JSON 404 for any /api/ URL that no other route matches. Without this, those
+    URLs fall through to the frontend catch-all, which answers a redirect to the
+    login page or the single page app, never an error an API client can read.
+    """
+
+    authentication_classes = ()
+    permission_classes = ()
+
+    def initial(self, request, *args, **kwargs):
+        raise NotFound
