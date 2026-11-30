@@ -1461,7 +1461,10 @@ class DocumentViewSet(
             use_archive=not self.original_requested(request)
             and file_doc.has_archive_version,
             disposition=disposition,
-            follow_formatting=request.query_params.get("follow_formatting", False),
+            # The query value is a string, "false" must not count as true
+            follow_formatting=serializers.BooleanField(default=False).run_validation(
+                request.query_params.get("follow_formatting", serializers.empty),
+            ),
         )
 
     def get_metadata(self, file, mime_type):
@@ -5272,6 +5275,9 @@ def serve_file(
         .replace("\\", "_")
         .replace('"', "_")
     )
+    # A name can hold control characters, which a header cannot carry. The encoded
+    # form below percent encodes them, only this plain fallback needs them removed
+    filename_normalized = "".join(c for c in filename_normalized if c.isprintable())
     filename_encoded = quote(filename)
     content_disposition = (
         f"{disposition}; "
