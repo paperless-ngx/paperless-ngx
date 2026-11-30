@@ -2931,14 +2931,12 @@ LOG_FILES = {
 class LogViewSet(ViewSet):
     permission_classes = (IsAuthenticated, PaperlessAdminPermissions)
 
-    ALLOWED_LOG_FILES = LOG_FILES
-
     def get_log_file(self, log_key: str) -> Path:
-        return Path(settings.LOGGING_DIR) / self.ALLOWED_LOG_FILES[log_key]
+        return Path(settings.LOGGING_DIR) / LOG_FILES[log_key]
 
     def retrieve(self, request, *args, **kwargs):
         log_key = kwargs.get("pk")
-        if log_key not in self.ALLOWED_LOG_FILES:
+        if log_key not in LOG_FILES:
             raise Http404
 
         log_file = self.get_log_file(log_key)
@@ -2967,9 +2965,7 @@ class LogViewSet(ViewSet):
 
     def list(self, request, *args, **kwargs):
         existing_logs = [
-            log_key
-            for log_key in self.ALLOWED_LOG_FILES
-            if self.get_log_file(log_key).is_file()
+            log_key for log_key in LOG_FILES if self.get_log_file(log_key).is_file()
         ]
         return Response(existing_logs)
 
