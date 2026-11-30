@@ -290,6 +290,7 @@ describe(`DocumentService`, () => {
     expect(req.request.method).toEqual('POST')
     expect(req.request.body).toEqual({
       documents: ids,
+      from_webui: true,
     })
   })
 
@@ -303,6 +304,7 @@ describe(`DocumentService`, () => {
     expect(req.request.body).toEqual({
       documents: ids,
       remote_ocr: false,
+      from_webui: true,
     })
   })
 
@@ -317,6 +319,28 @@ describe(`DocumentService`, () => {
     expect(req.request.body).toEqual({
       documents: ids,
       remote_ocr: true,
+      from_webui: true,
+    })
+  })
+
+  it.each([null, 3])('should queue zone OCR with template %s', (template) => {
+    const queued = jest.fn()
+    subscription = service
+      .runZoneOcrDocuments({ documents: [1, 2] }, template)
+      .subscribe(queued)
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/run_zone_ocr/`
+    )
+    expect(req.request.method).toBe('POST')
+    expect(req.request.body).toEqual({
+      documents: [1, 2],
+      ...(template ? { template } : {}),
+      from_webui: true,
+    })
+    req.flush({ result: 'OK', task_id: 'zone-ocr-task' })
+    expect(queued).toHaveBeenCalledWith({
+      result: 'OK',
+      task_id: 'zone-ocr-task',
     })
   })
 
@@ -331,6 +355,7 @@ describe(`DocumentService`, () => {
       documents: ids,
       degrees: 90,
       source_mode: 'latest_version',
+      from_webui: true,
     })
   })
 
@@ -346,6 +371,7 @@ describe(`DocumentService`, () => {
       documents: ids,
       metadata_document_id: 1,
       delete_originals: true,
+      from_webui: true,
     })
   })
 
@@ -359,6 +385,7 @@ describe(`DocumentService`, () => {
     expect(req.request.body).toEqual({
       documents: ids,
       root_document_id: 2,
+      from_webui: true,
     })
   })
 
@@ -374,6 +401,7 @@ describe(`DocumentService`, () => {
       documents: ids,
       root_document_id: 2,
       version_label: 'Imported',
+      from_webui: true,
     })
   })
 
@@ -388,6 +416,7 @@ describe(`DocumentService`, () => {
     expect(req.request.body).toEqual({
       documents: ids,
       operations: [{ page: 1, rotate: 90, doc: 0 }],
+      from_webui: true,
     })
   })
 
@@ -403,6 +432,7 @@ describe(`DocumentService`, () => {
       documents: ids,
       password: 'secret',
       update_document: true,
+      from_webui: true,
     })
   })
 
@@ -564,6 +594,20 @@ describe(`DocumentService`, () => {
     expect(body.get('document')).toBeInstanceOf(File)
 
     req.flush('task-id')
+  })
+
+  it('should call appropriate api endpoint for running zone OCR', () => {
+    const url = `${environment.apiBaseUrl}${endpoint}/${documents[0].id}/run-zone-ocr/`
+    subscription = service.runZoneOcr(documents[0].id).subscribe()
+    let req = httpTestingController.expectOne(url)
+    expect(req.request.method).toEqual('POST')
+    expect(req.request.body).toEqual({ from_webui: true })
+    req.flush({ result: 'OK', task_id: 'zone-ocr-1' })
+
+    subscription = service.runZoneOcr(documents[0].id, 3, 10).subscribe()
+    req = httpTestingController.expectOne(`${url}?version=10`)
+    expect(req.request.body).toEqual({ template: 3, from_webui: true })
+    req.flush({ result: 'OK', task_id: 'zone-ocr-2' })
   })
 })
 

@@ -16,6 +16,7 @@ import basket from 'bootstrap-icons/icons/basket.svg'
 import bell from 'bootstrap-icons/icons/bell.svg'
 import bodyText from 'bootstrap-icons/icons/body-text.svg'
 import bookmark from 'bootstrap-icons/icons/bookmark.svg'
+import boundingBoxCircles from 'bootstrap-icons/icons/bounding-box-circles.svg'
 import boxArrowInRight from 'bootstrap-icons/icons/box-arrow-in-right.svg'
 import boxArrowUpRight from 'bootstrap-icons/icons/box-arrow-up-right.svg'
 import boxArrowUp from 'bootstrap-icons/icons/box-arrow-up.svg'
@@ -67,6 +68,7 @@ import exclamationCircleFill from 'bootstrap-icons/icons/exclamation-circle-fill
 import exclamationTriangleFill from 'bootstrap-icons/icons/exclamation-triangle-fill.svg'
 import exclamationTriangle from 'bootstrap-icons/icons/exclamation-triangle.svg'
 import eye from 'bootstrap-icons/icons/eye.svg'
+import eyeSlash from 'bootstrap-icons/icons/eye-slash.svg'
 import fileEarmarkArrowUp from 'bootstrap-icons/icons/file-earmark-arrow-up.svg'
 import fileEarmarkCheck from 'bootstrap-icons/icons/file-earmark-check.svg'
 import fileEarmarkDiff from 'bootstrap-icons/icons/file-earmark-diff.svg'
@@ -77,6 +79,7 @@ import fileEarmarkMinus from 'bootstrap-icons/icons/file-earmark-minus.svg'
 import fileEarmarkPerson from 'bootstrap-icons/icons/file-earmark-person.svg'
 import fileEarmarkPlus from 'bootstrap-icons/icons/file-earmark-plus.svg'
 import fileEarmarkRichtext from 'bootstrap-icons/icons/file-earmark-richtext.svg'
+import fileEarmarkRuled from 'bootstrap-icons/icons/file-earmark-ruled.svg'
 import fileEarmarkSpreadsheet from 'bootstrap-icons/icons/file-earmark-spreadsheet.svg'
 import fileEarmark from 'bootstrap-icons/icons/file-earmark.svg'
 import fileText from 'bootstrap-icons/icons/file-text.svg'
@@ -87,6 +90,7 @@ import folderFill from 'bootstrap-icons/icons/folder-fill.svg'
 import folder from 'bootstrap-icons/icons/folder.svg'
 import funnel from 'bootstrap-icons/icons/funnel.svg'
 import gear from 'bootstrap-icons/icons/gear.svg'
+import github from 'bootstrap-icons/icons/github.svg'
 import globe2 from 'bootstrap-icons/icons/globe2.svg'
 import google from 'bootstrap-icons/icons/google.svg'
 import grid from 'bootstrap-icons/icons/grid.svg'
@@ -131,6 +135,7 @@ import search from 'bootstrap-icons/icons/search.svg'
 import send from 'bootstrap-icons/icons/send.svg'
 import shop from 'bootstrap-icons/icons/shop.svg'
 import slashCircle from 'bootstrap-icons/icons/slash-circle.svg'
+import sliders2 from 'bootstrap-icons/icons/sliders2.svg'
 import sliders2Vertical from 'bootstrap-icons/icons/sliders2-vertical.svg'
 import sortAlphaDown from 'bootstrap-icons/icons/sort-alpha-down.svg'
 import sortAlphaUpAlt from 'bootstrap-icons/icons/sort-alpha-up-alt.svg'
@@ -179,6 +184,7 @@ export const icons: Record<string, string> = {
   braces,
   bodyText,
   bookmark,
+  boundingBoxCircles,
   boxArrowInRight,
   boxArrowUp,
   boxArrowUpRight,
@@ -229,6 +235,7 @@ export const icons: Record<string, string> = {
   exclamationTriangle,
   exclamationTriangleFill,
   eye,
+  eyeSlash,
   fileEarmark,
   fileEarmarkArrowUp,
   fileEarmarkCheck,
@@ -240,6 +247,7 @@ export const icons: Record<string, string> = {
   fileEarmarkPerson,
   fileEarmarkPlus,
   fileEarmarkRichtext,
+  fileEarmarkRuled,
   fileEarmarkSpreadsheet,
   files,
   fileText,
@@ -249,6 +257,7 @@ export const icons: Record<string, string> = {
   folderFill,
   funnel,
   gear,
+  github,
   globe2,
   google,
   grid,
@@ -292,6 +301,7 @@ export const icons: Record<string, string> = {
   search,
   send,
   slashCircle,
+  sliders2,
   shop,
   sliders2Vertical,
   sortAlphaDown,

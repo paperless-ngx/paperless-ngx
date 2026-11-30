@@ -10,6 +10,7 @@ from django.http import HttpResponseRedirect
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.utils import extend_schema_view
 from drf_spectacular.utils import inline_serializer
@@ -30,6 +31,7 @@ from documents.permissions import PaperlessObjectPermissions
 from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_object_ids
 from documents.views import PassUserMixin
+from paperless.fields import is_obfuscated_password
 from paperless.views import StandardPagination
 from paperless_mail.filters import ProcessedMailFilterSet
 from paperless_mail.mail import MailError
@@ -126,9 +128,8 @@ class MailAccountViewSet(PassUserMixin, ModelViewSet[MailAccount]):
                 return HttpResponseForbidden("Insufficient permissions")
 
         # account exists, use the password from there instead of ***
-        if (
-            len(serializer.validated_data.get("password").replace("*", "")) == 0
-            and existing_account is not None
+        if existing_account is not None and is_obfuscated_password(
+            serializer.validated_data.get("password"),
         ):
             serializer.validated_data["password"] = existing_account.password
             serializer.validated_data["account_type"] = existing_account.account_type
@@ -254,8 +255,39 @@ class MailRuleViewSet(PassUserMixin, ModelViewSet[MailRule]):
 
 @extend_schema_view(
     get=extend_schema(
-        description="Callback view for OAuth2 authentication",
-        responses={200: None},
+        description=(
+            "Callback view for OAuth2 authentication. Redirects back to the "
+            "frontend, with the outcome in the query string"
+        ),
+        parameters=[
+            OpenApiParameter(
+                name="code",
+                # An empty value is rejected
+                type={"type": "string", "minLength": 1},
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="Authorization code returned by the OAuth provider",
+            ),
+            OpenApiParameter(
+                name="state",
+                # An empty value is rejected
+                type={"type": "string", "minLength": 1},
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="State value, must match the one stored in the session",
+            ),
+            OpenApiParameter(
+                name="scope",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Granted scopes, sent by Gmail but not by Outlook",
+            ),
+        ],
+        responses={
+            302: None,
+            (400, "text/html"): OpenApiTypes.STR,
+        },
     ),
 )
 class OauthCallbackView(GenericAPIView[Any]):

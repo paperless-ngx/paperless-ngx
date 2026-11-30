@@ -227,6 +227,7 @@ SPECTACULAR_SETTINGS = {
     },
     "ENUM_NAME_OVERRIDES": {
         "MatchingAlgorithm": "documents.models.MatchingModel.MATCHING_ALGORITHMS",
+        "WorkflowTriggerMatchingAlgorithmEnum": "documents.models.WorkflowTrigger.WorkflowTriggerMatching",
         "BarcodeFormatEnum": "documents.models.DocumentBarcode.Format",
         "NoteFormatEnum": "documents.models.Note.Format",
     },
@@ -458,8 +459,8 @@ def _get_allowed_hosts() -> list[str]:
     else:
         allowed_hosts = ["*"]
     if allowed_hosts != ["*"]:
-        # Always allow localhost for the Docker health check.
-        allowed_hosts.append("localhost")
+        # Allow local access and health checks via loopback hostnames and addresses.
+        allowed_hosts.extend(["localhost", "127.0.0.1", "[::1]"])
     return allowed_hosts
 
 
@@ -505,6 +506,11 @@ ALLAUTH_TRUSTED_PROXY_COUNT = _get_allauth_trusted_proxy_count(TRUSTED_PROXIES)
 ALLAUTH_TRUSTED_CLIENT_IP_HEADER = os.getenv(
     "PAPERLESS_ALLAUTH_TRUSTED_CLIENT_IP_HEADER",
 )
+# Do not use client-supplied X-Forwarded-For values for the API token throttle.
+# A dedicated allauth header does not imply that X-Forwarded-For is trusted.
+REST_FRAMEWORK["NUM_PROXIES"] = (
+    0 if ALLAUTH_TRUSTED_CLIENT_IP_HEADER else ALLAUTH_TRUSTED_PROXY_COUNT
+)
 
 USE_X_FORWARDED_HOST = get_bool_from_env("PAPERLESS_USE_X_FORWARD_HOST", "false")
 USE_X_FORWARDED_PORT = get_bool_from_env("PAPERLESS_USE_X_FORWARD_PORT", "false")
@@ -549,6 +555,13 @@ COOKIE_PREFIX = os.getenv("PAPERLESS_COOKIE_PREFIX", "")
 CSRF_COOKIE_NAME = f"{COOKIE_PREFIX}csrftoken"
 SESSION_COOKIE_NAME = f"{COOKIE_PREFIX}sessionid"
 LANGUAGE_COOKIE_NAME = f"{COOKIE_PREFIX}django_language"
+
+# Mark the session, CSRF and language cookies as Secure, so browsers only send
+# them over HTTPS. Off by default, as it breaks any access over plain HTTP.
+COOKIE_SECURE = get_bool_from_env("PAPERLESS_COOKIE_SECURE", "false")
+SESSION_COOKIE_SECURE = COOKIE_SECURE
+CSRF_COOKIE_SECURE = COOKIE_SECURE
+LANGUAGE_COOKIE_SECURE = COOKIE_SECURE
 
 EMAIL_CERTIFICATE_FILE = get_path_from_env("PAPERLESS_EMAIL_CERTIFICATE_LOCATION")
 EMAIL_ALLOW_INTERNAL_HOSTS = get_bool_from_env(
@@ -714,7 +727,6 @@ CELERY_TIMEZONE = TIME_ZONE
 
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_WORKER_CONCURRENCY: Final[int] = get_int_from_env("PAPERLESS_TASK_WORKERS", 1)
-TASK_WORKERS = CELERY_WORKER_CONCURRENCY
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1
 CELERY_WORKER_SEND_TASK_EVENTS = True
 CELERY_TASK_SEND_SENT_EVENT = True
@@ -995,9 +1007,6 @@ OCR_USER_ARGS = os.getenv("PAPERLESS_OCR_USER_ARGS")
 MAX_IMAGE_PIXELS: Final[int | None] = get_int_from_env(
     "PAPERLESS_MAX_IMAGE_PIXELS",
 )
-
-# GNUPG needs a home directory for some reason
-GNUPG_HOME = os.getenv("HOME", "/tmp")
 
 # Fallback layout for .eml consumption
 EMAIL_PARSE_DEFAULT_LAYOUT = get_int_from_env(

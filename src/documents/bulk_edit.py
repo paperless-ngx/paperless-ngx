@@ -33,6 +33,7 @@ from documents.models import CustomField
 from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import DocumentType
+from documents.models import OcrTemplate
 from documents.models import PaperlessTask
 from documents.models import StoragePath
 from documents.models import Tag
@@ -46,7 +47,11 @@ from documents.tasks import run_workflows_for_documents
 from documents.tasks import update_document_content_maybe_archive_file
 from documents.versioning import get_latest_version_for_root
 from documents.versioning import get_root_document
+from documents.versioning import latest_version
 from documents.versioning import versions_newest_first
+from documents.zone_ocr import get_templates_for_document
+from documents.zone_ocr import run_zone_extraction
+from documents.zone_ocr import zone_results_written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -427,6 +432,7 @@ def delete(doc_ids: list[int]) -> Literal["OK"]:
                 "Detected a possible incompatible database column. See https://docs.paperless-ngx.com/troubleshooting/#convert-uuid-field",
             )
         logger.error(f"Error deleting documents: {e!s}")
+        raise
 
     return "OK"
 
@@ -441,7 +447,7 @@ def reprocess(doc_ids: list[int], *, remote_ocr: bool = False) -> Literal["OK"]:
     A root document with versions reprocesses its latest version, which is the
     file whose content, archive and thumbnail are shown for it.
     """
-    latest_version = versions_newest_first(
+    newest_version_id = versions_newest_first(
         Document.objects.filter(root_document=OuterRef("pk")),
     ).values("id")[:1]
     source_ids = (
@@ -449,7 +455,7 @@ def reprocess(doc_ids: list[int], *, remote_ocr: bool = False) -> Literal["OK"]:
         .annotate(
             source_id=Case(
                 When(root_document__isnull=False, then=F("id")),
-                default=Coalesce(Subquery(latest_version), F("id")),
+                default=Coalesce(Subquery(newest_version_id), F("id")),
             ),
         )
         .order_by()
@@ -474,9 +480,9 @@ def run_workflow(
     """
     Manually run a single workflow against the given documents.
 
-    Done asynchronously via a Celery task.
+    Called from the tracked bulk operation task.
     """
-    run_workflows_for_documents.delay(
+    run_workflows_for_documents(
         document_ids=doc_ids,
         workflow_id=workflow,
         filter_documents=filter_documents,
@@ -538,6 +544,7 @@ def rotate(
         pair = _resolve_root_and_source_doc(doc, source_mode=source_mode)
         docs_by_root_id.setdefault(pair.root_doc.id, pair)
 
+    failed_ids = []
     for pair in docs_by_root_id.values():
         if pair.source_doc.mime_type != "application/pdf":
             logger.warning(
@@ -572,7 +579,13 @@ def rotate(
                 f"Queued new rotated version for document {pair.root_doc.id} by {degrees} degrees",
             )
         except Exception as e:
+            failed_ids.append(pair.root_doc.id)
             logger.exception(f"Error rotating document {pair.root_doc.id}: {e}")
+
+    if failed_ids:
+        raise RuntimeError(
+            f"Rotation failed for document(s): {failed_ids}. Check logs for details.",
+        )
 
     return "OK"
 
@@ -684,6 +697,22 @@ def merge(
     return "OK"
 
 
+def validate_merge_as_versions_state(
+    documents: list[Document],
+    root_document_id: int,
+) -> None:
+    if any(document.root_document_id is not None for document in documents):
+        raise ValueError("Only top-level documents can be merged as versions.")
+
+    source_ids = [
+        document.pk for document in documents if document.pk != root_document_id
+    ]
+    if Document.global_objects.filter(root_document_id__in=source_ids).exists():
+        raise ValueError(
+            "Documents with existing versions cannot be merged into another document.",
+        )
+
+
 def merge_as_versions(
     doc_ids: list[int],
     *,
@@ -701,6 +730,7 @@ def merge_as_versions(
         )
         documents_by_id = {document.id: document for document in documents}
 
+        validate_merge_as_versions_state(documents, root_document_id)
         source_ids = [doc_id for doc_id in doc_ids if doc_id != root_document_id]
         root_document = documents_by_id[root_document_id]
         next_version_index = (
@@ -864,6 +894,7 @@ def split(
 
     except Exception as e:
         logger.exception(f"Error splitting document {doc.id}: {e}")
+        raise
 
     return "OK"
 
@@ -909,6 +940,7 @@ def delete_pages(
         )
     except Exception as e:
         logger.exception(f"Error deleting pages from document {pair.root_doc.id}: {e}")
+        raise
 
     return "OK"
 
@@ -1228,3 +1260,73 @@ def remove_doclink(
         target_doc_field_instance.value.remove(document.id)
         target_doc_field_instance.save()
     Document.objects.filter(id=target_doc_id).update(modified=timezone.now())
+
+
+def run_zone_ocr(
+    doc_ids: list[int],
+    *,
+    template: int | None = None,
+    user: User | None = None,
+    resolve_latest: bool = True,
+) -> Literal["OK"]:
+    """
+    Run zone OCR within the tracked bulk operation task, then finish once for
+    the root documents that had a value written. Root documents are run on
+    their newest version unless resolve_latest is False. Without a template,
+    every template matching the document that the user can view is run.
+
+    A failing document is logged and the rest still run; the task then fails.
+    """
+    selected_template: OcrTemplate | None = None
+    if template is not None:
+        selected_template = (
+            OcrTemplate.objects.filter(pk=template)
+            .prefetch_related("zones", "zones__custom_field")
+            .first()
+        )
+        if selected_template is None:
+            logger.warning(
+                "OCR template %s no longer exists, not running zone OCR",
+                template,
+            )
+            return "OK"
+
+    documents = {d.pk: d for d in Document.objects.filter(pk__in=doc_ids)}
+    missing_ids = [pk for pk in dict.fromkeys(doc_ids) if pk not in documents]
+    if missing_ids:
+        logger.warning("Documents %s not found, skipping zone OCR", missing_ids)
+
+    targets: dict[int, Document] = {}
+    for document_id in doc_ids:
+        document = documents.get(document_id)
+        if document is None:
+            continue
+        if resolve_latest:
+            document = latest_version(document)
+        targets.setdefault(document.pk, document)
+
+    written_ids: list[int] = []
+    failed_ids: list[int] = []
+    try:
+        for document in targets.values():
+            try:
+                templates = (
+                    [selected_template]
+                    if selected_template is not None
+                    else get_templates_for_document(document, requester=user)
+                )
+                results = run_zone_extraction(document, templates=templates)
+                if zone_results_written(results):
+                    written_ids.append(get_root_document(document).pk)
+            except Exception:
+                logger.exception("Zone OCR failed for document %s", document.pk)
+                failed_ids.append(document.pk)
+    finally:
+        if written_ids:
+            bulk_update_documents(list(dict.fromkeys(written_ids)))
+
+    if failed_ids:
+        raise RuntimeError(
+            f"Zone OCR failed for {len(failed_ids)} of {len(targets)} documents",
+        )
+    return "OK"

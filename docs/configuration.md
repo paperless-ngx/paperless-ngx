@@ -510,9 +510,9 @@ You can read more about this in [the Django project's documentation](https://doc
 
     - With neither setting configured, Paperless accepts any host.
     - With only `PAPERLESS_URL` set, Paperless accepts the hostname from that URL
-      and `localhost` (used by the Docker health check).
-    - `PAPERLESS_ALLOWED_HOSTS` adds hosts to `localhost` and the hostname from
-      `PAPERLESS_URL`, if set. A blank list adds no hosts.
+      and the loopback hosts `localhost`, `127.0.0.1`, and `[::1]`.
+    - `PAPERLESS_ALLOWED_HOSTS` adds hosts to those loopback hosts and the hostname
+      from `PAPERLESS_URL`, if set. A blank list adds no hosts.
     - With `PAPERLESS_ALLOWED_HOSTS=*`, Paperless accepts any host, even when
       `PAPERLESS_URL` is set.
 
@@ -550,6 +550,12 @@ when its IPv4 and IPv6 addresses are both listed in
 
     Only trust `X-Forwarded-For` when untrusted clients cannot connect directly
     to Paperless-ngx.
+
+    This count also controls which address Django REST Framework uses from
+    `X-Forwarded-For` for the API token throttle. With a count of zero, the
+    throttle uses the connecting address instead. If
+    `PAPERLESS_ALLAUTH_TRUSTED_CLIENT_IP_HEADER` is set, the token throttle
+    uses the connecting address regardless of this count.
 
     Defaults to the number of entries in `PAPERLESS_TRUSTED_PROXIES`.
 
@@ -634,6 +640,20 @@ you're running two instances of paperless on the same host.
     After changing this, you will have to login again.
 
     Defaults to `""`, which does not alter the cookie names.
+
+#### [`PAPERLESS_COOKIE_SECURE=<bool>`](#PAPERLESS_COOKIE_SECURE) {#PAPERLESS_COOKIE_SECURE}
+
+: Marks the session, CSRF and language cookies with the `Secure` attribute, so browsers only send them over HTTPS. This sets the Django settings [`SESSION_COOKIE_SECURE`](https://docs.djangoproject.com/en/stable/ref/settings/#session-cookie-secure), [`CSRF_COOKIE_SECURE`](https://docs.djangoproject.com/en/stable/ref/settings/#csrf-cookie-secure) and [`LANGUAGE_COOKIE_SECURE`](https://docs.djangoproject.com/en/stable/ref/settings/#language-cookie-secure) together.
+
+    Enable this if you access paperless exclusively over HTTPS, for example behind a reverse proxy which terminates TLS.
+
+    !!! warning
+
+        Browsers will not send `Secure` cookies over plain HTTP, so logging in over HTTP, for example directly via a LAN address which bypasses the reverse proxy, will fail. Some browsers make an exception for `localhost`.
+
+    After changing this, you may have to login again.
+
+    Defaults to `false`.
 
 #### [`PAPERLESS_ENABLE_HTTP_REMOTE_USER=<bool>`](#PAPERLESS_ENABLE_HTTP_REMOTE_USER) {#PAPERLESS_ENABLE_HTTP_REMOTE_USER}
 

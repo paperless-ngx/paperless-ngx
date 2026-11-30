@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from unittest import mock
 
 import pytest
+from asgiref.sync import async_to_sync
 from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework.test import APITestCase
@@ -12,6 +13,8 @@ from paperless_testing.factories import UserFactory
 from paperless_testing.permissions import grant_global
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from django.contrib.auth.models import User
     from pytest_mock import MockerFixture
 
@@ -55,6 +58,11 @@ class TestChatStreamingViewInputValidation(APITestCase):
         reaches the Django request the middleware sees.
         """
         chunks = [f"token{i} " for i in range(40)]
+
+        async def answer() -> AsyncIterator[str]:
+            for chunk in chunks:
+                yield chunk
+
         with (
             mock.patch(
                 "documents.views.AIConfig",
@@ -62,7 +70,7 @@ class TestChatStreamingViewInputValidation(APITestCase):
             ),
             mock.patch(
                 "paperless_ai.chat.stream_chat_with_documents",
-                return_value=iter(chunks),
+                return_value=answer(),
             ),
         ):
             resp = self.client.post(
@@ -74,7 +82,11 @@ class TestChatStreamingViewInputValidation(APITestCase):
 
         assert resp.status_code == status.HTTP_200_OK
         assert not resp.has_header("Content-Encoding")
-        assert list(resp.streaming_content) == [c.encode() for c in chunks]
+
+        async def read_parts() -> list[bytes]:
+            return [part async for part in resp.streaming_content]
+
+        assert async_to_sync(read_parts)() == [c.encode() for c in chunks]
 
     def test_missing_question_is_rejected(self) -> None:
         with mock.patch(

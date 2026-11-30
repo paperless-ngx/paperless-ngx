@@ -24,9 +24,12 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.utils import extend_schema_view
+from drf_spectacular.utils import inline_serializer
+from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import BooleanField
 from rest_framework.filters import OrderingFilter
@@ -35,12 +38,14 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from documents.models import PaperlessTask
 from documents.permissions import PaperlessModelPermissions
 from documents.permissions import PaperlessObjectPermissions
 from documents.tasks import llmindex_index
+from paperless.fields import is_obfuscated_password
 from paperless.filters import GroupFilterSet
 from paperless.filters import UserFilterSet
 from paperless.models import ApplicationConfiguration
@@ -48,6 +53,7 @@ from paperless.serialisers import ApplicationConfigurationSerializer
 from paperless.serialisers import GroupSerializer
 from paperless.serialisers import PaperlessAuthTokenSerializer
 from paperless.serialisers import ProfileSerializer
+from paperless.serialisers import TOTPActivationSerializer
 from paperless.serialisers import UserSerializer
 
 
@@ -260,7 +266,7 @@ class ProfileView(GenericAPIView[Any]):
         user = self.request.user if hasattr(self.request, "user") else None
 
         password = serializer.validated_data.pop("password", None)
-        if password and password.replace("*", ""):
+        if password and not is_obfuscated_password(password):
             user.set_password(password)
             user.save()
 
@@ -273,8 +279,16 @@ class ProfileView(GenericAPIView[Any]):
 
 @extend_schema_view(
     get=extend_schema(
+        description="Generate a new TOTP secret, its otpauth URL and a QR code",
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="TotpSetup",
+                fields={
+                    "url": serializers.CharField(),
+                    "qr_svg": serializers.CharField(help_text="QR code as an SVG"),
+                    "secret": serializers.CharField(),
+                },
+            ),
         },
     ),
     post=extend_schema(
@@ -289,7 +303,17 @@ class ProfileView(GenericAPIView[Any]):
             },
         },
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="TotpActivation",
+                fields={
+                    "success": serializers.BooleanField(),
+                    "recovery_codes": serializers.ListField(
+                        child=serializers.CharField(),
+                        allow_null=True,
+                        help_text="Only returned when the code was valid",
+                    ),
+                },
+            ),
         },
     ),
     delete=extend_schema(
@@ -305,6 +329,7 @@ class TOTPView(GenericAPIView[Any]):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = TOTPActivationSerializer
 
     def get(self, request, *args, **kwargs):
         """
@@ -327,15 +352,18 @@ class TOTPView(GenericAPIView[Any]):
         """
         Validates a TOTP code and activates the TOTP authenticator
         """
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        secret = serializer.validated_data["secret"]
         valid = totp_auth.validate_totp_code(
-            request.data["secret"],
-            request.data["code"],
+            secret,
+            serializer.validated_data["code"],
         )
         recovery_codes = None
         if valid:
             auth = totp_auth.TOTP.activate(
                 request.user,
-                request.data["secret"],
+                secret,
             ).instance
             signals.authenticator_added.send(
                 sender=Authenticator,
@@ -522,7 +550,14 @@ class DisconnectSocialAccountView(GenericAPIView[Any]):
 @extend_schema_view(
     get=extend_schema(
         responses={
-            (200, "application/json"): OpenApiTypes.OBJECT,
+            (200, "application/json"): inline_serializer(
+                name="SocialAccountProvider",
+                fields={
+                    "name": serializers.CharField(),
+                    "login_url": serializers.CharField(),
+                },
+                many=True,
+            ),
         },
     ),
 )
@@ -556,3 +591,18 @@ class SocialAccountProvidersView(GenericAPIView[Any]):
             ]
 
         return Response(sorted(resp, key=lambda p: p["name"]))
+
+
+@extend_schema(exclude=True)
+class ApiNotFoundView(APIView):
+    """
+    A JSON 404 for any /api/ URL that no other route matches. Without this, those
+    URLs fall through to the frontend catch-all, which answers a redirect to the
+    login page or the single page app, never an error an API client can read.
+    """
+
+    authentication_classes = ()
+    permission_classes = ()
+
+    def initial(self, request, *args, **kwargs):
+        raise NotFound

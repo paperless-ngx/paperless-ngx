@@ -57,6 +57,7 @@ import {
 } from 'src/app/services/rest/remote-version.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { SettingsService } from 'src/app/services/settings.service'
+import { TaskNotificationService } from 'src/app/services/task-notification.service'
 import { TasksService } from 'src/app/services/tasks.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { UploadDocumentsService } from 'src/app/services/upload-documents.service'
@@ -67,6 +68,7 @@ import { SwitchComponent } from '../common/input/switch/switch.component'
 import { BrandMarkComponent } from '../common/logo/brand-mark/brand-mark.component'
 import { LogoComponent } from '../common/logo/logo.component'
 import { ProfileEditDialogComponent } from '../common/profile-edit-dialog/profile-edit-dialog.component'
+import { ReleaseNotesDialogComponent } from '../common/release-notes-dialog/release-notes-dialog.component'
 import { UploadStatusTrayComponent } from '../common/upload-status-tray/upload-status-tray.component'
 import { DocumentDetailComponent } from '../document-detail/document-detail.component'
 import { ComponentWithPermissions } from '../with-permissions/with-permissions.component'
@@ -115,6 +117,7 @@ export class AppFrameComponent
   settingsService = inject(SettingsService)
   tasksService = inject(TasksService)
   private readonly toastService = inject(ToastService)
+  private readonly taskNotifications = inject(TaskNotificationService)
   private modalService = inject(NgbModal)
   permissionsService = inject(PermissionsService)
   private djangoMessagesService = inject(DjangoMessagesService)
@@ -182,9 +185,11 @@ export class AppFrameComponent
         ),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(({ status, error }) => {
+      .subscribe((result) => {
         this.documentList.reload(null, false)
-        this.documentList.reduceSelectionToFilter()
+        if (!this.documentList.allSelected) {
+          this.documentList.reduceSelectionToFilter()
+        }
         // maybe someday we can optimize to only refresh affected documents
         this.openDocumentsService.getOpenDocuments().forEach((doc) => {
           this.openDocumentsService.refreshDocument(doc.id)
@@ -198,16 +203,7 @@ export class AppFrameComponent
         ) {
           this.tasksService.reload()
         }
-        if (status === PaperlessTaskStatus.Success) {
-          this.toastService.showSuccess($localize`Bulk operation completed.`)
-        } else if (status === PaperlessTaskStatus.Revoked) {
-          this.toastService.showError($localize`Bulk operation revoked.`, error)
-        } else {
-          this.toastService.showError(
-            $localize`Bulk operation failed. Some changes may already have been applied.`,
-            error
-          )
-        }
+        this.taskNotifications.complete(result)
       })
 
     this.lastScrollY = window.scrollY
@@ -554,6 +550,44 @@ export class AppFrameComponent
       .subscribe((appRemoteVersion: AppRemoteVersion) => {
         this.appRemoteVersion.set(appRemoteVersion)
       })
+  }
+
+  private openReleaseNotes(
+    since: string | null,
+    until: string | null = null
+  ): void {
+    const modal = this.modalService.open(ReleaseNotesDialogComponent, {
+      size: 'lg',
+      scrollable: true,
+    })
+    modal.componentInstance.load(since, until)
+    modal.componentInstance.updateCheckingChosen.subscribe((enable: boolean) =>
+      this.setUpdateChecking(enable)
+    )
+  }
+
+  showReleaseNotes() {
+    const since = this.settingsService.unseenReleasesSince()
+    this.openReleaseNotes(since)
+    if (since) {
+      this.dismissReleaseNotes()
+    }
+  }
+
+  /** Mark the running version's release notes seen, hiding "New" */
+  dismissReleaseNotes() {
+    this.settingsService
+      .markReleasesSeen()
+      .pipe(first())
+      .subscribe({ error: () => {} })
+  }
+
+  /** Notes for releases newer than the running version, not yet installed */
+  showAvailableReleaseNotes() {
+    this.openReleaseNotes(
+      this.settingsService.get(SETTINGS_KEYS.VERSION),
+      this.appRemoteVersion()?.version
+    )
   }
 
   setUpdateChecking(enable: boolean) {

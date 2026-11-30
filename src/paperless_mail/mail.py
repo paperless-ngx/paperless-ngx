@@ -2,6 +2,7 @@ import datetime
 import imaplib
 import itertools
 import logging
+import os
 import socket
 import ssl
 import tempfile
@@ -893,8 +894,6 @@ class MailAccountHandler(LoggingMixin):
     def _handle_message(self, message, rule: MailRule) -> int:
         message = self._preprocess_message(message)
 
-        processed_elements = 0
-
         # Skip Message handling when only attachments are to be processed but
         # message doesn't have any.
         if (
@@ -902,7 +901,7 @@ class MailAccountHandler(LoggingMixin):
             and rule.consumption_scope == MailRule.ConsumptionScope.ATTACHMENTS_ONLY
         ):
             self._record_processed_without_consumption(message, rule)
-            return processed_elements
+            return 0
 
         self.log.debug(
             f"Rule {rule}: "
@@ -913,29 +912,47 @@ class MailAccountHandler(LoggingMixin):
         tag_ids: list[int] = [tag.id for tag in rule.assign_tags.all()]
         doc_type = rule.assign_document_type
 
+        consume_tasks: list[Signature] = []
+
         if (
             rule.consumption_scope == MailRule.ConsumptionScope.EML_ONLY
             or rule.consumption_scope == MailRule.ConsumptionScope.EVERYTHING
         ):
-            processed_elements += self._process_eml(
-                message,
-                rule,
-                tag_ids,
-                doc_type,
+            consume_tasks.append(
+                self._build_eml_task(
+                    message,
+                    rule,
+                    tag_ids,
+                    doc_type,
+                ),
             )
 
         if (
             rule.consumption_scope == MailRule.ConsumptionScope.ATTACHMENTS_ONLY
             or rule.consumption_scope == MailRule.ConsumptionScope.EVERYTHING
         ):
-            processed_elements += self._process_attachments(
-                message,
-                rule,
-                tag_ids,
-                doc_type,
+            consume_tasks.extend(
+                self._build_attachment_tasks(
+                    message,
+                    rule,
+                    tag_ids,
+                    doc_type,
+                ),
             )
 
-        return processed_elements
+        # One chord per message, so the mail action and the ProcessedMail row
+        # are written once, after every part of the message has been consumed
+        if consume_tasks:
+            queue_consumption_tasks(
+                consume_tasks=consume_tasks,
+                rule=rule,
+                message=message,
+                uid_validity=self._current_uid_validity,
+            )
+        else:
+            self._record_processed_without_consumption(message, rule)
+
+        return len(consume_tasks)
 
     def _record_processed_without_consumption(
         self,
@@ -994,16 +1011,14 @@ class MailAccountHandler(LoggingMixin):
                     return True
         return False
 
-    def _process_attachments(
+    def _build_attachment_tasks(
         self,
         message: MailMessage,
         rule: MailRule,
         tag_ids,
         doc_type,
-    ):
-        processed_attachments = 0
-
-        consume_tasks = []
+    ) -> list[Signature]:
+        consume_tasks: list[Signature] = []
 
         for att in message.attachments:
             if (
@@ -1104,8 +1119,6 @@ class MailAccountHandler(LoggingMixin):
                 )
 
                 consume_tasks.append(consume_task)
-
-                processed_attachments += 1
             else:
                 self.log.debug(
                     f"Rule {rule}: "
@@ -1114,33 +1127,22 @@ class MailAccountHandler(LoggingMixin):
                     f"by paperless",
                 )
 
-        if len(consume_tasks) > 0:
-            queue_consumption_tasks(
-                consume_tasks=consume_tasks,
-                rule=rule,
-                message=message,
-                uid_validity=self._current_uid_validity,
-            )
-        else:
-            # No files to consume, just mark as processed if it wasn't by .eml processing
-            self._record_processed_without_consumption(message, rule)
+        return consume_tasks
 
-        return processed_attachments
-
-    def _process_eml(
+    def _build_eml_task(
         self,
         message: MailMessage,
         rule: MailRule,
         tag_ids,
         doc_type,
-    ):
+    ) -> Signature:
         settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-        _, temp_filename = tempfile.mkstemp(
+        fd, temp_filename = tempfile.mkstemp(
             prefix="paperless-mail-",
             dir=settings.SCRATCH_DIR,
             suffix=".eml",
         )
-        with Path(temp_filename).open("wb") as f:
+        with os.fdopen(fd, "wb") as f:
             # Move "From"-header to beginning of file
             # TODO: This ugly workaround is needed because the parser is
             #   chosen only by the mime_type detected via magic
@@ -1191,17 +1193,7 @@ class MailAccountHandler(LoggingMixin):
             owner_id=rule.owner.id if rule.owner else None,
         )
 
-        consume_task = consume_file.s(
+        return consume_file.s(
             input_doc=input_doc,
             overrides=doc_overrides,
         ).set(headers={"trigger_source": PaperlessTask.TriggerSource.EMAIL_CONSUME})
-
-        queue_consumption_tasks(
-            consume_tasks=[consume_task],
-            rule=rule,
-            message=message,
-            uid_validity=self._current_uid_validity,
-        )
-
-        processed_elements = 1
-        return processed_elements
