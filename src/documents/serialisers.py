@@ -3238,10 +3238,14 @@ class WorkflowTriggerSerializer(serializers.ModelSerializer[WorkflowTrigger]):
             ]
 
     def create(self, validated_data):
+        # The id is only meaningful when this is nested in a workflow. On its own
+        # a client chosen id would collide with, or overwrite, another row
+        validated_data.pop("id", None)
         WorkflowTriggerSerializer.normalize_workflow_trigger_sources(validated_data)
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
+        validated_data.pop("id", None)
         WorkflowTriggerSerializer.normalize_workflow_trigger_sources(validated_data)
         return super().update(instance, validated_data)
 
@@ -3281,6 +3285,34 @@ class WorkflowActionWebhookSerializer(
             "headers",
             "include_document",
         ]
+
+
+def save_action_email_and_webhook(action, email_data, webhook_data) -> None:
+    """
+    Store the nested email and webhook of a workflow action on the action's own rows.
+    An id in the payload is never used, it could name a row that belongs to another
+    action. An action with no row of that kind gets a new one. The data must already
+    be cleaned by the nested serializers, an unknown key would be a model error.
+    """
+    created = False
+    for data, model, attribute in (
+        (email_data, WorkflowActionEmail, "email"),
+        (webhook_data, WorkflowActionWebhook, "webhook"),
+    ):
+        if data is None:
+            continue
+        values = {key: value for key, value in data.items() if key != "id"}
+        existing = getattr(action, attribute)
+        if existing is not None:
+            # Change the loaded row, a response is built from it
+            for key, value in values.items():
+                setattr(existing, key, value)
+            existing.save()
+        else:
+            setattr(action, attribute, model.objects.create(**values))
+            created = True
+    if created:
+        action.save()
 
 
 class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
@@ -3333,6 +3365,22 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
             "ai_create_missing",
             "ai_overwrite_existing",
         ]
+
+    def create(self, validated_data):
+        validated_data.pop("id", None)
+        email_data = validated_data.pop("email", None)
+        webhook_data = validated_data.pop("webhook", None)
+        instance = super().create(validated_data)
+        save_action_email_and_webhook(instance, email_data, webhook_data)
+        return instance
+
+    def update(self, instance, validated_data):
+        validated_data.pop("id", None)
+        email_data = validated_data.pop("email", None)
+        webhook_data = validated_data.pop("webhook", None)
+        instance = super().update(instance, validated_data)
+        save_action_email_and_webhook(instance, email_data, webhook_data)
+        return instance
 
     def validate(self, attrs):
         if "assign_title" in attrs and attrs["assign_title"] is not None:
@@ -3496,6 +3544,10 @@ class WorkflowSerializer(serializers.ModelSerializer[Workflow]):
     ) -> None:
         set_triggers = []
         set_actions = []
+        # Only rows already attached to this workflow may be updated by id, an id
+        # from anywhere else would take over or overwrite another workflow's row
+        own_trigger_ids = set(instance.triggers.values_list("pk", flat=True))
+        own_action_ids = set(instance.actions.values_list("pk", flat=True))
 
         if triggers is not None and triggers is not serializers.empty:
             for trigger in triggers:
@@ -3528,8 +3580,10 @@ class WorkflowSerializer(serializers.ModelSerializer[Workflow]):
                 )
                 # Convert sources to strings to handle django-multiselectfield v1.0 changes
                 WorkflowTriggerSerializer.normalize_workflow_trigger_sources(trigger)
+                trigger_id = trigger.pop("id", None)
                 trigger_instance, _ = WorkflowTrigger.objects.update_or_create(
-                    id=trigger.get("id"),
+                    # A row that is not already part of this workflow is never reused
+                    id=trigger_id if trigger_id in own_trigger_ids else None,
                     defaults=trigger,
                 )
                 if filter_has_tags is not None:
@@ -3587,30 +3641,24 @@ class WorkflowSerializer(serializers.ModelSerializer[Workflow]):
                 email_data = action.pop("email", None)
                 webhook_data = action.pop("webhook", None)
 
+                action_id = action.pop("id", None)
                 action_instance, _ = WorkflowAction.objects.update_or_create(
-                    id=action.get("id"),
+                    # A row that is not already part of this workflow is never reused
+                    id=action_id if action_id in own_action_ids else None,
                     defaults=action,
                 )
 
                 if email_data is not None:
                     serializer = WorkflowActionEmailSerializer(data=email_data)
                     serializer.is_valid(raise_exception=True)
-                    email, _ = WorkflowActionEmail.objects.update_or_create(
-                        id=email_data.get("id"),
-                        defaults=serializer.validated_data,
-                    )
-                    action_instance.email = email
-                    action_instance.save()
+                    email_data = serializer.validated_data
 
                 if webhook_data is not None:
                     serializer = WorkflowActionWebhookSerializer(data=webhook_data)
                     serializer.is_valid(raise_exception=True)
-                    webhook, _ = WorkflowActionWebhook.objects.update_or_create(
-                        id=webhook_data.get("id"),
-                        defaults=serializer.validated_data,
-                    )
-                    action_instance.webhook = webhook
-                    action_instance.save()
+                    webhook_data = serializer.validated_data
+
+                save_action_email_and_webhook(action_instance, email_data, webhook_data)
 
                 if assign_tags is not None:
                     action_instance.assign_tags.set(assign_tags)
