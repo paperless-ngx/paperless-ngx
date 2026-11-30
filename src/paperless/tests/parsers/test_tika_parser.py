@@ -131,8 +131,10 @@ class TestTikaParser:
         httpx_mock.add_response(
             json={
                 "Content-Type": "application/vnd.oasis.opendocument.text",
-                "X-TIKA:Parsed-By": [],
+                "X-TIKA:Parsed-By": ["ParserA", "ParserB"],
+                "X-TIKA:Parsed-By-Full-Set": [],
                 "Some-key": "value",
+                "meta:page-count": 2,
                 "dcterms:created": "2020-11-21T00:00:00",
             },
         )
@@ -144,6 +146,11 @@ class TestTikaParser:
 
         assert "dcterms:created" in [m["key"] for m in metadata]
         assert "Some-key" in [m["key"] for m in metadata]
+        values = {entry["key"]: entry["value"] for entry in metadata}
+        assert values["X-TIKA:Parsed-By"] == "ParserA ParserB"
+        assert values["X-TIKA:Parsed-By-Full-Set"] == ""
+        assert values["meta:page-count"] == "2"
+        assert all(isinstance(value, str) for value in values.values())
 
     def test_convert_failure(
         self,
