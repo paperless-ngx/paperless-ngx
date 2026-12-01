@@ -260,6 +260,7 @@ per-file-ignores."docker/wait-for-redis.py" = [
   "INP001",
   "T201",
 ]
+per-file-ignores."src-ui/e2e/*.py" = [ "S106" ]  # e2e fixtures use dummy credentials
 per-file-ignores."src/documents/classifier.py" = [ "S301" ]  # same signed-pickle format
 per-file-ignores."src/documents/consumer.py" = [ "S110" ]  # best-effort cleanup
 per-file-ignores."src/documents/models.py" = [
