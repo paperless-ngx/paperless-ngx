@@ -1,9 +1,12 @@
 import datetime
 import logging
 import shutil
+import threading
 import uuid
 import zipfile
 from collections.abc import Callable
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -555,6 +558,38 @@ def update_document_content_maybe_archive_file(
             )
 
 
+_cleanup_handler_users = 0
+_cleanup_handler_lock = threading.Lock()
+
+
+@contextmanager
+def _cleanup_handler_connected() -> Iterator[None]:
+    """
+    Keep the file cleanup handler connected to post_delete while any empty_trash
+    call in this process is running. The signal is process wide, so one call
+    finishing must not disconnect it from another that is still waiting for
+    media.lock.
+    """
+    global _cleanup_handler_users
+    with _cleanup_handler_lock:
+        if _cleanup_handler_users == 0:
+            models.signals.post_delete.connect(
+                cleanup_document_deletion,
+                sender=Document,
+            )
+        _cleanup_handler_users += 1
+    try:
+        yield
+    finally:
+        with _cleanup_handler_lock:
+            _cleanup_handler_users -= 1
+            if _cleanup_handler_users == 0:
+                models.signals.post_delete.disconnect(
+                    cleanup_document_deletion,
+                    sender=Document,
+                )
+
+
 @shared_task
 def empty_trash(doc_ids=None) -> None:
     if doc_ids is None:
@@ -572,12 +607,10 @@ def empty_trash(doc_ids=None) -> None:
 
     try:
         deleted_document_ids = list(documents.values_list("id", flat=True))
-        # Temporarily connect the cleanup handler
-        models.signals.post_delete.connect(cleanup_document_deletion, sender=Document)
         # media.lock before Django's delete transaction: post_delete runs
         # cleanup_document_deletion inside it while the rows are locked, and
         # that handler re-enters the lock instead of waiting.
-        with media_lock():
+        with _cleanup_handler_connected(), media_lock():
             documents.delete()  # this is effectively a hard delete
         logger.info(f"Deleted {len(deleted_document_ids)} documents from trash")
 
@@ -589,11 +622,6 @@ def empty_trash(doc_ids=None) -> None:
             ).delete()
     except Exception as e:  # pragma: no cover
         logger.exception(f"Error while emptying trash: {e}")
-    finally:
-        models.signals.post_delete.disconnect(
-            cleanup_document_deletion,
-            sender=Document,
-        )
 
 
 @shared_task
