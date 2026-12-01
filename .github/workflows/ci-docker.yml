@@ -139,6 +139,8 @@ jobs:
           file: ./Dockerfile
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.docker-meta.outputs.labels }}
+          sbom: true
+          provenance: mode=max
           build-args: |
             PNGX_TAG_VERSION=${{ steps.docker-meta.outputs.version }}
           outputs: type=image,name=${{ env.REGISTRY }}/${{ steps.repo.outputs.name }},push-by-digest=true,name-canonical=true,push=${{ steps.check-push.outputs.should-push }}
@@ -171,6 +173,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     steps:
       - name: Download digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -257,4 +260,26 @@ jobs:
             quay_tag="${tag/${GHCR_REPO}/quay.io/paperlessngx/paperless-ngx}"
             echo "Copying ${tag} to ${quay_tag}"
             skopeo copy --all "docker://${tag}" "docker://${quay_tag}"
+          done
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign images (keyless)
+        env:
+          FIRST_TAG: ${{ fromJSON(steps.docker-meta.outputs.json).tags[0] }}
+          GHCR_REPO: ${{ env.REGISTRY }}/${{ needs.build-arch.outputs.repository }}
+          PUSH_EXTERNAL: ${{ needs.build-arch.outputs.push-external }}
+        run: |
+          digest=$(docker buildx imagetools inspect "${FIRST_TAG}" --format '{{json .Manifest}}' | jq -r '.digest')
+          echo "Signing manifest list ${digest}"
+
+          repos=("${GHCR_REPO}")
+          if [ "${PUSH_EXTERNAL}" == "true" ]; then
+            repos+=("docker.io/paperlessngx/paperless-ngx" "quay.io/paperlessngx/paperless-ngx")
+          fi
+
+          for repo in "${repos[@]}"; do
+            echo "Verifying digest in ${repo}"
+            docker buildx imagetools inspect "${repo}@${digest}" > /dev/null
+            echo "Signing ${repo}@${digest}"
+            cosign sign --yes "${repo}@${digest}"
           done
