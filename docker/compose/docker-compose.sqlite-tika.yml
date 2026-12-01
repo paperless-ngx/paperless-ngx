@@ -32,11 +32,16 @@ services:
   broker:
     image: docker.io/valkey/valkey:9-alpine
     restart: unless-stopped
+    networks:
+      - backend
     volumes:
       - redisdata:/data
   webserver:
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
     restart: unless-stopped
+    networks:
+      - backend
+      - document-processing
     depends_on:
       - broker
       - gotenberg
@@ -58,6 +63,8 @@ services:
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.38
     restart: unless-stopped
+    networks:
+      - document-processing
     # The gotenberg chromium route is used to convert .eml files. We do not
     # want to allow external content like tracking pixels or even javascript.
     command:
@@ -67,6 +74,12 @@ services:
   tika:
     image: docker.io/apache/tika:3.3.1.0
     restart: unless-stopped
+    networks:
+      - document-processing
+networks:
+  backend:
+  document-processing:
+    internal: true
 volumes:
   data:
   media:
