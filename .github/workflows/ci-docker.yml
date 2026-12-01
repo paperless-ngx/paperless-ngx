@@ -171,6 +171,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
+      security-events: write
     steps:
       - name: Download digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -236,6 +238,39 @@ jobs:
           FIRST_TAG: ${{ fromJSON(steps.docker-meta.outputs.json).tags[0] }}
         run: |
           docker buildx imagetools inspect "${FIRST_TAG}"
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Generate SBOM (SPDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ fromJSON(steps.docker-meta.outputs.json).tags[0] }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          artifact-name: sbom.spdx.json
+      - name: Attest SBOM
+        env:
+          IMAGE: ${{ fromJSON(steps.docker-meta.outputs.json).tags[0] }}
+        run: |
+          cosign attest --yes --type spdxjson --predicate sbom.spdx.json "${IMAGE}"
+      - name: Sign image (keyless)
+        env:
+          IMAGE: ${{ fromJSON(steps.docker-meta.outputs.json).tags[0] }}
+        run: |
+          cosign sign --yes "${IMAGE}"
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ fromJSON(steps.docker-meta.outputs.json).tags[0] }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+      - name: Upload Trivy results to GitHub code scanning
+        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        if: always()
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-image
       - name: Copy to Docker Hub
         if: needs.build-arch.outputs.push-external == 'true'
         env:
