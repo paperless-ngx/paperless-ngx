@@ -39,6 +39,7 @@ from documents.data_models import DocumentMetadataOverrides
 from documents.data_models import StoredBarcode
 from documents.double_sided import CollatePlugin
 from documents.file_handling import create_source_path_directory
+from documents.file_handling import delete_empty_directories
 from documents.file_handling import generate_unique_filename
 from documents.matching import prefilter_documents_by_workflowtrigger
 from documents.media_lock import media_lock
@@ -516,6 +517,18 @@ def update_document_content_maybe_archive_file(
                 if parser.get_archive_path():
                     create_source_path_directory(document.archive_path)
                     shutil.move(parser.get_archive_path(), document.archive_path)
+                    # A rename that has not been applied yet puts the new archive
+                    # at a different path, so the one it replaces must go.
+                    replaced_archive_path = oldDocument.archive_path
+                    if (
+                        replaced_archive_path is not None
+                        and replaced_archive_path != document.archive_path
+                    ):
+                        replaced_archive_path.unlink(missing_ok=True)
+                        delete_empty_directories(
+                            replaced_archive_path.parent,
+                            root=settings.ARCHIVE_DIR,
+                        )
                 shutil.move(thumbnail, document.thumbnail_path)
 
             document.refresh_from_db()
