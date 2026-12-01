@@ -1327,7 +1327,11 @@ class DocumentViewSet(
             )
             content_doc.save(update_fields=["content", "modified"])
 
-        refreshed_doc = self.get_queryset().get(pk=root_doc.pk)
+        try:
+            refreshed_doc = self.get_queryset().get(pk=root_doc.pk)
+        except Document.DoesNotExist:
+            # Trashed by a concurrent request after our write committed
+            raise Http404
         response_data = self.get_serializer(refreshed_doc).data
         if "version" in request.query_params and "content" in response_data:
             response_data["content"] = content_doc.content
