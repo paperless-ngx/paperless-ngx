@@ -113,3 +113,38 @@ textarea.rtl {
     object-position: top;
   }
 }
+
+// Frosted-glass overlay shown while the preview is still rendering.
+// It lives inside .thumb-preview because that element already owns the preview
+// geometry (absolute, 100% width, height calc(100vh - 160px)); as a sibling the
+// parent has no height of its own and the overlay collapses to 0px.
+.preview-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  // The thumbnail underneath can be any colour, so the scrim stays dark in both
+  // themes instead of following --bs-body-bg: that is what keeps the white
+  // spinner and label readable.
+  background: rgba(var(--bs-dark-rgb), 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.preview-loading-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-width: 0.25rem;
+  color: var(--bs-white);
+}
+
+.preview-loading-text {
+  margin-top: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-white);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}

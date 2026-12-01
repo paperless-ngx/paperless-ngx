@@ -490,12 +490,14 @@
     @if (showThumbnailOverlay) {
       <img [src]="thumbUrl()" class="mx-auto" [attr.width]="previewZoomScale() === 'page-fit' ? 'auto' : '100%'" [attr.height]="previewZoomScale() === 'page-fit' ? '100%' : 'auto'" alt="Document loading..." i18n-alt />
     }
-    <div class="position-absolute top-0 start-0 m-2 p-2 d-flex align-items-center justify-content-center">
-      <div>
-        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-        <ng-container i18n>Loading...</ng-container>
+    @if (!previewLoaded()) {
+      <div class="preview-loading-overlay" role="status">
+        <div class="spinner-border preview-loading-spinner" aria-hidden="true"></div>
+        <div class="preview-loading-text">
+          <ng-container i18n>Loading...</ng-container>
+        </div>
       </div>
-    </div>
+    }
   </div>
   @if (document()) {
     @switch (archiveContentRenderType) {
