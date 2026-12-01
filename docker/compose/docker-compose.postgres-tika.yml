@@ -92,6 +92,7 @@ services:
 networks:
   backend:
   document-processing:
+    internal: true
 volumes:
   data:
   media:
