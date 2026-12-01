@@ -49,6 +49,32 @@ class TestCommandImport(
             str(e.exception),
         )
 
+    def test_rejects_zip_slip(self) -> None:
+        """
+        GIVEN:
+            - A zip archive with a member that escapes the target directory
+        WHEN:
+            - Import is attempted
+        THEN:
+            - CommandError is raised and nothing is written outside
+        """
+        archive = Path(self.dirs.scratch_dir) / "export.zip"
+        with ZipFile(archive, "w") as zf:
+            zf.writestr("../escaped.txt", "pwned")
+
+        outside = Path(self.dirs.scratch_dir).parent / "escaped.txt"
+
+        with self.assertRaises(CommandError) as e:
+            call_command(
+                "document_importer",
+                "--no-progress-bar",
+                str(archive),
+                skip_checks=True,
+            )
+
+        self.assertIn("outside the target directory", str(e.exception))
+        self.assertFalse(outside.exists())
+
     def test_check_manifest_malformed(self) -> None:
         """
         GIVEN:

@@ -494,6 +494,16 @@ class Command(CryptMixin, PaperlessCommand):
                         if "zstd" in names:
                             message += " zstd archives require Python 3.14+."
                         raise CommandError(message)
+                    # Guard against path traversal (zip slip): a crafted
+                    # export must never write outside the temporary directory.
+                    tmp_root = Path(tmp_dir).resolve()
+                    for info in zf.infolist():
+                        target = (tmp_root / info.filename).resolve()
+                        if not target.is_relative_to(tmp_root):
+                            raise CommandError(
+                                "Archive member would be extracted outside the "
+                                f"target directory: {info.filename}",
+                            )
                     zf.extractall(tmp_dir)
                 self.source = Path(tmp_dir)
             self._run_import()
