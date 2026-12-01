@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 18:39+0000\n"
+"POT-Creation-Date: 2026-12-01 22:30+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -53,7 +53,7 @@ msgstr ""
 msgid "{data_type} does not support query expr {expr!r}."
 msgstr ""
 
-#: documents/filters.py:815 documents/models.py:191
+#: documents/filters.py:815 documents/models.py:192
 msgid "Maximum nesting depth exceeded."
 msgstr ""
 
@@ -61,1827 +61,1827 @@ msgstr ""
 msgid "Custom field not found"
 msgstr ""
 
-#: documents/models.py:43 documents/models.py:1184 documents/models.py:1232
+#: documents/models.py:44 documents/models.py:1216 documents/models.py:1264
 msgid "owner"
 msgstr ""
 
-#: documents/models.py:60 documents/models.py:1530 documents/models.py:2392
+#: documents/models.py:61 documents/models.py:1562 documents/models.py:2424
 msgid "None"
 msgstr ""
 
-#: documents/models.py:61 documents/models.py:1531
+#: documents/models.py:62 documents/models.py:1563
 msgid "Any word"
 msgstr ""
 
-#: documents/models.py:62 documents/models.py:1532
+#: documents/models.py:63 documents/models.py:1564
 msgid "All words"
 msgstr ""
 
-#: documents/models.py:63 documents/models.py:1533
+#: documents/models.py:64 documents/models.py:1565
 msgid "Exact match"
 msgstr ""
 
-#: documents/models.py:64 documents/models.py:1534
+#: documents/models.py:65 documents/models.py:1566
 msgid "Regular expression"
 msgstr ""
 
-#: documents/models.py:65 documents/models.py:1535
+#: documents/models.py:66 documents/models.py:1567
 msgid "Fuzzy word"
 msgstr ""
 
-#: documents/models.py:66
+#: documents/models.py:67
 msgid "Automatic"
 msgstr ""
 
-#: documents/models.py:69 documents/models.py:705 documents/models.py:2157
-#: documents/models.py:2220 paperless_mail/models.py:23
+#: documents/models.py:70 documents/models.py:737 documents/models.py:2189
+#: documents/models.py:2252 paperless_mail/models.py:23
 #: paperless_mail/models.py:143
 msgid "name"
 msgstr ""
 
-#: documents/models.py:71 documents/models.py:1600 documents/models.py:2222
+#: documents/models.py:72 documents/models.py:1632 documents/models.py:2254
 msgid "match"
 msgstr ""
 
-#: documents/models.py:74 documents/models.py:1603 documents/models.py:2226
+#: documents/models.py:75 documents/models.py:1635 documents/models.py:2258
 msgid "matching algorithm"
 msgstr ""
 
-#: documents/models.py:79 documents/models.py:1608 documents/models.py:2231
+#: documents/models.py:80 documents/models.py:1640 documents/models.py:2263
 msgid "is insensitive"
 msgstr ""
 
-#: documents/models.py:102 documents/models.py:223
+#: documents/models.py:103 documents/models.py:230
 msgid "correspondent"
 msgstr ""
 
-#: documents/models.py:103
+#: documents/models.py:104
 msgid "correspondents"
 msgstr ""
 
-#: documents/models.py:114
+#: documents/models.py:115
 msgid "Parent"
 msgstr ""
 
-#: documents/models.py:117
+#: documents/models.py:118
 msgid "color"
 msgstr ""
 
-#: documents/models.py:122
+#: documents/models.py:123
 msgid "is inbox tag"
 msgstr ""
 
-#: documents/models.py:125
+#: documents/models.py:126
 msgid ""
 "Marks this tag as an inbox tag: All newly consumed documents will be tagged "
 "with inbox tags."
 msgstr ""
 
-#: documents/models.py:131
+#: documents/models.py:132
 msgid "tag"
 msgstr ""
 
-#: documents/models.py:132 documents/models.py:270
+#: documents/models.py:133 documents/models.py:277
 msgid "tags"
 msgstr ""
 
-#: documents/models.py:184
+#: documents/models.py:185
 msgid "Cannot set itself as parent."
 msgstr ""
 
-#: documents/models.py:188
+#: documents/models.py:189
 msgid "Cannot set parent to a descendant."
 msgstr ""
 
-#: documents/models.py:198 documents/models.py:243
+#: documents/models.py:199 documents/models.py:250
 msgid "document type"
 msgstr ""
 
-#: documents/models.py:199
+#: documents/models.py:200
 msgid "document types"
 msgstr ""
 
-#: documents/models.py:204
+#: documents/models.py:205
 msgid "path"
 msgstr ""
 
-#: documents/models.py:208 documents/models.py:232
+#: documents/models.py:209 documents/models.py:239
 msgid "storage path"
 msgstr ""
 
-#: documents/models.py:209
+#: documents/models.py:210
 msgid "storage paths"
 msgstr ""
 
-#: documents/models.py:235
+#: documents/models.py:242
 msgid "title"
 msgstr ""
 
-#: documents/models.py:247 documents/models.py:1010
+#: documents/models.py:254 documents/models.py:1042
 msgid "content"
 msgstr ""
 
-#: documents/models.py:250
+#: documents/models.py:257
 msgid ""
 "The raw, text-only data of the document. This field is primarily used for "
 "searching."
 msgstr ""
 
-#: documents/models.py:264
+#: documents/models.py:271
 msgid "mime type"
 msgstr ""
 
-#: documents/models.py:274
+#: documents/models.py:281
 msgid "checksum"
 msgstr ""
 
-#: documents/models.py:278
+#: documents/models.py:285
 msgid "The checksum of the original document."
 msgstr ""
 
-#: documents/models.py:282
+#: documents/models.py:289
 msgid "archive checksum"
 msgstr ""
 
-#: documents/models.py:288
+#: documents/models.py:295
 msgid "The checksum of the archived document."
 msgstr ""
 
-#: documents/models.py:292
+#: documents/models.py:299
 msgid "page count"
 msgstr ""
 
-#: documents/models.py:299
+#: documents/models.py:306
 msgid "The number of pages of the document."
 msgstr ""
 
-#: documents/models.py:304 documents/models.py:1023 documents/models.py:1142
-#: documents/models.py:1204 documents/models.py:1332 documents/models.py:1391
-#: documents/models.py:2269
+#: documents/models.py:311 documents/models.py:1055 documents/models.py:1174
+#: documents/models.py:1236 documents/models.py:1364 documents/models.py:1423
+#: documents/models.py:2301
 msgid "created"
 msgstr ""
 
-#: documents/models.py:310
+#: documents/models.py:317
 msgid "modified"
 msgstr ""
 
-#: documents/models.py:317
+#: documents/models.py:324
 msgid "added"
 msgstr ""
 
-#: documents/models.py:324
+#: documents/models.py:331
 msgid "filename"
 msgstr ""
 
-#: documents/models.py:330
+#: documents/models.py:337
 msgid "Current filename in storage"
 msgstr ""
 
-#: documents/models.py:334
+#: documents/models.py:341
 msgid "archive filename"
 msgstr ""
 
-#: documents/models.py:340
+#: documents/models.py:347
 msgid "Current archive filename in storage"
 msgstr ""
 
-#: documents/models.py:344
+#: documents/models.py:351
 msgid "original filename"
 msgstr ""
 
-#: documents/models.py:350
+#: documents/models.py:357
 msgid "The original name of the file when it was uploaded"
 msgstr ""
 
-#: documents/models.py:357
+#: documents/models.py:364
 msgid "archive serial number"
 msgstr ""
 
-#: documents/models.py:367
+#: documents/models.py:374
 msgid "The position of this document in your physical document archive."
 msgstr ""
 
-#: documents/models.py:377
+#: documents/models.py:384
 msgid "root document for this version"
 msgstr ""
 
-#: documents/models.py:381
+#: documents/models.py:388
 msgid "version index"
 msgstr ""
 
-#: documents/models.py:385
+#: documents/models.py:392
 msgid "Index of this version within the root document."
 msgstr ""
 
-#: documents/models.py:389
+#: documents/models.py:396
 msgid "version label"
 msgstr ""
 
-#: documents/models.py:393
+#: documents/models.py:400
 msgid "Optional short label for a document version."
 msgstr ""
 
-#: documents/models.py:398 documents/models.py:1034 documents/models.py:1065
-#: documents/models.py:1169 documents/models.py:2200
+#: documents/models.py:405 documents/models.py:1066 documents/models.py:1097
+#: documents/models.py:1201 documents/models.py:2232
 msgid "document"
 msgstr ""
 
-#: documents/models.py:399 documents/models.py:1275
+#: documents/models.py:406 documents/models.py:1307
 msgid "documents"
 msgstr ""
 
-#: documents/models.py:624 documents/models.py:1138
+#: documents/models.py:656 documents/models.py:1170
 msgid "Archive"
 msgstr ""
 
-#: documents/models.py:625
+#: documents/models.py:657
 msgid "Bank"
 msgstr ""
 
-#: documents/models.py:626
+#: documents/models.py:658
 msgid "Basket"
 msgstr ""
 
-#: documents/models.py:627
+#: documents/models.py:659
 msgid "Bell"
 msgstr ""
 
-#: documents/models.py:628
+#: documents/models.py:660
 msgid "Bookmark"
 msgstr ""
 
-#: documents/models.py:629
+#: documents/models.py:661
 msgid "Boxes"
 msgstr ""
 
-#: documents/models.py:630
+#: documents/models.py:662
 msgid "Briefcase"
 msgstr ""
 
-#: documents/models.py:631
+#: documents/models.py:663
 msgid "Building"
 msgstr ""
 
-#: documents/models.py:632
+#: documents/models.py:664
 msgid "Calculator"
 msgstr ""
 
-#: documents/models.py:633
+#: documents/models.py:665
 msgid "Calendar"
 msgstr ""
 
-#: documents/models.py:634
+#: documents/models.py:666
 msgid "Camera"
 msgstr ""
 
-#: documents/models.py:635
+#: documents/models.py:667
 msgid "Checklist"
 msgstr ""
 
-#: documents/models.py:636
+#: documents/models.py:668
 msgid "Cash"
 msgstr ""
 
-#: documents/models.py:637
+#: documents/models.py:669
 msgid "Chat"
 msgstr ""
 
-#: documents/models.py:638
+#: documents/models.py:670
 msgid "Check"
 msgstr ""
 
-#: documents/models.py:639
+#: documents/models.py:671
 msgid "Clipboard"
 msgstr ""
 
-#: documents/models.py:640
+#: documents/models.py:672
 msgid "Clock"
 msgstr ""
 
-#: documents/models.py:641
+#: documents/models.py:673
 msgid "Credit card"
 msgstr ""
 
-#: documents/models.py:642
+#: documents/models.py:674
 msgid "Download"
 msgstr ""
 
-#: documents/models.py:643
+#: documents/models.py:675
 msgid "Envelope"
 msgstr ""
 
-#: documents/models.py:644
+#: documents/models.py:676
 msgid "Warning"
 msgstr ""
 
-#: documents/models.py:645
+#: documents/models.py:677
 msgid "File"
 msgstr ""
 
-#: documents/models.py:646
+#: documents/models.py:678
 msgid "Checked file"
 msgstr ""
 
-#: documents/models.py:647
+#: documents/models.py:679
 msgid "Locked file"
 msgstr ""
 
-#: documents/models.py:648
+#: documents/models.py:680
 msgid "Medical file"
 msgstr ""
 
-#: documents/models.py:649
+#: documents/models.py:681
 msgid "Person file"
 msgstr ""
 
-#: documents/models.py:652
+#: documents/models.py:684
 msgid "Spreadsheet"
 msgstr ""
 
-#: documents/models.py:654
+#: documents/models.py:686
 msgid "Text file"
 msgstr ""
 
-#: documents/models.py:655
+#: documents/models.py:687
 msgid "Files"
 msgstr ""
 
-#: documents/models.py:656
+#: documents/models.py:688
 msgid "Folder"
 msgstr ""
 
-#: documents/models.py:657 paperless_mail/admin.py:58
+#: documents/models.py:689 paperless_mail/admin.py:58
 msgid "Filter"
 msgstr ""
 
-#: documents/models.py:658
+#: documents/models.py:690
 msgid "Gear"
 msgstr ""
 
-#: documents/models.py:659
+#: documents/models.py:691
 msgid "Globe"
 msgstr ""
 
-#: documents/models.py:660
+#: documents/models.py:692
 msgid "Hash"
 msgstr ""
 
-#: documents/models.py:661
+#: documents/models.py:693
 msgid "Heart"
 msgstr ""
 
-#: documents/models.py:662
+#: documents/models.py:694
 msgid "House"
 msgstr ""
 
-#: documents/models.py:663
+#: documents/models.py:695
 msgid "Inbox"
 msgstr ""
 
-#: documents/models.py:664
+#: documents/models.py:696
 msgid "Journals"
 msgstr ""
 
-#: documents/models.py:665
+#: documents/models.py:697
 msgid "Task list"
 msgstr ""
 
-#: documents/models.py:666
+#: documents/models.py:698
 msgid "Newspaper"
 msgstr ""
 
-#: documents/models.py:667
+#: documents/models.py:699
 msgid "Attachment"
 msgstr ""
 
-#: documents/models.py:668
+#: documents/models.py:700
 msgid "People"
 msgstr ""
 
-#: documents/models.py:669
+#: documents/models.py:701
 msgid "Person"
 msgstr ""
 
-#: documents/models.py:670
+#: documents/models.py:702
 msgid "Printer"
 msgstr ""
 
-#: documents/models.py:671
+#: documents/models.py:703
 msgid "Receipt"
 msgstr ""
 
-#: documents/models.py:672
+#: documents/models.py:704
 msgid "Safe"
 msgstr ""
 
-#: documents/models.py:673
+#: documents/models.py:705
 msgid "Search"
 msgstr ""
 
-#: documents/models.py:674
+#: documents/models.py:706
 msgid "Send"
 msgstr ""
 
-#: documents/models.py:675
+#: documents/models.py:707
 msgid "Shop"
 msgstr ""
 
-#: documents/models.py:676
+#: documents/models.py:708
 msgid "Stack"
 msgstr ""
 
-#: documents/models.py:677
+#: documents/models.py:709
 msgid "Stars"
 msgstr ""
 
-#: documents/models.py:678
+#: documents/models.py:710
 msgid "Tag"
 msgstr ""
 
-#: documents/models.py:679 documents/models.py:694 documents/models.py:1878
+#: documents/models.py:711 documents/models.py:726 documents/models.py:1910
 msgid "Tags"
 msgstr ""
 
-#: documents/models.py:680
+#: documents/models.py:712
 msgid "Telephone"
 msgstr ""
 
-#: documents/models.py:681
+#: documents/models.py:713
 msgid "Truck"
 msgstr ""
 
-#: documents/models.py:682
+#: documents/models.py:714
 msgid "Barcode"
 msgstr ""
 
-#: documents/models.py:683
+#: documents/models.py:715
 msgid "Wallet"
 msgstr ""
 
-#: documents/models.py:686
+#: documents/models.py:718
 msgid "Table"
 msgstr ""
 
-#: documents/models.py:687
+#: documents/models.py:719
 msgid "Small Cards"
 msgstr ""
 
-#: documents/models.py:688
+#: documents/models.py:720
 msgid "Large Cards"
 msgstr ""
 
-#: documents/models.py:691 documents/models.py:1877 documents/models.py:2319
+#: documents/models.py:723 documents/models.py:1909 documents/models.py:2351
 msgid "Title"
 msgstr ""
 
-#: documents/models.py:692 documents/models.py:922 documents/models.py:1552
+#: documents/models.py:724 documents/models.py:954 documents/models.py:1584
 msgid "Created"
 msgstr ""
 
-#: documents/models.py:693 documents/models.py:1551
+#: documents/models.py:725 documents/models.py:1583
 msgid "Added"
 msgstr ""
 
-#: documents/models.py:695 documents/models.py:1879
+#: documents/models.py:727 documents/models.py:1911
 msgid "Correspondent"
 msgstr ""
 
-#: documents/models.py:696
+#: documents/models.py:728
 msgid "Document Type"
 msgstr ""
 
-#: documents/models.py:697
+#: documents/models.py:729
 msgid "Storage Path"
 msgstr ""
 
-#: documents/models.py:698
+#: documents/models.py:730
 msgid "Note"
 msgstr ""
 
-#: documents/models.py:699
+#: documents/models.py:731
 msgid "Owner"
 msgstr ""
 
-#: documents/models.py:700
+#: documents/models.py:732
 msgid "Shared"
 msgstr ""
 
-#: documents/models.py:701
+#: documents/models.py:733
 msgid "ASN"
 msgstr ""
 
-#: documents/models.py:702
+#: documents/models.py:734
 msgid "Pages"
 msgstr ""
 
-#: documents/models.py:708
+#: documents/models.py:740
 msgid "icon"
 msgstr ""
 
-#: documents/models.py:715
+#: documents/models.py:747
 msgid "sort field"
 msgstr ""
 
-#: documents/models.py:720
+#: documents/models.py:752
 msgid "sort reverse"
 msgstr ""
 
-#: documents/models.py:723
+#: documents/models.py:755
 msgid "View page size"
 msgstr ""
 
-#: documents/models.py:731
+#: documents/models.py:763
 msgid "View display mode"
 msgstr ""
 
-#: documents/models.py:738
+#: documents/models.py:770
 msgid "Document display fields"
 msgstr ""
 
-#: documents/models.py:745 documents/models.py:811
+#: documents/models.py:777 documents/models.py:843
 msgid "saved view"
 msgstr ""
 
-#: documents/models.py:746
+#: documents/models.py:778
 msgid "saved views"
 msgstr ""
 
-#: documents/models.py:754
+#: documents/models.py:786
 msgid "title contains"
 msgstr ""
 
-#: documents/models.py:755
+#: documents/models.py:787
 msgid "content contains"
 msgstr ""
 
-#: documents/models.py:756
+#: documents/models.py:788
 msgid "ASN is"
 msgstr ""
 
-#: documents/models.py:757
+#: documents/models.py:789
 msgid "correspondent is"
 msgstr ""
 
-#: documents/models.py:758
+#: documents/models.py:790
 msgid "document type is"
 msgstr ""
 
-#: documents/models.py:759
+#: documents/models.py:791
 msgid "is in inbox"
 msgstr ""
 
-#: documents/models.py:760
+#: documents/models.py:792
 msgid "has tag"
 msgstr ""
 
-#: documents/models.py:761
+#: documents/models.py:793
 msgid "has any tag"
 msgstr ""
 
-#: documents/models.py:762
+#: documents/models.py:794
 msgid "created before"
 msgstr ""
 
-#: documents/models.py:763
+#: documents/models.py:795
 msgid "created after"
 msgstr ""
 
-#: documents/models.py:764
+#: documents/models.py:796
 msgid "created year is"
 msgstr ""
 
-#: documents/models.py:765
+#: documents/models.py:797
 msgid "created month is"
 msgstr ""
 
-#: documents/models.py:766
+#: documents/models.py:798
 msgid "created day is"
 msgstr ""
 
-#: documents/models.py:767
+#: documents/models.py:799
 msgid "added before"
 msgstr ""
 
-#: documents/models.py:768
+#: documents/models.py:800
 msgid "added after"
 msgstr ""
 
-#: documents/models.py:769
+#: documents/models.py:801
 msgid "modified before"
 msgstr ""
 
-#: documents/models.py:770
+#: documents/models.py:802
 msgid "modified after"
 msgstr ""
 
-#: documents/models.py:771
+#: documents/models.py:803
 msgid "does not have tag"
 msgstr ""
 
-#: documents/models.py:772
+#: documents/models.py:804
 msgid "does not have ASN"
 msgstr ""
 
-#: documents/models.py:773
+#: documents/models.py:805
 msgid "title or content contains"
 msgstr ""
 
-#: documents/models.py:774
+#: documents/models.py:806
 msgid "fulltext query"
 msgstr ""
 
-#: documents/models.py:775
+#: documents/models.py:807
 msgid "more like this"
 msgstr ""
 
-#: documents/models.py:776
+#: documents/models.py:808
 msgid "has tags in"
 msgstr ""
 
-#: documents/models.py:777
+#: documents/models.py:809
 msgid "ASN greater than"
 msgstr ""
 
-#: documents/models.py:778
+#: documents/models.py:810
 msgid "ASN less than"
 msgstr ""
 
-#: documents/models.py:779
+#: documents/models.py:811
 msgid "storage path is"
 msgstr ""
 
-#: documents/models.py:780
+#: documents/models.py:812
 msgid "has correspondent in"
 msgstr ""
 
-#: documents/models.py:781
+#: documents/models.py:813
 msgid "does not have correspondent in"
 msgstr ""
 
-#: documents/models.py:782
+#: documents/models.py:814
 msgid "has document type in"
 msgstr ""
 
-#: documents/models.py:783
+#: documents/models.py:815
 msgid "does not have document type in"
 msgstr ""
 
-#: documents/models.py:784
+#: documents/models.py:816
 msgid "has storage path in"
 msgstr ""
 
-#: documents/models.py:785
+#: documents/models.py:817
 msgid "does not have storage path in"
 msgstr ""
 
-#: documents/models.py:786
+#: documents/models.py:818
 msgid "owner is"
 msgstr ""
 
-#: documents/models.py:787
+#: documents/models.py:819
 msgid "has owner in"
 msgstr ""
 
-#: documents/models.py:788
+#: documents/models.py:820
 msgid "does not have owner"
 msgstr ""
 
-#: documents/models.py:789
+#: documents/models.py:821
 msgid "does not have owner in"
 msgstr ""
 
-#: documents/models.py:790
+#: documents/models.py:822
 msgid "has custom field value"
 msgstr ""
 
-#: documents/models.py:791
+#: documents/models.py:823
 msgid "is shared by me"
 msgstr ""
 
-#: documents/models.py:792
+#: documents/models.py:824
 msgid "has custom fields"
 msgstr ""
 
-#: documents/models.py:793
+#: documents/models.py:825
 msgid "has custom field in"
 msgstr ""
 
-#: documents/models.py:794
+#: documents/models.py:826
 msgid "does not have custom field in"
 msgstr ""
 
-#: documents/models.py:795
+#: documents/models.py:827
 msgid "does not have custom field"
 msgstr ""
 
-#: documents/models.py:796
+#: documents/models.py:828
 msgid "custom fields query"
 msgstr ""
 
-#: documents/models.py:797
+#: documents/models.py:829
 msgid "created to"
 msgstr ""
 
-#: documents/models.py:798
+#: documents/models.py:830
 msgid "created from"
 msgstr ""
 
-#: documents/models.py:799
+#: documents/models.py:831
 msgid "added to"
 msgstr ""
 
-#: documents/models.py:800
+#: documents/models.py:832
 msgid "added from"
 msgstr ""
 
-#: documents/models.py:801
+#: documents/models.py:833
 msgid "mime type is"
 msgstr ""
 
-#: documents/models.py:802
+#: documents/models.py:834
 msgid "simple title search"
 msgstr ""
 
-#: documents/models.py:803
+#: documents/models.py:835
 msgid "simple text search"
 msgstr ""
 
-#: documents/models.py:804
+#: documents/models.py:836
 msgid "has duplicates"
 msgstr ""
 
-#: documents/models.py:814
+#: documents/models.py:846
 msgid "rule type"
 msgstr ""
 
-#: documents/models.py:816 documents/models.py:1073
+#: documents/models.py:848 documents/models.py:1105
 msgid "value"
 msgstr ""
 
-#: documents/models.py:819
+#: documents/models.py:851
 msgid "filter rule"
 msgstr ""
 
-#: documents/models.py:820
+#: documents/models.py:852
 msgid "filter rules"
 msgstr ""
 
-#: documents/models.py:850 documents/models.py:1198
+#: documents/models.py:882 documents/models.py:1230
 msgid "Pending"
 msgstr ""
 
-#: documents/models.py:851 documents/models.py:929
+#: documents/models.py:883 documents/models.py:961
 msgid "Started"
 msgstr ""
 
-#: documents/models.py:852
+#: documents/models.py:884
 msgid "Success"
 msgstr ""
 
-#: documents/models.py:853
+#: documents/models.py:885
 msgid "Failure"
 msgstr ""
 
-#: documents/models.py:854
+#: documents/models.py:886
 msgid "Revoked"
 msgstr ""
 
-#: documents/models.py:857
+#: documents/models.py:889
 msgid "Consume File"
 msgstr ""
 
-#: documents/models.py:858
+#: documents/models.py:890
 msgid "Train Classifier"
 msgstr ""
 
-#: documents/models.py:859
+#: documents/models.py:891
 msgid "Sanity Check"
 msgstr ""
 
-#: documents/models.py:860
+#: documents/models.py:892
 msgid "Index Optimize"
 msgstr ""
 
-#: documents/models.py:861 documents/models.py:1547
+#: documents/models.py:893 documents/models.py:1579
 msgid "Mail Fetch"
 msgstr ""
 
-#: documents/models.py:862
+#: documents/models.py:894
 msgid "LLM Index"
 msgstr ""
 
-#: documents/models.py:863
+#: documents/models.py:895
 msgid "Empty Trash"
 msgstr ""
 
-#: documents/models.py:864
+#: documents/models.py:896
 msgid "Check Workflows"
 msgstr ""
 
-#: documents/models.py:865
+#: documents/models.py:897
 msgid "Bulk Update"
 msgstr ""
 
-#: documents/models.py:866
+#: documents/models.py:898
 msgid "Reprocess Document"
 msgstr ""
 
-#: documents/models.py:867
+#: documents/models.py:899
 msgid "Build Share Link"
 msgstr ""
 
-#: documents/models.py:868
+#: documents/models.py:900
 msgid "Bulk Delete"
 msgstr ""
 
-#: documents/models.py:869
+#: documents/models.py:901
 msgid "Apply AI Suggestions"
 msgstr ""
 
-#: documents/models.py:878 documents/models.py:1541
+#: documents/models.py:910 documents/models.py:1573
 msgid "Scheduled"
 msgstr ""
 
-#: documents/models.py:879 documents/models.py:1548
+#: documents/models.py:911 documents/models.py:1580
 msgid "Web UI"
 msgstr ""
 
-#: documents/models.py:880
+#: documents/models.py:912
 msgid "API Upload"
 msgstr ""
 
-#: documents/models.py:881
+#: documents/models.py:913
 msgid "Folder Consume"
 msgstr ""
 
-#: documents/models.py:882
+#: documents/models.py:914
 msgid "Email Consume"
 msgstr ""
 
-#: documents/models.py:883
+#: documents/models.py:915
 msgid "System"
 msgstr ""
 
-#: documents/models.py:884 documents/models.py:1542
+#: documents/models.py:916 documents/models.py:1574
 msgid "Manual"
 msgstr ""
 
-#: documents/models.py:890
+#: documents/models.py:922
 msgid "Task ID"
 msgstr ""
 
-#: documents/models.py:891
+#: documents/models.py:923
 msgid "Celery task ID"
 msgstr ""
 
-#: documents/models.py:897
+#: documents/models.py:929
 msgid "Task Type"
 msgstr ""
 
-#: documents/models.py:898
+#: documents/models.py:930
 msgid "The kind of work being performed"
 msgstr ""
 
-#: documents/models.py:905
+#: documents/models.py:937
 msgid "Trigger Source"
 msgstr ""
 
-#: documents/models.py:906
+#: documents/models.py:938
 msgid "What initiated this task"
 msgstr ""
 
-#: documents/models.py:915
+#: documents/models.py:947
 msgid "Status"
 msgstr ""
 
-#: documents/models.py:935
+#: documents/models.py:967
 msgid "Completed"
 msgstr ""
 
-#: documents/models.py:943
+#: documents/models.py:975
 msgid "Duration (seconds)"
 msgstr ""
 
-#: documents/models.py:944
+#: documents/models.py:976
 msgid "Elapsed time from start to completion"
 msgstr ""
 
-#: documents/models.py:950
+#: documents/models.py:982
 msgid "Wait Time (seconds)"
 msgstr ""
 
-#: documents/models.py:951
+#: documents/models.py:983
 msgid "Time from task creation to worker pickup"
 msgstr ""
 
-#: documents/models.py:958
+#: documents/models.py:990
 msgid "Input Data"
 msgstr ""
 
-#: documents/models.py:959
+#: documents/models.py:991
 msgid "Structured input parameters for the task"
 msgstr ""
 
-#: documents/models.py:965
+#: documents/models.py:997
 msgid "Result Data"
 msgstr ""
 
-#: documents/models.py:966
+#: documents/models.py:998
 msgid "Structured result data from task execution"
 msgstr ""
 
-#: documents/models.py:972
+#: documents/models.py:1004
 msgid "Acknowledged"
 msgstr ""
 
-#: documents/models.py:977
+#: documents/models.py:1009
 msgid "Task"
 msgstr ""
 
-#: documents/models.py:978
+#: documents/models.py:1010
 msgid "Tasks"
 msgstr ""
 
-#: documents/models.py:1006
+#: documents/models.py:1038
 msgid "Plain"
 msgstr ""
 
-#: documents/models.py:1007
+#: documents/models.py:1039
 msgid "Markdown"
 msgstr ""
 
-#: documents/models.py:1012
+#: documents/models.py:1044
 msgid "Note for the document"
 msgstr ""
 
-#: documents/models.py:1019 documents/models.py:1125
+#: documents/models.py:1051 documents/models.py:1157
 msgid "format"
 msgstr ""
 
-#: documents/models.py:1043
+#: documents/models.py:1075
 msgid "user"
 msgstr ""
 
-#: documents/models.py:1048
+#: documents/models.py:1080
 msgid "note"
 msgstr ""
 
-#: documents/models.py:1049
+#: documents/models.py:1081
 msgid "notes"
 msgstr ""
 
-#: documents/models.py:1069 documents/models.py:2345
+#: documents/models.py:1101 documents/models.py:2377
 msgid "page"
 msgstr ""
 
-#: documents/models.py:1070
+#: documents/models.py:1102
 msgid "Page of the original file, starting at 1"
 msgstr ""
 
-#: documents/models.py:1129
+#: documents/models.py:1161
 msgid "document barcode"
 msgstr ""
 
-#: documents/models.py:1130
+#: documents/models.py:1162
 msgid "document barcodes"
 msgstr ""
 
-#: documents/models.py:1139
+#: documents/models.py:1171
 msgid "Original"
 msgstr ""
 
-#: documents/models.py:1150 documents/models.py:1212
+#: documents/models.py:1182 documents/models.py:1244
 #: paperless_mail/models.py:75
 msgid "expiration"
 msgstr ""
 
-#: documents/models.py:1157 documents/models.py:1219
+#: documents/models.py:1189 documents/models.py:1251
 msgid "slug"
 msgstr ""
 
-#: documents/models.py:1189
+#: documents/models.py:1221
 msgid "share link"
 msgstr ""
 
-#: documents/models.py:1190
+#: documents/models.py:1222
 msgid "share links"
 msgstr ""
 
-#: documents/models.py:1199
+#: documents/models.py:1231
 msgid "Processing"
 msgstr ""
 
-#: documents/models.py:1200
+#: documents/models.py:1232
 msgid "Ready"
 msgstr ""
 
-#: documents/models.py:1201
+#: documents/models.py:1233
 msgid "Failed"
 msgstr ""
 
-#: documents/models.py:1248
+#: documents/models.py:1280
 msgid "size (bytes)"
 msgstr ""
 
-#: documents/models.py:1254
+#: documents/models.py:1286
 msgid "last error"
 msgstr ""
 
-#: documents/models.py:1261
+#: documents/models.py:1293
 msgid "file path"
 msgstr ""
 
-#: documents/models.py:1267
+#: documents/models.py:1299
 msgid "built at"
 msgstr ""
 
-#: documents/models.py:1280
+#: documents/models.py:1312
 msgid "share link bundle"
 msgstr ""
 
-#: documents/models.py:1281
+#: documents/models.py:1313
 msgid "share link bundles"
 msgstr ""
 
-#: documents/models.py:1284
+#: documents/models.py:1316
 #, python-format
 msgid "Share link bundle %(slug)s"
 msgstr ""
 
-#: documents/models.py:1320
+#: documents/models.py:1352
 msgid "String"
 msgstr ""
 
-#: documents/models.py:1321
+#: documents/models.py:1353
 msgid "URL"
 msgstr ""
 
-#: documents/models.py:1322
+#: documents/models.py:1354
 msgid "Date"
 msgstr ""
 
-#: documents/models.py:1323
+#: documents/models.py:1355
 msgid "Boolean"
 msgstr ""
 
-#: documents/models.py:1324
+#: documents/models.py:1356
 msgid "Integer"
 msgstr ""
 
-#: documents/models.py:1325
+#: documents/models.py:1357
 msgid "Float"
 msgstr ""
 
-#: documents/models.py:1326
+#: documents/models.py:1358
 msgid "Monetary"
 msgstr ""
 
-#: documents/models.py:1327
+#: documents/models.py:1359
 msgid "Document Link"
 msgstr ""
 
-#: documents/models.py:1328
+#: documents/models.py:1360
 msgid "Select"
 msgstr ""
 
-#: documents/models.py:1329
+#: documents/models.py:1361
 msgid "Long Text"
 msgstr ""
 
-#: documents/models.py:1341
+#: documents/models.py:1373
 msgid "data type"
 msgstr ""
 
-#: documents/models.py:1348
+#: documents/models.py:1380
 msgid "extra data"
 msgstr ""
 
-#: documents/models.py:1352
+#: documents/models.py:1384
 msgid "Extra data for the custom field, such as select options"
 msgstr ""
 
-#: documents/models.py:1358 documents/models.py:2338
+#: documents/models.py:1390 documents/models.py:2370
 msgid "custom field"
 msgstr ""
 
-#: documents/models.py:1359
+#: documents/models.py:1391
 msgid "custom fields"
 msgstr ""
 
-#: documents/models.py:1459
+#: documents/models.py:1491
 msgid "custom field instance"
 msgstr ""
 
-#: documents/models.py:1460
+#: documents/models.py:1492
 msgid "custom field instances"
 msgstr ""
 
-#: documents/models.py:1538
+#: documents/models.py:1570
 msgid "Consumption Started"
 msgstr ""
 
-#: documents/models.py:1539
+#: documents/models.py:1571
 msgid "Document Added"
 msgstr ""
 
-#: documents/models.py:1540
+#: documents/models.py:1572
 msgid "Document Updated"
 msgstr ""
 
-#: documents/models.py:1545
+#: documents/models.py:1577
 msgid "Consume Folder"
 msgstr ""
 
-#: documents/models.py:1546
+#: documents/models.py:1578
 msgid "Api Upload"
 msgstr ""
 
-#: documents/models.py:1553
+#: documents/models.py:1585
 msgid "Modified"
 msgstr ""
 
-#: documents/models.py:1554
+#: documents/models.py:1586
 msgid "Custom Field"
 msgstr ""
 
-#: documents/models.py:1557
+#: documents/models.py:1589
 msgid "Workflow Trigger Type"
 msgstr ""
 
-#: documents/models.py:1569
+#: documents/models.py:1601
 msgid "filter path"
 msgstr ""
 
-#: documents/models.py:1574
+#: documents/models.py:1606
 msgid ""
 "Only consume documents with a path that matches this if specified. Wildcards "
 "specified as * are allowed. Case insensitive."
 msgstr ""
 
-#: documents/models.py:1581
+#: documents/models.py:1613
 msgid "filter filename"
 msgstr ""
 
-#: documents/models.py:1586 paperless_mail/models.py:200
+#: documents/models.py:1618 paperless_mail/models.py:200
 msgid ""
 "Only consume documents which entirely match this filename if specified. "
 "Wildcards such as *.pdf or *invoice* are allowed. Case insensitive."
 msgstr ""
 
-#: documents/models.py:1597
+#: documents/models.py:1629
 msgid "filter documents from this mail rule"
 msgstr ""
 
-#: documents/models.py:1613
+#: documents/models.py:1645
 msgid "has these tag(s)"
 msgstr ""
 
-#: documents/models.py:1620
+#: documents/models.py:1652
 msgid "has all of these tag(s)"
 msgstr ""
 
-#: documents/models.py:1627
+#: documents/models.py:1659
 msgid "does not have these tag(s)"
 msgstr ""
 
-#: documents/models.py:1635
+#: documents/models.py:1667
 msgid "has this document type"
 msgstr ""
 
-#: documents/models.py:1642
+#: documents/models.py:1674
 msgid "has one of these document types"
 msgstr ""
 
-#: documents/models.py:1649
+#: documents/models.py:1681
 msgid "does not have these document type(s)"
 msgstr ""
 
-#: documents/models.py:1657
+#: documents/models.py:1689
 msgid "has this correspondent"
 msgstr ""
 
-#: documents/models.py:1664
+#: documents/models.py:1696
 msgid "does not have these correspondent(s)"
 msgstr ""
 
-#: documents/models.py:1671
+#: documents/models.py:1703
 msgid "has one of these correspondents"
 msgstr ""
 
-#: documents/models.py:1679
+#: documents/models.py:1711
 msgid "has this storage path"
 msgstr ""
 
-#: documents/models.py:1686
+#: documents/models.py:1718
 msgid "has one of these storage paths"
 msgstr ""
 
-#: documents/models.py:1693
+#: documents/models.py:1725
 msgid "does not have these storage path(s)"
 msgstr ""
 
-#: documents/models.py:1697
+#: documents/models.py:1729
 msgid "filter custom field query"
 msgstr ""
 
-#: documents/models.py:1700
+#: documents/models.py:1732
 msgid "JSON-encoded custom field query expression."
 msgstr ""
 
-#: documents/models.py:1704
+#: documents/models.py:1736
 msgid "schedule offset days"
 msgstr ""
 
-#: documents/models.py:1707
+#: documents/models.py:1739
 msgid "The number of days to offset the schedule trigger by."
 msgstr ""
 
-#: documents/models.py:1712
+#: documents/models.py:1744
 msgid "schedule is recurring"
 msgstr ""
 
-#: documents/models.py:1715
+#: documents/models.py:1747
 msgid "If the schedule should be recurring."
 msgstr ""
 
-#: documents/models.py:1720
+#: documents/models.py:1752
 msgid "schedule recurring delay in days"
 msgstr ""
 
-#: documents/models.py:1724
+#: documents/models.py:1756
 msgid "The number of days between recurring schedule triggers."
 msgstr ""
 
-#: documents/models.py:1729
+#: documents/models.py:1761
 msgid "schedule date field"
 msgstr ""
 
-#: documents/models.py:1734
+#: documents/models.py:1766
 msgid "The field to check for a schedule trigger."
 msgstr ""
 
-#: documents/models.py:1743
+#: documents/models.py:1775
 msgid "schedule date custom field"
 msgstr ""
 
-#: documents/models.py:1747
+#: documents/models.py:1779
 msgid "workflow trigger"
 msgstr ""
 
-#: documents/models.py:1748
+#: documents/models.py:1780
 msgid "workflow triggers"
 msgstr ""
 
-#: documents/models.py:1756
+#: documents/models.py:1788
 msgid "email subject"
 msgstr ""
 
-#: documents/models.py:1760
+#: documents/models.py:1792
 msgid ""
 "The subject of the email, can include some placeholders, see documentation."
 msgstr ""
 
-#: documents/models.py:1766
+#: documents/models.py:1798
 msgid "email body"
 msgstr ""
 
-#: documents/models.py:1769
+#: documents/models.py:1801
 msgid ""
 "The body (message) of the email, can include some placeholders, see "
 "documentation."
 msgstr ""
 
-#: documents/models.py:1775
+#: documents/models.py:1807
 msgid "emails to"
 msgstr ""
 
-#: documents/models.py:1778
+#: documents/models.py:1810
 msgid "The destination email addresses, comma separated."
 msgstr ""
 
-#: documents/models.py:1784
+#: documents/models.py:1816
 msgid "include document in email"
 msgstr ""
 
-#: documents/models.py:1795
+#: documents/models.py:1827
 msgid "webhook url"
 msgstr ""
 
-#: documents/models.py:1798
+#: documents/models.py:1830
 msgid "The destination URL for the notification."
 msgstr ""
 
-#: documents/models.py:1803
+#: documents/models.py:1835
 msgid "use parameters"
 msgstr ""
 
-#: documents/models.py:1808
+#: documents/models.py:1840
 msgid "send as JSON"
 msgstr ""
 
-#: documents/models.py:1812
+#: documents/models.py:1844
 msgid "webhook parameters"
 msgstr ""
 
-#: documents/models.py:1815
+#: documents/models.py:1847
 msgid "The parameters to send with the webhook URL if body not used."
 msgstr ""
 
-#: documents/models.py:1819
+#: documents/models.py:1851
 msgid "webhook body"
 msgstr ""
 
-#: documents/models.py:1822
+#: documents/models.py:1854
 msgid "The body to send with the webhook URL if parameters not used."
 msgstr ""
 
-#: documents/models.py:1826
+#: documents/models.py:1858
 msgid "webhook headers"
 msgstr ""
 
-#: documents/models.py:1829
+#: documents/models.py:1861
 msgid "The headers to send with the webhook URL."
 msgstr ""
 
-#: documents/models.py:1834
+#: documents/models.py:1866
 msgid "include document in webhook"
 msgstr ""
 
-#: documents/models.py:1845
+#: documents/models.py:1877
 msgid "Assignment"
 msgstr ""
 
-#: documents/models.py:1849
+#: documents/models.py:1881
 msgid "Removal"
 msgstr ""
 
-#: documents/models.py:1853 documents/templates/account/password_reset.html:15
+#: documents/models.py:1885 documents/templates/account/password_reset.html:15
 msgid "Email"
 msgstr ""
 
-#: documents/models.py:1857
+#: documents/models.py:1889
 msgid "Webhook"
 msgstr ""
 
-#: documents/models.py:1861
+#: documents/models.py:1893
 msgid "Password removal"
 msgstr ""
 
-#: documents/models.py:1865
+#: documents/models.py:1897
 msgid "Move to trash"
 msgstr ""
 
-#: documents/models.py:1869
+#: documents/models.py:1901
 msgid "Remote OCR"
 msgstr ""
 
-#: documents/models.py:1873
+#: documents/models.py:1905
 msgid "Apply AI suggestions"
 msgstr ""
 
-#: documents/models.py:1880
+#: documents/models.py:1912
 msgid "Document type"
 msgstr ""
 
-#: documents/models.py:1881
+#: documents/models.py:1913
 msgid "Storage path"
 msgstr ""
 
-#: documents/models.py:1882
+#: documents/models.py:1914
 msgid "Created date"
 msgstr ""
 
-#: documents/models.py:1885
+#: documents/models.py:1917
 msgid "Workflow Action Type"
 msgstr ""
 
-#: documents/models.py:1890 documents/models.py:2159 documents/models.py:2432
+#: documents/models.py:1922 documents/models.py:2191 documents/models.py:2464
 #: paperless_mail/models.py:145
 msgid "order"
 msgstr ""
 
-#: documents/models.py:1893
+#: documents/models.py:1925
 msgid "assign title"
 msgstr ""
 
-#: documents/models.py:1897
+#: documents/models.py:1929
 msgid "Assign a document title, must  be a Jinja2 template, see documentation."
 msgstr ""
 
-#: documents/models.py:1905 paperless_mail/models.py:274
+#: documents/models.py:1937 paperless_mail/models.py:274
 msgid "assign this tag"
 msgstr ""
 
-#: documents/models.py:1914 paperless_mail/models.py:282
+#: documents/models.py:1946 paperless_mail/models.py:282
 msgid "assign this document type"
 msgstr ""
 
-#: documents/models.py:1923 paperless_mail/models.py:296
+#: documents/models.py:1955 paperless_mail/models.py:296
 msgid "assign this correspondent"
 msgstr ""
 
-#: documents/models.py:1932
+#: documents/models.py:1964
 msgid "assign this storage path"
 msgstr ""
 
-#: documents/models.py:1941
+#: documents/models.py:1973
 msgid "assign this owner"
 msgstr ""
 
-#: documents/models.py:1948
+#: documents/models.py:1980
 msgid "grant view permissions to these users"
 msgstr ""
 
-#: documents/models.py:1955
+#: documents/models.py:1987
 msgid "grant view permissions to these groups"
 msgstr ""
 
-#: documents/models.py:1962
+#: documents/models.py:1994
 msgid "grant change permissions to these users"
 msgstr ""
 
-#: documents/models.py:1969
+#: documents/models.py:2001
 msgid "grant change permissions to these groups"
 msgstr ""
 
-#: documents/models.py:1976
+#: documents/models.py:2008
 msgid "assign these custom fields"
 msgstr ""
 
-#: documents/models.py:1980
+#: documents/models.py:2012
 msgid "custom field values"
 msgstr ""
 
-#: documents/models.py:1984
+#: documents/models.py:2016
 msgid "Optional values to assign to the custom fields."
 msgstr ""
 
-#: documents/models.py:1993
+#: documents/models.py:2025
 msgid "remove these tag(s)"
 msgstr ""
 
-#: documents/models.py:1998
+#: documents/models.py:2030
 msgid "remove all tags"
 msgstr ""
 
-#: documents/models.py:2005
+#: documents/models.py:2037
 msgid "remove these document type(s)"
 msgstr ""
 
-#: documents/models.py:2010
+#: documents/models.py:2042
 msgid "remove all document types"
 msgstr ""
 
-#: documents/models.py:2017
+#: documents/models.py:2049
 msgid "remove these correspondent(s)"
 msgstr ""
 
-#: documents/models.py:2022
+#: documents/models.py:2054
 msgid "remove all correspondents"
 msgstr ""
 
-#: documents/models.py:2029
+#: documents/models.py:2061
 msgid "remove these storage path(s)"
 msgstr ""
 
-#: documents/models.py:2034
+#: documents/models.py:2066
 msgid "remove all storage paths"
 msgstr ""
 
-#: documents/models.py:2041
+#: documents/models.py:2073
 msgid "remove these owner(s)"
 msgstr ""
 
-#: documents/models.py:2046
+#: documents/models.py:2078
 msgid "remove all owners"
 msgstr ""
 
-#: documents/models.py:2053
+#: documents/models.py:2085
 msgid "remove view permissions for these users"
 msgstr ""
 
-#: documents/models.py:2060
+#: documents/models.py:2092
 msgid "remove view permissions for these groups"
 msgstr ""
 
-#: documents/models.py:2067
+#: documents/models.py:2099
 msgid "remove change permissions for these users"
 msgstr ""
 
-#: documents/models.py:2074
+#: documents/models.py:2106
 msgid "remove change permissions for these groups"
 msgstr ""
 
-#: documents/models.py:2079
+#: documents/models.py:2111
 msgid "remove all permissions"
 msgstr ""
 
-#: documents/models.py:2086
+#: documents/models.py:2118
 msgid "remove these custom fields"
 msgstr ""
 
-#: documents/models.py:2091
+#: documents/models.py:2123
 msgid "remove all custom fields"
 msgstr ""
 
-#: documents/models.py:2100
+#: documents/models.py:2132
 msgid "email"
 msgstr ""
 
-#: documents/models.py:2109
+#: documents/models.py:2141
 msgid "webhook"
 msgstr ""
 
-#: documents/models.py:2113
+#: documents/models.py:2145
 msgid "passwords"
 msgstr ""
 
-#: documents/models.py:2117
+#: documents/models.py:2149
 msgid ""
 "Passwords to try when removing PDF protection. Separate with commas or new "
 "lines."
 msgstr ""
 
-#: documents/models.py:2122
+#: documents/models.py:2154
 msgid "AI suggestion fields"
 msgstr ""
 
-#: documents/models.py:2126
+#: documents/models.py:2158
 msgid "Which of the AI-suggested fields to apply to the document."
 msgstr ""
 
-#: documents/models.py:2131
+#: documents/models.py:2163
 msgid "create missing objects"
 msgstr ""
 
-#: documents/models.py:2134
+#: documents/models.py:2166
 msgid ""
 "Create suggested tags, correspondents, document types and storage paths that "
 "do not already exist instead of skipping them."
 msgstr ""
 
-#: documents/models.py:2140
+#: documents/models.py:2172
 msgid "overwrite existing values"
 msgstr ""
 
-#: documents/models.py:2143
+#: documents/models.py:2175
 msgid ""
 "Apply suggestions even if the document already has a value for that field. "
 "Tags are always added to, never replaced."
 msgstr ""
 
-#: documents/models.py:2149
+#: documents/models.py:2181
 msgid "workflow action"
 msgstr ""
 
-#: documents/models.py:2150
+#: documents/models.py:2182
 msgid "workflow actions"
 msgstr ""
 
-#: documents/models.py:2165
+#: documents/models.py:2197
 msgid "triggers"
 msgstr ""
 
-#: documents/models.py:2172
+#: documents/models.py:2204
 msgid "actions"
 msgstr ""
 
-#: documents/models.py:2175 documents/models.py:2255
+#: documents/models.py:2207 documents/models.py:2287
 #: paperless_mail/models.py:154
 msgid "enabled"
 msgstr ""
 
-#: documents/models.py:2186
+#: documents/models.py:2218
 msgid "workflow"
 msgstr ""
 
-#: documents/models.py:2190
+#: documents/models.py:2222
 msgid "workflow trigger type"
 msgstr ""
 
-#: documents/models.py:2204
+#: documents/models.py:2236
 msgid "date run"
 msgstr ""
 
-#: documents/models.py:2210
+#: documents/models.py:2242
 msgid "workflow run"
 msgstr ""
 
-#: documents/models.py:2211
+#: documents/models.py:2243
 msgid "workflow runs"
 msgstr ""
 
-#: documents/models.py:2234
+#: documents/models.py:2266
 msgid "source width"
 msgstr ""
 
-#: documents/models.py:2236
+#: documents/models.py:2268
 msgid "Width of the image the zones were drawn on (px)"
 msgstr ""
 
-#: documents/models.py:2240
+#: documents/models.py:2272
 msgid "source height"
 msgstr ""
 
-#: documents/models.py:2242
+#: documents/models.py:2274
 msgid "Height of the image the zones were drawn on (px)"
 msgstr ""
 
-#: documents/models.py:2251
+#: documents/models.py:2283
 msgid "sample document"
 msgstr ""
 
-#: documents/models.py:2252
+#: documents/models.py:2284
 msgid "Document used for previewing zones in the editor"
 msgstr ""
 
-#: documents/models.py:2258
+#: documents/models.py:2290
 msgid "combine formats"
 msgstr ""
 
-#: documents/models.py:2262
+#: documents/models.py:2294
 msgid ""
 "Per-target format strings for combining several zones into one field, keyed "
 "by target (custom field id, or 'title'/'asn'/'created'). Tokens like {Zone "
 "Name} are replaced with that zone's value."
 msgstr ""
 
-#: documents/models.py:2276
+#: documents/models.py:2308
 msgid "updated"
 msgstr ""
 
-#: documents/models.py:2282
+#: documents/models.py:2314
 msgid "OCR template"
 msgstr ""
 
-#: documents/models.py:2283
+#: documents/models.py:2315
 msgid "OCR templates"
 msgstr ""
 
-#: documents/models.py:2308
+#: documents/models.py:2340
 msgid "template"
 msgstr ""
 
-#: documents/models.py:2312
+#: documents/models.py:2344
 msgid "zone name"
 msgstr ""
 
-#: documents/models.py:2314
+#: documents/models.py:2346
 msgid "Descriptive name for this zone (e.g. 'Invoice Number')"
 msgstr ""
 
-#: documents/models.py:2318
+#: documents/models.py:2350
 msgid "Custom field"
 msgstr ""
 
-#: documents/models.py:2320
+#: documents/models.py:2352
 msgid "Archive serial number"
 msgstr ""
 
-#: documents/models.py:2321
+#: documents/models.py:2353
 msgid "Date created"
 msgstr ""
 
-#: documents/models.py:2324
+#: documents/models.py:2356
 msgid "target"
 msgstr ""
 
-#: documents/models.py:2329
+#: documents/models.py:2361
 msgid ""
 "Where the extracted value is written: a custom field, or a built-in document "
 "field (title, ASN, created date)"
 msgstr ""
 
-#: documents/models.py:2341
+#: documents/models.py:2373
 msgid "Target custom field (only used when target is 'custom_field')"
 msgstr ""
 
-#: documents/models.py:2348
+#: documents/models.py:2380
 msgid "Page (1 = first, -1 = last; blank = first page)"
 msgstr ""
 
-#: documents/models.py:2351
+#: documents/models.py:2383
 msgid "x"
 msgstr ""
 
-#: documents/models.py:2351
+#: documents/models.py:2383
 msgid "Left edge (px)"
 msgstr ""
 
-#: documents/models.py:2352
+#: documents/models.py:2384
 msgid "y"
 msgstr ""
 
-#: documents/models.py:2352
+#: documents/models.py:2384
 msgid "Top edge (px)"
 msgstr ""
 
-#: documents/models.py:2354
+#: documents/models.py:2386
 msgid "width"
 msgstr ""
 
-#: documents/models.py:2356
+#: documents/models.py:2388
 msgid "Zone width (px)"
 msgstr ""
 
-#: documents/models.py:2359
+#: documents/models.py:2391
 msgid "height"
 msgstr ""
 
-#: documents/models.py:2361
+#: documents/models.py:2393
 msgid "Zone height (px)"
 msgstr ""
 
-#: documents/models.py:2366
+#: documents/models.py:2398
 msgid "zone source width"
 msgstr ""
 
-#: documents/models.py:2370
+#: documents/models.py:2402
 msgid ""
 "Width of the page image this zone was drawn on (px). Falls back to template "
 "source_width if unset."
 msgstr ""
 
-#: documents/models.py:2375
+#: documents/models.py:2407
 msgid "zone source height"
 msgstr ""
 
-#: documents/models.py:2379
+#: documents/models.py:2411
 msgid ""
 "Height of the page image this zone was drawn on (px). Falls back to template "
 "source_height if unset."
 msgstr ""
 
-#: documents/models.py:2385
+#: documents/models.py:2417
 msgid "OCR language"
 msgstr ""
 
-#: documents/models.py:2388
+#: documents/models.py:2420
 msgid "Tesseract language code(s), e.g. 'deu+eng'"
 msgstr ""
 
-#: documents/models.py:2393
+#: documents/models.py:2425
 msgid "Strip whitespace"
 msgstr ""
 
-#: documents/models.py:2394
+#: documents/models.py:2426
 msgid "Uppercase"
 msgstr ""
 
-#: documents/models.py:2395
+#: documents/models.py:2427
 msgid "Lowercase"
 msgstr ""
 
-#: documents/models.py:2396
+#: documents/models.py:2428
 msgid "Numeric only"
 msgstr ""
 
-#: documents/models.py:2399
+#: documents/models.py:2431
 msgid "Remove leading/trailing punctuation"
 msgstr ""
 
-#: documents/models.py:2401
+#: documents/models.py:2433
 msgid "Parse date"
 msgstr ""
 
-#: documents/models.py:2402
+#: documents/models.py:2434
 msgid "Read QR/barcode"
 msgstr ""
 
-#: documents/models.py:2405
+#: documents/models.py:2437
 msgid "transform"
 msgstr ""
 
-#: documents/models.py:2412
+#: documents/models.py:2444
 msgid "date format"
 msgstr ""
 
-#: documents/models.py:2417
+#: documents/models.py:2449
 msgid ""
 "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank "
 "= auto-detect."
 msgstr ""
 
-#: documents/models.py:2423
+#: documents/models.py:2455
 msgid "validation regex"
 msgstr ""
 
-#: documents/models.py:2428
+#: documents/models.py:2460
 msgid ""
 "Optional regex pattern. Extracted text is only accepted if it fully matches."
 msgstr ""
 
-#: documents/models.py:2436
+#: documents/models.py:2468
 msgid "OCR template zone"
 msgstr ""
 
-#: documents/models.py:2437
+#: documents/models.py:2469
 msgid "OCR template zones"
 msgstr ""
 
 #: documents/serialisers.py:495 documents/serialisers.py:819
-#: documents/serialisers.py:2918 documents/views.py:372 documents/views.py:638
-#: documents/views.py:2878 paperless_mail/serialisers.py:145
+#: documents/serialisers.py:2918 documents/views.py:373 documents/views.py:639
+#: documents/views.py:2885 paperless_mail/serialisers.py:145
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -1921,7 +1921,7 @@ msgstr ""
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3004 documents/views.py:5061
+#: documents/serialisers.py:3004 documents/views.py:5068
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
@@ -2188,40 +2188,40 @@ msgstr ""
 msgid "Unable to parse URI %(value)s"
 msgstr ""
 
-#: documents/views.py:327
+#: documents/views.py:328
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr ""
 
-#: documents/views.py:365 documents/views.py:2875
+#: documents/views.py:366 documents/views.py:2882
 msgid "Invalid more_like_id"
 msgstr ""
 
-#: documents/views.py:1705
+#: documents/views.py:1712
 msgid "Invalid AI configuration."
 msgstr ""
 
-#: documents/views.py:1716
+#: documents/views.py:1723
 msgid "AI backend request timed out."
 msgstr ""
 
-#: documents/views.py:1728
+#: documents/views.py:1735
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5077
+#: documents/views.py:5084
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5124
+#: documents/views.py:5131
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5190
+#: documents/views.py:5197
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5204
+#: documents/views.py:5211
 msgid "The share link bundle is unavailable."
 msgstr ""
 
@@ -2513,151 +2513,151 @@ msgstr ""
 msgid "paperless application settings"
 msgstr ""
 
-#: paperless/settings/__init__.py:595
+#: paperless/settings/__init__.py:596
 msgid "English (US)"
 msgstr ""
 
-#: paperless/settings/__init__.py:596
+#: paperless/settings/__init__.py:597
 msgid "Arabic"
 msgstr ""
 
-#: paperless/settings/__init__.py:597
+#: paperless/settings/__init__.py:598
 msgid "Afrikaans"
 msgstr ""
 
-#: paperless/settings/__init__.py:598
+#: paperless/settings/__init__.py:599
 msgid "Belarusian"
 msgstr ""
 
-#: paperless/settings/__init__.py:599
+#: paperless/settings/__init__.py:600
 msgid "Bulgarian"
 msgstr ""
 
-#: paperless/settings/__init__.py:600
+#: paperless/settings/__init__.py:601
 msgid "Catalan"
 msgstr ""
 
-#: paperless/settings/__init__.py:601
+#: paperless/settings/__init__.py:602
 msgid "Czech"
 msgstr ""
 
-#: paperless/settings/__init__.py:602
+#: paperless/settings/__init__.py:603
 msgid "Danish"
 msgstr ""
 
-#: paperless/settings/__init__.py:603
+#: paperless/settings/__init__.py:604
 msgid "German"
 msgstr ""
 
-#: paperless/settings/__init__.py:604
+#: paperless/settings/__init__.py:605
 msgid "Greek"
 msgstr ""
 
-#: paperless/settings/__init__.py:605
+#: paperless/settings/__init__.py:606
 msgid "English (GB)"
 msgstr ""
 
-#: paperless/settings/__init__.py:606
+#: paperless/settings/__init__.py:607
 msgid "Spanish"
 msgstr ""
 
-#: paperless/settings/__init__.py:607
+#: paperless/settings/__init__.py:608
 msgid "Persian"
 msgstr ""
 
-#: paperless/settings/__init__.py:608
+#: paperless/settings/__init__.py:609
 msgid "Finnish"
 msgstr ""
 
-#: paperless/settings/__init__.py:609
+#: paperless/settings/__init__.py:610
 msgid "French"
 msgstr ""
 
-#: paperless/settings/__init__.py:610
+#: paperless/settings/__init__.py:611
 msgid "Hungarian"
 msgstr ""
 
-#: paperless/settings/__init__.py:611
+#: paperless/settings/__init__.py:612
 msgid "Indonesian"
 msgstr ""
 
-#: paperless/settings/__init__.py:612
+#: paperless/settings/__init__.py:613
 msgid "Italian"
 msgstr ""
 
-#: paperless/settings/__init__.py:613
+#: paperless/settings/__init__.py:614
 msgid "Japanese"
 msgstr ""
 
-#: paperless/settings/__init__.py:614
+#: paperless/settings/__init__.py:615
 msgid "Korean"
 msgstr ""
 
-#: paperless/settings/__init__.py:615
+#: paperless/settings/__init__.py:616
 msgid "Luxembourgish"
 msgstr ""
 
-#: paperless/settings/__init__.py:616
+#: paperless/settings/__init__.py:617
 msgid "Norwegian"
 msgstr ""
 
-#: paperless/settings/__init__.py:617
+#: paperless/settings/__init__.py:618
 msgid "Dutch"
 msgstr ""
 
-#: paperless/settings/__init__.py:618
+#: paperless/settings/__init__.py:619
 msgid "Polish"
 msgstr ""
 
-#: paperless/settings/__init__.py:619
+#: paperless/settings/__init__.py:620
 msgid "Portuguese (Brazil)"
 msgstr ""
 
-#: paperless/settings/__init__.py:620
+#: paperless/settings/__init__.py:621
 msgid "Portuguese"
 msgstr ""
 
-#: paperless/settings/__init__.py:621
+#: paperless/settings/__init__.py:622
 msgid "Romanian"
 msgstr ""
 
-#: paperless/settings/__init__.py:622
+#: paperless/settings/__init__.py:623
 msgid "Russian"
 msgstr ""
 
-#: paperless/settings/__init__.py:623
+#: paperless/settings/__init__.py:624
 msgid "Slovak"
 msgstr ""
 
-#: paperless/settings/__init__.py:624
+#: paperless/settings/__init__.py:625
 msgid "Slovenian"
 msgstr ""
 
-#: paperless/settings/__init__.py:625
+#: paperless/settings/__init__.py:626
 msgid "Serbian"
 msgstr ""
 
-#: paperless/settings/__init__.py:626
+#: paperless/settings/__init__.py:627
 msgid "Swedish"
 msgstr ""
 
-#: paperless/settings/__init__.py:627
+#: paperless/settings/__init__.py:628
 msgid "Turkish"
 msgstr ""
 
-#: paperless/settings/__init__.py:628
+#: paperless/settings/__init__.py:629
 msgid "Ukrainian"
 msgstr ""
 
-#: paperless/settings/__init__.py:629
+#: paperless/settings/__init__.py:630
 msgid "Vietnamese"
 msgstr ""
 
-#: paperless/settings/__init__.py:630
+#: paperless/settings/__init__.py:631
 msgid "Chinese Simplified"
 msgstr ""
 
-#: paperless/settings/__init__.py:631
+#: paperless/settings/__init__.py:632
 msgid "Chinese Traditional"
 msgstr ""
 
