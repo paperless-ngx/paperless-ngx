@@ -41,6 +41,7 @@ Add these tests to `src/documents/tests/test_file_handling.py`, inside `class Te
 ```python
 import unicodedata
 
+
 @override_settings(FILENAME_FORMAT="{{ title }}")
 def test_generate_filename_nfc_normalizes_nfd_title(self) -> None:
     """NFD title (u + combining diaeresis) must produce NFC path bytes."""
@@ -53,6 +54,7 @@ def test_generate_filename_nfc_normalizes_nfd_title(self) -> None:
 
     assert str(result) == f"{nfc_title}.pdf"
     assert str(result).encode() == f"{nfc_title}.pdf".encode()
+
 
 @override_settings(FILENAME_FORMAT="{{ correspondent }}/{{ title }}")
 def test_generate_filename_nfc_normalizes_nfd_correspondent(self) -> None:
@@ -70,6 +72,7 @@ def test_generate_filename_nfc_normalizes_nfd_correspondent(self) -> None:
 
     assert str(result) == f"{nfc_name}/invoice.pdf"
     assert str(result).encode() == f"{nfc_name}/invoice.pdf".encode()
+
 
 @override_settings(FILENAME_FORMAT="{{ document.title }}")
 def test_generate_filename_nfc_normalizes_raw_document_title_in_template(self) -> None:
@@ -98,6 +101,7 @@ In `src/documents/templating/filepath.py`, add `import unicodedata` at the top o
 
 ```python
 import unicodedata  # add to top-of-file imports
+
 
 class FilePathTemplate(Template):
     def render(self, *args, **kwargs) -> str:
@@ -366,6 +370,7 @@ The following test goes into the appropriate `TestCase` class in `src/paperless_
 def test_attachment_filename_nfd_normalized_to_nfc(self) -> None:
     """Mail attachment filenames with NFD encoding must be normalized to NFC."""
     import unicodedata
+
     nfd_name = unicodedata.normalize("NFD", "Rechnung März.pdf")
     nfc_name = unicodedata.normalize("NFC", "Rechnung März.pdf")
     assert nfd_name != nfc_name  # confirm inputs differ at byte level
@@ -409,17 +414,17 @@ attachment_name = pathvalidate.sanitize_filename(
 For the metadata override filename:
 
 ```python
-filename=pathvalidate.sanitize_filename(
-    unicodedata.normalize("NFC", att.filename)
-),
+filename = (pathvalidate.sanitize_filename(unicodedata.normalize("NFC", att.filename)),)
 ```
 
 For the EML subject filename:
 
 ```python
-filename=pathvalidate.sanitize_filename(
-    unicodedata.normalize("NFC", f"{message.subject}.eml")
-),
+filename = (
+    pathvalidate.sanitize_filename(
+        unicodedata.normalize("NFC", f"{message.subject}.eml")
+    ),
+)
 ```
 
 - [ ] **Step 6: Run the mail test suite**
