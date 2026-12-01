@@ -85,11 +85,14 @@ DRF_DATETIME_FIELD = serializers.DateTimeField()
 
 
 def add_inbox_tags(sender, document: Document, logging_group=None, **kwargs) -> None:
-    inbox_tags = restrict_queryset_to_visible(
-        Tag.objects.filter(is_inbox_tag=True),
-        document.owner,
-        "view_tag",
-    )
+    inbox_tags = Tag.objects.filter(is_inbox_tag=True)
+    # An unowned document gets every inbox tag, not just the unowned ones
+    if document.owner is not None:
+        inbox_tags = restrict_queryset_to_visible(
+            inbox_tags,
+            document.owner,
+            "view_tag",
+        )
     document.add_nested_tags(inbox_tags)
 
 

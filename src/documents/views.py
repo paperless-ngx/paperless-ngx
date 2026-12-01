@@ -662,11 +662,13 @@ class TagViewSet(PermissionsAwareDocumentCountMixin, ModelViewSet[Tag]):
             user = getattr(getattr(self, "request", None), "user", None)
             children_source = list(
                 annotate_document_count_for_related_queryset(
-                    Tag.objects.filter(
-                        pk__in=descendant_pks | {t.pk for t in all_tags},
-                    )
-                    .filter(pk__in=permitted_object_ids(user, Tag, "view_tag"))
-                    .select_related("owner"),
+                    restrict_queryset_to_visible(
+                        Tag.objects.filter(
+                            pk__in=descendant_pks | {t.pk for t in all_tags},
+                        ),
+                        user,
+                        "view_tag",
+                    ).select_related("owner"),
                     through_model=self.document_count_through,
                     related_object_field=self._get_document_count_source_field(),
                     user=user,
@@ -5331,8 +5333,10 @@ class BulkEditObjectsView(PassUserMixin):
                 "document_types": DocumentTypeFilterSet,
                 "storage_paths": StoragePathFilterSet,
             }[object_type]
-            user_permitted_objects = object_class.objects.filter(
-                id__in=permitted_object_ids(user, object_class, perm_codename),
+            user_permitted_objects = restrict_queryset_to_visible(
+                object_class.objects.all(),
+                user,
+                perm_codename,
             )
             objs = filterset_class(
                 data=filters,

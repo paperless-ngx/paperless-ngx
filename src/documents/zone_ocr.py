@@ -44,7 +44,7 @@ from documents.models import OcrTemplate
 from documents.models import OcrTemplateZone
 from documents.parsers import ParseError
 from documents.parsers import rasterize_pdf_page_to_png
-from documents.permissions import permitted_object_ids
+from documents.permissions import restrict_queryset_to_visible
 from documents.regex import safe_regex_fullmatch
 from documents.validators import monetary_validator
 from documents.versioning import get_root_document
@@ -261,12 +261,12 @@ def _visible_templates(
     """The enabled templates both the owner and the requester can view, if given."""
     templates = OcrTemplate.objects.filter(enabled=True)
     if owner is not None:
-        templates = templates.filter(
-            id__in=permitted_object_ids(owner, OcrTemplate, "view_ocrtemplate"),
-        )
+        templates = restrict_queryset_to_visible(templates, owner, "view_ocrtemplate")
     if requester is not None:
-        templates = templates.filter(
-            id__in=permitted_object_ids(requester, OcrTemplate, "view_ocrtemplate"),
+        templates = restrict_queryset_to_visible(
+            templates,
+            requester,
+            "view_ocrtemplate",
         )
     return templates.order_by("name", "pk").prefetch_related(
         "zones",
