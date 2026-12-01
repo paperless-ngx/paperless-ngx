@@ -49,3 +49,49 @@ jobs:
         if: always()
         with:
           sarif_file: results.sarif
+  gitleaks:
+    name: Secret Scanning
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.28.0@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 \
+            detect --source=/repo --no-banner --redact --exit-code=1
+  osv-scanner:
+    name: Dependency Vulnerabilities
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan lockfiles with OSV
+        run: |
+          set +e
+          docker run --rm -v "$PWD:/src" \
+            ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde \
+            scan source \
+              --lockfile=/src/uv.lock \
+              --lockfile=/src/src-ui/pnpm-lock.yaml \
+              --format sarif --output-file=/src/osv-results.sarif
+          rc=$?
+          # osv-scanner exits 1 when vulnerabilities are found; the SARIF file is
+          # still valid. Any other non-zero status is a real failure.
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then exit "$rc"; fi
+      - name: Upload results to GitHub code scanning
+        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        if: always()
+        with:
+          sarif_file: osv-results.sarif
+          category: osv-scanner
