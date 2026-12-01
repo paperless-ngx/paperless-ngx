@@ -24,7 +24,9 @@ from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_document_ids
 from documents.permissions import permitted_object_ids
 from documents.permissions import restrict_queryset_to_visible
+from documents.serialisers import TagSerializer
 from documents.serialisers import _get_viewable_duplicates
+from documents.signals.handlers import add_inbox_tags
 from paperless_testing.factories import CorrespondentFactory
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import DocumentTypeFactory
@@ -1285,25 +1287,34 @@ class TestBulkEditObjectsTagDescendantPartialPermission:
 @pytest.mark.django_db
 class TestRestrictQuerysetToVisible:
     """restrict_queryset_to_visible() returns its queryset argument
-    unchanged only for "no restriction at all", so the cases that may do
-    that have to be kept narrow."""
+    unchanged only for an active superuser, so the cases that may do that
+    have to be kept narrow."""
 
-    def test_no_user_means_no_restriction(self) -> None:
+    def test_no_user_sees_only_unowned_rows(self) -> None:
         """
         GIVEN:
             - No user at all (a system-triggered call)
+            - One owned and one unowned tag
         WHEN:
             - restrict_queryset_to_visible() is called
         THEN:
-            - The queryset is returned unfiltered, rather than
-              permitted_object_ids(None, ...)'s narrower "unowned rows only"
+            - Only the unowned tag is visible, matching permitted_object_ids
+              for None, never the whole queryset
         """
         owner = UserFactory(username="vis_none_owner")
-        tag = TagFactory(owner=owner)
+        owned = TagFactory(owner=owner)
+        unowned = TagFactory(owner=None)
 
-        visible = restrict_queryset_to_visible(Tag.objects.all(), None, "view_tag")
+        visible_ids = set(
+            restrict_queryset_to_visible(
+                Tag.objects.all(),
+                None,
+                "view_tag",
+            ).values_list("pk", flat=True),
+        )
 
-        assert tag.pk in visible.values_list("pk", flat=True)
+        assert unowned.pk in visible_ids
+        assert owned.pk not in visible_ids
 
     def test_active_superuser_means_no_restriction(self) -> None:
         """
@@ -1472,3 +1483,89 @@ class TestGetPermissionGrantees:
                 "change": {"users": [], "groups": []},
             },
         }
+
+
+@pytest.mark.django_db
+class TestAddInboxTagsVisibility:
+    def test_unowned_document_gets_every_inbox_tag(self) -> None:
+        """
+        GIVEN:
+            - An unowned document
+            - An inbox tag owned by a user and an unowned inbox tag
+        WHEN:
+            - add_inbox_tags() runs for the document
+        THEN:
+            - Both inbox tags are added, since an unowned document is not
+              restricted to unowned tags
+        """
+        owner = UserFactory(username="inbox_owner")
+        owned = TagFactory(owner=owner, is_inbox_tag=True)
+        unowned = TagFactory(owner=None, is_inbox_tag=True)
+        doc = DocumentFactory(owner=None)
+
+        add_inbox_tags(sender=None, document=doc)
+
+        assert set(doc.tags.values_list("pk", flat=True)) == {owned.pk, unowned.pk}
+
+    def test_owned_document_only_gets_inbox_tags_its_owner_can_view(self) -> None:
+        """
+        GIVEN:
+            - A document owned by one user
+            - An inbox tag owned by the same user, one owned by someone else,
+              and one unowned
+        WHEN:
+            - add_inbox_tags() runs for the document
+        THEN:
+            - Only the owner's tag and the unowned tag are added
+        """
+        owner = UserFactory(username="inbox_doc_owner")
+        other = UserFactory(username="inbox_other")
+        own = TagFactory(owner=owner, is_inbox_tag=True)
+        hidden = TagFactory(owner=other, is_inbox_tag=True)
+        unowned = TagFactory(owner=None, is_inbox_tag=True)
+        doc = DocumentFactory(owner=owner)
+
+        add_inbox_tags(sender=None, document=doc)
+
+        added = set(doc.tags.values_list("pk", flat=True))
+        assert added == {own.pk, unowned.pk}
+        assert hidden.pk not in added
+
+
+@pytest.mark.django_db
+class TestTagSerializerChildrenVisibility:
+    def test_no_user_and_no_request_shows_every_child(self) -> None:
+        """
+        GIVEN:
+            - A tag with a child owned by another user
+            - A TagSerializer with neither a request nor a user
+        WHEN:
+            - The children are serialized
+        THEN:
+            - The child is listed, since no user at all means no restriction
+              here, unlike restrict_queryset_to_visible(None)
+        """
+        parent = TagFactory(owner=None)
+        child = TagFactory(owner=UserFactory(), tn_parent=parent)
+
+        serializer = TagSerializer(parent, context={})
+
+        assert {entry["id"] for entry in serializer.data["children"]} == {child.pk}
+
+    def test_serializer_user_without_request_hides_unviewable_child(self) -> None:
+        """
+        GIVEN:
+            - A tag with a child owned by another user
+            - A TagSerializer given a regular user but no request
+        WHEN:
+            - The children are serialized
+        THEN:
+            - The child is not listed, the user having no view permission on it
+        """
+        parent = TagFactory(owner=None)
+        TagFactory(owner=UserFactory(), tn_parent=parent)
+        viewer = UserFactory()
+
+        serializer = TagSerializer(parent, user=viewer, context={})
+
+        assert serializer.data["children"] == []

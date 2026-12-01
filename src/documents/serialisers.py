@@ -86,7 +86,6 @@ from documents.permissions import get_document_count_filter_for_user
 from documents.permissions import get_permission_grantees
 from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_document_ids
-from documents.permissions import permitted_object_ids
 from documents.permissions import restrict_queryset_to_visible
 from documents.permissions import set_permissions_for_objects
 from documents.regex import validate_regex_pattern
@@ -597,7 +596,9 @@ class TagSerializer(MatchingModelSerializer, OwnedObjectSerializer):
                 .annotate(document_count=Count("documents", filter=filter_q))
             )
             user = getattr(request, "user", None) if request else self.user
-            children = restrict_queryset_to_visible(children, user, "view_tag")
+            # No user at all (no request, no serializer user) means no restriction
+            if user is not None:
+                children = restrict_queryset_to_visible(children, user, "view_tag")
 
             view = self.context.get("view")
             ordering = (
@@ -1796,8 +1797,10 @@ class RunZoneOcrSerializer(serializers.Serializer[Any]):
                 serializers.PrimaryKeyRelatedField,
             ):  # pragma: no cover
                 return
-            template_field.queryset = OcrTemplate.objects.filter(
-                id__in=permitted_object_ids(user, OcrTemplate, "view_ocrtemplate"),
+            template_field.queryset = restrict_queryset_to_visible(
+                OcrTemplate.objects.all(),
+                user,
+                "view_ocrtemplate",
             ).prefetch_related("zones", "zones__custom_field")
 
 

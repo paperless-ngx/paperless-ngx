@@ -11,8 +11,7 @@ from documents.models import Correspondent
 from documents.models import DocumentType
 from documents.models import StoragePath
 from documents.models import Tag
-from documents.permissions import permitted_object_ids
-from documents.permissions import restrict_queryset_to_owner_visible
+from documents.permissions import restrict_queryset_to_visible
 
 MATCH_THRESHOLD = 0.8
 
@@ -34,7 +33,7 @@ def _resolve_visible_ids(
     """
     if not ids:
         return []
-    queryset = restrict_queryset_to_owner_visible(
+    queryset = restrict_queryset_to_visible(
         model.objects.filter(pk__in=ids),
         user,
         perm,
@@ -67,11 +66,9 @@ def _match_by_name(
     model: type[ModelT],
     perm: str,
 ) -> list[ModelT]:
-    # A workflow may have no user. In that case permitted_object_ids limits
-    # matching to unowned objects, avoiding another user's private taxonomy.
-    queryset = model.objects.filter(
-        pk__in=permitted_object_ids(user, model, perm),
-    )
+    # A workflow may have no user. In that case only unowned objects are visible,
+    # which avoids another user's private taxonomy.
+    queryset = restrict_queryset_to_visible(model.objects.all(), user, perm)
     return _match_names_to_queryset(names, queryset)
 
 
