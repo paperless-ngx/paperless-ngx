@@ -807,17 +807,23 @@ _CACHE_BACKEND = os.environ.get(
 )
 
 
+# Entries are HMAC-signed so values planted in Redis are never unpickled
+_CACHE_OPTIONS = {"serializer": "paperless.cache.SignedRedisSerializer"}
+
+
 def _parse_caches():
     return {
         "default": {
             "BACKEND": _CACHE_BACKEND,
             "LOCATION": _CHANNELS_REDIS_URL,
             "KEY_PREFIX": _REDIS_KEY_PREFIX,
+            "OPTIONS": _CACHE_OPTIONS,
         },
         "read-cache": {
             "BACKEND": _CACHE_BACKEND,
             "LOCATION": cachalot_settings["CACHALOT_REDIS_URL"],
             "KEY_PREFIX": _REDIS_KEY_PREFIX,
+            "OPTIONS": _CACHE_OPTIONS,
         },
     }
 
