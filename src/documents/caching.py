@@ -73,9 +73,10 @@ def get_suggestion_cache(document_id: int) -> SuggestionCacheData | None:
 
     doc_key = get_suggestion_cache_key(document_id)
     cache_hits = cache.get_many([CLASSIFIER_VERSION_KEY, CLASSIFIER_HASH_KEY, doc_key])
-    # The document suggestions are in the cache
-    if doc_key in cache_hits:
-        doc_suggestions: SuggestionCacheData = cache_hits[doc_key]
+    # The document suggestions are in the cache. get_many keeps an entry the cache
+    # serializer rejected as None, rather than leaving the key out.
+    doc_suggestions: SuggestionCacheData | None = cache_hits.get(doc_key)
+    if doc_suggestions is not None:
         # The classifier format is the same
         # The classifier hash is the same
         # Then the suggestions can be used
