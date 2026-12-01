@@ -58,7 +58,7 @@
     "@angular/compiler-cli": "~22.2.3",
     "@playwright/test": "^1.64.1",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.6",
     "@typescript-eslint/eslint-plugin": "^8.72.0",
     "@typescript-eslint/parser": "^8.72.0",
     "@typescript-eslint/utils": "^8.72.0",
