@@ -217,6 +217,7 @@ extend-select = [
   "Q",    # https://docs.astral.sh/ruff/rules/#flake8-quotes-q
   "RSE",  # https://docs.astral.sh/ruff/rules/#flake8-raise-rse
   "RUF",  # https://docs.astral.sh/ruff/rules/#ruff-specific-rules-ruf
+  "S",    # https://docs.astral.sh/ruff/rules/#flake8-bandit-s
   "SIM",  # https://docs.astral.sh/ruff/rules/#flake8-simplify-sim
   "T20",  # https://docs.astral.sh/ruff/rules/#flake8-print-t20
   "TC",   # https://docs.astral.sh/ruff/rules/#flake8-type-checking-tc
@@ -224,16 +225,25 @@ extend-select = [
   "UP",   # https://docs.astral.sh/ruff/rules/#pyupgrade-up
   "W",    # https://docs.astral.sh/ruff/rules/#pycodestyle-e-w
 ]
-ignore = [ "DJ001", "ICN001", "PLC0415", "RUF012", "SIM105" ]
+ignore = [ "DJ001", "ICN001", "PLC0415", "RUF012", "S101", "SIM105" ]
 # Migrations
 per-file-ignores."*/migrations/*.py" = [
   "E501",
+  "S608",
   "SIM",
   "T201",
 ]
 # Testing
 per-file-ignores."*/tests/*.py" = [
   "E501",
+  "S105",
+  "S106",
+  "S108",
+  "S301",
+  "S311",
+  "S603",
+  "S607",
+  "S608",
   "SIM117",
 ]
 per-file-ignores.".github/scripts/*.py" = [
@@ -250,12 +260,29 @@ per-file-ignores."docker/wait-for-redis.py" = [
   "INP001",
   "T201",
 ]
+per-file-ignores."src/documents/classifier.py" = [ "S301" ]  # same signed-pickle format
+per-file-ignores."src/documents/consumer.py" = [ "S110" ]  # best-effort cleanup
 per-file-ignores."src/documents/models.py" = [
   "SIM115",
 ]
+per-file-ignores."src/documents/search/_backend.py" = [ "S311" ]  # non-cryptographic sampling
+per-file-ignores."src/documents/signals/handlers.py" = [ "S110" ]  # best-effort cleanup
 per-file-ignores."src/documents/tests/*.py" = [
   "TID251",
 ]
+per-file-ignores."src/documents/utils.py" = [ "S603" ]  # fixed argv, no shell
+per-file-ignores."src/documents/views.py" = [ "S110" ]  # best-effort cleanup
+per-file-ignores."src/documents/zone_ocr.py" = [ "S603", "S607" ]  # fixed argv, no shell
+per-file-ignores."src/paperless/checks.py" = [ "S603" ]  # fixed argv, no shell
+per-file-ignores."src/paperless/parsers/utils.py" = [ "S603", "S607" ]  # fixed argv, no shell
+# Bandit (S) findings reviewed in context. Each entry documents why the
+# pattern is intentional here; keep the list narrow and re-review on change.
+per-file-ignores."src/paperless/settings/__init__.py" = [ "S105" ]  # variable names, not credentials
+per-file-ignores."src/paperless/signed_pickle.py" = [ "S301" ]  # payload is HMAC-SHA256 verified before loads
+per-file-ignores."src/paperless_ai/prompts/render.py" = [ "S701" ]  # LLM prompts, never rendered as HTML
+per-file-ignores."src/paperless_ai/vector_store.py" = [
+  "S608"
+]  # column names come from _FILTER_COLUMNS; values are bound
 flake8-tidy-imports.banned-api."documents.tests".msg = "Shared test infrastructure lives in src/paperless_testing/."
 isort.force-single-line = true
 
