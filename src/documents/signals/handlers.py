@@ -786,15 +786,15 @@ def cleanup_user_deletion(sender, instance: User | Group, **kwargs) -> None:
                 if instance.pk in permissions.get("default_view_users", []):
                     permissions["default_view_users"].remove(instance.pk)
                     updated = True
-                if instance.pk in permissions.get("default_change_users", []):
-                    permissions["default_change_users"].remove(instance.pk)
+                if instance.pk in permissions.get("default_edit_users", []):
+                    permissions["default_edit_users"].remove(instance.pk)
                     updated = True
             elif isinstance(instance, Group):
                 if instance.pk in permissions.get("default_view_groups", []):
                     permissions["default_view_groups"].remove(instance.pk)
                     updated = True
-                if instance.pk in permissions.get("default_change_groups", []):
-                    permissions["default_change_groups"].remove(instance.pk)
+                if instance.pk in permissions.get("default_edit_groups", []):
+                    permissions["default_edit_groups"].remove(instance.pk)
                     updated = True
             if updated:
                 ui_settings.settings["permissions"] = permissions
