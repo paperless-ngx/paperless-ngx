@@ -658,3 +658,40 @@ Please see [the wiki](https://github.com/paperless-ngx/paperless-ngx/wiki/Using-
 **Enhancing security**
 
 Please see [the wiki](https://github.com/paperless-ngx/paperless-ngx/wiki/Using-Security-Tools-with-Paperless-ngx) for user-maintained documentation on configuring security tools like Fail2ban with Paperless-ngx.
+
+### Container privileges
+
+The image starts [s6-overlay](https://github.com/just-containers/s6-overlay) as PID 1 and every
+application service (`webserver`, `worker`, `scheduler`, `consumer` and `flower`) drops
+privileges to the unprivileged `paperless` user (uid/gid 1000) with `s6-setuidgid`. You can
+verify it on a running instance:
+
+```console
+$ docker exec paperless-webserver ps -o user,pid,cmd
+$ docker run --rm --entrypoint id ghcr.io/paperless-ngx/paperless-ngx:latest paperless
+uid=1000(paperless) gid=1000(paperless) groups=1000(paperless)
+```
+
+#### Running rootless
+
+The image also supports being started directly as a non-root user. In that mode s6 skips the
+UID/GID remapping and the `USERMAP_UID`/`USERMAP_GID` variables have no effect. The mounted
+directories (`data`, `media`, `consume` and `export`) must be writable by that user:
+
+```yaml
+services:
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+```
+
+Keep the following in mind:
+
+- Do not drop all capabilities if you run the container as root: s6 needs `CHOWN`, `SETUID` and
+  `SETGID` to prepare the volume directories on first start. Running as uid 1000 avoids that.
+- If you need a different uid/gid, set `USERMAP_UID`/`USERMAP_GID` (see
+  [configuration](configuration.md#USERMAP_UID)) instead of changing the image.
+- `security_opt: no-new-privileges:true` is safe in both modes and prevents regaining privileges
+  through setuid binaries.
