@@ -61,6 +61,20 @@ class TestRedisSocketConversion:
                 ("redis://myredishost:6379", "redis://myredishost:6379"),
                 id="host_with_port_unchanged",
             ),
+            # "unix" or "+socket" appearing outside the scheme must not trigger conversion
+            pytest.param(
+                "redis://unix-redis:6379",
+                ("redis://unix-redis:6379", "redis://unix-redis:6379"),
+                id="tcp_host_containing_unix",
+            ),
+            pytest.param(
+                "redis://:unixsecret@myredishost:6379",
+                (
+                    "redis://:unixsecret@myredishost:6379",
+                    "redis://:unixsecret@myredishost:6379",
+                ),
+                id="tcp_password_containing_unix",
+            ),
             # Credentials in unix:// URL contain multiple colons (user:password@)
             # Regression test for https://github.com/paperless-ngx/paperless-ngx/pull/12239
             pytest.param(
@@ -182,6 +196,7 @@ def make_expected_schedule(
     workflow_expire = 59.0 * 60.0
     llm_index_expire = 23.0 * 60.0 * 60.0
     share_link_cleanup_expire = 23.0 * 60.0 * 60.0
+    session_cleanup_expire = 23.0 * 60.0 * 60.0
 
     schedule: dict[str, Any] = {
         "Check all e-mail accounts": {
@@ -248,6 +263,14 @@ def make_expected_schedule(
                 "headers": {"trigger_source": "scheduled"},
             },
         },
+        "Clear expired sessions": {
+            "task": "documents.tasks.clear_expired_sessions",
+            "schedule": crontab(minute=0, hour="3"),
+            "options": {
+                "expires": session_cleanup_expire,
+                "headers": {"trigger_source": "scheduled"},
+            },
+        },
     }
 
     overrides = overrides or {}
@@ -298,6 +321,7 @@ class TestParseBeatSchedule:
                     "PAPERLESS_WORKFLOW_SCHEDULED_TASK_CRON": "disable",
                     "PAPERLESS_LLM_INDEX_TASK_CRON": "disable",
                     "PAPERLESS_SHARE_LINK_BUNDLE_CLEANUP_CRON": "disable",
+                    "PAPERLESS_SESSION_CLEANUP_TASK_CRON": "disable",
                 },
                 {},
                 id="all-disabled",

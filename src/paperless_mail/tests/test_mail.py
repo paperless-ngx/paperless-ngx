@@ -416,6 +416,44 @@ class TestMail(
             1,
         )
 
+    def test_handle_message_everything_scope_single_row(self) -> None:
+        """
+        GIVEN:
+            - A rule consuming the eml and attachments, and a mail with or
+              without attachments
+        WHEN:
+            - The mail is handled and its queued mail action is applied
+        THEN:
+            - The eml and attachments are queued together in one call
+            - Exactly one ProcessedMail row exists and it is not
+              PROCESSED_WO_CONSUMPTION
+        """
+        rule = MailRule.objects.create(
+            account=MailAccount.objects.create(
+                name="test",
+                imap_server="",
+                username="admin",
+                password="secret",
+            ),
+            consumption_scope=MailRule.ConsumptionScope.EVERYTHING,
+        )
+
+        for attachments in (0, 2):
+            with self.subTest(attachments=attachments):
+                self.mailMocker._queue_consumption_tasks_mock.reset_mock()
+                message = self.mailMocker.messageBuilder.create_message(
+                    subject=f"{attachments} attachments",
+                    attachments=attachments,
+                )
+
+                result = self.mail_account_handler._handle_message(message, rule)
+                self.mailMocker.apply_mail_actions()
+
+                self.assertEqual(result, 1 + attachments)
+                self.mailMocker._queue_consumption_tasks_mock.assert_called_once()
+                processed = ProcessedMail.objects.get(rule=rule, uid=message.uid)
+                self.assertEqual(processed.status, "SUCCESS")
+
     def test_handle_empty_message_long_subject(self) -> None:
         """
         GIVEN:

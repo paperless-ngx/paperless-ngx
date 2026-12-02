@@ -99,15 +99,14 @@ def build_pdfs(
                         f"{page_count} pages",
                     )
         for specs, make_dst in outputs:
-            dst = pikepdf.new()
-            for spec in specs:
-                dst.pages.append(source.pages[spec.page - 1])
-                if spec.rotate:
-                    dst.pages[-1].rotate(spec.rotate, relative=True)
-            dst.remove_unreferenced_resources()
-            path = make_dst()
-            dst.save(path)
-            dst.close()
+            with pikepdf.new() as dst:
+                for spec in specs:
+                    dst.pages.append(source.pages[spec.page - 1])
+                    if spec.rotate:
+                        dst.pages[-1].rotate(spec.rotate, relative=True)
+                dst.remove_unreferenced_resources()
+                path = make_dst()
+                dst.save(path)
             written.append(path)
     return written
 
@@ -162,7 +161,19 @@ def decrypt_pdf(src: Path, make_dst: Callable[[], Path], password: str) -> Path:
     """
     import pikepdf
 
-    with pikepdf.open(src, password=password) as pdf:
+    try:
+        pdf = pikepdf.open(src, password=password)
+    except pikepdf.PasswordError as password_error:
+        if password.isascii():
+            raise
+        # pikepdf opens strings as UTF-8, but older PDFs use PDFDocEncoding.
+        try:
+            legacy_password = password.encode("pdfdoc")
+        except UnicodeEncodeError:
+            raise password_error from None
+        pdf = pikepdf.open(src, password=legacy_password)
+
+    with pdf:
         pdf.remove_unreferenced_resources()
         dst = make_dst()
         pdf.save(dst)

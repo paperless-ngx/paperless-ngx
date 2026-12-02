@@ -30,11 +30,14 @@ from documents.views import IndexView
 from documents.views import LogViewSet
 from documents.views import MergeDocumentsAsVersionsView
 from documents.views import MergeDocumentsView
+from documents.views import OcrTemplateViewSet
 from documents.views import PostDocumentView
+from documents.views import ReleaseNotesView
 from documents.views import RemoteVersionView
 from documents.views import RemovePasswordDocumentsView
 from documents.views import ReprocessDocumentsView
 from documents.views import RotateDocumentsView
+from documents.views import RunZoneOcrDocumentsView
 from documents.views import SavedViewViewSet
 from documents.views import SearchAutoCompleteView
 from documents.views import SelectionDataView
@@ -54,6 +57,7 @@ from documents.views import WorkflowTriggerViewSet
 from documents.views import WorkflowViewSet
 from documents.views import serve_logo
 from paperless.consumers import StatusConsumer
+from paperless.views import ApiNotFoundView
 from paperless.views import ApplicationConfigurationViewSet
 from paperless.views import DisconnectSocialAccountView
 from paperless.views import FaviconView
@@ -90,6 +94,7 @@ api_router.register(r"workflow_triggers", WorkflowTriggerViewSet)
 api_router.register(r"workflow_actions", WorkflowActionViewSet)
 api_router.register(r"workflows", WorkflowViewSet)
 api_router.register(r"custom_fields", CustomFieldViewSet)
+api_router.register(r"ocr_templates", OcrTemplateViewSet)
 api_router.register(r"config", ApplicationConfigurationViewSet)
 api_router.register(r"processed_mail", ProcessedMailViewSet)
 
@@ -167,6 +172,11 @@ urlpatterns = [
                                 name="reprocess_documents",
                             ),
                             re_path(
+                                "^run_zone_ocr/",
+                                RunZoneOcrDocumentsView.as_view(),
+                                name="run_zone_ocr_documents",
+                            ),
+                            re_path(
                                 "^rotate/",
                                 RotateDocumentsView.as_view(),
                                 name="rotate_documents",
@@ -218,6 +228,11 @@ urlpatterns = [
                     "^remote_version/",
                     RemoteVersionView.as_view(),
                     name="remoteversion",
+                ),
+                re_path(
+                    "^release_notes/",
+                    ReleaseNotesView.as_view(),
+                    name="release_notes",
                 ),
                 re_path(
                     "^ui_settings/",
@@ -295,6 +310,8 @@ urlpatterns = [
                     RedirectView.as_view(url="schema/view/"),
                 ),
                 *api_router.urls,
+                # Must stay last, anything unmatched under /api/ is a JSON 404
+                re_path(r"^.*$", ApiNotFoundView.as_view(), name="api_not_found"),
             ],
         ),
     ),

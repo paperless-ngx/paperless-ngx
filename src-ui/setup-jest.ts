@@ -27,6 +27,7 @@ import localeEs from '@angular/common/locales/es'
 import localeFa from '@angular/common/locales/fa'
 import localeFi from '@angular/common/locales/fi'
 import localeFr from '@angular/common/locales/fr'
+import localeHr from '@angular/common/locales/hr'
 import localeHu from '@angular/common/locales/hu'
 import localeId from '@angular/common/locales/id'
 import localeIt from '@angular/common/locales/it'
@@ -63,6 +64,7 @@ registerLocaleData(localeEs)
 registerLocaleData(localeFa)
 registerLocaleData(localeFi)
 registerLocaleData(localeFr)
+registerLocaleData(localeHr)
 registerLocaleData(localeHu)
 registerLocaleData(localeId)
 registerLocaleData(localeIt)

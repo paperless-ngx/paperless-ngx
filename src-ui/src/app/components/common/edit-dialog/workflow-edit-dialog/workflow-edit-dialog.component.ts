@@ -123,6 +123,10 @@ export const WORKFLOW_TYPE_OPTIONS = [
     id: WorkflowTriggerType.Scheduled,
     name: $localize`Scheduled`,
   },
+  {
+    id: WorkflowTriggerType.Manual,
+    name: $localize`Manual`,
+  },
 ]
 
 export const WORKFLOW_ACTION_OPTIONS = [
@@ -1328,7 +1332,7 @@ export class WorkflowEditDialogComponent
   }
 
   private parsePasswords(value: string | string[] = ''): string[] {
-    return (Array.isArray(value) ? value : value.split(/[\n,]+/))
+    return (Array.isArray(value) ? value : value.split('\n'))
       .map((entry) => entry.trim())
       .filter((entry) => entry.length > 0)
   }
