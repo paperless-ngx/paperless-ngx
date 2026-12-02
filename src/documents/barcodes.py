@@ -195,7 +195,7 @@ class BarcodePlugin(ConsumeTaskPlugin):
                     suffix="__" 
                     + str(self.input_doc.original_file.parent)
                     .replace("/","_")
-                    .strip("_")
+                    .strip("_"),
                 ),
             ).resolve()
 
