@@ -68,6 +68,7 @@ class MailRuleSerializer(OwnedObjectSerializer):
     account = AccountField(required=True)
     action_parameter = serializers.CharField(
         allow_null=True,
+        allow_blank=True,
         required=False,
         default="",
     )
