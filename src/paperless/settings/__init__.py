@@ -608,6 +608,7 @@ LANGUAGES = [
     ("fa-ir", _("Persian")),
     ("fi-fi", _("Finnish")),
     ("fr-fr", _("French")),
+    ("hr-hr", _("Croatian")),
     ("hu-hu", _("Hungarian")),
     ("id-id", _("Indonesian")),
     ("it-it", _("Italian")),

@@ -30,6 +30,7 @@
           "fa-IR": "src/locale/messages.fa_IR.xlf",
           "fi-FI": "src/locale/messages.fi_FI.xlf",
           "fr-FR": "src/locale/messages.fr_FR.xlf",
+          "hr-HR": "src/locale/messages.hr_HR.xlf",
           "hu-HU": "src/locale/messages.hu_HU.xlf",
           "id-ID": "src/locale/messages.id_ID.xlf",
           "it-IT": "src/locale/messages.it_IT.xlf",

@@ -137,6 +137,12 @@ const LANGUAGE_OPTIONS = [
     dateInputFormat: 'dd/mm/yyyy',
   },
   {
+    code: 'hr-hr',
+    name: $localize`Croatian`,
+    englishName: 'Croatian',
+    dateInputFormat: 'dd.mm.yyyy',
+  },
+  {
     code: 'hu-hu',
     name: $localize`Hungarian`,
     englishName: 'Hungarian',
