@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 22:30+0000\n"
+"POT-Creation-Date: 2026-12-02 14:43+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -2574,90 +2574,94 @@ msgid "French"
 msgstr ""
 
 #: paperless/settings/__init__.py:611
-msgid "Hungarian"
+msgid "Croatian"
 msgstr ""
 
 #: paperless/settings/__init__.py:612
-msgid "Indonesian"
+msgid "Hungarian"
 msgstr ""
 
 #: paperless/settings/__init__.py:613
-msgid "Italian"
+msgid "Indonesian"
 msgstr ""
 
 #: paperless/settings/__init__.py:614
-msgid "Japanese"
+msgid "Italian"
 msgstr ""
 
 #: paperless/settings/__init__.py:615
-msgid "Korean"
+msgid "Japanese"
 msgstr ""
 
 #: paperless/settings/__init__.py:616
-msgid "Luxembourgish"
+msgid "Korean"
 msgstr ""
 
 #: paperless/settings/__init__.py:617
-msgid "Norwegian"
+msgid "Luxembourgish"
 msgstr ""
 
 #: paperless/settings/__init__.py:618
-msgid "Dutch"
+msgid "Norwegian"
 msgstr ""
 
 #: paperless/settings/__init__.py:619
-msgid "Polish"
+msgid "Dutch"
 msgstr ""
 
 #: paperless/settings/__init__.py:620
-msgid "Portuguese (Brazil)"
+msgid "Polish"
 msgstr ""
 
 #: paperless/settings/__init__.py:621
-msgid "Portuguese"
+msgid "Portuguese (Brazil)"
 msgstr ""
 
 #: paperless/settings/__init__.py:622
-msgid "Romanian"
+msgid "Portuguese"
 msgstr ""
 
 #: paperless/settings/__init__.py:623
-msgid "Russian"
+msgid "Romanian"
 msgstr ""
 
 #: paperless/settings/__init__.py:624
-msgid "Slovak"
+msgid "Russian"
 msgstr ""
 
 #: paperless/settings/__init__.py:625
-msgid "Slovenian"
+msgid "Slovak"
 msgstr ""
 
 #: paperless/settings/__init__.py:626
-msgid "Serbian"
+msgid "Slovenian"
 msgstr ""
 
 #: paperless/settings/__init__.py:627
-msgid "Swedish"
+msgid "Serbian"
 msgstr ""
 
 #: paperless/settings/__init__.py:628
-msgid "Turkish"
+msgid "Swedish"
 msgstr ""
 
 #: paperless/settings/__init__.py:629
-msgid "Ukrainian"
+msgid "Turkish"
 msgstr ""
 
 #: paperless/settings/__init__.py:630
-msgid "Vietnamese"
+msgid "Ukrainian"
 msgstr ""
 
 #: paperless/settings/__init__.py:631
-msgid "Chinese Simplified"
+msgid "Vietnamese"
 msgstr ""
 
 #: paperless/settings/__init__.py:632
+msgid "Chinese Simplified"
+msgstr ""
+
+#: paperless/settings/__init__.py:633
 msgid "Chinese Traditional"
 msgstr ""
 
