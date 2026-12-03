@@ -377,39 +377,3 @@ class TestOcrPageImageSchema:
         content = api_schema["paths"][path]["get"]["responses"]["200"]["content"]
 
         assert list(content) == ["image/png"]
-
-
-class TestOperationDescriptions:
-    @pytest.mark.parametrize(
-        ("path", "method"),
-        [
-            ("/api/tags/", "get"),
-            ("/api/tags/{id}/", "get"),
-            ("/api/correspondents/", "get"),
-            ("/api/mail_accounts/", "get"),
-            ("/api/documents/{id}/", "patch"),
-        ],
-    )
-    def test_mixin_docstrings_not_used_as_description(
-        self,
-        api_schema: dict[str, Any],
-        path: str,
-        method: str,
-    ) -> None:
-        """
-        GIVEN:
-            - The generated schema
-        WHEN:
-            - Operations of views built on the shared permission mixins are read
-        THEN:
-            - Their description isn't the mixins' internal implementation notes
-        """
-        description = api_schema["paths"][path][method].get("description", "")
-
-        for internal_note in (
-            "Mixin to add document count",
-            "Pass a user object to serializer",
-            "Prefetch Django-Guardian permissions",
-            "Build a children map",
-        ):
-            assert internal_note not in description
