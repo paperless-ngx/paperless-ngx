@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:43+0000\n"
+"POT-Creation-Date: 2026-12-03 18:53+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1881,7 +1881,7 @@ msgstr ""
 
 #: documents/serialisers.py:495 documents/serialisers.py:819
 #: documents/serialisers.py:2918 documents/views.py:373 documents/views.py:639
-#: documents/views.py:2885 paperless_mail/serialisers.py:145
+#: documents/views.py:2885 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr ""
 
