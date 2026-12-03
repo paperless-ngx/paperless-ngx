@@ -448,7 +448,19 @@ class OwnedObjectSerializer(
 
     def validate_unique_together(self, validated_data, instance=None) -> None:
         # workaround for https://github.com/encode/django-rest-framework/issues/9358
-        if "owner" in validated_data and "name" in self.Meta.fields:
+        if "name" not in self.Meta.fields:
+            return
+        if instance is not None:
+            owner = validated_data.get("owner", instance.owner)
+            if owner == instance.owner and (
+                validated_data.get("name", instance.name) == instance.name
+            ):
+                # Nothing the constraint covers changes, and rows saved before it
+                # was enforced can already be duplicates
+                return
+            # An update that does not mention the owner keeps the current one
+            validated_data = {**validated_data, "owner": owner}
+        if "owner" in validated_data:
             name = validated_data.get("name", instance.name if instance else None)
             objects = (
                 self.Meta.model.objects.exclude(pk=instance.pk)
