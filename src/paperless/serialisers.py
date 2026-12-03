@@ -303,7 +303,9 @@ class ApplicationConfigurationSerializer(
 
             return InMemoryUploadedFile(
                 file=data,
-                field_name=file.field_name,
+                # An upload past the in memory limit is a temporary file, which has no
+                # field name of its own
+                field_name="app_logo",
                 name=file.name,
                 content_type=file.content_type,
                 size=data.getbuffer().nbytes,
