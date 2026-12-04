@@ -72,6 +72,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import condition
 from django.views.generic import TemplateView
 from django_filters.rest_framework import DjangoFilterBackend
+from django_filters.utils import translate_validation
 from drf_spectacular.openapi import AutoSchema
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter
@@ -3073,11 +3074,15 @@ class DocumentSelectionMixin:
             root_document__isnull=True,
         )
         # orm-filtered docs
-        filtered_documents = DocumentFilterSet(
+        filterset = DocumentFilterSet(
             data=orm_filters,
             queryset=permitted_documents,
             user=user,
-        ).qs.distinct()
+        )
+        # .qs silently drops an invalid filter, which would select every document
+        if not filterset.is_valid():
+            raise translate_validation(filterset.errors)
+        filtered_documents = filterset.qs.distinct()
         # tantivy-filtered docs (if search params provided)
         search_filtered_ids = self._get_search_document_ids(
             user=user,
@@ -5338,10 +5343,14 @@ class BulkEditObjectsView(PassUserMixin):
             user_permitted_objects = object_class.objects.filter(
                 id__in=permitted_object_ids(user, object_class, perm_codename),
             )
-            objs = filterset_class(
+            filterset = filterset_class(
                 data=filters,
                 queryset=user_permitted_objects,
-            ).qs
+            )
+            # .qs silently drops an invalid filter, which would select every object
+            if not filterset.is_valid():
+                raise translate_validation(filterset.errors)
+            objs = filterset.qs
             if object_type == "tags":
                 editable_ids = set(user_permitted_objects.values_list("pk", flat=True))
                 all_ids = set(objs.values_list("pk", flat=True))
