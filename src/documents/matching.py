@@ -389,7 +389,7 @@ def existing_document_matches_workflow(
 
     # Document tags vs trigger has_tags (any of)
     if has_tags_filter:
-        trigger_has_tag_ids = set(trigger_has_tags_qs.values_list("id", flat=True))
+        trigger_has_tag_ids = {tag.id for tag in trigger_has_tags_qs}
         if not (document_tag_ids & trigger_has_tag_ids):
             # For error message, load the actual tag objects
             return (
@@ -399,7 +399,7 @@ def existing_document_matches_workflow(
 
     # Document tags vs trigger has_all_tags (all of)
     if has_all_tags_filter:
-        required_tag_ids = set(trigger_has_all_tags_qs.values_list("id", flat=True))
+        required_tag_ids = {tag.id for tag in trigger_has_all_tags_qs}
         if not required_tag_ids.issubset(document_tag_ids):
             return (
                 False,
@@ -408,16 +408,17 @@ def existing_document_matches_workflow(
 
     # Document tags vs trigger has_not_tags (none of)
     if has_not_tags_filter:
-        excluded_tag_ids = set(trigger_has_not_tags_qs.values_list("id", flat=True))
+        excluded_tag_ids = {tag.id for tag in trigger_has_not_tags_qs}
         if document_tag_ids & excluded_tag_ids:
             return (
                 False,
                 f"Document tags {list(document.tags.all())} include excluded tags {list(trigger_has_not_tags_qs)}",
             )
 
-    allowed_correspondent_ids = set(
-        trigger.filter_has_any_correspondents.values_list("id", flat=True),
-    )
+    allowed_correspondent_ids = {
+        correspondent.id
+        for correspondent in trigger.filter_has_any_correspondents.all()
+    }
     if (
         allowed_correspondent_ids
         and document.correspondent_id not in allowed_correspondent_ids
@@ -448,9 +449,10 @@ def existing_document_matches_workflow(
             f"Document correspondent {document.correspondent} is excluded by {list(trigger.filter_has_not_correspondents.all())}",
         )
 
-    allowed_document_type_ids = set(
-        trigger.filter_has_any_document_types.values_list("id", flat=True),
-    )
+    allowed_document_type_ids = {
+        document_type.id
+        for document_type in trigger.filter_has_any_document_types.all()
+    }
     if allowed_document_type_ids and (
         document.document_type_id not in allowed_document_type_ids
     ):
@@ -480,9 +482,9 @@ def existing_document_matches_workflow(
             f"Document doc type {document.document_type} is excluded by {list(trigger.filter_has_not_document_types.all())}",
         )
 
-    allowed_storage_path_ids = set(
-        trigger.filter_has_any_storage_paths.values_list("id", flat=True),
-    )
+    allowed_storage_path_ids = {
+        storage_path.id for storage_path in trigger.filter_has_any_storage_paths.all()
+    }
     if allowed_storage_path_ids and (
         document.storage_path_id not in allowed_storage_path_ids
     ):

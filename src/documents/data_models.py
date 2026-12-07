@@ -134,7 +134,7 @@ class DocumentMetadataOverrides:
         overrides.change_groups = grantees["change"]["groups"]
         overrides.custom_fields = {
             custom_field.field.id: custom_field.value
-            for custom_field in doc.custom_fields.all()
+            for custom_field in doc.custom_fields.select_related("field")
         }
 
         return overrides
