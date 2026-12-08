@@ -130,7 +130,7 @@
         <ng-container *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.Document }">
           <div class="btn-group ms-3">
             <pngx-suggestions-dropdown *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.Document }"
-              [disabled]="!userCanEdit || suggestionsLoading()"
+              [disabled]="!userCanEdit || !documentDetailsLoaded() || suggestionsLoading()"
               [loading]="suggestionsLoading()"
               [suggestions]="suggestions()"
               [aiEnabled]="aiEnabled"

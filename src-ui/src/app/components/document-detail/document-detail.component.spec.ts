@@ -23,7 +23,7 @@ import {
   NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap'
 import { DeviceDetectorService } from 'ngx-device-detector'
-import { Subject, of, throwError } from 'rxjs'
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs'
 import { routes } from 'src/app/app-routing.module'
 import { Correspondent } from 'src/app/data/correspondent'
 import { CustomFieldDataType } from 'src/app/data/custom-field'
@@ -1540,6 +1540,40 @@ describe('DocumentDetailComponent', () => {
       .query(By.directive(CustomFieldsDropdownComponent))
       .triggerEventHandler('created')
     expect(refreshSpy).toHaveBeenCalled()
+  })
+
+  it('should disable Suggest while opening or switching documents', () => {
+    settingsService.set(SETTINGS_KEYS.DOCUMENT_EDITING_AUTO_SUGGEST, false)
+    const routeParams = new BehaviorSubject(
+      convertToParamMap({ id: doc.id, section: 'details' })
+    )
+    const initialDocument = new Subject<Document>()
+    const nextDocument = new Subject<Document>()
+    jest.spyOn(activatedRoute, 'paramMap', 'get').mockReturnValue(routeParams)
+    jest
+      .spyOn(documentService, 'get')
+      .mockReturnValueOnce(initialDocument)
+      .mockReturnValueOnce(nextDocument)
+    jest.spyOn(openDocumentsService, 'getOpenDocument').mockReturnValue(null)
+    jest.spyOn(openDocumentsService, 'openDocument').mockReturnValue(of(true))
+
+    const suggestDisabled = () => {
+      fixture.detectChanges()
+      const button: HTMLButtonElement = fixture.debugElement.query(
+        By.css('button[aria-label="Suggest"]')
+      ).nativeElement
+      return button.disabled
+    }
+
+    expect(suggestDisabled()).toBe(true)
+    initialDocument.next({ ...doc })
+    expect(suggestDisabled()).toBe(false)
+
+    const nextId = doc.id + 1
+    routeParams.next(convertToParamMap({ id: nextId, section: 'details' }))
+    expect(suggestDisabled()).toBe(true)
+    nextDocument.next({ ...doc, id: nextId })
+    expect(suggestDisabled()).toBe(false)
   })
 
   it('should get suggestions', () => {
