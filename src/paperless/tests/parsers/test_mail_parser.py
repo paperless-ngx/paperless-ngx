@@ -819,6 +819,7 @@ class TestParser:
         mock_mailrule_get: mock.Mock,
         mock_merge_route: mock.Mock,
         httpx_mock: HTTPXMock,
+        settings: Settings,
         mail_parser: MailDocumentParser,
         html_email_file: Path,
         html_email_pdf_file: Path,
@@ -831,6 +832,7 @@ class TestParser:
         THEN:
             - Gotenberg is called with the correct layout option
         """
+        settings.EMAIL_PARSE_DEFAULT_LAYOUT = 3
         httpx_mock.add_response(
             url="http://localhost:9998/tika/text",
             method="PUT",
@@ -866,6 +868,9 @@ class TestParser:
             assert len(args[0]) == expected_calls
             for i, pdf in enumerate(expected_pdf_names):
                 assert args[0][i].name == pdf
+
+        # 0 = MailRule.PdfLayout.DEFAULT
+        test_layout_option(0, 1, ["html.pdf"])
 
         # 1 = MailRule.PdfLayout.TEXT_HTML
         test_layout_option(1, 2, ["email_as_pdf.pdf", "html.pdf"])
