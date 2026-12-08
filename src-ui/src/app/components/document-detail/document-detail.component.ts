@@ -278,6 +278,7 @@ export class DocumentDetailComponent
 
   readonly documentId = signal<number>(undefined)
   readonly document = signal<Document>(undefined)
+  readonly documentDetailsLoaded = signal(false)
   readonly metadata = signal<DocumentMetadata>(undefined)
   readonly suggestions = signal<DocumentSuggestions>(undefined)
   readonly suggestionsLoading = signal(false)
@@ -558,6 +559,7 @@ export class DocumentDetailComponent
     forceRemote: boolean = false,
     onComplete?: () => void
   ): void {
+    this.documentDetailsLoaded.set(false)
     let redirectedToRoot = false
     this.closeIncomingUpdateModal()
     this.pendingIncomingUpdate = null
@@ -627,6 +629,7 @@ export class DocumentDetailComponent
             return
           }
           this.documentId.set(doc.id)
+          this.documentDetailsLoaded.set(true)
           this.suggestions.set(null)
           this.suggestionSourceOverride.set(null)
           this.fetchedSuggestionSources.set([])
