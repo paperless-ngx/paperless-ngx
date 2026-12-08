@@ -13,6 +13,7 @@ Tests are organized into classes by component:
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from pathlib import Path
@@ -33,6 +34,7 @@ from documents.data_models import DocumentSource
 from documents.management.commands.document_consumer import Command
 from documents.management.commands.document_consumer import ConsumerFilter
 from documents.management.commands.document_consumer import FileStabilityTracker
+from documents.management.commands.document_consumer import QueuedFile
 from documents.management.commands.document_consumer import TrackedFile
 from documents.management.commands.document_consumer import _consume_file
 from documents.management.commands.document_consumer import _tags_from_path
@@ -1051,6 +1053,42 @@ class TestCommandWatch:
 
         assert mock_consume_file_delay.apply_async.call_count == 1
 
+    def test_consumes_new_file_reusing_queued_name(
+        self,
+        consumption_dir: Path,
+        sample_pdf: Path,
+        mock_consume_file_delay: MagicMock,
+        start_consumer: Callable[..., ConsumerThread],
+    ) -> None:
+        """
+        New content under an already queued name is consumed (GH #14965).
+        """
+        thread = start_consumer()
+
+        target = consumption_dir / "document.pdf"
+        shutil.copy(sample_pdf, target)
+
+        wait_for_mock_call(mock_consume_file_delay.apply_async, timeout_s=2.0)
+
+        if thread.exception:
+            raise thread.exception
+
+        assert mock_consume_file_delay.apply_async.call_count == 1
+
+        target.write_bytes(sample_pdf.read_bytes() + b"\n% second scan\n")
+
+        deadline = monotonic() + 5.0
+        while (
+            mock_consume_file_delay.apply_async.call_count < 2
+            and monotonic() < deadline
+        ):
+            sleep(0.1)
+
+        if thread.exception:
+            raise thread.exception
+
+        assert mock_consume_file_delay.apply_async.call_count == 2
+
     @pytest.mark.django_db
     @pytest.mark.usefixtures("mock_supported_extensions")
     def test_stop_flag_stops_consumer(
@@ -1251,7 +1289,7 @@ class TestRescanExistingFiles:
         directory: Path,
         consumer_filter: ConsumerFilter,
         tracker: FileStabilityTracker,
-        queued: set[Path],
+        queued: dict[Path, QueuedFile],
         *,
         recursive: bool = False,
     ) -> None:
@@ -1274,7 +1312,7 @@ class TestRescanExistingFiles:
         shutil.copy(sample_pdf, target)
         tracker = FileStabilityTracker(stability_delay=0.1)
 
-        self._rescan(consumption_dir, pdf_only_filter, tracker, set())
+        self._rescan(consumption_dir, pdf_only_filter, tracker, {})
 
         assert tracker.is_tracking(target) is True
         assert tracker.pending_count == 1
@@ -1291,7 +1329,7 @@ class TestRescanExistingFiles:
         tracker = FileStabilityTracker(stability_delay=0.1)
         tracker.track(target, Change.added)
 
-        self._rescan(consumption_dir, pdf_only_filter, tracker, set())
+        self._rescan(consumption_dir, pdf_only_filter, tracker, {})
 
         assert tracker.pending_count == 1
 
@@ -1305,11 +1343,81 @@ class TestRescanExistingFiles:
         target = consumption_dir / "inflight.pdf"
         shutil.copy(sample_pdf, target)
         tracker = FileStabilityTracker(stability_delay=0.1)
-        queued = {target.resolve()}
+        queued = {target.resolve(): QueuedFile.capture(target)}
 
         self._rescan(consumption_dir, pdf_only_filter, tracker, queued)
 
         assert tracker.pending_count == 0
+        assert target.resolve() in queued
+
+    def test_skips_touched_queued_file(
+        self,
+        consumption_dir: Path,
+        sample_pdf: Path,
+        pdf_only_filter: ConsumerFilter,
+    ) -> None:
+        """
+        A moved mtime with the same content is still the queued file
+        (GH #13511).
+        """
+        target = consumption_dir / "inflight.pdf"
+        shutil.copy(sample_pdf, target)
+        tracker = FileStabilityTracker(stability_delay=0.1)
+        queued = {target.resolve(): QueuedFile.capture(target)}
+        stat = target.stat()
+        os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns + 5_000_000_000))
+
+        self._rescan(consumption_dir, pdf_only_filter, tracker, queued)
+
+        assert tracker.pending_count == 0
+        assert target.resolve() in queued
+
+    def test_keeps_queued_file_that_cannot_be_read(
+        self,
+        consumption_dir: Path,
+        sample_pdf: Path,
+        pdf_only_filter: ConsumerFilter,
+        mocker: MockerFixture,
+    ) -> None:
+        """
+        A read error says nothing about whether the file changed.
+        """
+        target = consumption_dir / "inflight.pdf"
+        shutil.copy(sample_pdf, target)
+        tracker = FileStabilityTracker(stability_delay=0.1)
+        queued = {target.resolve(): QueuedFile.capture(target)}
+        stat = target.stat()
+        os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns + 5_000_000_000))
+        mocker.patch(
+            "documents.management.commands.document_consumer.compute_checksum",
+            side_effect=PermissionError("locked"),
+        )
+
+        self._rescan(consumption_dir, pdf_only_filter, tracker, queued)
+
+        assert tracker.pending_count == 0
+        assert target.resolve() in queued
+
+    def test_tracks_new_file_reusing_queued_name(
+        self,
+        consumption_dir: Path,
+        sample_pdf: Path,
+        pdf_only_filter: ConsumerFilter,
+    ) -> None:
+        """
+        Different content drops the stale entry and tracks the file
+        (GH #14965).
+        """
+        target = consumption_dir / "scan_0001.pdf"
+        shutil.copy(sample_pdf, target)
+        tracker = FileStabilityTracker(stability_delay=0.1)
+        queued = {target.resolve(): QueuedFile.capture(target)}
+        target.write_bytes(sample_pdf.read_bytes() + b"\n% second scan\n")
+
+        self._rescan(consumption_dir, pdf_only_filter, tracker, queued)
+
+        assert target.resolve() not in queued
+        assert tracker.is_tracking(target) is True
 
     def test_prunes_vanished_queued_paths(
         self,
@@ -1319,7 +1427,7 @@ class TestRescanExistingFiles:
         """Queued paths no longer on disk are dropped so the name can recur."""
         gone = (consumption_dir / "gone.pdf").resolve()
         tracker = FileStabilityTracker(stability_delay=0.1)
-        queued = {gone}
+        queued = {gone: QueuedFile(size=1, mtime_ns=1, checksum="0" * 64)}
 
         self._rescan(consumption_dir, pdf_only_filter, tracker, queued)
 
@@ -1334,7 +1442,7 @@ class TestRescanExistingFiles:
         (consumption_dir / "notes.xyz").write_bytes(b"content")
         tracker = FileStabilityTracker(stability_delay=0.1)
 
-        self._rescan(consumption_dir, pdf_only_filter, tracker, set())
+        self._rescan(consumption_dir, pdf_only_filter, tracker, {})
 
         assert tracker.pending_count == 0
 
@@ -1351,11 +1459,11 @@ class TestRescanExistingFiles:
         shutil.copy(sample_pdf, target)
 
         shallow = FileStabilityTracker(stability_delay=0.1)
-        self._rescan(consumption_dir, pdf_only_filter, shallow, set())
+        self._rescan(consumption_dir, pdf_only_filter, shallow, {})
         assert shallow.pending_count == 0
 
         deep = FileStabilityTracker(stability_delay=0.1)
-        self._rescan(consumption_dir, pdf_only_filter, deep, set(), recursive=True)
+        self._rescan(consumption_dir, pdf_only_filter, deep, {}, recursive=True)
         assert deep.is_tracking(target) is True
 
 

@@ -31,12 +31,59 @@ from documents.models import PaperlessTask
 from documents.models import Tag
 from documents.parsers import get_supported_file_extensions
 from documents.tasks import consume_file
+from documents.utils import compute_checksum
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 
 logger = logging.getLogger("paperless.management.consumer")
+
+
+@dataclass(frozen=True, slots=True)
+class QueuedFile:
+    """
+    Fingerprint of a file handed to Celery.
+
+    A polling watcher reports a file deleted and replaced between two polls as
+    a modification, so the path alone can't tell a stray event on the queued
+    file (GH #13511) from a new file reusing its name (GH #14965).
+    """
+
+    size: int
+    mtime_ns: int
+    checksum: str
+
+    @classmethod
+    def capture(cls, path: Path) -> QueuedFile | None:
+        """Fingerprint the file at path, or None if it can't be read."""
+        try:
+            stat = path.stat()
+            checksum = compute_checksum(path)
+        except OSError as e:
+            logger.warning(f"Not consuming {path}: {e}")
+            return None
+        return cls(size=stat.st_size, mtime_ns=stat.st_mtime_ns, checksum=checksum)
+
+    def matches(self, path: Path) -> bool:
+        """
+        True if path still holds the queued file.
+
+        The content is only read if the size is the same but the mtime moved.
+        A file which exists but can't be read is assumed unchanged.
+        """
+        try:
+            stat = path.stat()
+            if stat.st_size != self.size:
+                return False
+            if stat.st_mtime_ns == self.mtime_ns:
+                return True
+            return compute_checksum(path) == self.checksum
+        except FileNotFoundError:
+            return False
+        except OSError as e:
+            logger.debug(f"Could not read queued file {path}: {e}")
+            return True
 
 
 @dataclass
@@ -488,18 +535,17 @@ class Command(BaseCommand):
         recursive: bool,
         subdirs_as_tags: bool,
         consumer_filter: ConsumerFilter,
-    ) -> set[Path]:
+    ) -> dict[Path, QueuedFile]:
         """
         Process any existing files in the consumption directory.
 
-        Returns the set of resolved paths that were queued, so the watch loop
-        can seed its in-flight set and avoid re-queuing them on the first
-        rescan before the consume tasks have removed them from disk.
+        Returns the queued files by resolved path, so the watch loop does not
+        queue them again while they are still on disk.
         """
         logger.info(f"Processing existing files in {directory}")
 
         glob_pattern = "**/*" if recursive else "*"
-        queued: set[Path] = set()
+        queued: dict[Path, QueuedFile] = {}
 
         for filepath in directory.glob(glob_pattern):
             # Use filter to check if file should be processed
@@ -509,12 +555,13 @@ class Command(BaseCommand):
             if not consumer_filter(Change.added, str(filepath)):
                 continue
 
-            if _consume_file(
+            fingerprint = QueuedFile.capture(filepath)
+            if fingerprint is not None and _consume_file(
                 filepath=filepath,
                 consumption_dir=directory,
                 subdirs_as_tags=subdirs_as_tags,
             ):
-                queued.add(filepath.resolve())
+                queued[filepath.resolve()] = fingerprint
 
         return queued
 
@@ -525,21 +572,19 @@ class Command(BaseCommand):
         recursive: bool,
         consumer_filter: ConsumerFilter,
         tracker: FileStabilityTracker,
-        queued: set[Path],
+        queued: dict[Path, QueuedFile],
     ) -> None:
         """
         Re-inject on-disk files the watcher never reported into the tracker.
 
         Acts as a safety net for files stranded by the watcher-recreation gap
         (see ``rescan_interval_s``). Files already being tracked or already
-        queued and awaiting consumption are skipped, so a file is never queued
-        twice. Queued paths that have since left the directory are pruned so a
-        later file reusing the same name is not skipped forever.
+        queued and awaiting consumption are skipped. Queued paths which are gone
+        or now hold a different file are pruned first.
         """
-        # Prune in-flight paths that have left the directory
-        for path in list(queued):
-            if not path.exists():
-                queued.discard(path)
+        for path, fingerprint in list(queued.items()):
+            if not fingerprint.matches(path):
+                del queued[path]
 
         glob_pattern = "**/*" if recursive else "*"
 
@@ -567,16 +612,16 @@ class Command(BaseCommand):
         polling_interval: float,
         stability_delay: float,
         is_testing: bool,
-        queued: set[Path] | None = None,
+        queued: dict[Path, QueuedFile] | None = None,
     ) -> None:
         """Watch directory for changes and process stable files."""
         use_polling = polling_interval > 0
         poll_delay_ms = int(polling_interval * 1000) if use_polling else 0
 
-        # Resolved paths that have been queued and are awaiting consumption.
+        # Queued files, by resolved path, awaiting consumption.
         # Seeded from the startup scan so the first rescan does not re-queue
         # files whose consume tasks have not yet removed them from disk.
-        queued = set() if queued is None else queued
+        queued = {} if queued is None else queued
 
         # Full-glob safety net cadence (0 disables)
         rescan_interval_s = self.rescan_interval_s
@@ -653,16 +698,21 @@ class Command(BaseCommand):
                             # Consumed (or otherwise removed); a later file
                             # reusing this name must not be skipped as
                             # already-queued.
-                            queued.discard(path)
+                            queued.pop(path, None)
                         if not path.is_file():
                             continue
-                        if path in queued:
-                            # Already queued and awaiting consumption; a stray
-                            # event (NAS metadata touch, AV scan, etc.) while
-                            # the file sits on disk mid-consumption must not
-                            # cause it to be queued a second time (GH #13511).
-                            logger.debug(f"Ignoring event for queued file: {path}")
-                            continue
+                        fingerprint = queued.get(path)
+                        if fingerprint is not None:
+                            if fingerprint.matches(path):
+                                # A stray event (NAS, AV scan, etc.) on a
+                                # queued file (GH #13511)
+                                logger.debug(
+                                    f"Ignoring event for queued file: {path}",
+                                )
+                                continue
+                            # A new file reusing a queued name (GH #14965)
+                            logger.debug(f"Queued file replaced: {path}")
+                            del queued[path]
                         logger.debug(f"Event: {change_type.name} for {path}")
                         tracker.track(path, change_type)
 
@@ -672,12 +722,13 @@ class Command(BaseCommand):
                         # rescan does not re-queue them while the consume task
                         # has yet to remove them from disk, but does retry a
                         # failed publish instead of stranding it
-                        if _consume_file(
+                        fingerprint = QueuedFile.capture(stable_path)
+                        if fingerprint is not None and _consume_file(
                             filepath=stable_path,
                             consumption_dir=directory,
                             subdirs_as_tags=subdirs_as_tags,
                         ):
-                            queued.add(stable_path)
+                            queued[stable_path] = fingerprint
 
                     # Exit watch loop to reconfigure timeout
                     break
