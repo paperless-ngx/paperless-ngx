@@ -545,7 +545,7 @@ class MailDocumentParser:
             Parsed email message.
         pdf_layout:
             Layout option for the PDF. Falls back to the
-            EMAIL_PARSE_DEFAULT_LAYOUT setting if not provided.
+            EMAIL_PARSE_DEFAULT_LAYOUT setting if omitted or set to System default.
 
         Returns
         -------
@@ -560,7 +560,7 @@ class MailDocumentParser:
             convert_to_pdfa=not mail_message.html,
         )
 
-        if pdf_layout is None:
+        if pdf_layout in (None, MailRule.PdfLayout.DEFAULT):
             pdf_layout = MailRule.PdfLayout(settings.EMAIL_PARSE_DEFAULT_LAYOUT)
 
         # If no HTML content, create the PDF from the message.
