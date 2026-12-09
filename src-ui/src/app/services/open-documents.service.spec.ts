@@ -203,9 +203,34 @@ describe('OpenDocumentsService', () => {
     const localStorageDocs = JSON.parse(
       sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS)
     )
-    expect(localStorageDocs).toContainEqual(documents[0])
-    expect(localStorageDocs).toContainEqual(documents[1])
-    expect(localStorageDocs).toContainEqual(documents[2])
+    const { content, ...withoutContent } = documents[0]
+    expect(localStorageDocs).toContainEqual(withoutContent)
+    expect(localStorageDocs.map((doc) => doc.id)).toEqual([
+      documents[2].id,
+      documents[1].id,
+      documents[0].id,
+    ])
+  })
+
+  it('should only save content to sessionStorage when it was edited', () => {
+    const doc = { ...documents[0], content: 'a'.repeat(1000000) }
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation()
+    subscriptions.push(openDocumentsService.openDocument(doc).subscribe())
+    expect(consoleSpy).not.toHaveBeenCalled()
+    expect(
+      JSON.parse(sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS))[0]
+        .content
+    ).toBeUndefined()
+    expect(openDocumentsService.getOpenDocument(doc.id).content).toEqual(
+      doc.content
+    )
+
+    openDocumentsService.getOpenDocument(doc.id).content = 'edited'
+    openDocumentsService.setDirty(doc, true, { content: 'edited' })
+    expect(
+      JSON.parse(sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS))[0]
+        .content
+    ).toEqual('edited')
   })
 
   it('should refresh documents', () => {
@@ -311,9 +336,11 @@ describe('OpenDocumentsService', () => {
 
   it('should log error on sessionStorage save', () => {
     const doc = { ...documents[0] }
-    doc.content = 'a'.repeat(1000000)
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation()
-    openDocumentsService.openDocument(doc)
+    subscriptions.push(openDocumentsService.openDocument(doc).subscribe())
+    const content = 'a'.repeat(1000000)
+    openDocumentsService.getOpenDocument(doc.id).content = content
+    openDocumentsService.setDirty(doc, true, { content })
     expect(consoleSpy).toHaveBeenCalled()
   })
 
