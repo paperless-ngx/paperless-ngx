@@ -199,9 +199,15 @@ export class OpenDocumentsService {
   save() {
     this.markChanged()
     try {
+      // avoids exceeding the storage quota, dont store the content unless it has been edited
+      const documents = this.openDocuments.map((doc) =>
+        doc.__changedFields?.includes('content')
+          ? doc
+          : { ...doc, content: undefined }
+      )
       sessionStorage.setItem(
         OPEN_DOCUMENT_SERVICE.DOCUMENTS,
-        JSON.stringify(this.openDocuments)
+        JSON.stringify(documents)
       )
     } catch (e) {
       console.error('Error saving open documents to session storage', e)

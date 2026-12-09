@@ -2275,7 +2275,8 @@ describe('DocumentDetailComponent', () => {
     expect(component.zoneOcrRunning()).toBe(false)
     expect(component.networkActive()).toBe(false)
     expect(infoSpy).toHaveBeenCalledWith(
-      'No OCR template applies to this document.'
+      expect.stringContaining('No OCR template applies to this document.'),
+      10000
     )
   })
 

@@ -895,9 +895,11 @@ can still be run manually.
 To run templates on documents that are already in Paperless-ngx, open the **Actions** menu on the document
 details page:
 
-- **Run Zone OCR** runs every enabled template that matches the document.
+- **Run Zone OCR** runs every enabled template that matches the document and that both you and the
+  document's owner can view, the same templates that would run automatically.
 - The button next to it opens a dialog where you can choose one template to run
-  instead. A template you choose runs even if it does not match the document or is disabled.
+  instead. A template you choose runs even if it does not match the document, is disabled, or the document's
+  owner cannot view it.
 
 Both actions use the file version selected in document details. The latest version is selected by default.
 Extracted values update the document's metadata, which is shared across its versions. If no template
