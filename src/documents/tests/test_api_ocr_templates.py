@@ -1948,7 +1948,8 @@ class TestRunZoneOcrPermissions:
         )
         version.source_path.write_bytes(b"test PDF")
         grant_object(regular_user, root, "view_document", "change_document")
-        OcrTemplateFactory(name="Northwind", match="Northwind", owner=None)
+        template = OcrTemplateFactory(name="Northwind", match="Northwind", owner=owner)
+        grant_object(regular_user, template, "view_ocrtemplate")
 
         response = user_client.post(RUN_ZONE_OCR_URL.format(pk=version.pk))
 

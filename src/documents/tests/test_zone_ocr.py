@@ -1671,15 +1671,17 @@ class TestTemplateVisibility:
         """
         GIVEN:
             - Templates owned by the document owner, unowned, private to another
-              user, shared with the owner, disabled, for another sender and
-              with no matching
+              user, shared with the owner by a user who can edit the document,
+              disabled, for another sender and with no matching
         WHEN:
             - Templates are selected for the document
         THEN:
-            - Only the enabled, matching, owned, unowned and shared templates apply
+            - Only the enabled, matching, owned and shared templates apply
+            - The unowned template does not, as the document has an owner
         """
         shared = make_visible_template("Shared", owner=other)
         grant_object(owner, shared, "view_ocrtemplate")
+        grant_object(other, document, "change_document")
         make_visible_template("Disabled", owner=owner, enabled=False)
         make_visible_template("Other sender", owner=owner, match="Contoso")
         make_visible_template(
@@ -1689,19 +1691,22 @@ class TestTemplateVisibility:
         )
 
         assert Counter(get_templates_for_document(document)) == Counter(
-            [mine, unowned, shared],
+            [mine, shared],
         )
+        assert unowned not in get_templates_for_document(document)
 
     @pytest.mark.usefixtures("mine", "unowned")
     def test_group_sharing_applies(
         self,
         owner: User,
+        other: User,
         document: Document,
         private: OcrTemplate,
     ) -> None:
         """
         GIVEN:
-            - A private template shared with a group the document owner is in
+            - A private template shared with a group the document owner is in,
+              by a user who can edit the document
         WHEN:
             - Templates are selected for the document
         THEN:
@@ -1710,6 +1715,7 @@ class TestTemplateVisibility:
         group = Group.objects.create(name="OCR users")
         owner.groups.add(group)
         grant_object(group, private, "view_ocrtemplate")
+        grant_object(other, document, "change_document")
 
         assert private in get_templates_for_document(document)
 
@@ -1789,7 +1795,7 @@ class TestTemplateVisibility:
         WHEN:
             - Templates are selected for the version
         THEN:
-            - The root document's owner decides the visible templates
+            - The root document's owner decides the templates
         """
         version = DocumentFactory(
             root_document=document,
@@ -1797,16 +1803,14 @@ class TestTemplateVisibility:
             content=document.content,
         )
 
-        assert Counter(get_templates_for_document(version)) == Counter(
-            [mine, unowned],
-        )
+        assert get_templates_for_document(version) == [mine]
 
-    @pytest.mark.usefixtures("private")
+    @pytest.mark.usefixtures("unowned", "private")
     def test_matching_uses_the_selected_files_content(
         self,
+        owner: User,
         document: Document,
         mine: OcrTemplate,
-        unowned: OcrTemplate,
     ) -> None:
         """
         GIVEN:
@@ -1818,34 +1822,66 @@ class TestTemplateVisibility:
             - Each is matched against its own content
         """
         version = DocumentFactory(root_document=document, content="Contoso")
-        contoso = make_visible_template("Contoso", match="Contoso")
+        contoso = make_visible_template("Contoso", match="Contoso", owner=owner)
 
-        assert Counter(get_templates_for_document(document)) == Counter(
-            [mine, unowned],
-        )
+        assert get_templates_for_document(document) == [mine]
         assert get_templates_for_document(version) == [contoso]
 
-    def test_superuser_owner_can_use_all_visible_templates(
+    @pytest.mark.usefixtures("unowned")
+    def test_superuser_owner_only_gets_templates_whose_owner_can_edit(
         self,
         owner: User,
+        other: User,
         document: Document,
         mine: OcrTemplate,
-        unowned: OcrTemplate,
         private: OcrTemplate,
     ) -> None:
         """
         GIVEN:
-            - A document owned by a superuser
+            - A document owned by a superuser, who can view every template
+            - An unowned template and another user's private template
         WHEN:
-            - Templates are selected for the document
+            - Templates are selected for the document, before and after the
+              other user is allowed to edit it
         THEN:
-            - Every matching template applies, including private ones
+            - Neither applies while no one behind them can edit the document,
+              so another user's template never writes to the superuser's
+              documents
+            - The private template applies once its owner can edit it
         """
         owner.is_superuser = True
 
+        assert get_templates_for_document(document) == [mine]
+
+        grant_object(other, document, "change_document")
+
         assert Counter(get_templates_for_document(document)) == Counter(
-            [mine, unowned, private],
+            [mine, private],
         )
+
+    @pytest.mark.usefixtures("mine")
+    def test_inactive_template_owner_is_ignored(
+        self,
+        owner: User,
+        other: User,
+        document: Document,
+        private: OcrTemplate,
+    ) -> None:
+        """
+        GIVEN:
+            - A template shared with the document owner by a user who can edit
+              the document, but is inactive
+        WHEN:
+            - Templates are selected for the document
+        THEN:
+            - The inactive user's template does not apply
+        """
+        grant_object(owner, private, "view_ocrtemplate")
+        grant_object(other, document, "change_document")
+        other.is_active = False
+        other.save()
+
+        assert private not in get_templates_for_document(document)
 
     @pytest.mark.usefixtures("mine", "private")
     def test_requester_limits_the_owners_templates(
@@ -1867,9 +1903,8 @@ class TestTemplateVisibility:
         shared = make_visible_template("Shared", owner=owner)
         grant_object(other, shared, "view_ocrtemplate")
 
-        assert Counter(
-            get_templates_for_document(document, requester=other),
-        ) == Counter([unowned, shared])
+        assert get_templates_for_document(document, requester=other) == [shared]
+        assert unowned not in get_templates_for_document(document)
 
     @pytest.mark.usefixtures("mine", "unowned", "private")
     def test_inactive_owner_has_no_templates(
@@ -1904,7 +1939,7 @@ class TestTemplateVisibility:
         WHEN:
             - Zone extraction runs for the document
         THEN:
-            - Only the owned and unowned templates report results
+            - Only the owned template reports results
         """
         for template in (mine, unowned, private):
             OcrTemplateZoneFactory(
@@ -1925,9 +1960,7 @@ class TestTemplateVisibility:
 
         results = run_zone_extraction(document)
 
-        assert Counter(result.template for result in results) == Counter(
-            [mine.name, unowned.name],
-        )
+        assert {result.template for result in results} == {mine.name}
 
 
 class TestApplyTransform:
