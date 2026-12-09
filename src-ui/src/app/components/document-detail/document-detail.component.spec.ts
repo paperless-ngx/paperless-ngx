@@ -1133,7 +1133,7 @@ describe('DocumentDetailComponent', () => {
 
   it('should support password-protected PDFs with a password field', () => {
     initNormally()
-    component.onError({ name: 'PasswordException' }) // normally dispatched by pdf viewer
+    component.onError(Object.assign(new Error(), { name: 'PasswordException' }))
     expect(component.requiresPassword).toBeTruthy()
     fixture.detectChanges()
     expect(
@@ -1147,7 +1147,7 @@ describe('DocumentDetailComponent', () => {
   it('should support Enter key in password field', () => {
     initNormally()
     component.metadata.set({ has_archive_version: true })
-    component.onError({ name: 'PasswordException' }) // normally dispatched by pdf viewer
+    component.onError(Object.assign(new Error(), { name: 'PasswordException' }))
     fixture.detectChanges()
     expect(component.password).toBeUndefined()
     const pwField = fixture.debugElement.query(By.css('input[type=password]'))
@@ -1170,6 +1170,31 @@ describe('DocumentDetailComponent', () => {
     component.pdfPreviewLoaded({ numPages: 1000 } as any)
     expect(component.previewNumPages()).toEqual(1000)
     expect(component.previewLoaded()).toBeTruthy()
+  })
+
+  it('should replace the PDF loading spinner with an error until the preview reloads', () => {
+    initNormally()
+    component.metadata.set({ has_archive_version: true })
+    fixture.detectChanges()
+
+    fixture.debugElement
+      .query(By.css('pngx-pdf-viewer'))
+      .triggerEventHandler('loadError', new Error('Network error'))
+    fixture.detectChanges()
+
+    expect(
+      fixture.debugElement.query(By.css('.thumb-preview.fade'))
+    ).not.toBeNull()
+    expect(
+      fixture.debugElement.query(By.css('.pdf-viewer-container [role="alert"]'))
+        .nativeElement.textContent
+    ).toContain('Could not load the PDF preview.')
+
+    component.pdfPreviewLoaded({ numPages: 1 } as any)
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('.pdf-viewer-container [role="alert"]'))
+    ).toBeNull()
   })
 
   it('should support zoom controls', () => {

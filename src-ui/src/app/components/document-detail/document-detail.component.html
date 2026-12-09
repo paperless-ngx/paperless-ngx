@@ -513,6 +513,9 @@
               (loadError)="onError($event)"
               (afterLoadComplete)="pdfPreviewLoaded($event)">
             </pngx-pdf-viewer>
+            @if (pdfPreviewFailed()) {
+              <div class="alert alert-danger position-absolute top-0 start-0 end-0 m-2" role="alert" i18n>Error loading the PDF preview.</div>
+            }
             <div class="preview-controls position-absolute bottom-0 start-50 translate-middle-x z-1 mb-5 d-flex gap-2 p-1 bg-body border rounded shadow">
               @if (previewNumPages()) {
                 <div class="input-group input-group-sm w-auto flex-nowrap">

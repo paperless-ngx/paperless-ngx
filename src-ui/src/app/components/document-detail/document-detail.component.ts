@@ -296,6 +296,7 @@ export class DocumentDetailComponent
   readonly thumbUrl = signal<string>(undefined)
   readonly previewText = signal<string>(undefined)
   readonly previewLoaded = signal(false)
+  readonly pdfPreviewFailed = signal(false)
   readonly tiffURL = signal<string>(undefined)
   readonly tiffError = signal<string>(undefined)
 
@@ -441,6 +442,7 @@ export class DocumentDetailComponent
   }
 
   private updatePdfSource() {
+    this.pdfPreviewFailed.set(false)
     this.pdfSource.set(this.previewUrl())
     this.pdfPassword.set(this.password)
   }
@@ -1812,15 +1814,16 @@ export class DocumentDetailComponent
 
   pdfPreviewLoaded(pdf: PngxPdfDocumentProxy) {
     this.previewNumPages.set(pdf.numPages)
+    this.pdfPreviewFailed.set(false)
     if (this.password) this.requiresPassword = false
     this.previewLoaded.set(true)
   }
 
-  onError(event) {
-    if (event.name == 'PasswordException') {
-      this.requiresPassword = true
-      this.previewLoaded.set(true)
-    }
+  onError(error: unknown) {
+    this.requiresPassword =
+      error instanceof Error && error.name === 'PasswordException'
+    this.pdfPreviewFailed.set(!this.requiresPassword)
+    this.previewLoaded.set(true)
   }
 
   onPasswordKeyUp(event: KeyboardEvent) {
