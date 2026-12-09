@@ -1188,7 +1188,7 @@ describe('DocumentDetailComponent', () => {
     expect(
       fixture.debugElement.query(By.css('.pdf-viewer-container [role="alert"]'))
         .nativeElement.textContent
-    ).toContain('Could not load the PDF preview.')
+    ).toContain('Error loading the PDF preview.')
 
     component.pdfPreviewLoaded({ numPages: 1 } as any)
     fixture.detectChanges()
