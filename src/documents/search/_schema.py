@@ -382,6 +382,8 @@ def open_or_rebuild_index(index_dir: Path | None = None) -> tantivy.Index:
         wipe_index(index_dir)
         idx = tantivy.Index(build_schema(), path=str(index_dir))
         _write_sentinels(index_dir)
+        # Empty but stamped as current, see the corrupted-index case below.
+        (index_dir / REBUILD_MARKER).touch()
         return idx
     try:
         return tantivy.Index.open(str(index_dir))
