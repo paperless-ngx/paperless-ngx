@@ -296,6 +296,7 @@ export class DocumentDetailComponent
   readonly thumbUrl = signal<string>(undefined)
   readonly previewText = signal<string>(undefined)
   readonly previewLoaded = signal(false)
+  readonly pdfPreviewFailed = signal(false)
   readonly tiffURL = signal<string>(undefined)
   readonly tiffError = signal<string>(undefined)
 
@@ -441,11 +442,13 @@ export class DocumentDetailComponent
   }
 
   private updatePdfSource() {
+    this.pdfPreviewFailed.set(false)
     this.pdfSource.set(this.previewUrl())
     this.pdfPassword.set(this.password)
   }
 
   private loadMetadataForSelectedVersion() {
+    this.previewText.set(undefined)
     const selectedVersionId = this.getSelectedNonLatestVersionId()
     this.documentsService
       .getMetadata(this.documentId(), selectedVersionId)
@@ -460,7 +463,9 @@ export class DocumentDetailComponent
           this.metadata.set(result)
           this.tiffURL.set(null)
           this.tiffError.set(null)
-          if (this.archiveContentRenderType === ContentRenderType.TIFF) {
+          if (this.archiveContentRenderType === ContentRenderType.Text) {
+            this.loadTextPreview()
+          } else if (this.archiveContentRenderType === ContentRenderType.TIFF) {
             this.tryRenderTiff()
           }
           if (
@@ -477,6 +482,26 @@ export class DocumentDetailComponent
             error
           )
         },
+      })
+  }
+
+  private loadTextPreview() {
+    this.http
+      .get(this.previewUrl(), { responseType: 'text' })
+      .pipe(
+        first(),
+        takeUntil(this.unsubscribeNotifier),
+        takeUntil(this.docChangeNotifier),
+        takeUntil(this.versionChangeNotifier)
+      )
+      .subscribe({
+        next: (res) => this.previewText.set(res.toString()),
+        error: (err) =>
+          this.previewText.set(
+            $localize`An error occurred loading content: ${
+              err.message ?? err.toString()
+            }`
+          ),
       })
   }
 
@@ -569,23 +594,6 @@ export class DocumentDetailComponent
       this.documentsService.getPreviewUrl(this.selectedVersionId())
     )
     this.updatePdfSource()
-    this.http
-      .get(this.previewUrl(), { responseType: 'text' })
-      .pipe(
-        first(),
-        takeUntil(this.unsubscribeNotifier),
-        takeUntil(this.docChangeNotifier),
-        takeUntil(this.versionChangeNotifier)
-      )
-      .subscribe({
-        next: (res) => this.previewText.set(res.toString()),
-        error: (err) =>
-          this.previewText.set(
-            $localize`An error occurred loading content: ${
-              err.message ?? err.toString()
-            }`
-          ),
-      })
     this.thumbUrl.set(
       this.documentsService.getThumbUrl(this.selectedVersionId())
     )
@@ -1064,24 +1072,6 @@ export class DocumentDetailComponent
             error
           )
         },
-      })
-    // For text previews, refresh content
-    this.http
-      .get(this.previewUrl(), { responseType: 'text' })
-      .pipe(
-        first(),
-        takeUntil(this.unsubscribeNotifier),
-        takeUntil(this.docChangeNotifier),
-        takeUntil(this.versionChangeNotifier)
-      )
-      .subscribe({
-        next: (res) => this.previewText.set(res.toString()),
-        error: (err) =>
-          this.previewText.set(
-            $localize`An error occurred loading content: ${
-              err.message ?? err.toString()
-            }`
-          ),
       })
   }
 
@@ -1824,15 +1814,16 @@ export class DocumentDetailComponent
 
   pdfPreviewLoaded(pdf: PngxPdfDocumentProxy) {
     this.previewNumPages.set(pdf.numPages)
+    this.pdfPreviewFailed.set(false)
     if (this.password) this.requiresPassword = false
     this.previewLoaded.set(true)
   }
 
-  onError(event) {
-    if (event.name == 'PasswordException') {
-      this.requiresPassword = true
-      this.previewLoaded.set(true)
-    }
+  onError(error: unknown) {
+    this.requiresPassword =
+      error instanceof Error && error.name === 'PasswordException'
+    this.pdfPreviewFailed.set(!this.requiresPassword)
+    this.previewLoaded.set(true)
   }
 
   onPasswordKeyUp(event: KeyboardEvent) {

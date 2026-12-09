@@ -219,6 +219,25 @@ describe('PngxPdfViewerComponent', () => {
     expect(errorSpy).toHaveBeenCalled()
   })
 
+  it('does not emit errors from a destroyed loading task', async () => {
+    const errorSpy = jest.fn()
+    component.loadError.subscribe(errorSpy)
+    const task = {
+      destroyed: false,
+      promise: Promise.reject(new Error('Loading cancelled')),
+      destroy: () => {
+        task.destroyed = true
+      },
+    }
+    jest.spyOn(pdfjs, 'getDocument').mockReturnValueOnce(task as any)
+
+    const loading = initComponent('cancelled.pdf')
+    component.ngOnDestroy()
+    await loading
+
+    expect(errorSpy).not.toHaveBeenCalled()
+  })
+
   it('cleans up resources on destroy', async () => {
     await initComponent()
 
