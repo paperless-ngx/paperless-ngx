@@ -1693,7 +1693,8 @@ export class DocumentDetailComponent
           if (response.result === 'skipped') {
             this.finishZoneOcr()
             this.toastService.showInfo(
-              $localize`No OCR template applies to this document.`
+              $localize`No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.`,
+              10000
             )
             return
           }
