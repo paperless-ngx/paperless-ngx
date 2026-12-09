@@ -2077,12 +2077,12 @@ class TestParseDate:
     @pytest.mark.parametrize(
         ("text", "ocr_language", "expected"),
         [
-            pytest.param("12.05.2024", "deu", date(2024, 5, 12), id="german-day-first"),
+            pytest.param("12.05.2024", "deu", date(2024, 5, 12), id="german-numeric"),
             pytest.param(
-                "05/12/2024",
+                "June 8, 2026",
                 "eng",
-                date(2024, 5, 12),
-                id="english-month-first",
+                date(2026, 6, 8),
+                id="english-month-name",
             ),
             pytest.param(
                 "12. Mai 2024",
@@ -2098,8 +2098,9 @@ class TestParseDate:
             ),
         ],
     )
-    def test_locale_decides_the_order(
+    def test_dates_are_read_in_the_zone_language(
         self,
+        settings: SettingsWrapper,
         text: str,
         ocr_language: str,
         expected: date,
@@ -2107,11 +2108,13 @@ class TestParseDate:
         """
         GIVEN:
             - A date written in the convention of the zone's language
+            - The default day-first date order
         WHEN:
             - The date is parsed
         THEN:
-            - The locale's day and month order is used
+            - Month names are read in the zone's language
         """
+        settings.DATE_ORDER = "DMY"
         assert _parse_date(text, _date_rules(ocr_language)) == expected
 
     @pytest.mark.parametrize(
@@ -2121,23 +2124,32 @@ class TestParseDate:
             pytest.param("MDY", date(2024, 12, 5), id="month-first"),
         ],
     )
-    def test_unmapped_language_uses_the_configured_date_order(
+    @pytest.mark.parametrize(
+        "ocr_language",
+        [
+            pytest.param("eng", id="english"),
+            pytest.param("deu", id="german"),
+            pytest.param("xyz", id="unmapped-language"),
+        ],
+    )
+    def test_configured_date_order_decides_numeric_dates(
         self,
         settings: SettingsWrapper,
+        ocr_language: str,
         date_order: str,
         expected: date,
     ) -> None:
         """
         GIVEN:
-            - A zone whose language has no dateparser mapping
+            - A zone in any language
             - A configured PAPERLESS_DATE_ORDER
         WHEN:
             - An ambiguous numeric date is parsed
         THEN:
-            - The configured date order decides the result
+            - The configured date order decides the result, not the language
         """
         settings.DATE_ORDER = date_order
-        assert _parse_date("12.05.2024", _date_rules("xyz")) == expected
+        assert _parse_date("12.05.2024", _date_rules(ocr_language)) == expected
 
     @pytest.mark.parametrize(
         "text",
@@ -2178,9 +2190,9 @@ class TestParseDate:
                 id="german-label-colon",
             ),
             pytest.param(
-                "Invoice date 05/12/2024",
+                "Invoice date 13/05/2024",
                 "eng",
-                date(2024, 5, 12),
+                date(2024, 5, 13),
                 id="english-label-numeric",
             ),
             pytest.param(
@@ -2201,6 +2213,18 @@ class TestParseDate:
                 date(2024, 5, 12),
                 id="german-label-month-name",
             ),
+            pytest.param(
+                "Due: June 8, 2026",
+                "eng",
+                date(2026, 6, 8),
+                id="english-label-month-name-first",
+            ),
+            pytest.param(
+                "Payment due by Aug. 8th, 2026",
+                "eng",
+                date(2026, 8, 8),
+                id="english-label-month-name-first-ordinal",
+            ),
         ],
     )
     def test_labelled_text_yields_the_date_after_the_label(
@@ -2215,7 +2239,7 @@ class TestParseDate:
         WHEN:
             - The date is parsed
         THEN:
-            - The date after the label is returned in the zone's day/month order
+            - The date after the label is returned
         """
         assert _parse_date(text, _date_rules(ocr_language)) == expected
 
@@ -2246,6 +2270,11 @@ class TestParseDate:
                 "Version 1.2.34",
                 "deu",
                 id="version-number-with-two-digit-tail",
+            ),
+            pytest.param(
+                "Total 8, 2026",
+                "eng",
+                id="word-day-year-without-month",
             ),
         ],
     )

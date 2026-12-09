@@ -858,7 +858,8 @@ templates do not overwrite it.
   parsing a date or reading a QR code or barcode instead of text.
 - **Date format**: for the "Parse date" transform, the format of the date using
   [Python date codes](https://docs.python.org/3/library/datetime.html#format-codes), e.g. `%d.%m.%Y`.
-  Leave it empty to detect the format automatically.
+  Leave it empty to detect the format automatically. Numeric dates such as `08.06.2026` are then read in
+  the order set by [`PAPERLESS_DATE_ORDER`](configuration.md#PAPERLESS_DATE_ORDER).
 - **Validation regex**: a regular expression the whole value must match. Values that do not match are not
   written.
 
