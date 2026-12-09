@@ -102,8 +102,13 @@ export abstract class AbstractPaperlessService<T extends ObjectWithId> {
   }
 
   getCachedMany(ids: number[]): Observable<T[]> {
+    // objects the user cannot view are not in the list, so they are skipped
     return this.listAll().pipe(
-      map((list) => ids.map((id) => list.results.find((o) => o.id == id)))
+      map((list) =>
+        ids
+          .map((id) => list.results.find((o) => o.id == id))
+          .filter((o) => o !== undefined)
+      )
     )
   }
 
