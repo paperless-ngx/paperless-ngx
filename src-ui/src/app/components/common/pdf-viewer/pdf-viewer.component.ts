@@ -192,9 +192,10 @@ export class PngxPdfViewerComponent
       iccUrl: new URL('assets/iccs/', this.document.baseURI).toString(),
       cMapUrl: new URL('assets/cmaps/', this.document.baseURI).toString(),
     }
-    this.loadingTask = getDocument(initOptions)
+    const loadingTask = getDocument(initOptions)
+    this.loadingTask = loadingTask
     try {
-      const pdf = await this.loadingTask.promise
+      const pdf = await loadingTask.promise
       this.pdf = pdf
       this.linkService.setDocument(pdf)
       this.findController.onIsPageVisible = () => true
@@ -202,7 +203,9 @@ export class PngxPdfViewerComponent
       this.applyViewerState()
       this.afterLoadComplete.emit(pdf)
     } catch (err) {
-      this.loadError.emit(err)
+      if (!loadingTask.destroyed) {
+        this.loadError.emit(err)
+      }
     }
   }
 
