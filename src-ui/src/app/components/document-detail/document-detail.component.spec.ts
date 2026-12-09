@@ -30,6 +30,7 @@ import { CustomFieldDataType } from 'src/app/data/custom-field'
 import { CustomFieldInstance } from 'src/app/data/custom-field-instance'
 import { DataType } from 'src/app/data/datatype'
 import { Document, DocumentVersionInfo } from 'src/app/data/document'
+import { DocumentMetadata } from 'src/app/data/document-metadata'
 import { DocumentType } from 'src/app/data/document-type'
 import {
   FILTER_CORRESPONDENT,
@@ -430,7 +431,6 @@ describe('DocumentDetailComponent', () => {
     )
 
     fixture.detectChanges()
-    httpTestingController.expectOne(component.previewUrl()).flush('preview')
 
     expect(getRootSpy).toHaveBeenCalledWith(10)
     expect(navigateSpy).toHaveBeenCalledWith(['documents', 3, 'details'], {
@@ -462,7 +462,6 @@ describe('DocumentDetailComponent', () => {
     )
 
     fixture.detectChanges()
-    httpTestingController.expectOne(component.previewUrl()).flush('preview')
 
     expect(navigateSpy).toHaveBeenCalledWith(['404'], { replaceUrl: true })
   })
@@ -507,8 +506,6 @@ describe('DocumentDetailComponent', () => {
       })
     )
 
-    fixture.detectChanges()
-    httpTestingController.expectOne(component.previewUrl()).flush('preview')
     fixture.detectChanges()
 
     const deleteButtons = fixture.debugElement.queryAll(
@@ -1386,7 +1383,6 @@ describe('DocumentDetailComponent', () => {
     const metadataSpy = jest.spyOn(documentService, 'getMetadata')
     metadataSpy.mockReturnValue(of({ has_archive_version: true }))
     initNormally()
-    httpTestingController.expectOne(component.previewUrl()).flush('preview')
 
     expect(metadataSpy).toHaveBeenCalledWith(doc.id, null)
 
@@ -1402,7 +1398,7 @@ describe('DocumentDetailComponent', () => {
       .mockReturnValue(of({ content: 'root' } as Document))
 
     component.selectVersion(doc.id)
-    httpTestingController.expectOne('preview-root').flush('root')
+    httpTestingController.expectNone('preview-root')
 
     expect(metadataSpy).toHaveBeenCalledWith(doc.id, doc.id)
   })
@@ -2518,8 +2514,12 @@ describe('DocumentDetailComponent', () => {
   it('selectVersion should update preview and handle preview failures', () => {
     const previewSpy = jest.spyOn(documentService, 'getPreviewUrl')
     initNormally()
-    httpTestingController.expectOne(component.previewUrl()).flush('preview')
 
+    jest
+      .spyOn(documentService, 'getMetadata')
+      .mockReturnValue(
+        of({ has_archive_version: false, original_mime_type: 'text/plain' })
+      )
     previewSpy.mockReturnValueOnce('preview-version')
     jest.spyOn(documentService, 'getThumbUrl').mockReturnValue('thumb-version')
     jest
@@ -2549,7 +2549,6 @@ describe('DocumentDetailComponent', () => {
 
   it('selectVersion should show toast if version content retrieval fails', () => {
     initNormally()
-    httpTestingController.expectOne(component.previewUrl()).flush('preview')
 
     jest.spyOn(documentService, 'getPreviewUrl').mockReturnValue('preview-ok')
     jest.spyOn(documentService, 'getThumbUrl').mockReturnValue('thumb-ok')
@@ -2563,7 +2562,7 @@ describe('DocumentDetailComponent', () => {
     const toastSpy = jest.spyOn(toastService, 'showError')
 
     component.selectVersion(10)
-    httpTestingController.expectOne('preview-ok').flush('preview text')
+    httpTestingController.expectNone('preview-ok')
 
     expect(toastSpy).toHaveBeenCalledWith(
       'Error retrieving version content',
@@ -2606,7 +2605,7 @@ describe('DocumentDetailComponent', () => {
       .spyOn(documentService, 'get')
       .mockReturnValueOnce(version10Content)
       .mockReturnValueOnce(of({ content: 'version 12 content' } as Document))
-    const version10Metadata = new Subject<any>()
+    const version10Metadata = new Subject<DocumentMetadata>()
     jest
       .spyOn(documentService, 'getMetadata')
       .mockReturnValueOnce(version10Metadata)
@@ -2615,20 +2614,17 @@ describe('DocumentDetailComponent', () => {
     component.selectVersion(10)
     component.selectVersion(12)
     version10Content.next({ content: 'version 10 content' } as Document)
-    version10Metadata.next({ lang: 'en' })
+    version10Metadata.next({ lang: 'en', original_mime_type: 'text/plain' })
 
     expect(component.documentForm.get('content').value).toEqual(
       'version 12 content'
     )
     expect(component.store.value.content).toEqual('version 12 content')
     expect(component.metadata().lang).toEqual('de')
-    expect(
-      httpTestingController.expectOne(component.previewUrl()).cancelled
-    ).toBeFalsy()
-    expect(
-      httpTestingController.match((req) => req.url.includes('version=10'))[0]
-        ?.cancelled
-    ).toBeTruthy()
+    httpTestingController.expectNone(component.previewUrl())
+    httpTestingController.expectNone(
+      documentService.getPreviewUrl(doc.id, false, 10)
+    )
   })
 
   it('should confirm before discarding unsaved content edits when switching versions', () => {
@@ -2849,9 +2845,6 @@ describe('DocumentDetailComponent', () => {
 
   it('should try to render tiff and show error if failed', () => {
     initNormally()
-    // just the text request
-    httpTestingController.expectOne(component.previewUrl())
-
     // invalid tiff
     component['tryRenderTiff']()
     httpTestingController
@@ -3036,14 +3029,36 @@ describe('DocumentDetailComponent', () => {
     ).toEqual([10])
   })
 
-  it('should set previewText', () => {
+  it('should skip the text request when the preview uses an archived PDF', () => {
+    jest
+      .spyOn(documentService, 'getMetadata')
+      .mockReturnValue(
+        of({ has_archive_version: true, original_mime_type: 'text/plain' })
+      )
     initNormally()
+    httpTestingController.expectNone(component.previewUrl())
+  })
+
+  it('should fetch preview text after metadata resolves', () => {
+    const metadata = new Subject<DocumentMetadata>()
+    jest.spyOn(documentService, 'getMetadata').mockReturnValue(metadata)
+    initNormally()
+    httpTestingController.expectNone(component.previewUrl())
+    metadata.next({
+      has_archive_version: false,
+      original_mime_type: 'text/plain',
+    })
     const previewText = 'Hello world, this is a test'
     httpTestingController.expectOne(component.previewUrl()).flush(previewText)
     expect(component.previewText()).toEqual(previewText)
   })
 
   it('should set previewText to error message if preview fails', () => {
+    jest
+      .spyOn(documentService, 'getMetadata')
+      .mockReturnValue(
+        of({ has_archive_version: false, original_mime_type: 'text/plain' })
+      )
     initNormally()
     httpTestingController
       .expectOne(component.previewUrl())

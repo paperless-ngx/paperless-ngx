@@ -446,6 +446,7 @@ export class DocumentDetailComponent
   }
 
   private loadMetadataForSelectedVersion() {
+    this.previewText.set(undefined)
     const selectedVersionId = this.getSelectedNonLatestVersionId()
     this.documentsService
       .getMetadata(this.documentId(), selectedVersionId)
@@ -460,7 +461,9 @@ export class DocumentDetailComponent
           this.metadata.set(result)
           this.tiffURL.set(null)
           this.tiffError.set(null)
-          if (this.archiveContentRenderType === ContentRenderType.TIFF) {
+          if (this.archiveContentRenderType === ContentRenderType.Text) {
+            this.loadTextPreview()
+          } else if (this.archiveContentRenderType === ContentRenderType.TIFF) {
             this.tryRenderTiff()
           }
           if (
@@ -477,6 +480,26 @@ export class DocumentDetailComponent
             error
           )
         },
+      })
+  }
+
+  private loadTextPreview() {
+    this.http
+      .get(this.previewUrl(), { responseType: 'text' })
+      .pipe(
+        first(),
+        takeUntil(this.unsubscribeNotifier),
+        takeUntil(this.docChangeNotifier),
+        takeUntil(this.versionChangeNotifier)
+      )
+      .subscribe({
+        next: (res) => this.previewText.set(res.toString()),
+        error: (err) =>
+          this.previewText.set(
+            $localize`An error occurred loading content: ${
+              err.message ?? err.toString()
+            }`
+          ),
       })
   }
 
@@ -569,23 +592,6 @@ export class DocumentDetailComponent
       this.documentsService.getPreviewUrl(this.selectedVersionId())
     )
     this.updatePdfSource()
-    this.http
-      .get(this.previewUrl(), { responseType: 'text' })
-      .pipe(
-        first(),
-        takeUntil(this.unsubscribeNotifier),
-        takeUntil(this.docChangeNotifier),
-        takeUntil(this.versionChangeNotifier)
-      )
-      .subscribe({
-        next: (res) => this.previewText.set(res.toString()),
-        error: (err) =>
-          this.previewText.set(
-            $localize`An error occurred loading content: ${
-              err.message ?? err.toString()
-            }`
-          ),
-      })
     this.thumbUrl.set(
       this.documentsService.getThumbUrl(this.selectedVersionId())
     )
@@ -1064,24 +1070,6 @@ export class DocumentDetailComponent
             error
           )
         },
-      })
-    // For text previews, refresh content
-    this.http
-      .get(this.previewUrl(), { responseType: 'text' })
-      .pipe(
-        first(),
-        takeUntil(this.unsubscribeNotifier),
-        takeUntil(this.docChangeNotifier),
-        takeUntil(this.versionChangeNotifier)
-      )
-      .subscribe({
-        next: (res) => this.previewText.set(res.toString()),
-        error: (err) =>
-          this.previewText.set(
-            $localize`An error occurred loading content: ${
-              err.message ?? err.toString()
-            }`
-          ),
       })
   }
 
