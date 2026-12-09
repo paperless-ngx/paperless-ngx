@@ -70,11 +70,14 @@ YEAR_FIRST_DATE_RE = re.compile(
 )
 
 # Date-shaped tokens inside labelled text: a numeric day/month/year with a
-# separator, or a day, a month name and a four-digit year. Only these tokens are
-# handed to dateparser, so bare numbers around a label are never read as dates.
+# separator, a day, a month name and a four-digit year, or a month name, a day
+# (optionally with an ordinal suffix and comma) and a four-digit year. Only these
+# tokens are handed to dateparser, so bare numbers around a label are never read
+# as dates.
 DATE_TOKEN_RE = re.compile(
     r"(?<!\d)\d{1,2}[./-]\d{1,2}[./-]\d{4}(?!\d)"
-    r"|(?<!\d)\d{1,2}\.?\s+[^\W\d_]{3,}\.?\s+\d{4}(?!\d)",
+    r"|(?<!\d)\d{1,2}\.?\s+[^\W\d_]{3,}\.?\s+\d{4}(?!\d)"
+    r"|(?<!\w)[^\W\d_]{3,}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}(?!\d)",  # codespell:ignore
 )
 
 # Literal text made only of whitespace and separator punctuation.
@@ -924,7 +927,12 @@ def _date_rules(ocr_language: str, date_format: str = "") -> DateRules:
 
 
 def _dateparser_date(text: str, rules: DateRules) -> date | None:
-    """Read a whole-text absolute date with dateparser in the zone's language."""
+    """Read a whole-text absolute date with dateparser in the zone's language.
+
+    The configured PAPERLESS_DATE_ORDER decides ambiguous numeric dates, as it
+    does when reading the created date from document content; the language
+    only decides how month names are read.
+    """
     import dateparser
 
     # Only absolute dates: dateparser would also read "now" or "yesterday"
@@ -932,9 +940,8 @@ def _dateparser_date(text: str, rules: DateRules) -> date | None:
         "PARSERS": ["custom-formats", "absolute-time"],
         "REQUIRE_PARTS": ["day", "month", "year"],
         "RETURN_AS_TIMEZONE_AWARE": False,
+        "DATE_ORDER": settings.DATE_ORDER,
     }
-    if rules.language is None:
-        date_settings["DATE_ORDER"] = settings.DATE_ORDER
     try:
         parsed = dateparser.parse(
             text,
@@ -974,12 +981,11 @@ def _parse_date(text: str, rules: DateRules) -> date | None:
     """Read a calendar date from OCR text.
 
     Tries the zone's date format, year-first dates, then dateparser in the zone's
-    language (or the configured date order when the language is unknown) on the
-    whole text. As a last resort, labelled text such as "Datum: 13.04.2026" is
-    searched for date-shaped tokens with a four-digit year (numeric, or day,
-    month name and year), and the first token dateparser accepts is used. Bare
-    numbers and two-digit years in surrounding text are never read as dates, so
-    version or article numbers like "1.2.34" are ignored. Dates before
+    language and the configured date order on the whole text. As a last resort, labelled text such as "Datum: 13.04.2026" is
+    searched for date-shaped tokens with a four-digit year (numeric, day and
+    month name, or month name and day), and the first token dateparser accepts
+    is used. Bare numbers and two-digit years in surrounding text are never read
+    as dates, so version or article numbers like "1.2.34" are ignored. Dates before
     MIN_ZONE_DATE_YEAR are treated as OCR noise. Only the first
     MAX_PARSED_TEXT_LENGTH characters are read, without a word the cut splits.
     """
