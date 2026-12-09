@@ -81,7 +81,7 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("stars")
     def test_since_returns_newer_up_to_current(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         releases: HTTPXMock,
     ) -> None:
         """
@@ -93,7 +93,7 @@ class TestApiReleaseNotes:
             - Only releases after `since` up to the running version are returned,
               newest first, excluding prereleases and the `since` release itself
         """
-        response = rest_api_client.get(self.ENDPOINT, {"since": OLDER})
+        response = user_client.get(self.ENDPOINT, {"since": OLDER})
 
         assert response.status_code == status.HTTP_200_OK
         assert response.data["version"] == CURRENT
@@ -110,7 +110,7 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("stars")
     def test_without_since_fetches_current_only(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         current_release: HTTPXMock,
     ) -> None:
         """
@@ -121,7 +121,7 @@ class TestApiReleaseNotes:
         THEN:
             - Only that release is fetched, by tag, and returned
         """
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
 
         assert response.status_code == status.HTTP_200_OK
         assert [r["version"] for r in response.data["releases"]] == [CURRENT]
@@ -130,7 +130,7 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("stars")
     def test_since_pages_back_to_since(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         """
@@ -152,7 +152,7 @@ class TestApiReleaseNotes:
             json=[_release(f"v{PREVIOUS}"), _release(f"v{OLDER}")],
         )
 
-        response = rest_api_client.get(self.ENDPOINT, {"since": OLDER})
+        response = user_client.get(self.ENDPOINT, {"since": OLDER})
 
         assert [r["version"] for r in response.data["releases"]] == [
             *page_one,
@@ -162,7 +162,7 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("stars")
     def test_since_paging_is_capped(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         """
@@ -183,7 +183,7 @@ class TestApiReleaseNotes:
                 ],
             )
 
-        rest_api_client.get(self.ENDPOINT, {"since": "0.1.0"})
+        user_client.get(self.ENDPOINT, {"since": "0.1.0"})
 
         assert len(httpx_mock.get_requests()) == 4  # 3 pages + stars
 
@@ -191,12 +191,12 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("current_release")
     def test_releases_are_cached(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         releases: HTTPXMock,
     ) -> None:
         for _ in range(2):
-            rest_api_client.get(self.ENDPOINT, {"since": OLDER})
-            rest_api_client.get(self.ENDPOINT)
+            user_client.get(self.ENDPOINT, {"since": OLDER})
+            user_client.get(self.ENDPOINT)
 
         assert len(releases.get_requests(url=RELEASES_URL)) == 1
         assert len(releases.get_requests(url=_tag_url(CURRENT))) == 1
@@ -205,7 +205,7 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("stars")
     def test_new_running_version_refetches_releases(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         releases: HTTPXMock,
     ) -> None:
         """
@@ -219,9 +219,9 @@ class TestApiReleaseNotes:
         upgraded = _bump(patch=1)
         releases.add_response(url=RELEASES_URL, json=[_release(f"v{upgraded}")])
 
-        rest_api_client.get(self.ENDPOINT, {"since": OLDER})
+        user_client.get(self.ENDPOINT, {"since": OLDER})
         with mock.patch.object(version, "__full_version_str__", upgraded):
-            response = rest_api_client.get(self.ENDPOINT, {"since": CURRENT})
+            response = user_client.get(self.ENDPOINT, {"since": CURRENT})
 
         assert len(releases.get_requests(url=RELEASES_URL)) == 2
         assert [r["version"] for r in response.data["releases"]] == [upgraded]
@@ -229,7 +229,7 @@ class TestApiReleaseNotes:
     @pytest.mark.usefixtures("stars")
     def test_until_returns_newer_releases(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         releases: HTTPXMock,
     ) -> None:
         """
@@ -240,7 +240,7 @@ class TestApiReleaseNotes:
         THEN:
             - Only the newer release is returned, excluding prereleases
         """
-        response = rest_api_client.get(
+        response = user_client.get(
             self.ENDPOINT,
             {"since": CURRENT, "until": _bump(minor=1)},
         )
@@ -250,13 +250,31 @@ class TestApiReleaseNotes:
             _bump(patch=1),
         ]
 
+    def test_requires_authentication(
+        self,
+        rest_api_client: APIClient,
+        httpx_mock: HTTPXMock,
+    ) -> None:
+        """
+        GIVEN:
+            - An unauthenticated client
+        WHEN:
+            - Release notes are requested
+        THEN:
+            - The request is rejected without contacting GitHub
+        """
+        response = rest_api_client.get(self.ENDPOINT, {"since": OLDER})
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+        assert httpx_mock.get_requests() == []
+
     @pytest.mark.parametrize("param", ["since", "until"])
     def test_invalid_version(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         param: str,
     ) -> None:
-        response = rest_api_client.get(self.ENDPOINT, {param: "not-a-version"})
+        response = user_client.get(self.ENDPOINT, {param: "not-a-version"})
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
@@ -275,7 +293,7 @@ class TestApiReleaseNotes:
     )
     def test_github_failure_returns_empty_and_is_not_cached(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
         mock_kwargs: dict,
     ) -> None:
@@ -287,17 +305,17 @@ class TestApiReleaseNotes:
             is_reusable=True,
         )
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
         assert response.status_code == status.HTTP_200_OK
         assert response.data["releases"] == []
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
         assert [r["version"] for r in response.data["releases"]] == [CURRENT]
 
     @pytest.mark.usefixtures("current_release", "stars")
     def test_stars_are_returned_and_cached(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         """
@@ -308,17 +326,17 @@ class TestApiReleaseNotes:
         THEN:
             - The star count is included and GitHub is only asked once
         """
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
         assert response.data["stars"] == 1234
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
         assert response.data["stars"] == 1234
         assert len(httpx_mock.get_requests(url=REPO_URL)) == 1
 
     @pytest.mark.usefixtures("current_release")
     def test_stars_failure_returns_none_and_is_not_cached(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         """
@@ -332,10 +350,10 @@ class TestApiReleaseNotes:
         httpx_mock.add_response(url=REPO_URL, status_code=503)
         httpx_mock.add_response(url=REPO_URL, json={"stargazers_count": 1234})
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
         assert response.status_code == status.HTTP_200_OK
         assert response.data["stars"] is None
         assert len(response.data["releases"]) == 1
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
         assert response.data["stars"] == 1234
