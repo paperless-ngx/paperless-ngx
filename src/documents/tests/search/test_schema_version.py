@@ -160,7 +160,7 @@ class TestUpgradeFromReleasedV1Index:
 
         tantivy.Index(build_schema(), path=str(released_v1_index))
 
-    def test_rebuilt_index_is_not_rebuilt_again(
+    def test_rebuilt_index_is_stamped_with_current_version(
         self,
         released_v1_index: Path,
     ) -> None:
@@ -169,15 +169,35 @@ class TestUpgradeFromReleasedV1Index:
             - A v1 index directory that has just been rebuilt by
               open_or_rebuild_index()
         WHEN:
-            - needs_rebuild() is called again
+            - The stamped settings are read back
         THEN:
-            - It returns False; the rebuild must stamp the version it
-              actually wrote, otherwise every startup wipes and reindexes
-              the whole corpus
+            - They carry the current schema version; the rebuild must stamp
+              the version it actually wrote, otherwise every open wipes the
+              index again
         """
         open_or_rebuild_index(released_v1_index)
 
-        assert needs_rebuild(released_v1_index) is False
+        stamped = json.loads((released_v1_index / ".index_settings.json").read_text())
+        assert stamped["schema_version"] == SCHEMA_VERSION
+
+    def test_rebuilt_index_is_flagged_for_reindex(
+        self,
+        released_v1_index: Path,
+    ) -> None:
+        """
+        GIVEN:
+            - A v1 index directory
+        WHEN:
+            - Some process (web server, worker, shell) opens it before
+              `document_index reindex --if-needed` runs, which recreates it
+              empty
+        THEN:
+            - needs_rebuild() is still True, so the reindex repopulates the
+              index instead of reporting the empty one as up to date
+        """
+        open_or_rebuild_index(released_v1_index)
+
+        assert needs_rebuild(released_v1_index) is True
 
 
 class TestCorruptedIndex:
