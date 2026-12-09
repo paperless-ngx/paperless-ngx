@@ -4628,6 +4628,8 @@ class RemoteVersionView(GenericAPIView[Any]):
     ),
 )
 class ReleaseNotesView(GenericAPIView[Any]):
+    permission_classes = [IsAuthenticated]
+
     def get(self, request, format=None):
         current_version = packaging_version.parse(version.__full_version_str__)
         since = until = None
