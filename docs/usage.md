@@ -884,7 +884,7 @@ is shared with. Unowned templates only apply to documents without an owner. The 
 here are the ones set by the upload, the mail rule or a consumption workflow. A document without an owner at
 that point, for example from the consume folder or a mail rule without an owner, considers every enabled
 template. An owner or permissions assigned later by a "Document Added" workflow do not change which templates
-ran. Templates run in name order, so if two templates fill the same field, the later one wins.
+ran. Templates run in name order, so if two templates fill the same field, the first one wins.
 
 Zone OCR keeps values supplied when the document is consumed: an uploaded title, ASN, created date or custom
 field value, a mail rule's title, a barcode ASN, and values assigned by a consumption workflow. Zones fill the
