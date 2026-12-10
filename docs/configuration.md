@@ -865,9 +865,22 @@ If both the [PAPERLESS_ACCOUNT_DEFAULT_GROUPS](#PAPERLESS_ACCOUNT_DEFAULT_GROUPS
 
     Defaults to True (from allauth)
 
+#### [`PAPERLESS_ENABLE_DJANGO_ADMIN=<bool>`](#PAPERLESS_ENABLE_DJANGO_ADMIN) {#PAPERLESS_ENABLE_DJANGO_ADMIN}
+
+: Enables the Django administration site at `/admin/` and shows the **Open Django Admin**
+link in Settings for staff users. This does not affect the Paperless administration
+features or API. To keep using Django admin after upgrading, set
+`PAPERLESS_ENABLE_DJANGO_ADMIN=true` and restart the web server.
+
+    If you enable Django admin, consider blocking `/admin/` in your [web server or reverse proxy configuration](https://github.com/paperless-ngx/paperless-ngx/wiki/Using-a-Reverse-Proxy-with-Paperless-ngx) to prevent public access.
+
+    Defaults to False
+
 #### [`PAPERLESS_DISABLE_REGULAR_LOGIN=<bool>`](#PAPERLESS_DISABLE_REGULAR_LOGIN) {#PAPERLESS_DISABLE_REGULAR_LOGIN}
 
-: Disables the regular frontend username / password login, i.e. once you have setup SSO. Note that this setting does not disable the Django admin login nor logging in with local credentials via the API. To prevent access to the Django admin, consider blocking `/admin/` in your [web server or reverse proxy configuration](https://github.com/paperless-ngx/paperless-ngx/wiki/Using-a-Reverse-Proxy-with-Paperless-ngx).
+: Disables the regular frontend username / password login, e.g. after setting up SSO.
+This setting does not disable local credentials via the API. Access to the Django
+admin site is controlled by [PAPERLESS_ENABLE_DJANGO_ADMIN](#PAPERLESS_ENABLE_DJANGO_ADMIN).
 
     You can optionally also automatically redirect users to the SSO login with [PAPERLESS_REDIRECT_LOGIN_TO_SSO](#PAPERLESS_REDIRECT_LOGIN_TO_SSO)
 

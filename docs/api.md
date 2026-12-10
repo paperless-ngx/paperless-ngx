@@ -44,7 +44,7 @@ The REST api provides five different forms of authentication.
     Authorization: Token <token>
     ```
 
-    Tokens can also be managed in the Django admin.
+    Tokens can also be managed in the [Django admin](configuration.md#PAPERLESS_ENABLE_DJANGO_ADMIN) when enabled.
 
 4.  Remote User authentication
 

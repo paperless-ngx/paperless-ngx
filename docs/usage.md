@@ -421,7 +421,7 @@ Superusers can access all parts of the front and backend application as well as 
 #### Admin Status
 
 Admin status (Django 'staff status') grants access to viewing the paperless logs and the system status dialog
-as well as accessing the Django backend.
+and to the [Django admin site](configuration.md#PAPERLESS_ENABLE_DJANGO_ADMIN) when enabled.
 
 #### Detailed Explanation of Global Permissions {#global-permissions}
 
