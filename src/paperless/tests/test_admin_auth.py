@@ -1,14 +1,42 @@
+import runpy
 import time
+from unittest.mock import patch
 
 from allauth.mfa import app_settings as mfa_settings
 from allauth.mfa.totp.internal import auth as totp_auth
+from django.contrib import admin
 from django.test import TestCase
+from django.test import override_settings
+from django.urls import NoReverseMatch
 from django.urls import reverse
 
+from paperless import urls
 from paperless_testing.factories import UserFactory
 
 
+def admin_urlconf():
+    with patch.object(admin, "site", admin.AdminSite()):
+        return tuple(runpy.run_path(urls.__file__)["urlpatterns"])
+
+
+@override_settings(ENABLE_DJANGO_ADMIN=False)
+class TestDisabledAdmin(TestCase):
+    def test_admin_unavailable_even_for_staff(self):
+        self.client.force_login(UserFactory(staff=True))
+        with self.settings(ROOT_URLCONF=admin_urlconf()):
+            with self.assertRaises(NoReverseMatch):
+                reverse("admin:index")
+            for url in ("/admin", "/admin/", "/admin/login/", "/admin/auth/user/"):
+                with self.subTest(url=url):
+                    self.assertEqual(self.client.get(url).status_code, 404)
+
+
+@override_settings(ENABLE_DJANGO_ADMIN=True)
 class TestAdminAuth(TestCase):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(self.settings(ROOT_URLCONF=admin_urlconf()))
+
     def test_admin_login_redirects_to_allauth(self):
         user = UserFactory(staff=True, password="testpassword")
         admin_url = reverse("admin:index")
