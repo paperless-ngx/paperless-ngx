@@ -138,7 +138,7 @@ def apply_ai_suggestions_to_document(
         )
         return []
 
-    if not document.content.strip():
+    if not (document.get_effective_content() or "").strip():
         logger.warning(
             "Document %s has no content, skipping AI suggestions for workflow "
             "action %s",
