@@ -876,9 +876,9 @@ is left empty, the values are joined with spaces in zone order.
 
 When a document is added, every enabled template that matches its content runs automatically, reading the
 zones from the archived file, or from the original PDF or image when there is no archived file. A template is
-only used if the document's owner can view it and the template's owner can edit the document, so a template
-never fills in a document its owner could not change. Users' templates apply to their own documents, and a
-template shared with another user only applies to documents of theirs that the template's owner may edit.
+only used if the document's owner can view it and the template's owner can edit the document. Users' templates
+apply to their own documents, and a template shared with another user only applies to documents of theirs that
+the template's owner may edit.
 Superusers can edit every document, so a template owned by a superuser applies to the documents of everyone it
 is shared with. Unowned templates only apply to documents without an owner. The owner and edit permissions
 here are the ones set by the upload, the mail rule or a consumption workflow. A document without an owner at
