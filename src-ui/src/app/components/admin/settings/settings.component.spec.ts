@@ -207,6 +207,21 @@ describe('SettingsComponent', () => {
     fixture.detectChanges()
   }
 
+  it.each([
+    { admin: true, enabled: false, visible: false },
+    { admin: true, enabled: true, visible: true },
+    { admin: false, enabled: true, visible: false },
+  ])(
+    'sets Django admin link visibility for admin=$admin and enabled=$enabled',
+    ({ admin, enabled, visible }) => {
+      jest.spyOn(permissionsService, 'isAdmin').mockReturnValue(admin)
+      settingsService.set(SETTINGS_KEYS.DJANGO_ADMIN_ENABLED, enabled)
+      completeSetup()
+      const link = fixture.nativeElement.querySelector('a[href="admin/"]')
+      expect(!!link).toBe(visible)
+    }
+  )
+
   it('supports configuring sidebar items and canceling changes', () => {
     completeSetup()
 
