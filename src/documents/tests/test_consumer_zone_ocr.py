@@ -14,6 +14,7 @@ from typing import Self
 
 import pytest
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.db import transaction
 from PIL import Image
 
@@ -37,12 +38,15 @@ from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import TagFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.fakes.progress import FakeProgressManager
+from paperless_testing.permissions import grant_global
+from paperless_testing.permissions import grant_object
 from paperless_testing.samples import SIMPLE_DIGITAL_PDF
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from unittest.mock import MagicMock
 
+    from django.contrib.auth.models import User
     from pytest_django.fixtures import SettingsWrapper
     from pytest_mock import MockerFixture
 
@@ -245,6 +249,13 @@ def make_template(
             order=order,
         )
     return template
+
+
+def make_editor() -> User:
+    """A user with the global permission to change documents."""
+    user = UserFactory()
+    grant_global(user, "change_document")
+    return user
 
 
 def custom_field_value(document: Document, field: CustomField) -> Any:
@@ -537,13 +548,13 @@ class TestConsumerZoneOcr:
             - With an owner, only the templates that owner can view apply
             - Without an owner, every template applies
         """
-        owner = UserFactory()
+        owner = make_editor()
         make_template("Mine", owner=owner)
         make_template(
             "Private",
             targets=("Code",),
             custom_field=code_field,
-            owner=UserFactory(),
+            owner=make_editor(),
         )
 
         document = consume(
@@ -554,6 +565,92 @@ class TestConsumerZoneOcr:
 
         assert document.title == expected_title
         assert custom_field_value(document, code_field) == expected_code
+
+    @pytest.mark.parametrize(
+        ("grant", "applies"),
+        [
+            pytest.param("none", False, id="author-cannot-edit"),
+            pytest.param("superuser-owner", False, id="superuser-owner-is-no-grant"),
+            pytest.param("change-user", True, id="author-is-a-change-user"),
+            pytest.param(
+                "change-user-only",
+                False,
+                id="author-lacks-the-global-permission",
+            ),
+            pytest.param("change-group", True, id="author-in-a-change-group"),
+            pytest.param("superuser-author", True, id="author-is-a-superuser"),
+        ],
+    )
+    @pytest.mark.usefixtures("mock_render")
+    def test_template_owner_must_be_able_to_edit_the_upload(
+        self,
+        consume: Callable[..., Document],
+        grant: str,
+        applies: bool,  # noqa: FBT001
+    ) -> None:
+        """
+        GIVEN:
+            - A template of another user, visible to the upload's owner
+        WHEN:
+            - A matching document is consumed, with the template's owner given
+              edit rights in different ways, or none
+        THEN:
+            - The template only applies when its owner can edit the new document,
+              which needs both the global change permission and edit rights on
+              the document; the upload's owner being a superuser grants nothing
+        """
+        owner = UserFactory()
+        author = UserFactory()
+        if grant != "change-user-only":
+            grant_global(author, "change_document")
+        template = make_template("Shared", owner=author)
+        grant_object(owner, template, "view_ocrtemplate")
+        overrides = DocumentMetadataOverrides(owner_id=owner.pk)
+        if grant == "superuser-owner":
+            owner.is_superuser = True
+            owner.save()
+        elif grant in {"change-user", "change-user-only"}:
+            overrides.change_users = [author.pk]
+        elif grant == "change-group":
+            group = Group.objects.create(name="Editors")
+            author.groups.add(group)
+            overrides.change_groups = [group.pk]
+        elif grant == "superuser-author":
+            author.is_superuser = True
+            author.save()
+
+        document = consume(overrides=overrides)
+
+        assert (document.title == "Zone title") is applies
+
+    @pytest.mark.parametrize("can_edit", [True, False])
+    @pytest.mark.usefixtures("mock_render")
+    def test_version_templates_need_edit_rights_on_the_root(
+        self,
+        consume: Callable[..., Document],
+        can_edit: bool,  # noqa: FBT001
+    ) -> None:
+        """
+        GIVEN:
+            - A root document and a template of another user visible to its owner
+        WHEN:
+            - A new version is consumed, with or without that user being allowed
+              to edit the root document
+        THEN:
+            - The template only applies when its owner can edit the root
+        """
+        owner = UserFactory()
+        author = make_editor()
+        root = DocumentFactory(title="Root title", owner=owner, content=CONTENT)
+        template = make_template("Shared", owner=author)
+        grant_object(owner, template, "view_ocrtemplate")
+        if can_edit:
+            grant_object(author, root, "change_document")
+
+        consume(root_document_id=root.pk)
+
+        root.refresh_from_db()
+        assert (root.title == "Zone title") is can_edit
 
     @pytest.mark.parametrize(
         "failing",
@@ -637,10 +734,10 @@ class TestConsumerZoneOcr:
             - The version keeps the root's previous title and gets no custom field
             - The other user's template does not apply
         """
-        owner = UserFactory()
+        owner = make_editor()
         root = DocumentFactory(title="Root title", owner=owner, content=CONTENT)
         make_template(targets=("Title", "Code"), custom_field=code_field, owner=owner)
-        make_template("Private", targets=("ASN",), owner=UserFactory())
+        make_template("Private", targets=("ASN",), owner=make_editor())
 
         version = consume(root_document_id=root.pk)
 

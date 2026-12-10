@@ -876,12 +876,15 @@ is left empty, the values are joined with spaces in zone order.
 
 When a document is added, every enabled template that matches its content runs automatically, reading the
 zones from the archived file, or from the original PDF or image when there is no archived file. A template is
-only used if the document's owner can view it, so users' templates apply to their own documents, and unowned
-templates apply to everyone's. The owner here is the one set by the upload, the mail rule or a consumption
-workflow. A document without an owner at that point, for example from the consume folder or a mail rule
-without an owner, considers every enabled template. An owner assigned later by a "Document Added" workflow
-does not change which templates ran. Templates run in name order, so if two templates fill the same field, the
-later one wins.
+only used if the document's owner can view it and the template's owner can edit the document. Users' templates
+apply to their own documents, and a template shared with another user only applies to documents of theirs that
+the template's owner may edit.
+Superusers can edit every document, so a template owned by a superuser applies to the documents of everyone it
+is shared with. Unowned templates only apply to documents without an owner. The owner and edit permissions
+here are the ones set by the upload, the mail rule or a consumption workflow. A document without an owner at
+that point, for example from the consume folder or a mail rule without an owner, considers every enabled
+template. An owner or permissions assigned later by a "Document Added" workflow do not change which templates
+ran. Templates run in name order, so if two templates fill the same field, the first one wins.
 
 Zone OCR keeps values supplied when the document is consumed: an uploaded title, ASN, created date or custom
 field value, a mail rule's title, a barcode ASN, and values assigned by a consumption workflow. Zones fill the
@@ -895,8 +898,9 @@ can still be run manually.
 To run templates on documents that are already in Paperless-ngx, open the **Actions** menu on the document
 details page:
 
-- **Run Zone OCR** runs every enabled template that matches the document and that both you and the
-  document's owner can view, the same templates that would run automatically.
+- **Run Zone OCR** runs every enabled template that matches the document, that both you and the
+  document's owner can view and whose owner can edit the document, the same templates that would run
+  automatically.
 - The button next to it opens a dialog where you can choose one template to run
   instead. A template you choose runs even if it does not match the document, is disabled, or the document's
   owner cannot view it.
