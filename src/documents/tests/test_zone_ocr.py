@@ -57,6 +57,7 @@ from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
 from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import UserFactory
+from paperless_testing.permissions import grant_global
 from paperless_testing.permissions import grant_object
 
 if TYPE_CHECKING:
@@ -1634,11 +1635,15 @@ class TestTemplateVisibility:
 
     @pytest.fixture
     def owner(self) -> User:
-        return UserFactory(username="document_owner")
+        user = UserFactory(username="document_owner")
+        grant_global(user, "change_document")
+        return user
 
     @pytest.fixture
     def other(self) -> User:
-        return UserFactory(username="other_owner")
+        user = UserFactory(username="other_owner")
+        grant_global(user, "change_document")
+        return user
 
     @pytest.fixture
     def document(self, owner: User) -> Document:
@@ -1882,6 +1887,34 @@ class TestTemplateVisibility:
         other.save()
 
         assert private not in get_templates_for_document(document)
+
+    @pytest.mark.usefixtures("mine")
+    def test_template_owner_needs_the_global_change_permission(
+        self,
+        owner: User,
+        document: Document,
+    ) -> None:
+        """
+        GIVEN:
+            - A template shared with the document owner by a user who was
+              granted edit rights on the document, but not the global
+              permission to change documents
+        WHEN:
+            - Templates are selected for the document, before and after that
+              user gets the global permission
+        THEN:
+            - The template only applies once its owner has both
+        """
+        author = UserFactory()
+        shared = make_visible_template("Shared", owner=author)
+        grant_object(owner, shared, "view_ocrtemplate")
+        grant_object(author, document, "change_document")
+
+        assert shared not in get_templates_for_document(document)
+
+        grant_global(author, "change_document")
+
+        assert shared in get_templates_for_document(document)
 
     @pytest.mark.usefixtures("mine", "private")
     def test_requester_limits_the_owners_templates(

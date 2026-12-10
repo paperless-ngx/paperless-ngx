@@ -1939,6 +1939,7 @@ class TestRunZoneOcrPermissions:
               queued
         """
         owner = UserFactory()
+        grant_global(owner, "change_document")
         grant_global(regular_user, "view_document", "change_document")
         root = DocumentFactory(content=CONTENT, owner=owner)
         version = DocumentFactory(

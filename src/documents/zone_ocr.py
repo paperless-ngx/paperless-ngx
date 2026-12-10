@@ -267,13 +267,15 @@ def get_templates_for_content(
 def template_owner_can_edit(template: OcrTemplate, document: Document) -> bool:
     """
     Whether the template's owner may change the root document, so a template
-    never writes to a document its owner could not edit. An unowned template has
-    no owner to check, so it only applies to unowned documents.
+    never writes to a document its owner could not edit. Like the document API,
+    this needs both the global change permission and access to the document; the
+    global check also rules out inactive owners. An unowned template has no
+    owner to check, so it only applies to unowned documents.
     """
     owner = template.owner
     if owner is None:
         return document.owner_id is None
-    return owner.is_active and has_perms_owner_aware(
+    return owner.has_perm("documents.change_document") and has_perms_owner_aware(
         owner,
         "change_document",
         document,

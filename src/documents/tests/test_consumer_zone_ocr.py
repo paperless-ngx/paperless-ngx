@@ -38,6 +38,7 @@ from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import TagFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.fakes.progress import FakeProgressManager
+from paperless_testing.permissions import grant_global
 from paperless_testing.permissions import grant_object
 from paperless_testing.samples import SIMPLE_DIGITAL_PDF
 
@@ -45,6 +46,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from unittest.mock import MagicMock
 
+    from django.contrib.auth.models import User
     from pytest_django.fixtures import SettingsWrapper
     from pytest_mock import MockerFixture
 
@@ -247,6 +249,13 @@ def make_template(
             order=order,
         )
     return template
+
+
+def make_editor() -> User:
+    """A user with the global permission to change documents."""
+    user = UserFactory()
+    grant_global(user, "change_document")
+    return user
 
 
 def custom_field_value(document: Document, field: CustomField) -> Any:
@@ -539,13 +548,13 @@ class TestConsumerZoneOcr:
             - With an owner, only the templates that owner can view apply
             - Without an owner, every template applies
         """
-        owner = UserFactory()
+        owner = make_editor()
         make_template("Mine", owner=owner)
         make_template(
             "Private",
             targets=("Code",),
             custom_field=code_field,
-            owner=UserFactory(),
+            owner=make_editor(),
         )
 
         document = consume(
@@ -563,6 +572,11 @@ class TestConsumerZoneOcr:
             pytest.param("none", False, id="author-cannot-edit"),
             pytest.param("superuser-owner", False, id="superuser-owner-is-no-grant"),
             pytest.param("change-user", True, id="author-is-a-change-user"),
+            pytest.param(
+                "change-user-only",
+                False,
+                id="author-lacks-the-global-permission",
+            ),
             pytest.param("change-group", True, id="author-in-a-change-group"),
             pytest.param("superuser-author", True, id="author-is-a-superuser"),
         ],
@@ -581,18 +595,21 @@ class TestConsumerZoneOcr:
             - A matching document is consumed, with the template's owner given
               edit rights in different ways, or none
         THEN:
-            - The template only applies when its owner can edit the new document;
-              the upload's owner being a superuser grants nothing
+            - The template only applies when its owner can edit the new document,
+              which needs both the global change permission and edit rights on
+              the document; the upload's owner being a superuser grants nothing
         """
         owner = UserFactory()
         author = UserFactory()
+        if grant != "change-user-only":
+            grant_global(author, "change_document")
         template = make_template("Shared", owner=author)
         grant_object(owner, template, "view_ocrtemplate")
         overrides = DocumentMetadataOverrides(owner_id=owner.pk)
         if grant == "superuser-owner":
             owner.is_superuser = True
             owner.save()
-        elif grant == "change-user":
+        elif grant in {"change-user", "change-user-only"}:
             overrides.change_users = [author.pk]
         elif grant == "change-group":
             group = Group.objects.create(name="Editors")
@@ -623,7 +640,7 @@ class TestConsumerZoneOcr:
             - The template only applies when its owner can edit the root
         """
         owner = UserFactory()
-        author = UserFactory()
+        author = make_editor()
         root = DocumentFactory(title="Root title", owner=owner, content=CONTENT)
         template = make_template("Shared", owner=author)
         grant_object(owner, template, "view_ocrtemplate")
@@ -717,10 +734,10 @@ class TestConsumerZoneOcr:
             - The version keeps the root's previous title and gets no custom field
             - The other user's template does not apply
         """
-        owner = UserFactory()
+        owner = make_editor()
         root = DocumentFactory(title="Root title", owner=owner, content=CONTENT)
         make_template(targets=("Title", "Code"), custom_field=code_field, owner=owner)
-        make_template("Private", targets=("ASN",), owner=UserFactory())
+        make_template("Private", targets=("ASN",), owner=make_editor())
 
         version = consume(root_document_id=root.pk)
 
