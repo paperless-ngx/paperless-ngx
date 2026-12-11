@@ -44,6 +44,7 @@ from documents.models import OcrTemplate
 from documents.models import OcrTemplateZone
 from documents.parsers import ParseError
 from documents.parsers import rasterize_pdf_page_to_png
+from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_object_ids
 from documents.regex import safe_regex_fullmatch
 from documents.validators import monetary_validator
@@ -223,14 +224,19 @@ def get_templates_for_document(
     requester: User | None = None,
 ) -> list[OcrTemplate]:
     """
-    The enabled templates that match the selected file's content and that the
-    root document's owner can view. A document without an owner considers every
-    template, as matching does for tags, correspondents and the like. For a
-    manual run, the templates are further limited to those the requester can
-    view, so a user editing someone else's document never runs or sees that
-    owner's private templates.
+    The enabled templates that match the selected file's content, that the root
+    document's owner can view and whose owner can edit the root document. A
+    document without an owner considers every template, as matching does for
+    tags, correspondents and the like. For a manual run, the templates are
+    further limited to those the requester can view, so a user editing someone
+    else's document never runs or sees that owner's private templates.
     """
-    templates = _visible_templates(get_root_document(document).owner, requester)
+    root_document = get_root_document(document)
+    templates = [
+        template
+        for template in _visible_templates(root_document.owner, requester)
+        if template_owner_can_edit(template, root_document)
+    ]
     match_document = document
     if document.root_document_id is None and templates:
         # The original file can be selected even when newer versions exist, so
@@ -250,11 +256,30 @@ def get_templates_for_content(
     The enabled templates that match the given text and that the owner can view,
     for a document that is not saved yet. A missing owner considers every
     template, as get_templates_for_document does. The title only labels the
-    matching log messages.
+    matching log messages. Whether each template's owner can edit the document
+    is checked with template_owner_can_edit once the document is saved.
     """
     templates = _visible_templates(owner, None)
     match_document = Document(title=title, content=content)
     return [template for template in templates if matches(template, match_document)]
+
+
+def template_owner_can_edit(template: OcrTemplate, document: Document) -> bool:
+    """
+    Whether the template's owner may change the root document, so a template
+    never writes to a document its owner could not edit. Like the document API,
+    this needs both the global change permission and access to the document; the
+    global check also rules out inactive owners. An unowned template has no
+    owner to check, so it only applies to unowned documents.
+    """
+    owner = template.owner
+    if owner is None:
+        return document.owner_id is None
+    return owner.has_perm("documents.change_document") and has_perms_owner_aware(
+        owner,
+        "change_document",
+        document,
+    )
 
 
 def _visible_templates(
@@ -262,7 +287,7 @@ def _visible_templates(
     requester: User | None,
 ) -> QuerySet[OcrTemplate]:
     """The enabled templates both the owner and the requester can view, if given."""
-    templates = OcrTemplate.objects.filter(enabled=True)
+    templates = OcrTemplate.objects.filter(enabled=True).select_related("owner")
     if owner is not None:
         templates = templates.filter(
             id__in=permitted_object_ids(owner, OcrTemplate, "view_ocrtemplate"),

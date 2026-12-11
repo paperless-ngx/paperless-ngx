@@ -66,6 +66,7 @@ from documents.zone_ocr import apply_zone_plans
 from documents.zone_ocr import field_key
 from documents.zone_ocr import get_templates_for_content
 from documents.zone_ocr import plan_zone_extraction
+from documents.zone_ocr import template_owner_can_edit
 from paperless.config import BarcodeConfig
 from paperless.config import OcrConfig
 from paperless.config import RemoteOCRConfig
@@ -1074,7 +1075,9 @@ class ConsumerPlugin(
         """
         Write the planned zone values to the stored document, or to the root of a
         new version. For a new document, a value supplied explicitly in the
-        metadata overrides is kept rather than replaced by a zone.
+        metadata overrides is kept rather than replaced by a zone. Only templates
+        whose owner can edit the stored document, with the owner and permissions
+        it was saved with, are written.
         """
         if not plans:
             return
@@ -1085,6 +1088,16 @@ class ConsumerPlugin(
                 else self._explicit_zone_targets()
             )
             root_doc = get_root_document(document)
+            allowed = []
+            for plan in plans:
+                if template_owner_can_edit(plan.template, root_doc):
+                    allowed.append(plan)
+                else:
+                    self.log.debug(
+                        f"Zone OCR: template '{plan.template.name}' skipped, its "
+                        f"owner cannot edit document {root_doc.pk}",
+                    )
+            plans = allowed
             results = apply_zone_plans(
                 root_doc,
                 plans,
