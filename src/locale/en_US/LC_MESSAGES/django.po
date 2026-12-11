@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:59+0000\n"
+"POT-Creation-Date: 2026-12-11 16:29+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -2213,15 +2213,19 @@ msgstr ""
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5130
+#: documents/views.py:5132
+msgid "Insufficient permissions to rebuild this bundle."
+msgstr ""
+
+#: documents/views.py:5136
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5196
+#: documents/views.py:5202
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5210
+#: documents/views.py:5216
 msgid "The share link bundle is unavailable."
 msgstr ""
 
