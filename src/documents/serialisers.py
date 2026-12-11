@@ -1478,7 +1478,7 @@ class SavedViewSerializer(OwnedObjectSerializer):
             for field in attrs["display_fields"]:
                 # i.e. 'custom_field_' followed by the id of a custom field
                 custom_field = re.fullmatch(
-                    rf"{re.escape(SavedView.DisplayFields.CUSTOM_FIELD[:-2])}(\d+)",
+                    rf"{re.escape(SavedView.DisplayFields.CUSTOM_FIELD[:-2])}(\d{{1,18}})",
                     field,
                 )
                 if custom_field:
@@ -1486,7 +1486,10 @@ class SavedViewSerializer(OwnedObjectSerializer):
                         raise serializers.ValidationError(
                             f"Invalid field: {field}",
                         )
-                elif field not in SavedView.DisplayFields.values:
+                elif (
+                    field not in SavedView.DisplayFields.values
+                    or field == SavedView.DisplayFields.CUSTOM_FIELD
+                ):
                     raise serializers.ValidationError(
                         f"Invalid field: {field}",
                     )
