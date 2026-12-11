@@ -6098,6 +6098,49 @@ class TestApplyAISuggestionsWorkflowAction(
                 self.doc.refresh_from_db()
                 self.assertEqual(self.doc.title, "original.pdf")
 
+    def test_root_with_content_only_in_latest_version_gets_suggestions(self) -> None:
+        self.doc.content = ""
+        self.doc.save(update_fields=["content"])
+        DocumentFactory(
+            root_document=self.doc,
+            version_index=1,
+            content="the latest version content",
+        )
+        action = self.make_action(
+            ai_suggestion_fields=[WorkflowAction.AISuggestionField.TITLE],
+            ai_overwrite_existing=True,
+        )
+
+        changed = self.apply(action)
+
+        self.assertEqual(changed, ["title"])
+        self.assertEqual(self.doc.title, "Suggested Title")
+
+    def test_root_with_empty_latest_version_skips_suggestions(self) -> None:
+        DocumentFactory(
+            root_document=self.doc,
+            version_index=1,
+            content=" \n\t",
+        )
+        action = self.make_action(
+            ai_suggestion_fields=[WorkflowAction.AISuggestionField.TITLE],
+            ai_overwrite_existing=True,
+        )
+
+        with (
+            mock.patch(
+                "documents.workflows.ai.get_ai_document_classification",
+            ) as get_classification,
+            self.assertLogs("paperless.workflows.ai", level="WARNING") as cm,
+        ):
+            changed = apply_ai_suggestions_to_document(action, self.doc)
+
+        self.assertEqual(changed, [])
+        get_classification.assert_not_called()
+        self.assertIn("has no content", "".join(cm.output))
+        self.doc.refresh_from_db()
+        self.assertEqual(self.doc.title, "original.pdf")
+
     def test_invalid_configuration_leaves_document_untouched(self) -> None:
         """
         GIVEN:
