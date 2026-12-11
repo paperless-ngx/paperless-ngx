@@ -59,6 +59,7 @@ from documents.models import Tag
 from documents.models import Workflow
 from documents.models import WorkflowRun
 from documents.models import WorkflowTrigger
+from documents.permissions import permitted_document_ids
 from documents.plugins.base import ConsumeTaskPlugin
 from documents.plugins.base import StopConsumeTaskError
 from documents.plugins.helpers import ProgressManager
@@ -975,9 +976,16 @@ def build_share_link_bundle(bundle_id: int) -> None:
         ],
     )
 
-    documents = list(bundle.documents.all().order_by("pk"))
-
     try:
+        if bundle.owner_id is not None and (
+            not bundle.owner.has_perm("documents.view_document")
+            or bundle.documents.exclude(
+                pk__in=permitted_document_ids(bundle.owner),
+            ).exists()
+        ):
+            raise PermissionError("Insufficient permissions to rebuild this bundle.")
+
+        documents = list(bundle.documents.all().order_by("pk"))
         strategy_class = (
             ArchiveOnlyStrategy
             if bundle.file_version == ShareLink.FileVersion.ARCHIVE
