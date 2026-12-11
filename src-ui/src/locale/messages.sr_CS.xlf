@@ -1533,7 +1533,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2085</context>
+          <context context-type="linenumber">2086</context>
         </context-group>
         <target state="translated">PDF uređivač</target>
       </trans-unit>
@@ -3837,7 +3837,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2086</context>
+          <context context-type="linenumber">2087</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -4857,7 +4857,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2140</context>
+          <context context-type="linenumber">2141</context>
         </context-group>
         <target state="translated">Uklonite zaštitu lozinkom</target>
       </trans-unit>
@@ -4869,7 +4869,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2141</context>
+          <context context-type="linenumber">2142</context>
         </context-group>
         <target state="translated">Napravite nezaštićenu kopiju ili zamenite postojeću datoteku.</target>
       </trans-unit>
@@ -4881,7 +4881,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2142</context>
+          <context context-type="linenumber">2143</context>
         </context-group>
         <target state="translated">Pokrеni</target>
       </trans-unit>
@@ -10853,19 +10853,19 @@
         </context-group>
         <target state="needs-translation">Fields filled by the template will be overwritten.</target>
       </trans-unit>
-      <trans-unit id="2072796305926345248" datatype="html">
-        <source>No OCR template applies to this document.</source>
+      <trans-unit id="4647817632370627142" datatype="html">
+        <source>No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1696</context>
         </context-group>
-        <target state="needs-translation">No OCR template applies to this document.</target>
+        <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
       </trans-unit>
       <trans-unit id="5611262161768161179" datatype="html">
         <source>Zone OCR queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1702</context>
+          <context context-type="linenumber">1703</context>
         </context-group>
         <target state="needs-translation">Zone OCR queued.</target>
       </trans-unit>
@@ -10873,7 +10873,7 @@
         <source>Zone OCR completed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1703</context>
+          <context context-type="linenumber">1704</context>
         </context-group>
         <target state="needs-translation">Zone OCR completed.</target>
       </trans-unit>
@@ -10881,7 +10881,7 @@
         <source>Error running zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1717</context>
+          <context context-type="linenumber">1718</context>
         </context-group>
         <target state="needs-translation">Error running zone OCR.</target>
       </trans-unit>
@@ -10889,7 +10889,7 @@
         <source>Error downloading document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1784</context>
+          <context context-type="linenumber">1785</context>
         </context-group>
         <target state="translated">Greška prilikom preuzimanja dokumenta</target>
       </trans-unit>
@@ -10897,7 +10897,7 @@
         <source>Page Fit</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1863</context>
+          <context context-type="linenumber">1864</context>
         </context-group>
         <target state="translated">Prilagodi stranicu</target>
       </trans-unit>
@@ -10905,7 +10905,7 @@
         <source>PDF edit queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2107</context>
+          <context context-type="linenumber">2108</context>
         </context-group>
         <target state="needs-translation">PDF edit queued.</target>
       </trans-unit>
@@ -10913,7 +10913,7 @@
         <source>PDF edit submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2109</context>
+          <context context-type="linenumber">2110</context>
         </context-group>
         <target state="needs-translation">PDF edit submitted for processing.</target>
       </trans-unit>
@@ -10921,7 +10921,7 @@
         <source>Error executing PDF edit operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2119</context>
+          <context context-type="linenumber">2120</context>
         </context-group>
         <target state="translated">Greška pri izvršavanju operacije uređivanja PDF-a</target>
       </trans-unit>
@@ -10929,7 +10929,7 @@
         <source>Please enter the current password before attempting to remove it.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2130</context>
+          <context context-type="linenumber">2131</context>
         </context-group>
         <target state="translated">Molimo vas da unesete trenutnu lozinku pre nego što pokušate da je uklonite.</target>
       </trans-unit>
@@ -10937,7 +10937,7 @@
         <source>Password removal queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2165</context>
+          <context context-type="linenumber">2166</context>
         </context-group>
         <target state="needs-translation">Password removal queued.</target>
       </trans-unit>
@@ -10945,7 +10945,7 @@
         <source>Password removal submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2167</context>
+          <context context-type="linenumber">2168</context>
         </context-group>
         <target state="needs-translation">Password removal submitted for processing.</target>
       </trans-unit>
@@ -10953,7 +10953,7 @@
         <source>Error executing password removal operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2177</context>
+          <context context-type="linenumber">2178</context>
         </context-group>
         <target state="translated">Greška pri izvršavanju operacije uklanjanja lozinke</target>
       </trans-unit>
@@ -10961,7 +10961,7 @@
         <source>Print failed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2227</context>
+          <context context-type="linenumber">2228</context>
         </context-group>
         <target state="translated">Štampanje nije uspelo.</target>
       </trans-unit>
@@ -10969,7 +10969,7 @@
         <source>Error loading document for printing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2236</context>
+          <context context-type="linenumber">2237</context>
         </context-group>
         <target state="translated">Greška pri učitavanju dokumenta za štampanje.</target>
       </trans-unit>
@@ -10977,11 +10977,11 @@
         <source>An error occurred loading tiff: <x id="PH" equiv-text="err.toString()"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2319</context>
+          <context context-type="linenumber">2320</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2325</context>
+          <context context-type="linenumber">2326</context>
         </context-group>
         <target state="translated">Došlo je do greške prilikom učitavanja TIFF-a: <x id="PH" equiv-text="err.toString()"/></target>
       </trans-unit>

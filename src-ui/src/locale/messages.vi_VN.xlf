@@ -1533,7 +1533,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2085</context>
+          <context context-type="linenumber">2086</context>
         </context-group>
         <target state="final">Trình chỉnh sửa PDF</target>
       </trans-unit>
@@ -3847,7 +3847,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2086</context>
+          <context context-type="linenumber">2087</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -4875,7 +4875,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2140</context>
+          <context context-type="linenumber">2141</context>
         </context-group>
         <target state="needs-translation">Remove password protection</target>
       </trans-unit>
@@ -4887,7 +4887,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2141</context>
+          <context context-type="linenumber">2142</context>
         </context-group>
         <target state="needs-translation">Create an unprotected copy or replace the existing file.</target>
       </trans-unit>
@@ -4899,7 +4899,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2142</context>
+          <context context-type="linenumber">2143</context>
         </context-group>
         <target state="needs-translation">Start</target>
       </trans-unit>
@@ -10907,19 +10907,19 @@
         </context-group>
         <target state="needs-translation">Fields filled by the template will be overwritten.</target>
       </trans-unit>
-      <trans-unit id="2072796305926345248" datatype="html">
-        <source>No OCR template applies to this document.</source>
+      <trans-unit id="4647817632370627142" datatype="html">
+        <source>No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1696</context>
         </context-group>
-        <target state="needs-translation">No OCR template applies to this document.</target>
+        <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
       </trans-unit>
       <trans-unit id="5611262161768161179" datatype="html">
         <source>Zone OCR queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1702</context>
+          <context context-type="linenumber">1703</context>
         </context-group>
         <target state="needs-translation">Zone OCR queued.</target>
       </trans-unit>
@@ -10927,7 +10927,7 @@
         <source>Zone OCR completed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1703</context>
+          <context context-type="linenumber">1704</context>
         </context-group>
         <target state="needs-translation">Zone OCR completed.</target>
       </trans-unit>
@@ -10935,7 +10935,7 @@
         <source>Error running zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1717</context>
+          <context context-type="linenumber">1718</context>
         </context-group>
         <target state="needs-translation">Error running zone OCR.</target>
       </trans-unit>
@@ -10943,7 +10943,7 @@
         <source>Error downloading document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1784</context>
+          <context context-type="linenumber">1785</context>
         </context-group>
         <target state="final">Lỗi khi tải xuống tài liệu</target>
       </trans-unit>
@@ -10951,7 +10951,7 @@
         <source>Page Fit</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1863</context>
+          <context context-type="linenumber">1864</context>
         </context-group>
         <target state="final">Vừa khít trang</target>
       </trans-unit>
@@ -10959,7 +10959,7 @@
         <source>PDF edit queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2107</context>
+          <context context-type="linenumber">2108</context>
         </context-group>
         <target state="needs-translation">PDF edit queued.</target>
       </trans-unit>
@@ -10967,7 +10967,7 @@
         <source>PDF edit submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2109</context>
+          <context context-type="linenumber">2110</context>
         </context-group>
         <target state="needs-translation">PDF edit submitted for processing.</target>
       </trans-unit>
@@ -10975,7 +10975,7 @@
         <source>Error executing PDF edit operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2119</context>
+          <context context-type="linenumber">2120</context>
         </context-group>
         <target state="final">Lỗi khi thực hiện chỉnh sửa PDF</target>
       </trans-unit>
@@ -10983,7 +10983,7 @@
         <source>Please enter the current password before attempting to remove it.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2130</context>
+          <context context-type="linenumber">2131</context>
         </context-group>
         <target state="needs-translation">Please enter the current password before attempting to remove it.</target>
       </trans-unit>
@@ -10991,7 +10991,7 @@
         <source>Password removal queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2165</context>
+          <context context-type="linenumber">2166</context>
         </context-group>
         <target state="needs-translation">Password removal queued.</target>
       </trans-unit>
@@ -10999,7 +10999,7 @@
         <source>Password removal submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2167</context>
+          <context context-type="linenumber">2168</context>
         </context-group>
         <target state="needs-translation">Password removal submitted for processing.</target>
       </trans-unit>
@@ -11007,7 +11007,7 @@
         <source>Error executing password removal operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2177</context>
+          <context context-type="linenumber">2178</context>
         </context-group>
         <target state="needs-translation">Error executing password removal operation</target>
       </trans-unit>
@@ -11015,7 +11015,7 @@
         <source>Print failed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2227</context>
+          <context context-type="linenumber">2228</context>
         </context-group>
         <target state="final">In ấn thất bại.</target>
       </trans-unit>
@@ -11023,7 +11023,7 @@
         <source>Error loading document for printing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2236</context>
+          <context context-type="linenumber">2237</context>
         </context-group>
         <target state="final">Lỗi khi tải tài liệu để in.</target>
       </trans-unit>
@@ -11031,11 +11031,11 @@
         <source>An error occurred loading tiff: <x id="PH" equiv-text="err.toString()"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2319</context>
+          <context context-type="linenumber">2320</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2325</context>
+          <context context-type="linenumber">2326</context>
         </context-group>
         <target state="final">
      Đã xảy ra lỗi tải TIFF:

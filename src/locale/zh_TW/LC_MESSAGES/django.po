@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:18+0000\n"
-"PO-Revision-Date: 2026-12-03 22:19\n"
+"POT-Creation-Date: 2026-12-09 19:59+0000\n"
+"PO-Revision-Date: 2026-12-09 20:01\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
@@ -1891,7 +1891,7 @@ msgstr "偵測到無效的變數。"
 msgid "Duplicate document identifiers are not allowed."
 msgstr "文件識別碼不得重複。"
 
-#: documents/serialisers.py:3004 documents/views.py:5065
+#: documents/serialisers.py:3004 documents/views.py:5067
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "找不到文件：%(ids)s"
@@ -2168,20 +2168,20 @@ msgstr "AI 後端請求逾時。"
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "AI 後端拒絕了請求。請檢查日誌以取得詳細資訊。"
 
-#: documents/views.py:5081
+#: documents/views.py:5083
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "權限不足，無法共用文件：%(id)s"
 
-#: documents/views.py:5128
+#: documents/views.py:5130
 msgid "Bundle is already being processed."
 msgstr "組合已在處理中。"
 
-#: documents/views.py:5194
+#: documents/views.py:5196
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "共用連結組合仍在準備中，請稍後再試。"
 
-#: documents/views.py:5208
+#: documents/views.py:5210
 msgid "The share link bundle is unavailable."
 msgstr "共用連結組合無法使用。"
 
