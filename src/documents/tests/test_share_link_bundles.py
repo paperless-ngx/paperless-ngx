@@ -6,9 +6,11 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.contrib.auth.models import Permission
 from django.contrib.auth.models import User
 from django.test import override_settings
 from django.utils import timezone
+from guardian.shortcuts import remove_perm
 from rest_framework import serializers
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -144,6 +146,57 @@ class ShareLinkBundleAPITests(DirectoriesMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("detail", response.data)
+
+    @mock.patch("documents.views.build_share_link_bundle.apply_async")
+    def test_rebuild_bundle_rechecks_document_access(self, delay_mock) -> None:
+        requester = UserFactory(username="bundle_creator")
+        grant_global(requester, "add_sharelinkbundle", "view_document")
+        document = DocumentFactory(owner=UserFactory(username="document_owner"))
+        grant_object(requester, document, "view_document")
+        bundle = ShareLinkBundle.objects.create(
+            slug="rebuild-revoked",
+            owner=requester,
+            status=ShareLinkBundle.Status.READY,
+        )
+        bundle.documents.set([document])
+        remove_perm("view_document", requester, document)
+        self.client.force_authenticate(requester)
+
+        response = self.client.post(f"{self.ENDPOINT}{bundle.pk}/rebuild/")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        bundle.refresh_from_db()
+        self.assertEqual(bundle.status, ShareLinkBundle.Status.READY)
+        delay_mock.assert_not_called()
+
+    @mock.patch("documents.views.build_share_link_bundle.apply_async")
+    def test_rebuild_bundle_requires_global_document_view_permission(
+        self,
+        delay_mock,
+    ) -> None:
+        requester = UserFactory(username="bundle_creator")
+        grant_global(requester, "add_sharelinkbundle", "view_document")
+        document = DocumentFactory(owner=requester)
+        bundle = ShareLinkBundle.objects.create(
+            slug="rebuild-global-revoked",
+            owner=requester,
+            status=ShareLinkBundle.Status.READY,
+        )
+        bundle.documents.set([document])
+        requester.user_permissions.remove(
+            Permission.objects.get(
+                codename="view_document",
+                content_type__app_label="documents",
+            ),
+        )
+        self.client.force_authenticate(User.objects.get(pk=requester.pk))
+
+        response = self.client.post(f"{self.ENDPOINT}{bundle.pk}/rebuild/")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        bundle.refresh_from_db()
+        self.assertEqual(bundle.status, ShareLinkBundle.Status.READY)
+        delay_mock.assert_not_called()
 
     def test_create_bundle_rejects_duplicate_documents(self) -> None:
         payload = {
@@ -448,6 +501,28 @@ class ShareLinkBundleBuildTaskTests(DirectoriesMixin, APITestCase):
     def test_build_share_link_bundle_missing_bundle_noop(self) -> None:
         # Should not raise when bundle does not exist
         build_share_link_bundle(99999)
+
+    def test_build_share_link_bundle_rechecks_document_access(self) -> None:
+        requester = UserFactory(username="bundle_creator")
+        grant_global(requester, "view_document")
+        self.document.owner = UserFactory(username="document_owner")
+        self.document.save()
+        grant_object(requester, self.document, "view_document")
+        bundle = ShareLinkBundle.objects.create(
+            slug="build-revoked",
+            owner=requester,
+        )
+        bundle.documents.set([self.document])
+        remove_perm("view_document", requester, self.document)
+
+        with self.assertRaises(PermissionError):
+            build_share_link_bundle(bundle.pk)
+
+        bundle.refresh_from_db()
+        self.assertEqual(bundle.status, ShareLinkBundle.Status.FAILED)
+        self.assertFalse(
+            (settings.SHARE_LINK_BUNDLE_DIR / "build-revoked.zip").exists(),
+        )
 
 
 class ShareLinkBundleFilterSetTests(DirectoriesMixin, APITestCase):

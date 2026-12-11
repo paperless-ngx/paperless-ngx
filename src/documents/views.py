@@ -5039,7 +5039,7 @@ class ShareLinkBundleViewSet(PassUserMixin, ModelViewSet[ShareLinkBundle]):
 
     def get_permissions(self):
         permissions = super().get_permissions()
-        if self.action == "create":
+        if self.action in {"create", "rebuild"}:
             permissions.append(ViewDocumentsPermissions())
         return permissions
 
@@ -5125,6 +5125,12 @@ class ShareLinkBundleViewSet(PassUserMixin, ModelViewSet[ShareLinkBundle]):
     @action(detail=True, methods=["post"])
     def rebuild(self, request, pk=None):
         bundle = self.get_object()
+        if bundle.documents.exclude(
+            pk__in=permitted_document_ids(request.user),
+        ).exists():
+            raise PermissionDenied(
+                _("Insufficient permissions to rebuild this bundle."),
+            )
         if bundle.status == ShareLinkBundle.Status.PROCESSING:
             return Response(
                 {"detail": _("Bundle is already being processed.")},

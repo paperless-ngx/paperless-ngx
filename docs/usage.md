@@ -360,6 +360,7 @@ or using [email](#workflow-action-email) or [webhook](#workflow-action-webhook) 
 - After a link expires or is deleted users will be redirected to the regular paperless-ngx login.
 - From the document detail screen you can create a share link for that single document.
 - From the bulk editor you can create a **share link bundle** for any selection. Paperless-ngx prepares a ZIP archive in the background and exposes a single share link. You can revisit the "Manage share link bundles" dialog to monitor progress, retry failed bundles, or delete links.
+- A prepared bundle ZIP remains available through its share link until the link expires or is deleted. Changing document permissions or deleting a source document does not remove files already included in that ZIP.
 
 !!! tip
 
