@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:18+0000\n"
-"PO-Revision-Date: 2026-12-03 22:20\n"
+"POT-Creation-Date: 2026-12-09 19:59+0000\n"
+"PO-Revision-Date: 2026-12-09 20:01\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
 "Language: es_ES\n"
@@ -1891,7 +1891,7 @@ msgstr "Variable inválida."
 msgid "Duplicate document identifiers are not allowed."
 msgstr "No se permiten identificadores de documento duplicados."
 
-#: documents/serialisers.py:3004 documents/views.py:5065
+#: documents/serialisers.py:3004 documents/views.py:5067
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Documentos no encontrados: %(ids)s"
@@ -2168,20 +2168,20 @@ msgstr ""
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5081
+#: documents/views.py:5083
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Permisos insuficientes para compartir el documento %(id)s."
 
-#: documents/views.py:5128
+#: documents/views.py:5130
 msgid "Bundle is already being processed."
 msgstr "El paquete ya está siendo procesado."
 
-#: documents/views.py:5194
+#: documents/views.py:5196
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "El paquete de enlace compartido aún está siendo preparado. Por favor, inténtalo de nuevo más tarde."
 
-#: documents/views.py:5208
+#: documents/views.py:5210
 msgid "The share link bundle is unavailable."
 msgstr "El paquete de enlace compartido no está disponible."
 

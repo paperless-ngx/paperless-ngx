@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:18+0000\n"
-"PO-Revision-Date: 2026-12-03 22:20\n"
+"POT-Creation-Date: 2026-12-09 19:59+0000\n"
+"PO-Revision-Date: 2026-12-09 20:01\n"
 "Last-Translator: \n"
 "Language-Team: Luxembourgish\n"
 "Language: lb_LU\n"
@@ -1891,7 +1891,7 @@ msgstr "Ongëlteg Zeechen detektéiert."
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3004 documents/views.py:5065
+#: documents/serialisers.py:3004 documents/views.py:5067
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
@@ -2167,20 +2167,20 @@ msgstr ""
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5081
+#: documents/views.py:5083
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5128
+#: documents/views.py:5130
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5194
+#: documents/views.py:5196
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5208
+#: documents/views.py:5210
 msgid "The share link bundle is unavailable."
 msgstr ""
 

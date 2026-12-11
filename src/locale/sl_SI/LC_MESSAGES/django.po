@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:18+0000\n"
-"PO-Revision-Date: 2026-12-03 22:20\n"
+"POT-Creation-Date: 2026-12-09 19:59+0000\n"
+"PO-Revision-Date: 2026-12-09 20:01\n"
 "Last-Translator: \n"
 "Language-Team: Slovenian\n"
 "Language: sl_SI\n"
@@ -1891,7 +1891,7 @@ msgstr "Zaznani neveljavni znaki."
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Podvojeni identifikatorji dokumentov niso dovoljeni."
 
-#: documents/serialisers.py:3004 documents/views.py:5065
+#: documents/serialisers.py:3004 documents/views.py:5067
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Dokumentov ni bilo mogoče najti: %(ids)s"
@@ -2168,20 +2168,20 @@ msgstr "Časovna omejitev zahteve za umetno inteligenco je potekla."
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "Zaledni sistem umetne inteligence je zavrnil zahtevo. Za podrobnosti preverite dnevnike."
 
-#: documents/views.py:5081
+#: documents/views.py:5083
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Nezadostna dovoljenja za skupno rabo dokumenta %(id)s."
 
-#: documents/views.py:5128
+#: documents/views.py:5130
 msgid "Bundle is already being processed."
 msgstr "Paket se že obdeluje."
 
-#: documents/views.py:5194
+#: documents/views.py:5196
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "Paket povezav za deljenje je še vedno v pripravi. Poskusite znova pozneje."
 
-#: documents/views.py:5208
+#: documents/views.py:5210
 msgid "The share link bundle is unavailable."
 msgstr "Paket povezav za deljenje ni na voljo."
 

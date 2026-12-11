@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:18+0000\n"
-"PO-Revision-Date: 2026-12-03 22:19\n"
+"POT-Creation-Date: 2026-12-09 19:59+0000\n"
+"PO-Revision-Date: 2026-12-11 00:35\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
 "Language: fr_FR\n"
@@ -23,7 +23,7 @@ msgstr "Documents"
 
 #: documents/filters.py:349
 msgid "Expected a date or a relative date such as \"today\" or \"in 30 days\"."
-msgstr ""
+msgstr "Est attendue une date ou une date relative telle que \"aujourd'hui\" ou \"dans 30 jours\"."
 
 #: documents/filters.py:527
 msgid "Value must be valid JSON."
@@ -400,7 +400,7 @@ msgstr "Fichier texte"
 
 #: documents/models.py:687
 msgid "Files"
-msgstr ""
+msgstr "Fichiers"
 
 #: documents/models.py:688
 msgid "Folder"
@@ -412,7 +412,7 @@ msgstr "Filtrage"
 
 #: documents/models.py:690
 msgid "Gear"
-msgstr ""
+msgstr "Paramètre"
 
 #: documents/models.py:691
 msgid "Globe"
@@ -420,11 +420,11 @@ msgstr ""
 
 #: documents/models.py:692
 msgid "Hash"
-msgstr ""
+msgstr "Hachage"
 
 #: documents/models.py:693
 msgid "Heart"
-msgstr ""
+msgstr "Cœur"
 
 #: documents/models.py:694
 msgid "House"
@@ -432,7 +432,7 @@ msgstr ""
 
 #: documents/models.py:695
 msgid "Inbox"
-msgstr ""
+msgstr "Boîte de réception"
 
 #: documents/models.py:696
 msgid "Journals"
@@ -444,7 +444,7 @@ msgstr "Liste des tâches"
 
 #: documents/models.py:698
 msgid "Newspaper"
-msgstr ""
+msgstr "Journaux"
 
 #: documents/models.py:699
 msgid "Attachment"
@@ -468,7 +468,7 @@ msgstr "Reçu"
 
 #: documents/models.py:704
 msgid "Safe"
-msgstr ""
+msgstr "Sécurisé"
 
 #: documents/models.py:705
 msgid "Search"
@@ -480,19 +480,19 @@ msgstr "Envoyer"
 
 #: documents/models.py:707
 msgid "Shop"
-msgstr ""
+msgstr "Magasin"
 
 #: documents/models.py:708
 msgid "Stack"
-msgstr ""
+msgstr "Pile"
 
 #: documents/models.py:709
 msgid "Stars"
-msgstr ""
+msgstr "Étoiles"
 
 #: documents/models.py:710
 msgid "Tag"
-msgstr ""
+msgstr "Étiquette"
 
 #: documents/models.py:711 documents/models.py:726 documents/models.py:1910
 msgid "Tags"
@@ -504,7 +504,7 @@ msgstr "Téléphone"
 
 #: documents/models.py:713
 msgid "Truck"
-msgstr ""
+msgstr "Camion"
 
 #: documents/models.py:714
 msgid "Barcode"
@@ -572,7 +572,7 @@ msgstr "Pages"
 
 #: documents/models.py:740
 msgid "icon"
-msgstr ""
+msgstr "icône"
 
 #: documents/models.py:747
 msgid "sort field"
@@ -804,7 +804,7 @@ msgstr "recherche simple de titre"
 
 #: documents/models.py:836
 msgid "has duplicates"
-msgstr ""
+msgstr "a des doublons"
 
 #: documents/models.py:846
 msgid "rule type"
@@ -892,7 +892,7 @@ msgstr "Supprimer par lot"
 
 #: documents/models.py:901
 msgid "Apply AI Suggestions"
-msgstr ""
+msgstr "Appliquer les suggestions de l'IA"
 
 #: documents/models.py:910 documents/models.py:1573
 msgid "Scheduled"
@@ -1004,7 +1004,7 @@ msgstr ""
 
 #: documents/models.py:1039
 msgid "Markdown"
-msgstr ""
+msgstr "Balise"
 
 #: documents/models.py:1044
 msgid "Note for the document"
@@ -1012,7 +1012,7 @@ msgstr "Note pour le document"
 
 #: documents/models.py:1051 documents/models.py:1157
 msgid "format"
-msgstr ""
+msgstr "format"
 
 #: documents/models.py:1075
 msgid "user"
@@ -1028,19 +1028,19 @@ msgstr "notes"
 
 #: documents/models.py:1101 documents/models.py:2377
 msgid "page"
-msgstr ""
+msgstr "page"
 
 #: documents/models.py:1102
 msgid "Page of the original file, starting at 1"
-msgstr ""
+msgstr "Page du fichier original, commençant à 1"
 
 #: documents/models.py:1161
 msgid "document barcode"
-msgstr ""
+msgstr "code-barre du document"
 
 #: documents/models.py:1162
 msgid "document barcodes"
-msgstr ""
+msgstr "codes-barres du document"
 
 #: documents/models.py:1171
 msgid "Original"
@@ -1422,7 +1422,7 @@ msgstr "Déplacer vers la corbeille"
 
 #: documents/models.py:1901
 msgid "Remote OCR"
-msgstr ""
+msgstr "OCR distant"
 
 #: documents/models.py:1905
 msgid "Apply AI suggestions"
@@ -1430,15 +1430,15 @@ msgstr ""
 
 #: documents/models.py:1912
 msgid "Document type"
-msgstr ""
+msgstr "Type de document"
 
 #: documents/models.py:1913
 msgid "Storage path"
-msgstr ""
+msgstr "Chemin de stockage"
 
 #: documents/models.py:1914
 msgid "Created date"
-msgstr ""
+msgstr "Date de création"
 
 #: documents/models.py:1917
 msgid "Workflow Action Type"
@@ -1591,27 +1591,27 @@ msgstr "Mots de passe à essayer lors du retrait de la protection du PDF. Sépar
 
 #: documents/models.py:2154
 msgid "AI suggestion fields"
-msgstr ""
+msgstr "Champs suggérés par l'IA"
 
 #: documents/models.py:2158
 msgid "Which of the AI-suggested fields to apply to the document."
-msgstr ""
+msgstr "Quels champs suggérés par l'IA sont à appliquer au document."
 
 #: documents/models.py:2163
 msgid "create missing objects"
-msgstr ""
+msgstr "créer les objets manquants"
 
 #: documents/models.py:2166
 msgid "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."
-msgstr ""
+msgstr "Créer les tags suggérés, les correspondants, les types de documents et les chemins de stockage qui n'existent pas déjà au lieu de les ignorer."
 
 #: documents/models.py:2172
 msgid "overwrite existing values"
-msgstr ""
+msgstr "remplacer les valeurs existantes"
 
 #: documents/models.py:2175
 msgid "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."
-msgstr ""
+msgstr "Appliquer les suggestions même si le document a déjà une valeur pour ce champ. Les tags sont toujours ajoutés, jamais remplacés."
 
 #: documents/models.py:2181
 msgid "workflow action"
@@ -1656,31 +1656,31 @@ msgstr "le flux de travail s'exécute"
 
 #: documents/models.py:2266
 msgid "source width"
-msgstr ""
+msgstr "largeur de la source"
 
 #: documents/models.py:2268
 msgid "Width of the image the zones were drawn on (px)"
-msgstr ""
+msgstr "Largeur de l'image sur laquelle les zones ont été dessinées (px)"
 
 #: documents/models.py:2272
 msgid "source height"
-msgstr ""
+msgstr "hauteur de la source"
 
 #: documents/models.py:2274
 msgid "Height of the image the zones were drawn on (px)"
-msgstr ""
+msgstr "Hauteur de l'image sur laquelle les zones ont été dessinées (px)"
 
 #: documents/models.py:2283
 msgid "sample document"
-msgstr ""
+msgstr "exemple de document"
 
 #: documents/models.py:2284
 msgid "Document used for previewing zones in the editor"
-msgstr ""
+msgstr "Document utilisé pour la prévisualisation des zones dans l'éditeur"
 
 #: documents/models.py:2290
 msgid "combine formats"
-msgstr ""
+msgstr "combiner les formats"
 
 #: documents/models.py:2294
 msgid "Per-target format strings for combining several zones into one field, keyed by target (custom field id, or 'title'/'asn'/'created'). Tokens like {Zone Name} are replaced with that zone's value."
@@ -1688,55 +1688,55 @@ msgstr ""
 
 #: documents/models.py:2308
 msgid "updated"
-msgstr ""
+msgstr "Mis à jour"
 
 #: documents/models.py:2314
 msgid "OCR template"
-msgstr ""
+msgstr "Modèle OCR"
 
 #: documents/models.py:2315
 msgid "OCR templates"
-msgstr ""
+msgstr "Modèles OCR"
 
 #: documents/models.py:2340
 msgid "template"
-msgstr ""
+msgstr "modèle"
 
 #: documents/models.py:2344
 msgid "zone name"
-msgstr ""
+msgstr "nom de la zone"
 
 #: documents/models.py:2346
 msgid "Descriptive name for this zone (e.g. 'Invoice Number')"
-msgstr ""
+msgstr "Nom descriptif de cette zone (par exemple 'Numéro de facture')"
 
 #: documents/models.py:2350
 msgid "Custom field"
-msgstr ""
+msgstr "Champ personnalisé"
 
 #: documents/models.py:2352
 msgid "Archive serial number"
-msgstr ""
+msgstr "Numéro de série de l'archive"
 
 #: documents/models.py:2353
 msgid "Date created"
-msgstr ""
+msgstr "Date de création"
 
 #: documents/models.py:2356
 msgid "target"
-msgstr ""
+msgstr "cible"
 
 #: documents/models.py:2361
 msgid "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)"
-msgstr ""
+msgstr "Où la valeur extraite est écrite : un champ personnalisé, ou un champ de document intégré (titre, ASN, date de création)"
 
 #: documents/models.py:2373
 msgid "Target custom field (only used when target is 'custom_field')"
-msgstr ""
+msgstr "Champ personnalisé cible (utilisé uniquement lorsque la cible est 'custom_field')"
 
 #: documents/models.py:2380
 msgid "Page (1 = first, -1 = last; blank = first page)"
-msgstr ""
+msgstr "Page (1 = première, -1 = dernière; vide = première page)"
 
 #: documents/models.py:2383
 msgid "x"
@@ -1744,7 +1744,7 @@ msgstr ""
 
 #: documents/models.py:2383
 msgid "Left edge (px)"
-msgstr ""
+msgstr "Bord gauche (px)"
 
 #: documents/models.py:2384
 msgid "y"
@@ -1752,7 +1752,7 @@ msgstr ""
 
 #: documents/models.py:2384
 msgid "Top edge (px)"
-msgstr ""
+msgstr "Bord haut (px)"
 
 #: documents/models.py:2386
 msgid "width"
@@ -1891,7 +1891,7 @@ msgstr "Variable invalide détectée."
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Les identificateurs de document en double ne sont pas autorisés."
 
-#: documents/serialisers.py:3004 documents/views.py:5065
+#: documents/serialisers.py:3004 documents/views.py:5067
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Documents introuvables : %(ids)s"
@@ -2167,20 +2167,20 @@ msgstr "La requête d'arrière-plan IA a expiré."
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5081
+#: documents/views.py:5083
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Droits d'accès insuffisant pour partager %(id)s document."
 
-#: documents/views.py:5128
+#: documents/views.py:5130
 msgid "Bundle is already being processed."
 msgstr "Le paquet est déjà en cours de traitement."
 
-#: documents/views.py:5194
+#: documents/views.py:5196
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "Le lot de liens de partage est en cours de préparation. Veuillez réessayer plus tard."
 
-#: documents/views.py:5208
+#: documents/views.py:5210
 msgid "The share link bundle is unavailable."
 msgstr "Le lot de liens de partage n'est pas disponible."
 
