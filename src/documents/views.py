@@ -6145,11 +6145,10 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
 
         settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=settings.SCRATCH_DIR) as tmp_dir:
-            rendered = Path(tmp_dir) / "page.jpg"
             try:
-                rasterize_pdf_page(
+                rendered = rasterize_pdf_page(
                     doc_path,
-                    rendered,
+                    Path(tmp_dir) / "page",
                     dpi=150,
                     image_format=PageImageFormat.JPEG,
                     page=page_number,

@@ -383,7 +383,7 @@ class TestGetThumbnail:
         def _fail_on_original(in_path: Path, out_path: Path, **kwargs) -> None:
             if in_path == original:
                 raise ParseError("Does not compute.")
-            rasterize_pdf_page(in_path, out_path, **kwargs)
+            return rasterize_pdf_page(in_path, out_path, **kwargs)
 
         rasterize = mocker.patch(
             "documents.parsers.rasterize_pdf_page",

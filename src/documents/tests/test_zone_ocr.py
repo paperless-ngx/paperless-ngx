@@ -933,10 +933,12 @@ class TestSavedZoneExtraction:
         document.source_path.write_bytes(b"%PDF-1.4")
         rendered = []
 
-        def render(in_path: Path, out_path: Path, **kwargs: Any) -> None:
+        def render(in_path: Path, out_stem: Path, **kwargs: Any) -> Path:
+            out_path = out_stem.with_suffix(".pgm")
             with Image.new("RGB", (100, 50), "white") as image:
                 image.save(out_path)
             rendered.append(out_path)
+            return out_path
 
         mock_rasterize = mocker.patch(
             "documents.zone_ocr.rasterize_pdf_page",
@@ -3269,8 +3271,10 @@ class TestRenderPages:
 
     @pytest.fixture
     def mock_rasterize(self, mocker: MockerFixture) -> MagicMock:
-        def render(in_path: Path, out_path: Path, **kwargs: Any) -> None:
+        def render(in_path: Path, out_stem: Path, **kwargs: Any) -> Path:
+            out_path = out_stem.with_suffix(".pgm")
             out_path.write_bytes(b"rendered")
+            return out_path
 
         return mocker.patch(
             "documents.zone_ocr.rasterize_pdf_page",
@@ -3299,7 +3303,7 @@ class TestRenderPages:
         assert mock_rasterize.call_count == 2
         for page, call in zip([1, 3], mock_rasterize.call_args_list, strict=True):
             assert call.args[0] == pdf
-            assert call.args[1].suffix == ".pgm"
+            assert call.args[1].suffix == ""
             assert call.kwargs == {
                 "dpi": 300,
                 "image_format": PageImageFormat.PGM,
@@ -3322,6 +3326,7 @@ class TestRenderPages:
             - No pages are returned
         """
         mock_rasterize.side_effect = None
+        mock_rasterize.return_value = tmp_path / "never-written.pgm"
 
         assert _render_pages(pdf, {0}, tmp_path, None, is_image=False) == {}
 
@@ -3340,10 +3345,12 @@ class TestRenderPages:
             - The failing page is skipped and the other page is still rendered
         """
 
-        def render(in_path: Path, out_path: Path, *, page: int, **kwargs: Any) -> None:
+        def render(in_path: Path, out_stem: Path, *, page: int, **kwargs: Any) -> Path:
             if page == 1:
                 raise ParseError("pdftoppm failed at ['pdftoppm']")
+            out_path = out_stem.with_suffix(".pgm")
             out_path.write_bytes(b"rendered")
+            return out_path
 
         mock_rasterize.side_effect = render
 

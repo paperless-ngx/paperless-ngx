@@ -297,7 +297,7 @@ class TestMakeThumbnailFromPdf:
         original_bytes = pdf_path.read_bytes()
 
         with pytest.raises(ParseError):
-            rasterize_pdf_page(pdf_path, work_dir / "probe.png", dpi=50)
+            rasterize_pdf_page(pdf_path, work_dir / "probe", dpi=50)
 
         thumb = make_thumbnail_from_pdf(pdf_path, work_dir)
 
@@ -394,7 +394,7 @@ class TestRasterizePdfPage:
         out_dir.mkdir()
         out_path = out_dir / "page1.png"
 
-        rasterize_pdf_page(pdf_path, out_path, dpi=72)
+        rasterize_pdf_page(pdf_path, out_dir / "page1", dpi=72)
 
         assert list(out_dir.iterdir()) == [out_path]
         with Image.open(out_path) as im:
@@ -404,9 +404,9 @@ class TestRasterizePdfPage:
     @pytest.mark.parametrize(
         ("image_format", "file_name", "written_format"),
         [
-            pytest.param(PageImageFormat.PNG, "page.png", "PNG", id="png"),
-            pytest.param(PageImageFormat.JPEG, "page.jpg", "JPEG", id="jpeg"),
-            pytest.param(PageImageFormat.PGM, "page.pgm", "PPM", id="pgm"),
+            pytest.param(PageImageFormat.PNG, "page.v1.png", "PNG", id="png"),
+            pytest.param(PageImageFormat.JPEG, "page.v1.jpg", "JPEG", id="jpeg"),
+            pytest.param(PageImageFormat.PGM, "page.v1.pgm", "PPM", id="pgm"),
         ],
     )
     def test_writes_the_requested_format(
@@ -418,45 +418,28 @@ class TestRasterizePdfPage:
     ) -> None:
         """
         GIVEN:
-            - A supported image format and an output path with its suffix
+            - A supported image format and an output stem containing a dot
         WHEN:
             - A page is rasterized
         THEN:
-            - Only out_path is written, in that format
+            - Only the returned file is written, the stem plus the format's
+              suffix, in that format
         """
         pdf_path = self._write_pdf(tmp_path / "in.pdf")
         out_dir = tmp_path / "out"
         out_dir.mkdir()
-        out_path = out_dir / file_name
 
-        rasterize_pdf_page(pdf_path, out_path, dpi=72, image_format=image_format)
+        written = rasterize_pdf_page(
+            pdf_path,
+            out_dir / "page.v1",
+            dpi=72,
+            image_format=image_format,
+        )
 
-        assert list(out_dir.iterdir()) == [out_path]
-        with Image.open(out_path) as im:
+        assert written == out_dir / file_name
+        assert list(out_dir.iterdir()) == [written]
+        with Image.open(written) as im:
             assert im.format == written_format
-
-    def test_suffix_not_matching_the_format_is_rejected(self, tmp_path: Path) -> None:
-        """
-        GIVEN:
-            - An output path whose suffix does not match the image format
-        WHEN:
-            - A page is rasterized
-        THEN:
-            - A ValueError is raised and nothing is written
-        """
-        pdf_path = self._write_pdf(tmp_path / "in.pdf")
-        out_dir = tmp_path / "out"
-        out_dir.mkdir()
-
-        with pytest.raises(ValueError, match=r"\.jpg"):
-            rasterize_pdf_page(
-                pdf_path,
-                out_dir / "page.png",
-                dpi=72,
-                image_format=PageImageFormat.JPEG,
-            )
-
-        assert list(out_dir.iterdir()) == []
 
     def test_failure_raises_parse_error(self, tmp_path: Path) -> None:
         """
@@ -471,7 +454,7 @@ class TestRasterizePdfPage:
         bad.write_bytes(b"not a pdf")
 
         with pytest.raises(ParseError):
-            rasterize_pdf_page(bad, tmp_path / "page1.png", dpi=72)
+            rasterize_pdf_page(bad, tmp_path / "page1", dpi=72)
 
     def test_renders_the_requested_page(self, tmp_path: Path) -> None:
         """
@@ -487,7 +470,7 @@ class TestRasterizePdfPage:
         out_dir.mkdir()
         out_path = out_dir / "page2.png"
 
-        rasterize_pdf_page(pdf_path, out_path, dpi=72, page=2, timeout=30)
+        rasterize_pdf_page(pdf_path, out_dir / "page2", dpi=72, page=2, timeout=30)
 
         assert list(out_dir.iterdir()) == [out_path]
         with Image.open(out_path) as im:
@@ -506,7 +489,7 @@ class TestRasterizePdfPage:
         out_path = tmp_path / "page3.png"
 
         with pytest.raises(ParseError):
-            rasterize_pdf_page(pdf_path, out_path, dpi=72, page=3)
+            rasterize_pdf_page(pdf_path, tmp_path / "page3", dpi=72, page=3)
 
         assert not out_path.exists()
 
@@ -528,7 +511,7 @@ class TestRasterizePdfPage:
 
         rasterize_pdf_page(
             tmp_path / "in.pdf",
-            tmp_path / "out.png",
+            tmp_path / "out",
             dpi=150,
             page=4,
             timeout=12,
@@ -559,7 +542,7 @@ class TestRasterizePdfPage:
         with pytest.raises(ParseError, match="timed out"):
             rasterize_pdf_page(
                 tmp_path / "in.pdf",
-                tmp_path / "out.png",
+                tmp_path / "out",
                 dpi=72,
                 timeout=5,
             )

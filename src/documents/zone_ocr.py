@@ -768,11 +768,10 @@ def _render_pages(
 
         # Uncompressed grayscale: only read back to crop zones for Tesseract and
         # the barcode reader, so encoding time and colour are wasted
-        rendered = tmp_dir / f"page_{actual_page}.pgm"
         try:
-            rasterize_pdf_page(
+            rendered = rasterize_pdf_page(
                 doc_path,
-                rendered,
+                tmp_dir / f"page_{actual_page}",
                 dpi=300,
                 image_format=PageImageFormat.PGM,
                 page=actual_page + 1,  # pdftoppm is 1-indexed

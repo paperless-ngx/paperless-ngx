@@ -2156,8 +2156,10 @@ class TestDocumentPageImage:
             - The rendered page is served and the temporary directory removed
         """
 
-        def render_page(in_path: Path, out_path: Path, **kwargs: Any) -> None:
+        def render_page(in_path: Path, out_stem: Path, **kwargs: Any) -> Path:
+            out_path = out_stem.with_suffix(".jpg")
             out_path.write_bytes(b"rendered page")
+            return out_path
 
         mock_render.side_effect = render_page
 
@@ -2167,10 +2169,10 @@ class TestDocumentPageImage:
         assert response["Content-Type"] == "image/jpeg"
         assert response.content == b"rendered page"
         mock_render.assert_called_once()
-        in_path, out_path = mock_render.call_args.args
+        in_path, out_stem = mock_render.call_args.args
         assert in_path == preview_document.source_path
         assert mock_render.call_args.kwargs["page"] == 2
-        assert not out_path.parent.exists()
+        assert not out_stem.parent.exists()
 
     def test_render_failure_is_controlled_and_does_not_expose_paths(
         self,
@@ -2195,11 +2197,12 @@ class TestDocumentPageImage:
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert "sensitive" not in str(response.content)
 
-    @pytest.mark.usefixtures("mock_render")
     def test_missing_render_output_returns_not_found(
         self,
         preview_client: APIClient,
         preview_document: Document,
+        mock_render: MagicMock,
+        tmp_path: Path,
     ) -> None:
         """
         GIVEN:
@@ -2209,6 +2212,7 @@ class TestDocumentPageImage:
         THEN:
             - 404 is returned
         """
+        mock_render.return_value = tmp_path / "never-written.jpg"
 
         assert (
             preview_client.get(preview_url(preview_document)).status_code

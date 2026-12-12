@@ -85,36 +85,32 @@ class PageImageFormat(Enum):
 
 def rasterize_pdf_page(
     in_path: Path,
-    out_path: Path,
+    out_stem: Path,
     *,
     dpi: float,
     image_format: PageImageFormat = PageImageFormat.PNG,
     page: int = 1,
     timeout: float | None = None,
     logging_group=None,
-) -> None:
+) -> Path:
     """
     Rasterizes one page of a PDF to an image with pdftoppm.
 
     Args:
         in_path: The PDF to render.
-        out_path: Where to write the image, ending in the format's suffix.
-            Exactly this one file is written.
+        out_stem: Where to write the image, without a suffix.
         dpi: Resolution, which may be fractional.
         image_format: The image format to write, PNG by default.
         page: The 1-based page number to render, the first page by default.
         timeout: Seconds to allow pdftoppm to run, no limit by default.
         logging_group: Group attached to the debug log record.
 
+    Returns:
+        The one file written, out_stem plus the format's suffix.
+
     Raises:
-        ValueError: out_path does not end in the format's suffix.
         ParseError: pdftoppm failed, timed out or could not render the page.
     """
-    if out_path.suffix != image_format.suffix:
-        raise ValueError(
-            f"{image_format.name} output must end in {image_format.suffix}: {out_path}",
-        )
-
     args = [
         "pdftoppm",
         # Only the requested page is needed, first and last page are the same
@@ -126,15 +122,15 @@ def rasterize_pdf_page(
         "-r",
         str(dpi),
         *image_format.pdftoppm_args,
-        # Write exactly one file with no page number in its name. pdftoppm
-        # appends the suffix to the output root, so the path is passed without it
+        # Write exactly one file with no page number in its name, pdftoppm
+        # appends the suffix itself
         "-singlefile",
         # Render the CropBox instead of the MediaBox, as a viewer would. This
         # must be the same box get_pdf_first_page_size_points measures, or the
         # DPI is computed for the wrong size
         "-cropbox",
         str(in_path),
-        str(out_path.with_suffix("")),
+        str(out_stem),
     ]
 
     logger.debug("Execute: " + " ".join(args), extra={"group": logging_group})
@@ -147,6 +143,9 @@ def rasterize_pdf_page(
         raise ParseError(f"pdftoppm timed out after {timeout}s at {args}") from e
     except Exception as e:  # pragma: no cover
         raise ParseError("Unknown error running pdftoppm") from e
+
+    # Not with_suffix, which would replace any dotted part of the name
+    return out_stem.with_name(out_stem.name + image_format.suffix)
 
 
 def encode_thumbnail_webp(
@@ -220,14 +219,14 @@ def _compute_thumbnail_dpi(in_path: Path, logging_group=None) -> tuple[float, in
 
 def _render_pdf_thumbnail(
     in_path: Path,
-    png_path: Path,
+    png_stem: Path,
     out_path: Path,
     logging_group=None,
 ) -> None:
     dpi, supersample = _compute_thumbnail_dpi(in_path, logging_group=logging_group)
-    rasterize_pdf_page(
+    png_path = rasterize_pdf_page(
         in_path,
-        png_path,
+        png_stem,
         dpi=dpi * supersample,
         logging_group=logging_group,
     )
@@ -251,7 +250,7 @@ def make_thumbnail_from_pdf_qpdf_fallback(
     temp_dir: Path,
     logging_group=None,
 ) -> Path:
-    png_path = temp_dir / "page1_repaired.png"
+    png_stem = temp_dir / "page1_repaired"
     out_path = temp_dir / "convert_qpdf.webp"
     repaired_path = temp_dir / "repaired.pdf"
 
@@ -262,7 +261,7 @@ def make_thumbnail_from_pdf_qpdf_fallback(
 
     try:
         _repair_pdf_with_qpdf(in_path, repaired_path)
-        _render_pdf_thumbnail(repaired_path, png_path, out_path, logging_group)
+        _render_pdf_thumbnail(repaired_path, png_stem, out_path, logging_group)
         return out_path
 
     except ParseError as e:
@@ -279,11 +278,11 @@ def make_thumbnail_from_pdf(in_path: Path, temp_dir: Path, logging_group=None) -
     """
     The thumbnail of a PDF is just a 500px wide image of the first page.
     """
-    png_path: Path = temp_dir / "page1.png"
+    png_stem: Path = temp_dir / "page1"
     out_path: Path = temp_dir / "convert.webp"
 
     try:
-        _render_pdf_thumbnail(in_path, png_path, out_path, logging_group)
+        _render_pdf_thumbnail(in_path, png_stem, out_path, logging_group)
     except ParseError as e:
         logger.error(f"Unable to make thumbnail with pdftoppm: {e}")
         out_path = make_thumbnail_from_pdf_qpdf_fallback(
