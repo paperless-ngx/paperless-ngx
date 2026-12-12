@@ -175,8 +175,9 @@ from documents.models import UiSettings
 from documents.models import Workflow
 from documents.models import WorkflowAction
 from documents.models import WorkflowTrigger
+from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
-from documents.parsers import rasterize_pdf_page_to_png
+from documents.parsers import rasterize_pdf_page
 from documents.permissions import AcknowledgeTasksPermissions
 from documents.permissions import PaperlessAdminPermissions
 from documents.permissions import PaperlessNotePermissions
@@ -6093,7 +6094,7 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
                 description="1-based page number",
             ),
         ],
-        responses={(200, "image/png"): OpenApiTypes.BINARY},
+        responses={(200, "image/jpeg"): OpenApiTypes.BINARY},
     )
     @action(
         detail=False,
@@ -6144,12 +6145,13 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
 
         settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=settings.SCRATCH_DIR) as tmp_dir:
-            rendered = Path(tmp_dir) / "page.png"
+            rendered = Path(tmp_dir) / "page.jpg"
             try:
-                rasterize_pdf_page_to_png(
+                rasterize_pdf_page(
                     doc_path,
                     rendered,
                     dpi=150,
+                    image_format=PageImageFormat.JPEG,
                     page=page_number,
                     timeout=30,
                 )
@@ -6167,7 +6169,7 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
 
             content = rendered.read_bytes()
 
-        return HttpResponse(content, content_type="image/png")
+        return HttpResponse(content, content_type="image/jpeg")
 
     @extend_schema(
         request=OcrTemplateTestSerializer,

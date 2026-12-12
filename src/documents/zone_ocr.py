@@ -42,8 +42,9 @@ from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import OcrTemplate
 from documents.models import OcrTemplateZone
+from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
-from documents.parsers import rasterize_pdf_page_to_png
+from documents.parsers import rasterize_pdf_page
 from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_object_ids
 from documents.regex import safe_regex_fullmatch
@@ -751,7 +752,7 @@ def _render_pages(
     is_image: bool,
 ) -> dict[int, Path]:
     """
-    Render specific PDF pages as PNG images using pdftoppm (poppler-utils).
+    Render specific PDF pages as images using pdftoppm (poppler-utils).
     An image file is used as-is for page 0 only.
     """
     result: dict[int, Path] = {}
@@ -765,12 +766,15 @@ def _render_pages(
         if page_count and actual_page >= page_count:
             continue
 
-        rendered = tmp_dir / f"page_{actual_page}.png"
+        # Uncompressed grayscale: only read back to crop zones for Tesseract and
+        # the barcode reader, so encoding time and colour are wasted
+        rendered = tmp_dir / f"page_{actual_page}.pgm"
         try:
-            rasterize_pdf_page_to_png(
+            rasterize_pdf_page(
                 doc_path,
                 rendered,
                 dpi=300,
+                image_format=PageImageFormat.PGM,
                 page=actual_page + 1,  # pdftoppm is 1-indexed
                 timeout=60,
             )

@@ -4,6 +4,7 @@ import logging
 import mimetypes
 import shutil
 import subprocess
+from enum import Enum
 from pathlib import Path
 from typing import Final
 
@@ -66,29 +67,54 @@ _THUMBNAIL_MAX_DPI: Final[int] = 300
 _THUMBNAIL_SUPERSAMPLE: Final[int] = 2
 
 
-def rasterize_pdf_page_to_png(
+class PageImageFormat(Enum):
+    """
+    Image formats a PDF page can be rasterized to, each with the suffix
+    pdftoppm gives the file and the arguments which select it.
+    """
+
+    PNG = (".png", ("-png",))
+    JPEG = (".jpg", ("-jpeg", "-jpegopt", "quality=90"))
+    # Uncompressed grayscale
+    PGM = (".pgm", ("-gray",))
+
+    def __init__(self, suffix: str, pdftoppm_args: tuple[str, ...]) -> None:
+        self.suffix = suffix
+        self.pdftoppm_args = pdftoppm_args
+
+
+def rasterize_pdf_page(
     in_path: Path,
     out_path: Path,
     *,
     dpi: float,
+    image_format: PageImageFormat = PageImageFormat.PNG,
     page: int = 1,
     timeout: float | None = None,
     logging_group=None,
 ) -> None:
     """
-    Rasterizes one page of a PDF to a PNG with pdftoppm.
+    Rasterizes one page of a PDF to an image with pdftoppm.
 
     Args:
         in_path: The PDF to render.
-        out_path: Where to write the PNG. Exactly this one file is written.
+        out_path: Where to write the image, ending in the format's suffix.
+            Exactly this one file is written.
         dpi: Resolution, which may be fractional.
+        image_format: The image format to write, PNG by default.
         page: The 1-based page number to render, the first page by default.
         timeout: Seconds to allow pdftoppm to run, no limit by default.
         logging_group: Group attached to the debug log record.
 
     Raises:
+        ValueError: out_path does not end in the format's suffix.
         ParseError: pdftoppm failed, timed out or could not render the page.
     """
+    if out_path.suffix != image_format.suffix:
+        raise ValueError(
+            f"{image_format.name} output must end in {image_format.suffix}: {out_path}",
+        )
+
     args = [
         "pdftoppm",
         # Only the requested page is needed, first and last page are the same
@@ -99,10 +125,9 @@ def rasterize_pdf_page_to_png(
         # Resolution in DPI, which may be fractional
         "-r",
         str(dpi),
-        # Write a PNG
-        "-png",
-        # Write exactly one file with no page number in its name. -png appends
-        # ".png" to the output root, so the path is passed without its suffix
+        *image_format.pdftoppm_args,
+        # Write exactly one file with no page number in its name. pdftoppm
+        # appends the suffix to the output root, so the path is passed without it
         "-singlefile",
         # Render the CropBox instead of the MediaBox, as a viewer would. This
         # must be the same box get_pdf_first_page_size_points measures, or the
@@ -200,7 +225,7 @@ def _render_pdf_thumbnail(
     logging_group=None,
 ) -> None:
     dpi, supersample = _compute_thumbnail_dpi(in_path, logging_group=logging_group)
-    rasterize_pdf_page_to_png(
+    rasterize_pdf_page(
         in_path,
         png_path,
         dpi=dpi * supersample,

@@ -163,7 +163,7 @@ def mock_preview(mocker: MockerFixture) -> MagicMock:
 
 @pytest.fixture
 def mock_render(mocker: MockerFixture) -> MagicMock:
-    return mocker.patch("documents.views.rasterize_pdf_page_to_png")
+    return mocker.patch("documents.views.rasterize_pdf_page")
 
 
 def detail_url(pk: int) -> str:
@@ -2134,10 +2134,10 @@ class TestDocumentPageImage:
         response = preview_client.get(preview_url(document))
 
         assert response.status_code == status.HTTP_200_OK
-        assert response["Content-Type"] == "image/png"
+        assert response["Content-Type"] == "image/jpeg"
         assert response.content != document.source_path.read_bytes()
         with Image.open(BytesIO(response.content)) as rendered:
-            assert rendered.format == "PNG"
+            assert rendered.format == "JPEG"
             rendered.verify()
 
     def test_renders_the_requested_pdf_page(
@@ -2164,7 +2164,7 @@ class TestDocumentPageImage:
         response = preview_client.get(preview_url(preview_document, 2))
 
         assert response.status_code == status.HTTP_200_OK
-        assert response["Content-Type"] == "image/png"
+        assert response["Content-Type"] == "image/jpeg"
         assert response.content == b"rendered page"
         mock_render.assert_called_once()
         in_path, out_path = mock_render.call_args.args

@@ -23,6 +23,7 @@ from documents.models import Document
 from documents.models import MatchingModel
 from documents.models import OcrTemplate
 from documents.models import OcrTemplateZone
+from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
 from documents.versioning import get_root_document
 from documents.zone_ocr import MAX_PARSED_TEXT_LENGTH
@@ -938,7 +939,7 @@ class TestSavedZoneExtraction:
             rendered.append(out_path)
 
         mock_rasterize = mocker.patch(
-            "documents.zone_ocr.rasterize_pdf_page_to_png",
+            "documents.zone_ocr.rasterize_pdf_page",
             side_effect=render,
         )
         mock_zone_ocr_run.return_value = subprocess.CompletedProcess(
@@ -3272,7 +3273,7 @@ class TestRenderPages:
             out_path.write_bytes(b"rendered")
 
         return mocker.patch(
-            "documents.zone_ocr.rasterize_pdf_page_to_png",
+            "documents.zone_ocr.rasterize_pdf_page",
             side_effect=render,
         )
 
@@ -3289,7 +3290,8 @@ class TestRenderPages:
             - The pages are rendered
         THEN:
             - Only the in range pages are rendered, in order, as 1-based pages
-              at 300 DPI with a 60 second timeout
+              as uncompressed grayscale images at 300 DPI with a 60 second
+              timeout
         """
         pages = _render_pages(pdf, {0, 2, 3}, tmp_path, 3, is_image=False)
 
@@ -3297,7 +3299,13 @@ class TestRenderPages:
         assert mock_rasterize.call_count == 2
         for page, call in zip([1, 3], mock_rasterize.call_args_list, strict=True):
             assert call.args[0] == pdf
-            assert call.kwargs == {"dpi": 300, "page": page, "timeout": 60}
+            assert call.args[1].suffix == ".pgm"
+            assert call.kwargs == {
+                "dpi": 300,
+                "image_format": PageImageFormat.PGM,
+                "page": page,
+                "timeout": 60,
+            }
 
     def test_missing_render_output_is_not_a_page(
         self,
