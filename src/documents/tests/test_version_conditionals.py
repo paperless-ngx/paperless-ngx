@@ -46,8 +46,26 @@ class TestConditionals(DirectoriesMixin, TestCase):
         # reuse metadata_etag's cached resolution instead of re-querying.
         with CaptureQueriesContext(connection) as ctx:
             self.assertEqual(preview_etag(request, root.id), latest.archive_checksum)
-            self.assertEqual(thumbnail_etag(request, root.id), latest.checksum)
+            self.assertEqual(
+                thumbnail_etag(request, root.id),
+                f"{latest.checksum}:{latest.archive_checksum}",
+            )
         self.assertEqual(len(ctx.captured_queries), 0)
+
+    def test_thumbnail_etag_changes_when_archive_checksum_changes(self) -> None:
+        doc = Document.objects.create(
+            title="doc",
+            checksum="original",
+            archive_checksum="old-archive",
+            mime_type="application/pdf",
+        )
+        request = cast("Request", SimpleNamespace(query_params={}))
+        original_etag = thumbnail_etag(request, doc.id)
+
+        Document.objects.filter(pk=doc.pk).update(archive_checksum="new-archive")
+
+        new_request = cast("Request", SimpleNamespace(query_params={}))
+        self.assertNotEqual(thumbnail_etag(new_request, doc.id), original_etag)
 
     def test_metadata_etag_changes_when_document_modified_changes(self) -> None:
         doc = Document.objects.create(
