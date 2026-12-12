@@ -10416,7 +10416,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">517,518</context>
         </context-group>
-        <target state="needs-translation">Error loading the PDF preview.</target>
+        <target state="translated">Chyba pri načítavaní ukážky PDF.</target>
       </trans-unit>
       <trans-unit id="2266163016683537825" datatype="html">
         <source>of <x id="INTERPOLATION" equiv-text="{{previewNumPages()}}"/></source>
@@ -10860,7 +10860,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1696</context>
         </context-group>
-        <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
+        <target state="translated">Na tento dokument sa nevzťahuje žiadna šablóna OCR. Šablóny musia byť pre vlastníka dokumentu dostupné a viditeľné; prípadne môžete jednu vybrať pomocou tlačidla vedľa možnosti „Spustiť OCR zóny“.</target>
       </trans-unit>
       <trans-unit id="5611262161768161179" datatype="html">
         <source>Zone OCR queued.</source>
@@ -11356,7 +11356,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">317</context>
         </context-group>
-        <target state="needs-translation">Run a workflow on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Spustiť pracovný postup na <x id="PH" equiv-text="this.getSelectionSize()"/> vybranom dokumente (dokumentoch).</target>
       </trans-unit>
       <trans-unit id="8161885405686762788" datatype="html">
         <source>Workflow will run on the selected documents in the background.</source>
@@ -11364,7 +11364,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">334</context>
         </context-group>
-        <target state="needs-translation">Workflow will run on the selected documents in the background.</target>
+        <target state="translated">Pracovný postup sa na vybraných dokumentoch spustí na pozadí.</target>
       </trans-unit>
       <trans-unit id="6198773644658556874" datatype="html">
         <source>Bulk operation &apos;<x id="PH" equiv-text="label"/>&apos; submitted for processing.</source>
@@ -11372,7 +11372,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">374</context>
         </context-group>
-        <target state="needs-translation">Bulk operation '<x id="PH" equiv-text="label"/>' submitted for processing.</target>
+        <target state="translated">Hromadná operácia „<x id="PH" equiv-text="label"/>“ bola odoslaná na spracovanie.</target>
       </trans-unit>
       <trans-unit id="4999663813948260240" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="label"/>&apos; submitted for processing.</source>
@@ -11380,7 +11380,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">375</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="label"/>' submitted for processing.</target>
+        <target state="translated">Operácia „<x id="PH" equiv-text="label"/>“ bola odoslaná na spracovanie.</target>
       </trans-unit>
       <trans-unit id="4760594209934278264" datatype="html">
         <source>Bulk operation &apos;<x id="PH" equiv-text="label"/>&apos; completed.</source>
@@ -11388,7 +11388,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">377</context>
         </context-group>
-        <target state="needs-translation">Bulk operation '<x id="PH" equiv-text="label"/>' completed.</target>
+        <target state="translated">Hromadná operácia „<x id="PH" equiv-text="label"/>“ bola dokončená.</target>
       </trans-unit>
       <trans-unit id="2153417378410977618" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="label"/>&apos; completed.</source>
@@ -11396,7 +11396,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">378</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="label"/>' completed.</target>
+        <target state="translated">Operácia „<x id="PH" equiv-text="label"/>“ bola dokončená.</target>
       </trans-unit>
       <trans-unit id="111534503766643832" datatype="html">
         <source>Bulk operation &apos;<x id="PH" equiv-text="label"/>&apos; queued.</source>
@@ -11404,7 +11404,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">382</context>
         </context-group>
-        <target state="needs-translation">Bulk operation '<x id="PH" equiv-text="label"/>' queued.</target>
+        <target state="translated">Hromadná operácia „<x id="PH" equiv-text="label"/>“ bola zaradená do frontu.</target>
       </trans-unit>
       <trans-unit id="831139107050884479" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="label"/>&apos; queued.</source>
@@ -11412,7 +11412,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">383</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="label"/>' queued.</target>
+        <target state="translated">Operácia „<x id="PH" equiv-text="label"/>“ bola zaradená do frontu.</target>
       </trans-unit>
       <trans-unit id="1215215387232313677" datatype="html">
         <source>Error executing bulk operation</source>
@@ -11420,7 +11420,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">415</context>
         </context-group>
-        <target state="needs-translation">Error executing bulk operation</target>
+        <target state="translated">Chyba pri vykonávaní operácie</target>
       </trans-unit>
       <trans-unit id="7894972847287473517" datatype="html">
         <source>&quot;<x id="PH" equiv-text="items[0].name"/>&quot;</source>
@@ -11466,7 +11466,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">608</context>
         </context-group>
-        <target state="needs-translation">This operation will add the tag "<x id="PH" equiv-text="tag.name"/>" to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia pridá značku „<x id="PH" equiv-text="tag.name"/>“ do <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="1894412783609570695" datatype="html">
         <source>This operation will add the tags <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToAdd         )"/> to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11474,7 +11474,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">613,615</context>
         </context-group>
-        <target state="needs-translation">This operation will add the tags <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToAdd         )"/> to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia pridá značky <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToAdd         )"/> do <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="7181166515756808573" datatype="html">
         <source>This operation will remove the tag &quot;<x id="PH" equiv-text="tag.name"/>&quot; from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11482,7 +11482,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">621</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the tag "<x id="PH" equiv-text="tag.name"/>" from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni značku „<x id="PH" equiv-text="tag.name"/>“ z <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="3819792277998068944" datatype="html">
         <source>This operation will remove the tags <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToRemove         )"/> from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11490,7 +11490,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">626,628</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the tags <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToRemove         )"/> from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni značky <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToRemove         )"/> z <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="2739066218579571288" datatype="html">
         <source>This operation will add the tags <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToAdd         )"/> and remove the tags <x id="PH_1" equiv-text="this._localizeList(           changedTags.itemsToRemove         )"/> on <x id="PH_2" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11498,7 +11498,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">630,634</context>
         </context-group>
-        <target state="needs-translation">This operation will add the tags <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToAdd         )"/> and remove the tags <x id="PH_1" equiv-text="this._localizeList(           changedTags.itemsToRemove         )"/> on <x id="PH_2" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia pridá značky <x id="PH" equiv-text="this._localizeList(           changedTags.itemsToAdd         )"/> a odstráni značky <x id="PH_1" equiv-text="this._localizeList(           changedTags.itemsToRemove         )"/> vo <x id="PH_2" equiv-text="this.getSelectionSize()"/> vybranom dokumente (dokumentoch).</target>
       </trans-unit>
       <trans-unit id="2996713129519325161" datatype="html">
         <source>Confirm correspondent assignment</source>
@@ -11514,7 +11514,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">673</context>
         </context-group>
-        <target state="needs-translation">This operation will assign the correspondent "<x id="PH" equiv-text="correspondent.name"/>" to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia priradí korešpondenta „<x id="PH" equiv-text="correspondent.name"/>“ k <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybranému dokumentu (dokumentom).</target>
       </trans-unit>
       <trans-unit id="1257522660364398440" datatype="html">
         <source>This operation will remove the correspondent from <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11522,7 +11522,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">675</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the correspondent from <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni korešpondenta z <x id="PH" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="5393409374423140648" datatype="html">
         <source>Confirm document type assignment</source>
@@ -11538,7 +11538,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">711</context>
         </context-group>
-        <target state="needs-translation">This operation will assign the document type "<x id="PH" equiv-text="documentType.name"/>" to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia priradí typ dokumentu "<x id="PH" equiv-text="documentType.name"/>" k <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybraným dokumentom.</target>
       </trans-unit>
       <trans-unit id="2236642492594872779" datatype="html">
         <source>This operation will remove the document type from <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11546,7 +11546,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">713</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the document type from <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni typ dokumentu z <x id="PH" equiv-text="this.getSelectionSize()"/> vybraných dokumentov.</target>
       </trans-unit>
       <trans-unit id="6386555513013840736" datatype="html">
         <source>Confirm storage path assignment</source>
@@ -11562,7 +11562,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">749</context>
         </context-group>
-        <target state="needs-translation">This operation will assign the storage path "<x id="PH" equiv-text="storagePath.name"/>" to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia priradí cestu úložiska „<x id="PH" equiv-text="storagePath.name"/>“ k <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybranému dokumentu (dokumentom).</target>
       </trans-unit>
       <trans-unit id="60728365335056946" datatype="html">
         <source>This operation will remove the storage path from <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11570,7 +11570,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">751</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the storage path from <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni cestu k úložisku z <x id="PH" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="4187352575310415704" datatype="html">
         <source>Confirm custom field assignment</source>
@@ -11578,7 +11578,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">780</context>
         </context-group>
-        <target state="needs-translation">Confirm custom field assignment</target>
+        <target state="translated">Potvrdiť priradenie vlastného poľa</target>
       </trans-unit>
       <trans-unit id="7966494636326273856" datatype="html">
         <source>This operation will assign the custom field &quot;<x id="PH" equiv-text="customField.name"/>&quot; to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11586,7 +11586,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">786</context>
         </context-group>
-        <target state="needs-translation">This operation will assign the custom field "<x id="PH" equiv-text="customField.name"/>" to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia priradí vlastné pole „<x id="PH" equiv-text="customField.name"/>“ k <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybranému dokumentu (dokumentom).</target>
       </trans-unit>
       <trans-unit id="5789455969634598553" datatype="html">
         <source>This operation will assign the custom fields <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToAdd         )"/> to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11594,7 +11594,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">791,793</context>
         </context-group>
-        <target state="needs-translation">This operation will assign the custom fields <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToAdd         )"/> to <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia priradí vlastné polia <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToAdd         )"/> k <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybranému dokumentu (dokumentom).</target>
       </trans-unit>
       <trans-unit id="5648572354333199245" datatype="html">
         <source>This operation will remove the custom field &quot;<x id="PH" equiv-text="customField.name"/>&quot; from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11602,7 +11602,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">799</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the custom field "<x id="PH" equiv-text="customField.name"/>" from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni vlastné pole „<x id="PH" equiv-text="customField.name"/>“ z <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybraného dokumentu (dokumentov).</target>
       </trans-unit>
       <trans-unit id="6666899594015948817" datatype="html">
         <source>This operation will remove the custom fields <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToRemove         )"/> from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11610,7 +11610,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">804,806</context>
         </context-group>
-        <target state="needs-translation">This operation will remove the custom fields <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToRemove         )"/> from <x id="PH_1" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia odstráni vlastné polia <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToRemove         )"/> z <x id="PH_1" equiv-text="this.getSelectionSize()"/> vybratých dokumentov.</target>
       </trans-unit>
       <trans-unit id="8050047262594964176" datatype="html">
         <source>This operation will assign the custom fields <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToAdd         )"/> and remove the custom fields <x id="PH_1" equiv-text="this._localizeList(           changedCustomFields.itemsToRemove         )"/> on <x id="PH_2" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11618,7 +11618,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">808,812</context>
         </context-group>
-        <target state="needs-translation">This operation will assign the custom fields <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToAdd         )"/> and remove the custom fields <x id="PH_1" equiv-text="this._localizeList(           changedCustomFields.itemsToRemove         )"/> on <x id="PH_2" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia priradí vlastné polia <x id="PH" equiv-text="this._localizeList(           changedCustomFields.itemsToAdd         )"/> a odstráni vlastné polia <x id="PH_1" equiv-text="this._localizeList(           changedCustomFields.itemsToRemove         )"/> na <x id="PH_2" equiv-text="this.getSelectionSize()"/> vybranom dokumente (dokumentoch).</target>
       </trans-unit>
       <trans-unit id="8615059324209654051" datatype="html">
         <source>Move <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s) to the trash?</source>
@@ -11626,7 +11626,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">955</context>
         </context-group>
-        <target state="needs-translation">Move <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s) to the trash?</target>
+        <target state="translated">Presunúť <x id="PH" equiv-text="this.getSelectionSize()"/> vybraný dokument (dokumenty) do koša?</target>
       </trans-unit>
       <trans-unit id="8585195717323764335" datatype="html">
         <source>This operation will permanently recreate the archive files for <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11634,7 +11634,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1010</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently recreate the archive files for <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia natrvalo znova vytvorí archívne súbory pre <x id="PH" equiv-text="this.getSelectionSize()"/> vybraný dokument (dokumenty).</target>
       </trans-unit>
       <trans-unit id="7366623494074776040" datatype="html">
         <source>The archive files will be re-generated with the current settings.</source>
@@ -11642,7 +11642,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1011</context>
         </context-group>
-        <target state="needs-translation">The archive files will be re-generated with the current settings.</target>
+        <target state="translated">Archívne súbory budú znovu vygenerované s aktuálnymi nastaveniami.</target>
       </trans-unit>
       <trans-unit id="6805546334733581701" datatype="html">
         <source>Run zone OCR confirm</source>
@@ -11650,7 +11650,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1034</context>
         </context-group>
-        <target state="needs-translation">Run zone OCR confirm</target>
+        <target state="translated">Spustiť OCR zóny, potvrdiť</target>
       </trans-unit>
       <trans-unit id="4539909512111047485" datatype="html">
         <source>This operation will run zone OCR on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11658,7 +11658,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1035</context>
         </context-group>
-        <target state="needs-translation">This operation will run zone OCR on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Táto operácia vykoná zónové OCR na <x id="PH" equiv-text="this.getSelectionSize()"/> vybranom dokumente (dokumentoch).</target>
       </trans-unit>
       <trans-unit id="6555329262222566158" datatype="html">
         <source>Rotate confirm</source>
@@ -11666,7 +11666,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1075</context>
         </context-group>
-        <target state="needs-translation">Rotate confirm</target>
+        <target state="translated">Potvrdiť otočenie</target>
       </trans-unit>
       <trans-unit id="5203024009814367559" datatype="html">
         <source>This operation will add rotated versions of the <x id="PH" equiv-text="this.getSelectionSize()"/> document(s).</source>
@@ -11674,7 +11674,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1076</context>
         </context-group>
-        <target state="needs-translation">This operation will add rotated versions of the <x id="PH" equiv-text="this.getSelectionSize()"/> document(s).</target>
+        <target state="translated">Táto operácia pridá otočené verzie dokumentu (dokumentov) – <x id="PH" equiv-text="this.getSelectionSize()"/>.</target>
       </trans-unit>
       <trans-unit id="7910756456450124185" datatype="html">
         <source>Merge confirm</source>
@@ -11682,7 +11682,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1100</context>
         </context-group>
-        <target state="needs-translation">Merge confirm</target>
+        <target state="translated">Potvrdiť zlúčenie</target>
       </trans-unit>
       <trans-unit id="7643543647233874431" datatype="html">
         <source>This operation will merge <x id="PH" equiv-text="this.getSelectionSize()"/> selected documents into a new document.</source>
@@ -11690,7 +11690,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1101</context>
         </context-group>
-        <target state="needs-translation">This operation will merge <x id="PH" equiv-text="this.getSelectionSize()"/> selected documents into a new document.</target>
+        <target state="translated">Táto operácia zlúči <x id="PH" equiv-text="this.getSelectionSize()"/> vybrané dokumenty do nového dokumentu.</target>
       </trans-unit>
       <trans-unit id="1549333914563613027" datatype="html">
         <source>The selected documents will become versions of the root document.</source>
@@ -11698,7 +11698,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1134</context>
         </context-group>
-        <target state="needs-translation">The selected documents will become versions of the root document.</target>
+        <target state="translated">Vybraté dokumenty sa stanú verziami hlavného dokumentu.</target>
       </trans-unit>
       <trans-unit id="3873496751167944011" datatype="html">
         <source>Error updating custom fields.</source>
@@ -11706,7 +11706,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1176</context>
         </context-group>
-        <target state="needs-translation">Error updating custom fields.</target>
+        <target state="translated">Chyba pri aktualizácii vlastných polí.</target>
       </trans-unit>
       <trans-unit id="6144801143088984138" datatype="html">
         <source>Share link bundle creation requested.</source>
@@ -11714,7 +11714,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1224</context>
         </context-group>
-        <target state="needs-translation">Share link bundle creation requested.</target>
+        <target state="translated">Bola vyžiadaná tvorba balíka odkazov na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="46019676931295023" datatype="html">
         <source>Share link bundle creation is not available yet.</source>
@@ -11722,7 +11722,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1231</context>
         </context-group>
-        <target state="needs-translation">Share link bundle creation is not available yet.</target>
+        <target state="translated">Vytváranie balíkov odkazov na zdieľanie zatiaľ nie je k dispozícii.</target>
       </trans-unit>
       <trans-unit id="6307402210351946694" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {Set custom fields for 1 document} other {Set custom fields for <x id="INTERPOLATION"/> documents}}</source>
@@ -11730,7 +11730,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/custom-fields-bulk-edit-dialog/custom-fields-bulk-edit-dialog.component.html</context>
           <context context-type="linenumber">4,6</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {Set custom fields for 1 document} other {Set custom fields for <x id="INTERPOLATION"/> documents}}</target>
+        <target state="translated">{VAR_PLURAL, plural, =1 {Nastaviť vlastné polia pre 1 dokument} other {Nastaviť vlastné polia pre <x id="INTERPOLATION"/> dokumenty}}</target>
       </trans-unit>
       <trans-unit id="8100177157764133131" datatype="html">
         <source>Select custom fields</source>
@@ -11738,7 +11738,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/custom-fields-bulk-edit-dialog/custom-fields-bulk-edit-dialog.component.html</context>
           <context context-type="linenumber">13</context>
         </context-group>
-        <target state="needs-translation">Select custom fields</target>
+        <target state="translated">Vybrať vlastné polia</target>
       </trans-unit>
       <trans-unit id="8244572554104037643" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {This operation will also remove 1 custom field from the selected documents.} other {This operation will also
@@ -11747,8 +11747,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/custom-fields-bulk-edit-dialog/custom-fields-bulk-edit-dialog.component.html</context>
           <context context-type="linenumber">74,77</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {This operation will also remove 1 custom field from the selected documents.} other {This operation will also
-          remove <x id="INTERPOLATION"/> custom fields from the selected documents.}}</target>
+        <target state="translated">{VAR_PLURAL, plural, =1 {Táto operácia tiež odstráni 1 vlastné pole z vybratých dokumentov.} other {Táto operácia tiež          odstráni<x id="INTERPOLATION"/> vlastné polia z vybratých dokumentov.}}</target>
       </trans-unit>
       <trans-unit id="7575628227893972164" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ document().title | documentTitle }}"/> thumbnail</source>
@@ -11768,7 +11767,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-card-small/document-card-small.component.html</context>
           <context context-type="linenumber">8,9</context>
         </context-group>
-        <target state="needs-translation"><x id="INTERPOLATION" equiv-text="{{ document().title | documentTitle }}"/> thumbnail</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ document().title | documentTitle }}"/> miniatúra</target>
       </trans-unit>
       <trans-unit id="2784168796433474565" datatype="html">
         <source>Filter by tag</source>
@@ -11804,7 +11803,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-card-small/document-card-small.component.html</context>
           <context context-type="linenumber">101,102</context>
         </context-group>
-        <target state="needs-translation">Created: <x id="INTERPOLATION" equiv-text="{{ document().created | customDate }}"/></target>
+        <target state="translated">Vytvorené: <x id="INTERPOLATION" equiv-text="{{ document().created | customDate }}"/></target>
       </trans-unit>
       <trans-unit id="2030261243264601523" datatype="html">
         <source>Added: <x id="INTERPOLATION" equiv-text="{{ document().added | customDate }}"/></source>
@@ -11820,7 +11819,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-card-small/document-card-small.component.html</context>
           <context context-type="linenumber">102,103</context>
         </context-group>
-        <target state="needs-translation">Added: <x id="INTERPOLATION" equiv-text="{{ document().added | customDate }}"/></target>
+        <target state="translated">Pridané: <x id="INTERPOLATION" equiv-text="{{ document().added | customDate }}"/></target>
       </trans-unit>
       <trans-unit id="4235671847487610290" datatype="html">
         <source>Modified: <x id="INTERPOLATION" equiv-text="{{ document().modified | customDate }}"/></source>
@@ -11836,7 +11835,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-card-small/document-card-small.component.html</context>
           <context context-type="linenumber">103,104</context>
         </context-group>
-        <target state="needs-translation">Modified: <x id="INTERPOLATION" equiv-text="{{ document().modified | customDate }}"/></target>
+        <target state="translated">Zmenené: <x id="INTERPOLATION" equiv-text="{{ document().modified | customDate }}"/></target>
       </trans-unit>
       <trans-unit id="197162226430950645" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {1 page} other {<x id="INTERPOLATION"/> pages}}</source>
@@ -11848,7 +11847,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-card-small/document-card-small.component.html</context>
           <context context-type="linenumber">116</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {1 page} other {<x id="INTERPOLATION"/> pages}}</target>
+        <target state="translated">{VAR_PLURAL, plural,=1 {1 strana} other {<x id="INTERPOLATION"/> strany}}</target>
       </trans-unit>
       <trans-unit id="5739581984228459958" datatype="html">
         <source>Shared</source>
@@ -11988,7 +11987,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/document-attributes.component.html</context>
           <context context-type="linenumber">25,26</context>
         </context-group>
-        <target state="needs-translation">Select:</target>
+        <target state="translated">Vybrať:</target>
       </trans-unit>
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
@@ -12064,7 +12063,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">113,114</context>
         </context-group>
-        <target state="needs-translation">All saved views</target>
+        <target state="translated">Všetky uložené zobrazenia</target>
       </trans-unit>
       <trans-unit id="8786996283897742947" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {Selected <x id="INTERPOLATION"/> of one document} other {Selected <x id="INTERPOLATION"/> of <x id="INTERPOLATION_1"/> documents}}</source>
@@ -12204,7 +12203,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">281</context>
         </context-group>
-        <target state="needs-translation">Sort by number of pages</target>
+        <target state="translated">Zoradiť podľa počtu strán</target>
       </trans-unit>
       <trans-unit id="3817498941817715969" datatype="html">
         <source>Pages</source>
@@ -12224,7 +12223,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">Pages</target>
+        <target state="translated">Stránky</target>
       </trans-unit>
       <trans-unit id="329406837759048287" datatype="html">
         <source> Shared </source>
@@ -12232,7 +12231,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">289</context>
         </context-group>
-        <target state="needs-translation"> Shared </target>
+        <target state="translated"> Zdieľané </target>
       </trans-unit>
       <trans-unit id="5083658411133224968" datatype="html">
         <source>Sort by <x id="INTERPOLATION" equiv-text="{{getDisplayCustomFieldTitle(field_id)}}"/></source>
@@ -12240,7 +12239,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">295,296</context>
         </context-group>
-        <target state="needs-translation">Sort by <x id="INTERPOLATION" equiv-text="{{getDisplayCustomFieldTitle(field_id)}}"/></target>
+        <target state="translated">Zoradiť podľa <x id="INTERPOLATION" equiv-text="{{getDisplayCustomFieldTitle(field_id)}}"/></target>
       </trans-unit>
       <trans-unit id="3420321797707163677" datatype="html">
         <source>Preview document</source>
@@ -12248,7 +12247,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">327</context>
         </context-group>
-        <target state="needs-translation">Preview document</target>
+        <target state="translated">Náhľad dokumentu</target>
       </trans-unit>
       <trans-unit id="2179847500064178686" datatype="html">
         <source>Edit document</source>
@@ -12264,7 +12263,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">336</context>
         </context-group>
-        <target state="needs-translation">Reset filters / selection</target>
+        <target state="translated">Resetovať filtre / výber</target>
       </trans-unit>
       <trans-unit id="4135055128446167640" datatype="html">
         <source>Open first [selected] document</source>
@@ -12272,7 +12271,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">364</context>
         </context-group>
-        <target state="needs-translation">Open first [selected] document</target>
+        <target state="translated">Otvoriť prvý [vybraný] dokument</target>
       </trans-unit>
       <trans-unit id="3629960544875360046" datatype="html">
         <source>Previous page</source>
@@ -12280,7 +12279,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">380</context>
         </context-group>
-        <target state="needs-translation">Previous page</target>
+        <target state="translated">Predchádzajúca strana</target>
       </trans-unit>
       <trans-unit id="3337301694210287595" datatype="html">
         <source>Next page</source>
@@ -12288,7 +12287,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">392</context>
         </context-group>
-        <target state="needs-translation">Next page</target>
+        <target state="translated">Ďalšia strana</target>
       </trans-unit>
       <trans-unit id="2155249406916744630" datatype="html">
         <source>View &quot;<x id="PH" equiv-text="view.name ?? title"/>&quot; saved successfully.</source>
@@ -12296,7 +12295,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">427</context>
         </context-group>
-        <target state="needs-translation">View "<x id="PH" equiv-text="view.name ?? title"/>" saved successfully.</target>
+        <target state="translated">Zobrazeni "<x id="PH" equiv-text="view.name ?? title"/>" úspešne uložené.</target>
       </trans-unit>
       <trans-unit id="4646273665293421938" datatype="html">
         <source>Failed to save view &quot;<x id="PH" equiv-text="title"/>&quot;.</source>
@@ -12304,7 +12303,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">433</context>
         </context-group>
-        <target state="needs-translation">Failed to save view "<x id="PH" equiv-text="title"/>".</target>
+        <target state="translated">Nepodarilo sa uložiť zobrazenie „<x id="PH" equiv-text="title"/>“.</target>
       </trans-unit>
       <trans-unit id="6837554170707123455" datatype="html">
         <source>View &quot;<x id="PH" equiv-text="savedView.name"/>&quot; created successfully.</source>
@@ -12320,7 +12319,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.ts</context>
           <context context-type="linenumber">508</context>
         </context-group>
-        <target state="needs-translation">View "<x id="PH" equiv-text="savedView.name"/>" created successfully, but could not update visibility settings.</target>
+        <target state="translated">Zobrazenie "<x id="PH" equiv-text="savedView.name"/>" bolo úspešne vytvorené, ale nepodarilo sa aktualizovať nastavenia viditeľnosti.</target>
       </trans-unit>
       <trans-unit id="739880801667335279" datatype="html">
         <source>Dates</source>
@@ -12328,7 +12327,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.html</context>
           <context context-type="linenumber">90</context>
         </context-group>
-        <target state="needs-translation">Dates</target>
+        <target state="translated">Dátumy</target>
       </trans-unit>
       <trans-unit id="3100631071441658964" datatype="html">
         <source>Title &amp; content</source>
@@ -12344,7 +12343,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">207</context>
         </context-group>
-        <target state="needs-translation">File type</target>
+        <target state="translated">Typ súboru</target>
       </trans-unit>
       <trans-unit id="3587873128318078848" datatype="html">
         <source>Duplicates</source>
@@ -12352,7 +12351,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">208</context>
         </context-group>
-        <target state="needs-translation">Duplicates</target>
+        <target state="translated">Duplikáty</target>
       </trans-unit>
       <trans-unit id="8492379284173601938" datatype="html">
         <source>Custom fields (Deprecated)</source>
@@ -12360,7 +12359,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">218</context>
         </context-group>
-        <target state="needs-translation">Custom fields (Deprecated)</target>
+        <target state="translated">Vlastné polia (Zastarané)</target>
       </trans-unit>
       <trans-unit id="2649431021108393503" datatype="html">
         <source>More like</source>
@@ -12416,7 +12415,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">252</context>
         </context-group>
-        <target state="needs-translation">exist</target>
+        <target state="translated">existuje</target>
       </trans-unit>
       <trans-unit id="4528435301189613620" datatype="html">
         <source>do not exist</source>
@@ -12424,7 +12423,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">256</context>
         </context-group>
-        <target state="needs-translation">do not exist</target>
+        <target state="translated">neexistuje</target>
       </trans-unit>
       <trans-unit id="5195932016807797291" datatype="html">
         <source>Correspondent: <x id="PH" equiv-text="this.correspondentSelectionModel.items.find(                 (c) =&gt; c.id == +rule.value               )?.name"/></source>
@@ -12432,7 +12431,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">297,301</context>
         </context-group>
-        <target state="needs-translation">Correspondent: <x id="PH" equiv-text="this.correspondentSelectionModel.items.find(                 (c) =&gt; c.id == +rule.value               )?.name"/></target>
+        <target state="translated">Korešpondent: <x id="PH" equiv-text="this.correspondentSelectionModel.items.find(                 (c) =&gt; c.id == +rule.value               )?.name"/></target>
       </trans-unit>
       <trans-unit id="8170755470576301659" datatype="html">
         <source>Without correspondent</source>
@@ -12448,7 +12447,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">309,313</context>
         </context-group>
-        <target state="needs-translation">Document type: <x id="PH" equiv-text="this.documentTypeSelectionModel.items.find(                 (dt) =&gt; dt.id == +rule.value               )?.name"/></target>
+        <target state="translated">Typ dokumentu: <x id="PH" equiv-text="this.documentTypeSelectionModel.items.find(                 (dt) =&gt; dt.id == +rule.value               )?.name"/></target>
       </trans-unit>
       <trans-unit id="4362173610367509215" datatype="html">
         <source>Without document type</source>
@@ -12464,7 +12463,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">321,325</context>
         </context-group>
-        <target state="needs-translation">Storage path: <x id="PH" equiv-text="this.storagePathSelectionModel.items.find(                 (sp) =&gt; sp.id == +rule.value               )?.name"/></target>
+        <target state="translated">Cesta k úložisku: <x id="PH" equiv-text="this.storagePathSelectionModel.items.find(                 (sp) =&gt; sp.id == +rule.value               )?.name"/></target>
       </trans-unit>
       <trans-unit id="1562820715074533164" datatype="html">
         <source>Without storage path</source>
@@ -12480,7 +12479,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">331,333</context>
         </context-group>
-        <target state="needs-translation">Tag: <x id="PH" equiv-text="this.tagSelectionModel.items.find((t) =&gt; t.id == +rule.value)?.name"/></target>
+        <target state="translated">Štítok: <x id="PH" equiv-text="this.tagSelectionModel.items.find((t) =&gt; t.id == +rule.value)?.name"/></target>
       </trans-unit>
       <trans-unit id="6494566478302448576" datatype="html">
         <source>Without any tag</source>
@@ -12496,7 +12495,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">343</context>
         </context-group>
-        <target state="needs-translation">Without duplicates</target>
+        <target state="translated">Bez duplikátov</target>
       </trans-unit>
       <trans-unit id="8448347828886552444" datatype="html">
         <source>With duplicates</source>
@@ -12504,7 +12503,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">344</context>
         </context-group>
-        <target state="needs-translation">With duplicates</target>
+        <target state="translated">S duplikátmi</target>
       </trans-unit>
       <trans-unit id="8644099678903817943" datatype="html">
         <source>Custom fields query</source>
@@ -12512,7 +12511,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">347</context>
         </context-group>
-        <target state="needs-translation">Custom fields query</target>
+        <target state="translated">Dopyt na vlastné polia</target>
       </trans-unit>
       <trans-unit id="6523384805359286307" datatype="html">
         <source>Title: <x id="PH" equiv-text="rule.value"/></source>
@@ -12528,7 +12527,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.ts</context>
           <context context-type="linenumber">355</context>
         </context-group>
-        <target state="needs-translation">Title &amp; content: <x id="PH" equiv-text="rule.value"/></target>
+        <target state="translated">Názov a obsah: <x id="PH" equiv-text="rule.value"/></target>
       </trans-unit>
       <trans-unit id="1872523635812236432" datatype="html">
         <source>ASN: <x id="PH" equiv-text="rule.value"/></source>
@@ -12580,7 +12579,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">21</context>
         </context-group>
-        <target state="needs-translation">Icon</target>
+        <target state="translated">Ikona</target>
       </trans-unit>
       <trans-unit id="8689274715612276035" datatype="html">
         <source>Show in sidebar</source>
@@ -12628,7 +12627,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
           <context context-type="linenumber">5</context>
         </context-group>
-        <target state="needs-translation">Note</target>
+        <target state="translated">Poznámka</target>
       </trans-unit>
       <trans-unit id="8039873301454218547" datatype="html">
         <source>Enter note (Markdown is supported)</source>
@@ -12636,7 +12635,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
           <context context-type="linenumber">5</context>
         </context-group>
-        <target state="needs-translation">Enter note (Markdown is supported)</target>
+        <target state="translated">Zadajte poznámku (podporuje sa Markdown)</target>
       </trans-unit>
       <trans-unit id="2713764221056344068" datatype="html">
         <source>Note preview</source>
@@ -12644,7 +12643,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
           <context context-type="linenumber">7</context>
         </context-group>
-        <target state="needs-translation">Note preview</target>
+        <target state="translated">Ukážka poznámky</target>
       </trans-unit>
       <trans-unit id="7604794618690171820" datatype="html">
         <source>Nothing to preview</source>
@@ -12652,7 +12651,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
           <context context-type="linenumber">11,12</context>
         </context-group>
-        <target state="needs-translation">Nothing to preview</target>
+        <target state="translated">Nič na zobrazenie ukážky</target>
       </trans-unit>
       <trans-unit id="7770536883443596194" datatype="html">
         <source> Please enter a note. </source>
@@ -12668,7 +12667,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
           <context context-type="linenumber">23</context>
         </context-group>
-        <target state="needs-translation">Note input mode</target>
+        <target state="translated">Režim zadávania poznámok</target>
       </trans-unit>
       <trans-unit id="8433732438274024544" datatype="html">
         <source>Add note</source>
@@ -12696,7 +12695,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.ts</context>
           <context context-type="linenumber">94</context>
         </context-group>
-        <target state="needs-translation">Error saving note</target>
+        <target state="translated">Chyba pri ukladaní poznámky</target>
       </trans-unit>
       <trans-unit id="4144411010137688084" datatype="html">
         <source>Error deleting note</source>
@@ -12704,7 +12703,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.ts</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Error deleting note</target>
+        <target state="translated">Chyba pri mazaní poznámky</target>
       </trans-unit>
       <trans-unit id="7103632680753685326" datatype="html">
         <source>Drop files to begin upload</source>
@@ -12720,7 +12719,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/file-drop/file-drop.component.ts</context>
           <context context-type="linenumber">141</context>
         </context-group>
-        <target state="needs-translation">Failed to read dropped items: <x id="PH" equiv-text="e.message"/></target>
+        <target state="translated">Nepodarilo sa prečítať vynechané položky: <x id="PH" equiv-text="e.message"/></target>
       </trans-unit>
       <trans-unit id="6122252173137142810" datatype="html">
         <source>Data Type</source>
@@ -12728,7 +12727,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.html</context>
           <context context-type="linenumber">6,7</context>
         </context-group>
-        <target state="needs-translation">Data Type</target>
+        <target state="translated">Dátový typ</target>
       </trans-unit>
       <trans-unit id="6209318295562170730" datatype="html">
         <source>Filter Documents (<x id="INTERPOLATION" equiv-text="{{ field.document_count }}"/>)</source>
@@ -12752,7 +12751,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.html</context>
           <context context-type="linenumber">131,132</context>
         </context-group>
-        <target state="needs-translation">Filter Documents (<x id="INTERPOLATION" equiv-text="{{ field.document_count }}"/>)</target>
+        <target state="translated">Filtrovať dokumenty (<x id="INTERPOLATION" equiv-text="{{ field.document_count }}"/>)</target>
       </trans-unit>
       <trans-unit id="651372623796033489" datatype="html">
         <source>No fields defined.</source>
@@ -12760,7 +12759,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.html</context>
           <context context-type="linenumber">70,72</context>
         </context-group>
-        <target state="needs-translation">No fields defined.</target>
+        <target state="translated">Nie sú definované žiadne polia.</target>
       </trans-unit>
       <trans-unit id="3032792139967609806" datatype="html">
         <source>Confirm delete field</source>
@@ -12768,7 +12767,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">104</context>
         </context-group>
-        <target state="needs-translation">Confirm delete field</target>
+        <target state="translated">Potvrdiť odstránenie poľa</target>
       </trans-unit>
       <trans-unit id="2939457975223185057" datatype="html">
         <source>This operation will permanently delete this field.</source>
@@ -12776,7 +12775,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">105</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently delete this field.</target>
+        <target state="translated">Táto operácia natrvalo odstráni toto pole.</target>
       </trans-unit>
       <trans-unit id="4679555638382452936" datatype="html">
         <source>Deleted field &quot;<x id="PH" equiv-text="field.name"/>&quot;</source>
@@ -12784,7 +12783,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">115</context>
         </context-group>
-        <target state="needs-translation">Deleted field "<x id="PH" equiv-text="field.name"/>"</target>
+        <target state="translated">Odstránené pole „<x id="PH" equiv-text="field.name"/>“</target>
       </trans-unit>
       <trans-unit id="4704551499967874824" datatype="html">
         <source>Error deleting field &quot;<x id="PH" equiv-text="field.name"/>&quot;.</source>
@@ -12792,7 +12791,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">125</context>
         </context-group>
-        <target state="needs-translation">Error deleting field "<x id="PH" equiv-text="field.name"/>".</target>
+        <target state="translated">Chyba pri odstraňovaní poľa „<x id="PH" equiv-text="field.name"/>“.</target>
       </trans-unit>
       <trans-unit id="2054916366712430316" datatype="html">
         <source>Manage tags, correspondents, document types, storage paths, and custom fields.</source>
@@ -12800,7 +12799,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/document-attributes.component.html</context>
           <context context-type="linenumber">3,4</context>
         </context-group>
-        <target state="needs-translation">Manage tags, correspondents, document types, storage paths, and custom fields.</target>
+        <target state="translated">Spravujte značky, korešpondentov, typy dokumentov, cesty úložiska a vlastné polia.</target>
       </trans-unit>
       <trans-unit id="8019331026479399960" datatype="html">
         <source>Add Field</source>
@@ -12808,7 +12807,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/document-attributes.component.html</context>
           <context context-type="linenumber">57</context>
         </context-group>
-        <target state="needs-translation">Add Field</target>
+        <target state="translated">Pridať pole</target>
       </trans-unit>
       <trans-unit id="6316128875819022658" datatype="html">
         <source>correspondent</source>
@@ -12912,7 +12911,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">87,88</context>
         </context-group>
-        <target state="needs-translation">Show:</target>
+        <target state="translated">Zobraziť:</target>
       </trans-unit>
       <trans-unit id="1129272167501768664" datatype="html">
         <source>per page</source>
@@ -12940,7 +12939,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">93,94</context>
         </context-group>
-        <target state="needs-translation">per page</target>
+        <target state="translated">na stranu</target>
       </trans-unit>
       <trans-unit id="1383365546483928780" datatype="html">
         <source>Matching</source>
@@ -13040,7 +13039,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">248</context>
         </context-group>
-        <target state="needs-translation">Successfully updated <x id="PH" equiv-text="this.typeName"/> "<x id="PH_1" equiv-text="object.name"/>".</target>
+        <target state="translated">Úspešne aktualizované <x id="PH" equiv-text="this.typeName"/> "<x id="PH_1" equiv-text="object.name"/>".</target>
       </trans-unit>
       <trans-unit id="6442673774206210733" datatype="html">
         <source>Error occurred while saving <x id="PH" equiv-text="this.typeName"/>.</source>
@@ -13056,7 +13055,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">273</context>
         </context-group>
-        <target state="needs-translation">Associated documents will not be deleted.</target>
+        <target state="translated">Súvisiace dokumenty nebudú odstránené.</target>
       </trans-unit>
       <trans-unit id="6639207128255974941" datatype="html">
         <source>Error while deleting element</source>
@@ -13064,7 +13063,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">289</context>
         </context-group>
-        <target state="needs-translation">Error while deleting element</target>
+        <target state="translated">Chyba pri odstraňovaní elementu</target>
       </trans-unit>
       <trans-unit id="2976110979192587241" datatype="html">
         <source>Error saving settings</source>
@@ -13080,7 +13079,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.ts</context>
           <context context-type="linenumber">82</context>
         </context-group>
-        <target state="needs-translation">Error saving settings</target>
+        <target state="translated">Chyba pri ukladaní nastavení</target>
       </trans-unit>
       <trans-unit id="4863024195229581844" datatype="html">
         <source>Permissions updated successfully</source>
@@ -13088,7 +13087,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">432</context>
         </context-group>
-        <target state="needs-translation">Permissions updated successfully</target>
+        <target state="translated">Povolenia boli úspešne aktualizované.</target>
       </trans-unit>
       <trans-unit id="4639647950943944112" datatype="html">
         <source>Error updating permissions</source>
@@ -13104,7 +13103,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.ts</context>
           <context context-type="linenumber">324</context>
         </context-group>
-        <target state="needs-translation">Error updating permissions</target>
+        <target state="translated">Chyba pri aktualizácii oprávnení.</target>
       </trans-unit>
       <trans-unit id="2620006875434695386" datatype="html">
         <source>This operation will permanently delete the selected <x id="PH" equiv-text="this.typeNamePlural"/>.</source>
@@ -13112,7 +13111,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">453</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently delete the selected <x id="PH" equiv-text="this.typeNamePlural"/>.</target>
+        <target state="translated">Táto operácia natrvalo odstráni vybrané <x id="PH" equiv-text="this.typeNamePlural"/>.</target>
       </trans-unit>
       <trans-unit id="5897787932098828336" datatype="html">
         <source>Objects deleted successfully</source>
@@ -13120,7 +13119,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">472</context>
         </context-group>
-        <target state="needs-translation">Objects deleted successfully</target>
+        <target state="translated">Objekty boli úspešne odstránené</target>
       </trans-unit>
       <trans-unit id="8273353839648035634" datatype="html">
         <source>Error deleting objects</source>
@@ -13128,7 +13127,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">479</context>
         </context-group>
-        <target state="needs-translation">Error deleting objects</target>
+        <target state="translated">Chyba pri odstraňovaní objektov</target>
       </trans-unit>
       <trans-unit id="5101757640976222639" datatype="html">
         <source>storage path</source>
@@ -13184,7 +13183,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">Mail Settings</target>
+        <target state="translated">Nastavenia pošty</target>
       </trans-unit>
       <trans-unit id="8913167930428886792" datatype="html">
         <source>Mail accounts</source>
@@ -13208,7 +13207,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Connect Gmail Account</target>
+        <target state="translated">Pripojiť účet Gmail</target>
       </trans-unit>
       <trans-unit id="6630732552154686829" datatype="html">
         <source>Connect Outlook Account</source>
@@ -13216,7 +13215,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.html</context>
           <context context-type="linenumber">23</context>
         </context-group>
-        <target state="needs-translation">Connect Outlook Account</target>
+        <target state="translated">Pripojiť účet Outlook</target>
       </trans-unit>
       <trans-unit id="2188854519574316630" datatype="html">
         <source>Server</source>
@@ -13268,7 +13267,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.html</context>
           <context context-type="linenumber">112,113</context>
         </context-group>
-        <target state="needs-translation">Sort Order</target>
+        <target state="translated">Poradie triedenia</target>
       </trans-unit>
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
@@ -13284,7 +13283,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.html</context>
           <context context-type="linenumber">41</context>
         </context-group>
-        <target state="needs-translation">Disabled</target>
+        <target state="translated">Zakázané</target>
       </trans-unit>
       <trans-unit id="8996068874121140407" datatype="html">
         <source>View Processed Mail</source>
@@ -13292,7 +13291,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.html</context>
           <context context-type="linenumber">143</context>
         </context-group>
-        <target state="needs-translation">View Processed Mail</target>
+        <target state="translated">Zobraziť spracovanú poštu</target>
       </trans-unit>
       <trans-unit id="6751234988479444294" datatype="html">
         <source>No mail rules defined.</source>
@@ -13308,7 +13307,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">130</context>
         </context-group>
-        <target state="needs-translation">Error retrieving mail rules</target>
+        <target state="translated">Chyba pri načítavaní pravidiel pre poštu</target>
       </trans-unit>
       <trans-unit id="763945516325093575" datatype="html">
         <source>OAuth2 authentication success</source>
@@ -13316,7 +13315,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">139</context>
         </context-group>
-        <target state="needs-translation">OAuth2 authentication success</target>
+        <target state="translated">Autentifikácia OAuth2 prebehla úspešne</target>
       </trans-unit>
       <trans-unit id="9022978370268070156" datatype="html">
         <source>OAuth2 authentication failed, see logs for details</source>
@@ -13324,7 +13323,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">151</context>
         </context-group>
-        <target state="needs-translation">OAuth2 authentication failed, see logs for details</target>
+        <target state="translated">Autentifikácia OAuth2 zlyhala, podrobnosti nájdete v záznamoch</target>
       </trans-unit>
       <trans-unit id="6327501535846658797" datatype="html">
         <source>Saved account &quot;<x id="PH" equiv-text="newMailAccount.name"/>&quot;.</source>
@@ -13364,7 +13363,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">206</context>
         </context-group>
-        <target state="needs-translation">Deleted mail account "<x id="PH" equiv-text="account.name"/>"</target>
+        <target state="translated">Odstránený e-mailový účet „<x id="PH" equiv-text="account.name"/>“</target>
       </trans-unit>
       <trans-unit id="5981429299543258715" datatype="html">
         <source>Error deleting mail account &quot;<x id="PH" equiv-text="account.name"/>&quot;.</source>
@@ -13372,7 +13371,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">217</context>
         </context-group>
-        <target state="needs-translation">Error deleting mail account "<x id="PH" equiv-text="account.name"/>".</target>
+        <target state="translated">Chyba pri odstraňovaní e-mailového účtu "<x id="PH" equiv-text="account.name"/>".</target>
       </trans-unit>
       <trans-unit id="6424800796582120505" datatype="html">
         <source>Processing mail account &quot;<x id="PH" equiv-text="account.name"/>&quot;</source>
@@ -13388,7 +13387,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">234</context>
         </context-group>
-        <target state="needs-translation">Error processing mail account "<x id="PH" equiv-text="account.name"/>"</target>
+        <target state="translated">Chyba pri spracovaní poštového účtu "<x id="PH" equiv-text="account.name"/>"</target>
       </trans-unit>
       <trans-unit id="123368655395433699" datatype="html">
         <source>Saved rule &quot;<x id="PH" equiv-text="newMailRule.name"/>&quot;.</source>
@@ -13412,7 +13411,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">282</context>
         </context-group>
-        <target state="needs-translation">Rule "<x id="PH" equiv-text="rule.name"/>" enabled.</target>
+        <target state="translated">Pravidlo „<x id="PH" equiv-text="rule.name"/>“ povolené.</target>
       </trans-unit>
       <trans-unit id="7171685227222299542" datatype="html">
         <source>Rule &quot;<x id="PH" equiv-text="rule.name"/>&quot; disabled.</source>
@@ -13420,7 +13419,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">283</context>
         </context-group>
-        <target state="needs-translation">Rule "<x id="PH" equiv-text="rule.name"/>" disabled.</target>
+        <target state="translated">Pravidlo „<x id="PH" equiv-text="rule.name"/>“ zakázané.</target>
       </trans-unit>
       <trans-unit id="7238791203524413596" datatype="html">
         <source>Error toggling rule &quot;<x id="PH" equiv-text="rule.name"/>&quot;.</source>
@@ -13428,7 +13427,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">288</context>
         </context-group>
-        <target state="needs-translation">Error toggling rule "<x id="PH" equiv-text="rule.name"/>".</target>
+        <target state="translated">Chyba pri prepínaní pravidla „<x id="PH" equiv-text="rule.name"/>“.</target>
       </trans-unit>
       <trans-unit id="3896080636020672118" datatype="html">
         <source>Confirm delete mail rule</source>
@@ -13452,7 +13451,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">310</context>
         </context-group>
-        <target state="needs-translation">Deleted mail rule "<x id="PH" equiv-text="rule.name"/>"</target>
+        <target state="translated">Odstránené pravidlo pre poštu „<x id="PH" equiv-text="rule.name"/>“</target>
       </trans-unit>
       <trans-unit id="1696130068388341598" datatype="html">
         <source>Error deleting mail rule &quot;<x id="PH" equiv-text="rule.name"/>&quot;.</source>
@@ -13460,7 +13459,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/mail.component.ts</context>
           <context context-type="linenumber">321</context>
         </context-group>
-        <target state="needs-translation">Error deleting mail rule "<x id="PH" equiv-text="rule.name"/>".</target>
+        <target state="translated">Chyba pri odstraňovaní pravidla pre poštu „<x id="PH" equiv-text="rule.name"/>“.</target>
       </trans-unit>
       <trans-unit id="3061362835271417984" datatype="html">
         <source>Permissions updated</source>
@@ -13472,7 +13471,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.ts</context>
           <context context-type="linenumber">318</context>
         </context-group>
-        <target state="needs-translation">Permissions updated</target>
+        <target state="translated">Povolenia aktualizované</target>
       </trans-unit>
       <trans-unit id="3501895737484542570" datatype="html">
         <source>Processed Mail for <x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/><x id="INTERPOLATION" equiv-text="{{ rule().name }}"/><x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></source>
@@ -13480,7 +13479,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">Processed Mail for <x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/><x id="INTERPOLATION" equiv-text="{{ rule().name }}"/><x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></target>
+        <target state="translated">Spracovaná pošta pre <x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/><x id="INTERPOLATION" equiv-text="{{ rule().name }}"/><x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></target>
       </trans-unit>
       <trans-unit id="1991019495862291373" datatype="html">
         <source>No processed email messages found.</source>
@@ -13488,7 +13487,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.html</context>
           <context context-type="linenumber">20,21</context>
         </context-group>
-        <target state="needs-translation">No processed email messages found.</target>
+        <target state="translated">Nenašli sa žiadne spracované e-maily.</target>
       </trans-unit>
       <trans-unit id="8669280833944376006" datatype="html">
         <source>Select all processed email messages</source>
@@ -13496,7 +13495,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.html</context>
           <context context-type="linenumber">29</context>
         </context-group>
-        <target state="needs-translation">Select all processed email messages</target>
+        <target state="translated">Vybrať všetky spracované e-maily</target>
       </trans-unit>
       <trans-unit id="8691920320483720007" datatype="html">
         <source>Received</source>
@@ -13504,7 +13503,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.html</context>
           <context context-type="linenumber">33,34</context>
         </context-group>
-        <target state="needs-translation">Received</target>
+        <target state="translated">Doručené</target>
       </trans-unit>
       <trans-unit id="4749295647449765550" datatype="html">
         <source>Processed</source>
@@ -13512,7 +13511,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.html</context>
           <context context-type="linenumber">34,35</context>
         </context-group>
-        <target state="needs-translation">Processed</target>
+        <target state="translated">Spracované</target>
       </trans-unit>
       <trans-unit id="2175109571923803648" datatype="html">
         <source>Processed mail(s) deleted</source>
@@ -13520,7 +13519,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.ts</context>
           <context context-type="linenumber">70</context>
         </context-group>
-        <target state="needs-translation">Processed mail(s) deleted</target>
+        <target state="translated">Spracované mail(y) odstránené</target>
       </trans-unit>
       <trans-unit id="430043267569912287" datatype="html">
         <source>No zones yet. Drag anywhere on the sample document to create one.</source>
@@ -13528,7 +13527,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">No zones yet. Drag anywhere on the sample document to create one.</target>
+        <target state="translated">Zatiaľ žiadne zóny. Vytvorte ju potiahnutím kamkoľvek vo vzorovom dokumente.</target>
       </trans-unit>
       <trans-unit id="3173257148325613225" datatype="html">
         <source>No field selected</source>
@@ -13536,7 +13535,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">12,13</context>
         </context-group>
-        <target state="needs-translation">No field selected</target>
+        <target state="translated">Nebolo zvolené žiadne pole</target>
       </trans-unit>
       <trans-unit id="1669361874441049078" datatype="html">
         <source>Combined with other zones</source>
@@ -13544,7 +13543,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Combined with other zones</target>
+        <target state="translated">Kombinované s inými zónami</target>
       </trans-unit>
       <trans-unit id="6784758141439994527" datatype="html">
         <source>Last page</source>
@@ -13556,7 +13555,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">134</context>
         </context-group>
-        <target state="needs-translation">Last page</target>
+        <target state="translated">Posledná strana</target>
       </trans-unit>
       <trans-unit id="5048957535073058856" datatype="html">
         <source>Page <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></source>
@@ -13564,7 +13563,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">27,28</context>
         </context-group>
-        <target state="needs-translation">Page <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></target>
+        <target state="translated">Stránka<x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></target>
       </trans-unit>
       <trans-unit id="2744180860360494823" datatype="html">
         <source>Delete zone</source>
@@ -13584,7 +13583,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">55</context>
         </context-group>
-        <target state="needs-translation">Delete zone</target>
+        <target state="translated">Zmazať zónu</target>
       </trans-unit>
       <trans-unit id="5610425955750546094" datatype="html">
         <source>Template</source>
@@ -13592,7 +13591,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">14,15</context>
         </context-group>
-        <target state="needs-translation">Template</target>
+        <target state="translated">Šablóna</target>
       </trans-unit>
       <trans-unit id="3518640731486539180" datatype="html">
         <source>Template name</source>
@@ -13600,7 +13599,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Template name</target>
+        <target state="translated">Názov šablóny</target>
       </trans-unit>
       <trans-unit id="4377629928032707348" datatype="html">
         <source>Zones</source>
@@ -13612,7 +13611,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">18,19</context>
         </context-group>
-        <target state="needs-translation">Zones</target>
+        <target state="translated">Zóny</target>
       </trans-unit>
       <trans-unit id="5631498713632462661" datatype="html">
         <source>All zones</source>
@@ -13620,7 +13619,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">45</context>
         </context-group>
-        <target state="needs-translation">All zones</target>
+        <target state="translated">Všetky zóny</target>
       </trans-unit>
       <trans-unit id="271943129422717990" datatype="html">
         <source>OCR text</source>
@@ -13628,7 +13627,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">65,66</context>
         </context-group>
-        <target state="needs-translation">OCR text</target>
+        <target state="translated">Text z OCR</target>
       </trans-unit>
       <trans-unit id="5792413034641197758" datatype="html">
         <source>Nothing detected</source>
@@ -13636,7 +13635,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">70,71</context>
         </context-group>
-        <target state="needs-translation">Nothing detected</target>
+        <target state="translated">Nič nebolo nájdené</target>
       </trans-unit>
       <trans-unit id="6555318547274416232" datatype="html">
         <source>Value</source>
@@ -13644,7 +13643,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">73,74</context>
         </context-group>
-        <target state="needs-translation">Value</target>
+        <target state="translated">Hodnota</target>
       </trans-unit>
       <trans-unit id="4165850386196559100" datatype="html">
         <source>Empty</source>
@@ -13652,7 +13651,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">78,79</context>
         </context-group>
-        <target state="needs-translation">Empty</target>
+        <target state="translated">Prázdne</target>
       </trans-unit>
       <trans-unit id="2957163997998056771" datatype="html">
         <source>Validation</source>
@@ -13660,7 +13659,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">82,83</context>
         </context-group>
-        <target state="needs-translation">Validation</target>
+        <target state="translated">Validácia</target>
       </trans-unit>
       <trans-unit id="800704481459848689" datatype="html">
         <source>Regex matches</source>
@@ -13668,7 +13667,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">85,86</context>
         </context-group>
-        <target state="needs-translation">Regex matches</target>
+        <target state="translated">Zhody regulárneho výrazu</target>
       </trans-unit>
       <trans-unit id="3635589649225066540" datatype="html">
         <source>Regex does not match</source>
@@ -13676,7 +13675,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">87,88</context>
         </context-group>
-        <target state="needs-translation">Regex does not match</target>
+        <target state="translated">Regulárny výraz sa nezhoduje</target>
       </trans-unit>
       <trans-unit id="4820528532769775314" datatype="html">
         <source>Field</source>
@@ -13684,7 +13683,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">103</context>
         </context-group>
-        <target state="needs-translation">Field</target>
+        <target state="translated">Pole</target>
       </trans-unit>
       <trans-unit id="5633965000172418627" datatype="html">
         <source>Choose a field</source>
@@ -13692,7 +13691,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">104,105</context>
         </context-group>
-        <target state="needs-translation">Choose a field</target>
+        <target state="translated">Vybrať pole</target>
       </trans-unit>
       <trans-unit id="7419883533069171568" datatype="html">
         <source>Where the extracted value is written.</source>
@@ -13700,7 +13699,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">106,107</context>
         </context-group>
-        <target state="needs-translation">Where the extracted value is written.</target>
+        <target state="translated">Kam sa zapisuje extrahovaná hodnota.</target>
       </trans-unit>
       <trans-unit id="5144243718299038065" datatype="html">
         <source>Combined value</source>
@@ -13708,7 +13707,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">115,116</context>
         </context-group>
-        <target state="needs-translation">Combined value</target>
+        <target state="translated">Kombinovaná hodnota</target>
       </trans-unit>
       <trans-unit id="3082015122436559739" datatype="html">
         <source>Several zones write to this field. Set the format or leave empty to join them with spaces.</source>
@@ -13716,7 +13715,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">117,118</context>
         </context-group>
-        <target state="needs-translation">Several zones write to this field. Set the format or leave empty to join them with spaces.</target>
+        <target state="translated">Do tohto poľa zapisuje niekoľko zón. Nastavte formát alebo nechajte prázdne, aby ste ich spojili medzerami.</target>
       </trans-unit>
       <trans-unit id="9155387182259025015" datatype="html">
         <source>Processing</source>
@@ -13728,7 +13727,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/share-link-bundle.ts</context>
           <context context-type="linenumber">42</context>
         </context-group>
-        <target state="needs-translation">Processing</target>
+        <target state="translated">Spracovávanie</target>
       </trans-unit>
       <trans-unit id="8270639917993994236" datatype="html">
         <source>OCR language</source>
@@ -13736,7 +13735,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">145,146</context>
         </context-group>
-        <target state="needs-translation">OCR language</target>
+        <target state="translated">Jazyk OCR</target>
       </trans-unit>
       <trans-unit id="8038702037830184148" datatype="html">
         <source>Select languages</source>
@@ -13744,7 +13743,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">147,148</context>
         </context-group>
-        <target state="needs-translation">Select languages</target>
+        <target state="translated">Vyberte jazyky</target>
       </trans-unit>
       <trans-unit id="3346120041247303902" datatype="html">
         <source>Transform</source>
@@ -13752,7 +13751,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">151</context>
         </context-group>
-        <target state="needs-translation">Transform</target>
+        <target state="translated">Transformovať</target>
       </trans-unit>
       <trans-unit id="386433647271848281" datatype="html">
         <source>Auto-detect</source>
@@ -13760,7 +13759,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">158,159</context>
         </context-group>
-        <target state="needs-translation">Auto-detect</target>
+        <target state="translated">Zistiť automaticky</target>
       </trans-unit>
       <trans-unit id="4385961794921984511" datatype="html">
         <source>Python date codes, e.g. %d.%m.%Y. Leave empty to detect the format automatically.</source>
@@ -13768,7 +13767,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">160,161</context>
         </context-group>
-        <target state="needs-translation">Python date codes, e.g. %d.%m.%Y. Leave empty to detect the format automatically.</target>
+        <target state="translated">Dátumové kódy Pythonu, napr. %d.%m.%Y. Ak chcete formát zistiť automaticky, nechajte prázdne.</target>
       </trans-unit>
       <trans-unit id="3854555368597928088" datatype="html">
         <source>Validation regex</source>
@@ -13776,7 +13775,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">Validation regex</target>
+        <target state="translated">Validačný regex</target>
       </trans-unit>
       <trans-unit id="2526932416597446002" datatype="html">
         <source>The value must match this pattern to be applied.</source>
@@ -13784,7 +13783,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">The value must match this pattern to be applied.</target>
+        <target state="translated">Aby sa hodnota mohla uplatniť, musí zodpovedať tomuto vzoru.</target>
       </trans-unit>
       <trans-unit id="1089457915306192521" datatype="html">
         <source>Search for a sample document</source>
@@ -13792,7 +13791,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">189,190</context>
         </context-group>
-        <target state="needs-translation">Search for a sample document</target>
+        <target state="translated">Vyhľadať vzorový dokument</target>
       </trans-unit>
       <trans-unit id="3787205057553482493" datatype="html">
         <source>Reset zoom</source>
@@ -13800,7 +13799,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">201</context>
         </context-group>
-        <target state="needs-translation">Reset zoom</target>
+        <target state="translated">Resetovať zoom</target>
       </trans-unit>
       <trans-unit id="6758816514474891656" datatype="html">
         <source>Could not load this page.</source>
@@ -13808,7 +13807,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">211,212</context>
         </context-group>
-        <target state="needs-translation">Could not load this page.</target>
+        <target state="translated">Nepodarilo sa načítať túto stránku.</target>
       </trans-unit>
       <trans-unit id="7934833136974560675" datatype="html">
         <source>Retry</source>
@@ -13820,7 +13819,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">125,126</context>
         </context-group>
-        <target state="needs-translation">Retry</target>
+        <target state="translated">Skúsiť znova</target>
       </trans-unit>
       <trans-unit id="415930387093552293" datatype="html">
         <source>Sample document page</source>
@@ -13828,7 +13827,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">221,222</context>
         </context-group>
-        <target state="needs-translation">Sample document page</target>
+        <target state="translated">Strana vzorového dokumentu</target>
       </trans-unit>
       <trans-unit id="7416472703374909742" datatype="html">
         <source>Zone overlay</source>
@@ -13836,7 +13835,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">238</context>
         </context-group>
-        <target state="needs-translation">Zone overlay</target>
+        <target state="translated">Prekrytie zón</target>
       </trans-unit>
       <trans-unit id="9202366720020738856" datatype="html">
         <source>Loading page...</source>
@@ -13844,7 +13843,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">292,293</context>
         </context-group>
-        <target state="needs-translation">Loading page...</target>
+        <target state="translated">Načítava sa stránka...</target>
       </trans-unit>
       <trans-unit id="111007632007532122" datatype="html">
         <source>No sample document selected.</source>
@@ -13852,7 +13851,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">299,300</context>
         </context-group>
-        <target state="needs-translation">No sample document selected.</target>
+        <target state="translated">Nebol vybraný žiadny vzorový dokument.</target>
       </trans-unit>
       <trans-unit id="7634416305956174434" datatype="html">
         <source>Strip whitespace</source>
@@ -13860,7 +13859,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">106</context>
         </context-group>
-        <target state="needs-translation">Strip whitespace</target>
+        <target state="translated">Odstrániť biele znaky</target>
       </trans-unit>
       <trans-unit id="6131686574068357886" datatype="html">
         <source>Uppercase</source>
@@ -13868,7 +13867,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Uppercase</target>
+        <target state="translated">VEĽKÉ PÍSMENÁ</target>
       </trans-unit>
       <trans-unit id="1831185355933631853" datatype="html">
         <source>Lowercase</source>
@@ -13876,7 +13875,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Lowercase</target>
+        <target state="translated">Malé písmená</target>
       </trans-unit>
       <trans-unit id="2077143441127541170" datatype="html">
         <source>Numeric only</source>
@@ -13884,7 +13883,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">109</context>
         </context-group>
-        <target state="needs-translation">Numeric only</target>
+        <target state="translated">Len číselné znaky</target>
       </trans-unit>
       <trans-unit id="2875371474509611173" datatype="html">
         <source>Remove leading/trailing punctuation</source>
@@ -13892,7 +13891,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">112</context>
         </context-group>
-        <target state="needs-translation">Remove leading/trailing punctuation</target>
+        <target state="translated">Odstráňte interpunkciu na začiatku a na konci</target>
       </trans-unit>
       <trans-unit id="4664249268240488803" datatype="html">
         <source>Parse date</source>
@@ -13900,7 +13899,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">114</context>
         </context-group>
-        <target state="needs-translation">Parse date</target>
+        <target state="translated">Analyzovať dátum</target>
       </trans-unit>
       <trans-unit id="6023754397530778081" datatype="html">
         <source>Read QR/barcode</source>
@@ -13908,7 +13907,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">115</context>
         </context-group>
-        <target state="needs-translation">Read QR/barcode</target>
+        <target state="translated">Načítať QR kód/čiarový kód</target>
       </trans-unit>
       <trans-unit id="5866254605255506989" datatype="html">
         <source>English</source>
@@ -13916,7 +13915,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">English</target>
+        <target state="translated">Anglicky</target>
       </trans-unit>
       <trans-unit id="1858110241312746425" datatype="html">
         <source>German</source>
@@ -13996,7 +13995,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">318</context>
         </context-group>
-        <target state="needs-translation">Edit OCR Template</target>
+        <target state="translated">Upraviť šablónu OCR</target>
       </trans-unit>
       <trans-unit id="4147755220976491301" datatype="html">
         <source>New OCR Template</source>
@@ -14004,7 +14003,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">319</context>
         </context-group>
-        <target state="needs-translation">New OCR Template</target>
+        <target state="translated">Nová šablóna OCR</target>
       </trans-unit>
       <trans-unit id="2787020738243815103" datatype="html">
         <source>Test failed</source>
@@ -14012,7 +14011,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">769</context>
         </context-group>
-        <target state="needs-translation">Test failed</target>
+        <target state="translated">Test zlyhal</target>
       </trans-unit>
       <trans-unit id="2841576394575513509" datatype="html">
         <source>Define extraction zones on document types to automatically populate custom fields via OCR.</source>
@@ -14020,7 +14019,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Define extraction zones on document types to automatically populate custom fields via OCR.</target>
+        <target state="translated">Definujte zóny extrakcie na typoch dokumentov, aby sa automaticky vyplnili vlastné polia pomocou OCR.</target>
       </trans-unit>
       <trans-unit id="7308826808299076537" datatype="html">
         <source>Add Template</source>
@@ -14028,7 +14027,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">8</context>
         </context-group>
-        <target state="needs-translation">Add Template</target>
+        <target state="translated">Pridať šablónu</target>
       </trans-unit>
       <trans-unit id="6011487016107427599" datatype="html">
         <source>No OCR templates defined.</source>
@@ -14036,7 +14035,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">73,75</context>
         </context-group>
-        <target state="needs-translation">No OCR templates defined.</target>
+        <target state="translated">Nie sú definované žiadne šablóny OCR.</target>
       </trans-unit>
       <trans-unit id="5489032837003498434" datatype="html">
         <source>Saved OCR template &quot;<x id="PH" equiv-text="saved.name"/>&quot;.</source>
@@ -14044,7 +14043,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">99</context>
         </context-group>
-        <target state="needs-translation">Saved OCR template "<x id="PH" equiv-text="saved.name"/>".</target>
+        <target state="translated">Uložená šablóna OCR „<x id="PH" equiv-text="saved.name"/>“.</target>
       </trans-unit>
       <trans-unit id="2908666902383810427" datatype="html">
         <source>Error saving OCR template.</source>
@@ -14052,7 +14051,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Error saving OCR template.</target>
+        <target state="translated">Chyba pri ukladaní šablóny OCR.</target>
       </trans-unit>
       <trans-unit id="7808311259149212027" datatype="html">
         <source>Enabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
@@ -14060,7 +14059,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">Enabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
+        <target state="translated">Aktivovaná šablóna OCR „<x id="PH" equiv-text="template.name"/>“</target>
       </trans-unit>
       <trans-unit id="8141972140792130028" datatype="html">
         <source>Disabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
@@ -14068,7 +14067,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">120</context>
         </context-group>
-        <target state="needs-translation">Disabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
+        <target state="translated">Vypnutá šablóna OCR „<x id="PH" equiv-text="template.name"/>“</target>
       </trans-unit>
       <trans-unit id="6673469860108964379" datatype="html">
         <source>Error toggling OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14076,7 +14075,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">126</context>
         </context-group>
-        <target state="needs-translation">Error toggling OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Chyba pri prepínaní šablóny OCR <x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
       <trans-unit id="4234733119666093996" datatype="html">
         <source>Confirm delete OCR template</source>
@@ -14084,7 +14083,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">146</context>
         </context-group>
-        <target state="needs-translation">Confirm delete OCR template</target>
+        <target state="translated">Potvrdiť odstránenie šablóny OCR</target>
       </trans-unit>
       <trans-unit id="6290128301792926053" datatype="html">
         <source>This operation will permanently delete this OCR template.</source>
@@ -14092,7 +14091,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">147</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently delete this OCR template.</target>
+        <target state="translated">Táto operácia natrvalo odstráni túto OCR šablónu.</target>
       </trans-unit>
       <trans-unit id="7058946450643688858" datatype="html">
         <source>Deleted OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14100,7 +14099,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">157</context>
         </context-group>
-        <target state="needs-translation">Deleted OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Odstránená šablóna OCR „<x id="PH" equiv-text="template.name"/>“.</target>
       </trans-unit>
       <trans-unit id="7907422679090646191" datatype="html">
         <source>Error deleting OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14108,7 +14107,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">Error deleting OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Chyba pri odstraňovaní šablóny OCR <x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
       <trans-unit id="1930477323485553035" datatype="html">
         <source>Customize the views of your documents.</source>
@@ -14116,7 +14115,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Customize the views of your documents.</target>
+        <target state="translated">Prispôsobte si zobrazenia svojich dokumentov.</target>
       </trans-unit>
       <trans-unit id="6338800642797811873" datatype="html">
         <source>Documents page size</source>
@@ -14124,7 +14123,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">60</context>
         </context-group>
-        <target state="needs-translation">Documents page size</target>
+        <target state="translated">Veľkosť strán dokumentu</target>
       </trans-unit>
       <trans-unit id="4729108320774167624" datatype="html">
         <source>Display as</source>
@@ -14132,7 +14131,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">63,64</context>
         </context-group>
-        <target state="needs-translation">Display as</target>
+        <target state="translated">Zobraziť ako</target>
       </trans-unit>
       <trans-unit id="1358239534403218079" datatype="html">
         <source>Table</source>
@@ -14140,7 +14139,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">65,66</context>
         </context-group>
-        <target state="needs-translation">Table</target>
+        <target state="translated">Tabuľka</target>
       </trans-unit>
       <trans-unit id="4236040382842528005" datatype="html">
         <source>Small Cards</source>
@@ -14148,7 +14147,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">66,67</context>
         </context-group>
-        <target state="needs-translation">Small Cards</target>
+        <target state="translated">Malé karty</target>
       </trans-unit>
       <trans-unit id="8569593958139569111" datatype="html">
         <source>Large Cards</source>
@@ -14156,7 +14155,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">67,68</context>
         </context-group>
-        <target state="needs-translation">Large Cards</target>
+        <target state="translated">Veľké karty</target>
       </trans-unit>
       <trans-unit id="5724790775622934883" datatype="html">
         <source>Note: ordering is not preserved</source>
@@ -14164,7 +14163,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
           <context context-type="linenumber">73,74</context>
         </context-group>
-        <target state="needs-translation">Note: ordering is not preserved</target>
+        <target state="translated">Poznámka: poradie nie je zachované</target>
       </trans-unit>
       <trans-unit id="7877440816920439876" datatype="html">
         <source>No saved views defined.</source>
@@ -14188,7 +14187,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.ts</context>
           <context context-type="linenumber">265</context>
         </context-group>
-        <target state="needs-translation">Views saved successfully.</target>
+        <target state="translated">Zobrazenia boli úspešne uložené.</target>
       </trans-unit>
       <trans-unit id="1699877326523238632" datatype="html">
         <source>Error while saving views.</source>
@@ -14196,7 +14195,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.ts</context>
           <context context-type="linenumber">270</context>
         </context-group>
-        <target state="needs-translation">Error while saving views.</target>
+        <target state="translated">Chyba pri ukladaní zobrazení.</target>
       </trans-unit>
       <trans-unit id="4919025779187821586" datatype="html">
         <source>Note: Sharing saved views does not share the underlying documents.</source>
@@ -14204,7 +14203,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.ts</context>
           <context context-type="linenumber">306</context>
         </context-group>
-        <target state="needs-translation">Note: Sharing saved views does not share the underlying documents.</target>
+        <target state="translated">Poznámka: Zdieľanie uložených zobrazení nezdieľa podriadené dokumenty.</target>
       </trans-unit>
       <trans-unit id="5194711788228004418" datatype="html">
         <source>No share link bundles currently exist.</source>
@@ -14212,7 +14211,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">9,11</context>
         </context-group>
-        <target state="needs-translation">No share link bundles currently exist.</target>
+        <target state="translated">Momentálne neexistujú žiadne balíky odkazov na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="2841249062294860035" datatype="html">
         <source>Built:</source>
@@ -14220,7 +14219,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">32</context>
         </context-group>
-        <target state="needs-translation">Built:</target>
+        <target state="translated">Zostava:</target>
       </trans-unit>
       <trans-unit id="6960185462060327523" datatype="html">
         <source>View error details</source>
@@ -14228,7 +14227,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">46,47</context>
         </context-group>
-        <target state="needs-translation">View error details</target>
+        <target state="translated">Zobraziť podrobnosti o chybe</target>
       </trans-unit>
       <trans-unit id="464749780222721589" datatype="html">
         <source>Expired</source>
@@ -14240,7 +14239,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">40,41</context>
         </context-group>
-        <target state="needs-translation">Expired</target>
+        <target state="translated">Expirované</target>
       </trans-unit>
       <trans-unit id="2057574872309338088" datatype="html">
         <source>Copy share link</source>
@@ -14260,7 +14259,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">67,68</context>
         </context-group>
-        <target state="needs-translation">Copy share link</target>
+        <target state="translated">Kopírovať odkaz na zdieľanie</target>
       </trans-unit>
       <trans-unit id="7734446470186906692" datatype="html">
         <source>Delete share link bundle</source>
@@ -14268,7 +14267,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">134,135</context>
         </context-group>
-        <target state="needs-translation">Delete share link bundle</target>
+        <target state="translated">Odstrániť balík odkazov na zdieľanie</target>
       </trans-unit>
       <trans-unit id="2825939770662887993" datatype="html">
         <source>Share link bundles pagination</source>
@@ -14276,7 +14275,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">164,165</context>
         </context-group>
-        <target state="needs-translation">Share link bundles pagination</target>
+        <target state="translated">Stránkovanie balíkov odkazov na zdieľať </target>
       </trans-unit>
       <trans-unit id="1541995860059283227" datatype="html">
         <source>Failed to load share link bundles.</source>
@@ -14284,7 +14283,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">111</context>
         </context-group>
-        <target state="needs-translation">Failed to load share link bundles.</target>
+        <target state="translated">Nepodarilo sa načítať balíky odkazov na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="5417797597565486403" datatype="html">
         <source>Error retrieving share link bundles.</source>
@@ -14292,7 +14291,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">113</context>
         </context-group>
-        <target state="needs-translation">Error retrieving share link bundles.</target>
+        <target state="translated">Chyba pri získavaní balíkov odkazov na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="7268517108785510779" datatype="html">
         <source>Share link bundle deleted.</source>
@@ -14300,7 +14299,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">181</context>
         </context-group>
-        <target state="needs-translation">Share link bundle deleted.</target>
+        <target state="translated">Balík odkazov na zdieľanie vymazaný.</target>
       </trans-unit>
       <trans-unit id="1490142629811806945" datatype="html">
         <source>Error deleting share link bundle.</source>
@@ -14308,7 +14307,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">187</context>
         </context-group>
-        <target state="needs-translation">Error deleting share link bundle.</target>
+        <target state="translated">Chyba pri odstraňovaní balíka odkazov na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="2691420511799012896" datatype="html">
         <source>Share link bundle rebuild requested.</source>
@@ -14316,7 +14315,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">199</context>
         </context-group>
-        <target state="needs-translation">Share link bundle rebuild requested.</target>
+        <target state="translated">Obnova balíka odkazov na zdieľanie vyžiadaná.</target>
       </trans-unit>
       <trans-unit id="4785611384051617752" datatype="html">
         <source>Error requesting rebuild.</source>
@@ -14324,7 +14323,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">204</context>
         </context-group>
-        <target state="needs-translation">Error requesting rebuild.</target>
+        <target state="translated">Chyba pri požiadavke na obnovu.</target>
       </trans-unit>
       <trans-unit id="889470233645532242" datatype="html">
         <source> No document share links currently exist. </source>
@@ -14332,7 +14331,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">7,8</context>
         </context-group>
-        <target state="needs-translation"> No document share links currently exist. </target>
+        <target state="translated">Momentálne neexistujú žiadne odkazy na zdieľanie dokumentov.</target>
       </trans-unit>
       <trans-unit id="894965666917873756" datatype="html">
         <source>Document</source>
@@ -14340,7 +14339,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">15,16</context>
         </context-group>
-        <target state="needs-translation">Document</target>
+        <target state="translated">Dokument</target>
       </trans-unit>
       <trans-unit id="7420713064779772535" datatype="html">
         <source>Delete share link</source>
@@ -14348,7 +14347,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">75,76</context>
         </context-group>
-        <target state="needs-translation">Delete share link</target>
+        <target state="translated">Odstrániť odkaz na zdieľanie</target>
       </trans-unit>
       <trans-unit id="5198271726831144068" datatype="html">
         <source>Share links pagination</source>
@@ -14356,7 +14355,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.html</context>
           <context context-type="linenumber">104,105</context>
         </context-group>
-        <target state="needs-translation">Share links pagination</target>
+        <target state="translated">Stránkovanie odkazov na zdieľanie</target>
       </trans-unit>
       <trans-unit id="2976350639944567244" datatype="html">
         <source>Failed to load share links.</source>
@@ -14364,7 +14363,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.ts</context>
           <context context-type="linenumber">105</context>
         </context-group>
-        <target state="needs-translation">Failed to load share links.</target>
+        <target state="translated">Nepodarilo sa načítať odkazy na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="4100863040928608880" datatype="html">
         <source>Error retrieving share links.</source>
@@ -14372,7 +14371,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Error retrieving share links.</target>
+        <target state="translated">Chyba pri získavaní odkazov na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="326120283142363299" datatype="html">
         <source>Share link deleted.</source>
@@ -14380,7 +14379,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.ts</context>
           <context context-type="linenumber">154</context>
         </context-group>
-        <target state="needs-translation">Share link deleted.</target>
+        <target state="translated">Odkaz na zdieľanie bol odstránený.</target>
       </trans-unit>
       <trans-unit id="4964931417181298145" datatype="html">
         <source>Error deleting share link.</source>
@@ -14388,7 +14387,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-list/share-link-list.component.ts</context>
           <context context-type="linenumber">159</context>
         </context-group>
-        <target state="needs-translation">Error deleting share link.</target>
+        <target state="translated">Chyba pri odstraňovaní odkazu na zdieľanie.</target>
       </trans-unit>
       <trans-unit id="3439104787814858626" datatype="html">
         <source>Manage public links to individual documents and document bundles.</source>
@@ -14396,7 +14395,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-links.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Manage public links to individual documents and document bundles.</target>
+        <target state="translated">Spravovať verejné odkazy na zdieľanie pre jednotlivé dokumenty a balíky dokumentov.</target>
       </trans-unit>
       <trans-unit id="3740311348735113099" datatype="html">
         <source>Document links</source>
@@ -14404,7 +14403,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-links.component.html</context>
           <context context-type="linenumber">18,19</context>
         </context-group>
-        <target state="needs-translation">Document links</target>
+        <target state="translated">Odkazy na dokumenty</target>
       </trans-unit>
       <trans-unit id="8216780576869093031" datatype="html">
         <source>Bundles</source>
@@ -14412,7 +14411,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/share-links/share-links.component.html</context>
           <context context-type="linenumber">26,27</context>
         </context-group>
-        <target state="needs-translation">Bundles</target>
+        <target state="translated">Balíky</target>
       </trans-unit>
       <trans-unit id="1229748338333965418" datatype="html">
         <source>Use workflows to customize the behavior of Paperless-ngx when events &apos;trigger&apos; a workflow.</source>
@@ -14420,7 +14419,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Use workflows to customize the behavior of Paperless-ngx when events 'trigger' a workflow.</target>
+        <target state="translated">Použite pracovné postupy na úpravu správania Paperless-ngx, keď udalosti „spustia“ pracovný tok.</target>
       </trans-unit>
       <trans-unit id="2437630016855517844" datatype="html">
         <source>Add Workflow</source>
@@ -14428,7 +14427,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.html</context>
           <context context-type="linenumber">9</context>
         </context-group>
-        <target state="needs-translation">Add Workflow</target>
+        <target state="translated">Pridať pracovný postup</target>
       </trans-unit>
       <trans-unit id="1624023882313260402" datatype="html">
         <source>No workflows defined.</source>
@@ -14436,7 +14435,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.html</context>
           <context context-type="linenumber">80,82</context>
         </context-group>
-        <target state="needs-translation">No workflows defined.</target>
+        <target state="translated">Nie sú definované žiadne pracovné postupy.</target>
       </trans-unit>
       <trans-unit id="4200688335642457098" datatype="html">
         <source>Saved workflow &quot;<x id="PH" equiv-text="newWorkflow.name"/>&quot;.</source>
@@ -14444,7 +14443,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">90</context>
         </context-group>
-        <target state="needs-translation">Saved workflow "<x id="PH" equiv-text="newWorkflow.name"/>".</target>
+        <target state="translated">Uložený pracovný postup „<x id="PH" equiv-text="newWorkflow.name"/>“.</target>
       </trans-unit>
       <trans-unit id="7593065565369163325" datatype="html">
         <source>Error saving workflow.</source>
@@ -14452,7 +14451,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">98</context>
         </context-group>
-        <target state="needs-translation">Error saving workflow.</target>
+        <target state="translated">Chyba pri ukladaní pracovného postupu.</target>
       </trans-unit>
       <trans-unit id="563460864902055482" datatype="html">
         <source>Confirm delete workflow</source>
@@ -14460,7 +14459,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">131</context>
         </context-group>
-        <target state="needs-translation">Confirm delete workflow</target>
+        <target state="translated">Potvrdiť odstránenie pracovného postupu</target>
       </trans-unit>
       <trans-unit id="6874008462443189248" datatype="html">
         <source>This operation will permanently delete this workflow.</source>
@@ -14468,7 +14467,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">132</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently delete this workflow.</target>
+        <target state="translated">Táto operácia natrvalo odstráni tento pracovný postup.</target>
       </trans-unit>
       <trans-unit id="1284828901551483140" datatype="html">
         <source>Deleted workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;.</source>
@@ -14476,7 +14475,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">142</context>
         </context-group>
-        <target state="needs-translation">Deleted workflow "<x id="PH" equiv-text="workflow.name"/>".</target>
+        <target state="translated">Odstránený pracovný postup „<x id="PH" equiv-text="workflow.name"/>“.</target>
       </trans-unit>
       <trans-unit id="1427555175623563103" datatype="html">
         <source>Error deleting workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;.</source>
@@ -14484,7 +14483,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">149</context>
         </context-group>
-        <target state="needs-translation">Error deleting workflow "<x id="PH" equiv-text="workflow.name"/>".</target>
+        <target state="translated">Chyba pri odstraňovaní pracovného postupu"<x id="PH" equiv-text="workflow.name"/>".</target>
       </trans-unit>
       <trans-unit id="3737192425004139518" datatype="html">
         <source>Enabled workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;</source>
@@ -14492,7 +14491,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">162</context>
         </context-group>
-        <target state="needs-translation">Enabled workflow "<x id="PH" equiv-text="workflow.name"/>"</target>
+        <target state="translated">Aktivovaný pracovný postup „<x id="PH" equiv-text="workflow.name"/>“</target>
       </trans-unit>
       <trans-unit id="7404075898344576079" datatype="html">
         <source>Disabled workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;</source>
@@ -14500,7 +14499,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">163</context>
         </context-group>
-        <target state="needs-translation">Disabled workflow "<x id="PH" equiv-text="workflow.name"/>"</target>
+        <target state="translated">Deaktivovaný pracovný postup „<x id="PH" equiv-text="workflow.name"/>“</target>
       </trans-unit>
       <trans-unit id="6597823365851861961" datatype="html">
         <source>Error toggling workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;.</source>
@@ -14508,7 +14507,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">170</context>
         </context-group>
-        <target state="needs-translation">Error toggling workflow "<x id="PH" equiv-text="workflow.name"/>".</target>
+        <target state="translated">Chyba pri prepínaní pracovného postupu "<x id="PH" equiv-text="workflow.name"/>".</target>
       </trans-unit>
       <trans-unit id="2649252321173430744" datatype="html">
         <source>Not Found</source>
@@ -14516,7 +14515,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/not-found/not-found.component.html</context>
           <context context-type="linenumber">6,7</context>
         </context-group>
-        <target state="needs-translation">Not Found</target>
+        <target state="translated">nenájdené</target>
       </trans-unit>
       <trans-unit id="178520337056147266" datatype="html">
         <source>Go to Dashboard</source>
@@ -14532,7 +14531,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">24</context>
         </context-group>
-        <target state="needs-translation">Equal to</target>
+        <target state="translated">Rovné</target>
       </trans-unit>
       <trans-unit id="2841739558138901231" datatype="html">
         <source>In</source>
@@ -14540,7 +14539,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">25</context>
         </context-group>
-        <target state="needs-translation">In</target>
+        <target state="translated">V</target>
       </trans-unit>
       <trans-unit id="6504828068656625171" datatype="html">
         <source>Is null</source>
@@ -14548,7 +14547,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">26</context>
         </context-group>
-        <target state="needs-translation">Is null</target>
+        <target state="translated">Je null</target>
       </trans-unit>
       <trans-unit id="4112599358351148632" datatype="html">
         <source>Exists</source>
@@ -14556,7 +14555,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">27</context>
         </context-group>
-        <target state="needs-translation">Exists</target>
+        <target state="translated">Existuje</target>
       </trans-unit>
       <trans-unit id="6238291467288576076" datatype="html">
         <source>Contains</source>
@@ -14564,7 +14563,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">28</context>
         </context-group>
-        <target state="needs-translation">Contains</target>
+        <target state="translated">Obsahuje</target>
       </trans-unit>
       <trans-unit id="870133374397538941" datatype="html">
         <source>Contains (case-insensitive)</source>
@@ -14572,7 +14571,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">29</context>
         </context-group>
-        <target state="needs-translation">Contains (case-insensitive)</target>
+        <target state="translated">Obsahuje (nerozlišuje veľké a malé písmená)</target>
       </trans-unit>
       <trans-unit id="7732309408488818531" datatype="html">
         <source>Greater than</source>
@@ -14580,7 +14579,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">30</context>
         </context-group>
-        <target state="needs-translation">Greater than</target>
+        <target state="translated">Väčšie ako</target>
       </trans-unit>
       <trans-unit id="9087788064443057357" datatype="html">
         <source>Greater than or equal to</source>
@@ -14588,7 +14587,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">31</context>
         </context-group>
-        <target state="needs-translation">Greater than or equal to</target>
+        <target state="translated">Väčšie alebo rovné</target>
       </trans-unit>
       <trans-unit id="5995604223909447366" datatype="html">
         <source>Less than</source>
@@ -14596,7 +14595,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">32</context>
         </context-group>
-        <target state="needs-translation">Less than</target>
+        <target state="translated">Menšie ako</target>
       </trans-unit>
       <trans-unit id="6989379963430864867" datatype="html">
         <source>Less than or equal to</source>
@@ -14604,7 +14603,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">33</context>
         </context-group>
-        <target state="needs-translation">Less than or equal to</target>
+        <target state="translated">Menšie alebo rovné.</target>
       </trans-unit>
       <trans-unit id="2348971518300945764" datatype="html">
         <source>Range</source>
@@ -14612,7 +14611,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field-query.ts</context>
           <context context-type="linenumber">34</context>
         </context-group>
-        <target state="needs-translation">Range</target>
+        <target state="translated">Rozsah</target>
       </trans-unit>
       <trans-unit id="969459137986754249" datatype="html">
         <source>Boolean</source>
@@ -14620,7 +14619,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">19</context>
         </context-group>
-        <target state="needs-translation">Boolean</target>
+        <target state="translated">boolovská hodnota(Upravené)Obnoviť originál</target>
       </trans-unit>
       <trans-unit id="3973931101896534797" datatype="html">
         <source>Date</source>
@@ -14628,7 +14627,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">23</context>
         </context-group>
-        <target state="needs-translation">Date</target>
+        <target state="translated">Dátum</target>
       </trans-unit>
       <trans-unit id="362956598863566327" datatype="html">
         <source>Integer</source>
@@ -14636,7 +14635,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">27</context>
         </context-group>
-        <target state="needs-translation">Integer</target>
+        <target state="translated">Celé číslo</target>
       </trans-unit>
       <trans-unit id="6370642728789544052" datatype="html">
         <source>Number</source>
@@ -14644,7 +14643,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">31</context>
         </context-group>
-        <target state="needs-translation">Number</target>
+        <target state="translated">Číslo</target>
       </trans-unit>
       <trans-unit id="6430409302408843009" datatype="html">
         <source>Monetary</source>
@@ -14652,7 +14651,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">35</context>
         </context-group>
-        <target state="needs-translation">Monetary</target>
+        <target state="translated">Peňažný</target>
       </trans-unit>
       <trans-unit id="6162693758764653365" datatype="html">
         <source>Text</source>
@@ -14660,7 +14659,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">39</context>
         </context-group>
-        <target state="needs-translation">Text</target>
+        <target state="translated">Text</target>
       </trans-unit>
       <trans-unit id="8308045076391224954" datatype="html">
         <source>Url</source>
@@ -14668,7 +14667,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">43</context>
         </context-group>
-        <target state="needs-translation">Url</target>
+        <target state="translated">Adresa Url</target>
       </trans-unit>
       <trans-unit id="3650316326183661476" datatype="html">
         <source>Document Link</source>
@@ -14676,7 +14675,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">47</context>
         </context-group>
-        <target state="needs-translation">Document Link</target>
+        <target state="translated">Odkaz na dokument</target>
       </trans-unit>
       <trans-unit id="2541053474781098515" datatype="html">
         <source>Long Text</source>
@@ -14684,7 +14683,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/custom-field.ts</context>
           <context context-type="linenumber">55</context>
         </context-group>
-        <target state="needs-translation">Long Text</target>
+        <target state="translated">Dlhý text</target>
       </trans-unit>
       <trans-unit id="4460262093225954455" datatype="html">
         <source>Search score</source>
@@ -14797,7 +14796,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">51</context>
         </context-group>
-        <target state="needs-translation">General Settings</target>
+        <target state="translated">Všeobecné Nastavenia</target>
       </trans-unit>
       <trans-unit id="2762851116637676072" datatype="html">
         <source>OCR Settings</source>
@@ -14805,7 +14804,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">52</context>
         </context-group>
-        <target state="needs-translation">OCR Settings</target>
+        <target state="translated">Nastavenia OCR</target>
       </trans-unit>
       <trans-unit id="7943546022633063836" datatype="html">
         <source>Barcode Settings</source>
@@ -14813,7 +14812,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">53</context>
         </context-group>
-        <target state="needs-translation">Barcode Settings</target>
+        <target state="translated">Nastavenia čiarových kódov</target>
       </trans-unit>
       <trans-unit id="2744534956649840082" datatype="html">
         <source>AI Settings</source>
@@ -14821,7 +14820,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">54</context>
         </context-group>
-        <target state="needs-translation">AI Settings</target>
+        <target state="translated">Nastavenia AI</target>
       </trans-unit>
       <trans-unit id="1313137480169642057" datatype="html">
         <source>Output Type</source>
@@ -14829,7 +14828,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">104</context>
         </context-group>
-        <target state="needs-translation">Output Type</target>
+        <target state="translated">Typ výstupu</target>
       </trans-unit>
       <trans-unit id="2826581353496868063" datatype="html">
         <source>Language</source>
@@ -14837,7 +14836,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">112</context>
         </context-group>
-        <target state="needs-translation">Language</target>
+        <target state="translated">Jazyk</target>
       </trans-unit>
       <trans-unit id="1713271461473302108" datatype="html">
         <source>Mode</source>
@@ -14845,7 +14844,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">126</context>
         </context-group>
-        <target state="needs-translation">Mode</target>
+        <target state="translated">Režim</target>
       </trans-unit>
       <trans-unit id="8305051609904776938" datatype="html">
         <source>Archive File Generation</source>
@@ -14853,7 +14852,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">134</context>
         </context-group>
-        <target state="needs-translation">Archive File Generation</target>
+        <target state="translated">Vytváranie archívneho súboru</target>
       </trans-unit>
       <trans-unit id="1115402553541327390" datatype="html">
         <source>Image DPI</source>
@@ -14861,7 +14860,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">142</context>
         </context-group>
-        <target state="needs-translation">Image DPI</target>
+        <target state="translated">DPI obrázka</target>
       </trans-unit>
       <trans-unit id="6352596107300820129" datatype="html">
         <source>Clean</source>
@@ -14869,7 +14868,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">149</context>
         </context-group>
-        <target state="needs-translation">Clean</target>
+        <target state="translated">Vyčistiť</target>
       </trans-unit>
       <trans-unit id="725308589819024010" datatype="html">
         <source>Deskew</source>
@@ -14877,7 +14876,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">157</context>
         </context-group>
-        <target state="needs-translation">Deskew</target>
+        <target state="translated">Vyrovnanie sklonu</target>
       </trans-unit>
       <trans-unit id="6256076128297775802" datatype="html">
         <source>Rotate Pages</source>
@@ -14885,7 +14884,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">164</context>
         </context-group>
-        <target state="needs-translation">Rotate Pages</target>
+        <target state="translated">Otočiť stránky</target>
       </trans-unit>
       <trans-unit id="8527188778859256947" datatype="html">
         <source>Rotate Pages Threshold</source>
@@ -14893,7 +14892,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">171</context>
         </context-group>
-        <target state="needs-translation">Rotate Pages Threshold</target>
+        <target state="translated">Prahová hodnota pre otáčanie stránok</target>
       </trans-unit>
       <trans-unit id="3762131309176747817" datatype="html">
         <source>Max Image Pixels</source>
@@ -14901,7 +14900,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">178</context>
         </context-group>
-        <target state="needs-translation">Max Image Pixels</target>
+        <target state="translated">Maximálny počet pixelov obrázka</target>
       </trans-unit>
       <trans-unit id="7846583355792281769" datatype="html">
         <source>Color Conversion Strategy</source>
@@ -14909,7 +14908,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">185</context>
         </context-group>
-        <target state="needs-translation">Color Conversion Strategy</target>
+        <target state="translated">Stratégia konverzie farieb</target>
       </trans-unit>
       <trans-unit id="4696480417479207939" datatype="html">
         <source>OCR Arguments</source>
@@ -14917,7 +14916,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">193</context>
         </context-group>
-        <target state="needs-translation">OCR Arguments</target>
+        <target state="translated">Argumenty OCR</target>
       </trans-unit>
       <trans-unit id="5678133106751323155" datatype="html">
         <source>Remote OCR Engine</source>
@@ -14925,7 +14924,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">200</context>
         </context-group>
-        <target state="needs-translation">Remote OCR Engine</target>
+        <target state="translated">Vzdialený OCR engine</target>
       </trans-unit>
       <trans-unit id="2892372808177591734" datatype="html">
         <source>Enabling remote OCR sends documents to a third-party service for processing. Consider the privacy implications as well as potential costs before enabling.</source>
@@ -14933,7 +14932,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">206</context>
         </context-group>
-        <target state="needs-translation">Enabling remote OCR sends documents to a third-party service for processing. Consider the privacy implications as well as potential costs before enabling.</target>
+        <target state="translated">Povolenie vzdialeného OCR odošle dokumenty na spracovanie do služby tretej strany. Pred povolením zvážte dôsledky na súkromie, ako aj potenciálne náklady.</target>
       </trans-unit>
       <trans-unit id="8097606044241475700" datatype="html">
         <source>Remote OCR API Key</source>
@@ -14941,7 +14940,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">210</context>
         </context-group>
-        <target state="needs-translation">Remote OCR API Key</target>
+        <target state="translated">Kľúč API pre vzdialené OCR</target>
       </trans-unit>
       <trans-unit id="8592973963881683840" datatype="html">
         <source>Remote OCR Endpoint</source>
@@ -14949,7 +14948,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">218</context>
         </context-group>
-        <target state="needs-translation">Remote OCR Endpoint</target>
+        <target state="translated">Vzdialený koncový bod OCR</target>
       </trans-unit>
       <trans-unit id="2477780225973884032" datatype="html">
         <source>Required when using the Azure AI engine.</source>
@@ -14957,7 +14956,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">223</context>
         </context-group>
-        <target state="needs-translation">Required when using the Azure AI engine.</target>
+        <target state="translated">Vyžaduje sa pri používaní enginu Azure AI.</target>
       </trans-unit>
       <trans-unit id="2908398258708722139" datatype="html">
         <source>Remote OCR Mode</source>
@@ -14965,7 +14964,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">227</context>
         </context-group>
-        <target state="needs-translation">Remote OCR Mode</target>
+        <target state="translated">Režim vzdialeného OCR</target>
       </trans-unit>
       <trans-unit id="4022045371405916558" datatype="html">
         <source>Which documents are sent to the remote engine. Use &apos;workflow_only&apos; to keep remote OCR off unless a workflow enables it for a document.</source>
@@ -14973,7 +14972,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">233</context>
         </context-group>
-        <target state="needs-translation">Which documents are sent to the remote engine. Use 'workflow_only' to keep remote OCR off unless a workflow enables it for a document.</target>
+        <target state="translated">Ktoré dokumenty sa odosielajú do vzdialeného nástroja. Použite 'workflow_only' na vypnutie vzdialeného OCR, pokiaľ to pracovný postup pre dokument neumožňuje.</target>
       </trans-unit>
       <trans-unit id="7106327322456204362" datatype="html">
         <source>Application Logo</source>
@@ -14981,7 +14980,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">237</context>
         </context-group>
-        <target state="needs-translation">Application Logo</target>
+        <target state="translated">Logo aplikácie</target>
       </trans-unit>
       <trans-unit id="2684743776608068095" datatype="html">
         <source>Application Title</source>
@@ -14989,7 +14988,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">244</context>
         </context-group>
-        <target state="needs-translation">Application Title</target>
+        <target state="translated">Názov aplikácie</target>
       </trans-unit>
       <trans-unit id="4763207540517250026" datatype="html">
         <source>Enable Barcodes</source>
@@ -14997,7 +14996,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">251</context>
         </context-group>
-        <target state="needs-translation">Enable Barcodes</target>
+        <target state="translated">Povoliť čiarové kódy</target>
       </trans-unit>
       <trans-unit id="5111693440737450705" datatype="html">
         <source>Enable TIFF Support</source>
@@ -15005,7 +15004,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">258</context>
         </context-group>
-        <target state="needs-translation">Enable TIFF Support</target>
+        <target state="translated">Povoliť podporu formátu TIFF</target>
       </trans-unit>
       <trans-unit id="7024102701648099736" datatype="html">
         <source>Barcode String</source>
