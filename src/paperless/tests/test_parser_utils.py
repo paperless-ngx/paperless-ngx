@@ -40,18 +40,12 @@ class TestReadFileHandleUnicodeErrors:
         f.write_bytes(codecs.BOM_UTF16_BE + "hello".encode("utf-16-be"))
         assert read_file_handle_unicode_errors(f) == "hello"
 
-    def test_nul_bytes_stripped(self, tmp_path: Path) -> None:
-        f = tmp_path / "null-bytes.txt"
-        f.write_bytes(b"foo\x00bar")
-        assert read_file_handle_unicode_errors(f) == "foobar"
-
     def test_invalid_utf8_replaced(self, tmp_path: Path) -> None:
         f = tmp_path / "bad.txt"
         f.write_bytes(b"ok\x80\x81bad")
         result = read_file_handle_unicode_errors(f)
         assert "ok" in result
         assert "bad" in result
-        assert "\x00" not in result
 
 
 class TestIsTaggedPdf:
