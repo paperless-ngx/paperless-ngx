@@ -354,6 +354,9 @@ to a positive number to enable polling and disable native filesystem notificatio
     ```bash
     # This creates the database schema.
     sudo -Hu paperless python3 manage.py migrate
+
+    # This creates the search index.
+    sudo -Hu paperless python3 manage.py document_index reindex --if-needed
     ```
 
 10. Optional: Test that Paperless-ngx is working by running

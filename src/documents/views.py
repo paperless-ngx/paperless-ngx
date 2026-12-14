@@ -5738,12 +5738,19 @@ class SystemStatusView(PassUserMixin):
         index_error = None
         try:
             from documents.search import get_backend
+            from documents.search import needs_rebuild
 
             get_backend()  # triggers open/rebuild; raises on error
             index_status = "OK"
             # Use the most-recently modified file in the index directory as a proxy
             # for last index write time (Tantivy has no single last_modified() call).
             index_dir = settings.INDEX_DIR
+            if needs_rebuild(index_dir):
+                index_status = "WARNING"
+                index_error = (
+                    "Index is incomplete or being rebuilt. If no rebuild is "
+                    "running, run 'document_index reindex'."
+                )
             mtimes = [p.stat().st_mtime for p in index_dir.iterdir() if p.is_file()]
             index_last_modified = (
                 make_aware(datetime.fromtimestamp(max(mtimes))) if mtimes else None

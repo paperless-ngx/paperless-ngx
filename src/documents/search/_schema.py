@@ -277,7 +277,7 @@ def needs_rebuild(index_dir: Path) -> bool:
         True if the index needs rebuilding, False if it's up to date
     """
     if (index_dir / REBUILD_MARKER).exists():
-        logger.warning("Previous search index rebuild did not finish - rebuilding.")
+        logger.warning("Search index is incomplete and needs to be rebuilt.")
         return True
     return _settings_mismatch(index_dir)
 
@@ -334,11 +334,12 @@ def wipe_index(index_dir: Path) -> None:
     Delete all contents of the index directory to prepare for rebuild.
 
     Recursively removes all files and subdirectories within the index
-    directory while preserving the directory itself.
+    directory while preserving the directory itself, creating it if missing.
 
     Args:
         index_dir: Path to the search index directory to clear
     """
+    index_dir.mkdir(parents=True, exist_ok=True)
     for child in index_dir.iterdir():
         if child.is_dir():
             shutil.rmtree(child)
@@ -377,7 +378,11 @@ def open_or_rebuild_index(index_dir: Path | None = None) -> tantivy.Index:
     if index_dir is None:
         index_dir = cast("Path", settings.INDEX_DIR)
     if not index_dir.exists():
-        return tantivy.Index(build_schema())
+        logger.warning(
+            "Search index directory %s was missing. A new, empty index will be "
+            "created. Run 'document_index reindex' to index existing documents.",
+            index_dir,
+        )
     if _settings_mismatch(index_dir):
         wipe_index(index_dir)
         idx = tantivy.Index(build_schema(), path=str(index_dir))

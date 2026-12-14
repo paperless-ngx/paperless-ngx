@@ -10,8 +10,10 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from documents.models import Document
 from documents.models import PaperlessTask
 from documents.permissions import has_system_status_permission
+from documents.search import get_backend
 from paperless import version
 from paperless_testing.factories import PaperlessTaskFactory
 from paperless_testing.factories import UserFactory
@@ -283,27 +285,39 @@ class TestSystemStatus(APITestCase):
         self.assertEqual(mock_ping.call_count, 2)
         mock_sleep.assert_called_once_with(0.25)
 
-    @mock.patch("documents.search.get_backend")
-    def test_system_status_index_ok(self, mock_get_backend) -> None:
+    def test_system_status_index_ok(self) -> None:
         """
         GIVEN:
-            - The index is accessible
+            - A fully built index
         WHEN:
             - The user requests the system status
         THEN:
             - The response contains the correct index status
         """
-        mock_get_backend.return_value = mock.MagicMock()
-        # Use the temp dir created in setUp (self.tmp_dir) as a real INDEX_DIR
-        # with a real file so the mtime lookup works
-        sentinel = self.tmp_dir / "sentinel.txt"
-        sentinel.write_text("ok")
-        with self.settings(INDEX_DIR=self.tmp_dir):
+        with self.settings(INDEX_DIR=self.tmp_dir / "index"):
+            get_backend().rebuild(Document.objects.none())
             self.client.force_login(self.user)
             response = self.client.get(self.ENDPOINT)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["tasks"]["index_status"], "OK")
+        self.assertIsNone(response.data["tasks"]["index_error"])
         self.assertIsNotNone(response.data["tasks"]["index_last_modified"])
+
+    def test_system_status_index_needs_reindex(self) -> None:
+        """
+        GIVEN:
+            - The index directory is missing, so a new, empty index is created
+        WHEN:
+            - The user requests the system status
+        THEN:
+            - The index is reported as a warning which says to reindex
+        """
+        with self.settings(INDEX_DIR=self.tmp_dir / "index"):
+            self.client.force_login(self.user)
+            response = self.client.get(self.ENDPOINT)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["tasks"]["index_status"], "WARNING")
+        self.assertIn("document_index reindex", response.data["tasks"]["index_error"])
 
     @mock.patch("documents.search.get_backend")
     def test_system_status_index_error(self, mock_get_backend) -> None:
