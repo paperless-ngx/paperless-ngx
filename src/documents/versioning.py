@@ -69,6 +69,21 @@ def annotate_effective_content(documents: QuerySet[Document]) -> QuerySet[Docume
 LATEST_VERSION_CONTENT_PREFETCH_ATTR = "_latest_version_content_prefetch"
 
 
+def version_metadata_prefetch() -> Prefetch:
+    return Prefetch(
+        "versions",
+        queryset=Document.objects.only(
+            "id",
+            "added",
+            "checksum",
+            "version_label",
+            "root_document_id",
+            "version_index",
+            "page_count",
+        ),
+    )
+
+
 def latest_version_content_prefetch() -> Prefetch:
     """
     A Prefetch for Document.versions scoped to just the newest version's

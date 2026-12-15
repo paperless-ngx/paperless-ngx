@@ -265,6 +265,7 @@ from documents.versioning import get_root_document
 from documents.versioning import latest_version_content_prefetch
 from documents.versioning import resolve_effective_document
 from documents.versioning import resolve_requested_version_for_root
+from documents.versioning import version_metadata_prefetch
 from documents.versioning import versions_newest_first
 from paperless import version
 from paperless.celery import app as celery_app
@@ -1190,18 +1191,7 @@ class DocumentViewSet(
         # database to fully sort and dedupe every visible document before
         # it can apply LIMIT, which is disastrous at scale.
         prefetches = [
-            Prefetch(
-                "versions",
-                queryset=Document.objects.only(
-                    "id",
-                    "added",
-                    "checksum",
-                    "version_label",
-                    "root_document_id",
-                    "version_index",
-                    "page_count",
-                ),
-            ),
+            version_metadata_prefetch(),
             "tags",
             Prefetch(
                 "custom_fields",
