@@ -2288,6 +2288,15 @@ class TestDocumentSearchApi(DirectoriesMixin, APITestCase):
         )
         self._assert_query_finds(doc, "page_count:42")
 
+    def test_search_by_latest_version_page_count(self) -> None:
+        root = DocumentFactory(page_count=2)
+        DocumentFactory(root_document=root, version_index=1, page_count=1)
+        get_backend().add_or_update(root)
+
+        response = self.client.get("/api/documents/", {"query": "page_count:1"})
+        (result,) = response.data["results"]
+        self.assertEqual((result["id"], result["page_count"]), (root.id, 1))
+
     def test_search_by_original_filename(self) -> None:
         """
         GIVEN:
