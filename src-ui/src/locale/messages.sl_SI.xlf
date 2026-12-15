@@ -1351,7 +1351,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">232</context>
         </context-group>
-        <target state="needs-translation">Show nested tags with their parents</target>
+        <target state="translated">Prikaži vgnezdene oznake z njihovimi nadrejenimi</target>
       </trans-unit>
       <trans-unit id="3479844904527277181" datatype="html">
         <source>Child tags are shown together with their parent tags, instead of separately.</source>
@@ -1359,7 +1359,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">232</context>
         </context-group>
-        <target state="needs-translation">Child tags are shown together with their parent tags, instead of separately.</target>
+        <target state="translated">Podrejene oznake so prikazane skupaj z nadrejenimi oznakami, namesto da bi bile prikazane ločeno.</target>
       </trans-unit>
       <trans-unit id="908152367861642592" datatype="html">
         <source>Document editing</source>
@@ -2103,7 +2103,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">OCR Templates</target>
+        <target state="translated">Predloge za OCR</target>
       </trans-unit>
       <trans-unit id="1292737233370901804" datatype="html">
         <source>Mail</source>
@@ -2723,7 +2723,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">182,184</context>
         </context-group>
-        <target state="needs-translation">(<x id="ICU" equiv-text="{documentCount, plural, =1 {1 document} other {{{ documentCount }} documents}}" xid="3525051995339063052"/>)</target>
+        <target state="translated">(<x id="ICU" equiv-text="{documentCount, plural, =1 {1 dokument} other {{{ documentCount }} dokumentov}}" xid="3525051995339063052"/>)</target>
       </trans-unit>
       <trans-unit id="5840176726125597945" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {1 document} other {<x id="INTERPOLATION"/> documents}}</source>
@@ -2731,7 +2731,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">182</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {1 document} other {<x id="INTERPOLATION"/> documents}}</target>
+        <target state="translated">{VAR_PLURAL, plural, one {<x id="INTERPOLATION"/> dokument} two {<x id="INTERPOLATION"/> dokumenta} few {<x id="INTERPOLATION"/> dokumenti} =1 {1 dokument} other {<x id="INTERPOLATION"/> dokumentov}}</target>
       </trans-unit>
       <trans-unit id="8958063833276423847" datatype="html">
         <source>click for full output</source>
@@ -3147,7 +3147,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">426</context>
         </context-group>
-        <target state="needs-translation">Bulk operation: <x id="PH" equiv-text="operation"/></target>
+        <target state="translated">Množična operacija: <x id="PH" equiv-text="operation"/></target>
       </trans-unit>
       <trans-unit id="8149502458056418229" datatype="html">
         <source>Success. New document id <x id="PH" equiv-text="documentId"/> created</source>
@@ -3175,7 +3175,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">477</context>
         </context-group>
-        <target state="needs-translation">Submitted for processing</target>
+        <target state="translated">Oddano v obdelavo</target>
       </trans-unit>
       <trans-unit id="1161299114153631702" datatype="html">
         <source>Completed</source>
@@ -3183,7 +3183,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">478</context>
         </context-group>
-        <target state="needs-translation">Completed</target>
+        <target state="translated">Dokončano</target>
       </trans-unit>
       <trans-unit id="3418677553313974490" datatype="html">
         <source>Trash</source>
@@ -4199,7 +4199,7 @@
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">405</context>
         </context-group>
-        <target state="needs-translation">See what's new in this version</target>
+        <target state="translated">Oglejte si, kaj je novega v tej različici</target>
       </trans-unit>
       <trans-unit id="2518237780867209325" datatype="html">
         <source>What&apos;s new</source>
@@ -4207,7 +4207,7 @@
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">389</context>
         </context-group>
-        <target state="needs-translation">What's new</target>
+        <target state="translated">Kaj je novega</target>
       </trans-unit>
       <trans-unit id="5280218112746407598" datatype="html">
         <source>New</source>
@@ -4215,7 +4215,7 @@
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">405,406</context>
         </context-group>
-        <target state="needs-translation">New</target>
+        <target state="translated">Nov</target>
       </trans-unit>
       <trans-unit id="9811291095862612" datatype="html">
         <source>Paperless-ngx can automatically check for updates</source>
@@ -4243,7 +4243,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Paperless-ngx <x id="INTERPOLATION" equiv-text="{{ appRemoteVersion().version }}"/> is available</target>
+        <target state="translated">Paperless-ngx <x id="INTERPOLATION" equiv-text="{{ appRemoteVersion().version }}"/> je na voljo</target>
       </trans-unit>
       <trans-unit id="509090351011426949" datatype="html">
         <source>Update available</source>
@@ -4979,7 +4979,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/zone-ocr-confirm-dialog/zone-ocr-confirm-dialog.component.html</context>
           <context context-type="linenumber">17,18</context>
         </context-group>
-        <target state="needs-translation">OCR template</target>
+        <target state="translated">Predloga za OCR</target>
       </trans-unit>
       <trans-unit id="2860477693875784097" datatype="html">
         <source>All matching templates</source>
@@ -4987,7 +4987,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/zone-ocr-confirm-dialog/zone-ocr-confirm-dialog.component.html</context>
           <context context-type="linenumber">19,20</context>
         </context-group>
-        <target state="needs-translation">All matching templates</target>
+        <target state="translated">Vse ujemajoče se predloge</target>
       </trans-unit>
       <trans-unit id="2509141182388535183" datatype="html">
         <source>View</source>
@@ -7868,7 +7868,7 @@
           <context context-type="sourcefile">src/app/components/common/hidden-tags-badge/hidden-tags-badge.component.html</context>
           <context context-type="linenumber">1</context>
         </context-group>
-        <target state="needs-translation">Tags you don't have access to</target>
+        <target state="translated">Oznake, do katerih nimate dostopa</target>
       </trans-unit>
       <trans-unit id="8380614898235701745" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{count()}}"/> hidden</source>
@@ -7876,7 +7876,7 @@
           <context context-type="sourcefile">src/app/components/common/hidden-tags-badge/hidden-tags-badge.component.html</context>
           <context context-type="linenumber">3,4</context>
         </context-group>
-        <target state="needs-translation"><x id="INTERPOLATION" equiv-text="{{count()}}"/> hidden</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{count()}}"/> skrito</target>
       </trans-unit>
       <trans-unit id="7005745151564974365" datatype="html">
         <source>Keyboard shortcuts</source>
@@ -8177,7 +8177,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.html</context>
           <context context-type="linenumber">29</context>
         </context-group>
-        <target state="needs-translation">Remove tags you don't have access to</target>
+        <target state="translated">Odstranite oznake, do katerih nimate dostopa</target>
       </trans-unit>
       <trans-unit id="3392754525167799121" datatype="html">
         <source>Remove tag</source>
@@ -8205,7 +8205,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
           <context context-type="linenumber">244</context>
         </context-group>
-        <target state="needs-translation">Remove hidden tags</target>
+        <target state="translated">Odstrani skrite oznake</target>
       </trans-unit>
       <trans-unit id="4678840195328848571" datatype="html">
         <source>Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don&apos;t have access to?</source>
@@ -8213,7 +8213,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
           <context context-type="linenumber">245</context>
         </context-group>
-        <target state="needs-translation">Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don't have access to?</target>
+        <target state="translated">Ali želite odstraniti oznako(-e) <x id="PH" equiv-text="hidden.size"/>, do katere(-ih) nimate dostopa?</target>
       </trans-unit>
       <trans-unit id="636150860182684346" datatype="html">
         <source>You will not be able to add them back.</source>
@@ -8221,7 +8221,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
           <context context-type="linenumber">246</context>
         </context-group>
-        <target state="needs-translation">You will not be able to add them back.</target>
+        <target state="translated">Ne boste jih mogli dodati nazaj.</target>
       </trans-unit>
       <trans-unit id="1400555558847223243" datatype="html">
         <source>Suggestion:</source>
@@ -8877,7 +8877,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">5,6</context>
         </context-group>
-        <target state="needs-translation">You are running <x id="INTERPOLATION" equiv-text="{{ version }}"/></target>
+        <target state="translated">Uporabljate <x id="INTERPOLATION" equiv-text="{{ version }}"/></target>
       </trans-unit>
       <trans-unit id="7006907352030120065" datatype="html">
         <source>What&apos;s new in Paperless-ngx</source>
@@ -8885,7 +8885,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">7,8</context>
         </context-group>
-        <target state="needs-translation">What's new in Paperless-ngx</target>
+        <target state="translated">Kaj je novega v Paperless-ngx</target>
       </trans-unit>
       <trans-unit id="389072682253988920" datatype="html">
         <source>Updated from <x id="INTERPOLATION" equiv-text="{{ since() }}"/> to <x id="INTERPOLATION_1" equiv-text="{{ version }}"/></source>
@@ -8893,7 +8893,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">9,12</context>
         </context-group>
-        <target state="needs-translation">Updated from <x id="INTERPOLATION" equiv-text="{{ since() }}"/> to <x id="INTERPOLATION_1" equiv-text="{{ version }}"/></target>
+        <target state="translated">Posodobljeno z <x id="INTERPOLATION" equiv-text="{{ since() }}"/> na <x id="INTERPOLATION_1" equiv-text="{{ version }}"/></target>
       </trans-unit>
       <trans-unit id="8842508877109723703" datatype="html">
         <source>Star Paperless-ngx on GitHub</source>
@@ -8901,7 +8901,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">16</context>
         </context-group>
-        <target state="needs-translation">Star Paperless-ngx on GitHub</target>
+        <target state="translated">Označi Paperless-ngx z zvezdico na GitHubu</target>
       </trans-unit>
       <trans-unit id="6664152940140781978" datatype="html">
         <source>Star</source>
@@ -8909,7 +8909,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">17,18</context>
         </context-group>
-        <target state="needs-translation">Star</target>
+        <target state="translated">Zvezda</target>
       </trans-unit>
       <trans-unit id="8690562446300830265" datatype="html">
         <source>Stargazers</source>
@@ -8917,7 +8917,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">21</context>
         </context-group>
-        <target state="needs-translation">Stargazers</target>
+        <target state="translated">Opazovalci zvezd</target>
       </trans-unit>
       <trans-unit id="6915195443416731840" datatype="html">
         <source>Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</source>
@@ -8925,7 +8925,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">32,33</context>
         </context-group>
-        <target state="needs-translation">Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</target>
+        <target state="translated">Paperless-ngx lahko samodejno preverja, ali so na voljo posodobitve, in tukaj prikaže opombe k izdaji, pridobljene s platforme GitHub.</target>
       </trans-unit>
       <trans-unit id="9187855490716817910" datatype="html">
         <source>Disable</source>
@@ -8933,7 +8933,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">35,36</context>
         </context-group>
-        <target state="needs-translation">Disable</target>
+        <target state="translated">Onemogoči</target>
       </trans-unit>
       <trans-unit id="848030772962929773" datatype="html">
         <source>Release notes are fetched from GitHub when update checking is enabled.</source>
@@ -8941,7 +8941,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">38,39</context>
         </context-group>
-        <target state="needs-translation">Release notes are fetched from GitHub when update checking is enabled.</target>
+        <target state="translated">Opombe ob izdaji se pridobijo s platforme GitHub, ko je omogočeno preverjanje posodobitev.</target>
       </trans-unit>
       <trans-unit id="8889343662607906285" datatype="html">
         <source>Loading release notes...</source>
@@ -8949,7 +8949,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">44</context>
         </context-group>
-        <target state="needs-translation">Loading release notes...</target>
+        <target state="translated">Nalaganje opomb ob izdaji...</target>
       </trans-unit>
       <trans-unit id="3905769796953580006" datatype="html">
         <source>Release notes could not be loaded.</source>
@@ -8957,7 +8957,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">47,48</context>
         </context-group>
-        <target state="needs-translation">Release notes could not be loaded.</target>
+        <target state="translated">Opomb ob izdaji ni bilo mogoče naložiti.</target>
       </trans-unit>
       <trans-unit id="7123461329735788421" datatype="html">
         <source>View on GitHub</source>
@@ -8969,7 +8969,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">89</context>
         </context-group>
-        <target state="needs-translation">View on GitHub</target>
+        <target state="translated">Oglej si na GitHubu</target>
       </trans-unit>
       <trans-unit id="5209375229038355212" datatype="html">
         <source>All releases</source>
@@ -8977,7 +8977,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">70</context>
         </context-group>
-        <target state="needs-translation">All releases</target>
+        <target state="translated">Vse izdaje</target>
       </trans-unit>
       <trans-unit id="8716179943241079117" datatype="html">
         <source>Need support? Ask in Discussions</source>
@@ -8985,7 +8985,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">73</context>
         </context-group>
-        <target state="needs-translation">Need support? Ask in Discussions</target>
+        <target state="translated">Potrebujete pomoč? Vprašajte v Discussions</target>
       </trans-unit>
       <trans-unit id="972346719789721379" datatype="html">
         <source>How to update</source>
@@ -8993,7 +8993,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">80</context>
         </context-group>
-        <target state="needs-translation">How to update</target>
+        <target state="translated">Kako posodobiti</target>
       </trans-unit>
       <trans-unit id="4452415362871534100" datatype="html">
         <source>Selected documents:</source>
@@ -10139,7 +10139,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Run Zone OCR</target>
+        <target state="translated">Zaženi OCR za območje</target>
       </trans-unit>
       <trans-unit id="7576589877670968613" datatype="html">
         <source>Choose OCR template</source>
@@ -10147,7 +10147,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">79,80</context>
         </context-group>
-        <target state="needs-translation">Choose OCR template</target>
+        <target state="translated">Izberite predlogo OCR</target>
       </trans-unit>
       <trans-unit id="2336375155355449543" datatype="html">
         <source>Remove Password</source>
@@ -10415,7 +10415,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">517,518</context>
         </context-group>
-        <target state="needs-translation">Error loading the PDF preview.</target>
+        <target state="translated">Napaka pri nalaganju predogleda PDF-ja.</target>
       </trans-unit>
       <trans-unit id="2266163016683537825" datatype="html">
         <source>of <x id="INTERPOLATION" equiv-text="{{previewNumPages()}}"/></source>
@@ -10751,7 +10751,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1567</context>
         </context-group>
-        <target state="needs-translation">Document reprocessing queued.</target>
+        <target state="translated">Ponovna obdelava dokumenta je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="1865394555747989374" datatype="html">
         <source>Document submitted for reprocessing.</source>
@@ -10759,7 +10759,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1568</context>
         </context-group>
-        <target state="needs-translation">Document submitted for reprocessing.</target>
+        <target state="translated">Dokument predložen v ponovno obdelavo.</target>
       </trans-unit>
       <trans-unit id="4409560272830824468" datatype="html">
         <source>Error executing operation</source>
@@ -10799,7 +10799,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1608</context>
         </context-group>
-        <target state="needs-translation">Workflow queued.</target>
+        <target state="translated">Potek dela je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="3321568156074471424" datatype="html">
         <source>Workflow completed.</source>
@@ -10807,7 +10807,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1610</context>
         </context-group>
-        <target state="needs-translation">Workflow completed.</target>
+        <target state="translated">Potek dela je zaključen.</target>
       </trans-unit>
       <trans-unit id="2573823578527613511" datatype="html">
         <source>You have unsaved changes.</source>
@@ -10839,7 +10839,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1666</context>
         </context-group>
-        <target state="needs-translation">Running Zone OCR will discard them.</target>
+        <target state="translated">Zagon OCR-a za območja jih bo zavrgel.</target>
       </trans-unit>
       <trans-unit id="7039481657292260940" datatype="html">
         <source>Fields filled by the template will be overwritten.</source>
@@ -10851,7 +10851,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1036</context>
         </context-group>
-        <target state="needs-translation">Fields filled by the template will be overwritten.</target>
+        <target state="translated">Polja, ki jih izpolni predloga, bodo prepisana.</target>
       </trans-unit>
       <trans-unit id="4647817632370627142" datatype="html">
         <source>No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</source>
@@ -10859,7 +10859,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1696</context>
         </context-group>
-        <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
+        <target state="translated">Za ta dokument ni na voljo nobene predloge za OCR. Predloge se morajo ujemati in biti vidne lastniku; lahko pa izberete ustrezno predlogo z gumbom poleg možnosti »Run Zone OCR«.</target>
       </trans-unit>
       <trans-unit id="5611262161768161179" datatype="html">
         <source>Zone OCR queued.</source>
@@ -10867,7 +10867,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1703</context>
         </context-group>
-        <target state="needs-translation">Zone OCR queued.</target>
+        <target state="translated">Območje za OCR je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="2354052600142454167" datatype="html">
         <source>Zone OCR completed.</source>
@@ -10875,7 +10875,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1704</context>
         </context-group>
-        <target state="needs-translation">Zone OCR completed.</target>
+        <target state="translated">Območni OCR je zaključen.</target>
       </trans-unit>
       <trans-unit id="685067870444303505" datatype="html">
         <source>Error running zone OCR.</source>
@@ -10883,7 +10883,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1718</context>
         </context-group>
-        <target state="needs-translation">Error running zone OCR.</target>
+        <target state="translated">Napaka pri izvajanju optičnega prepoznavanja znakov območja.</target>
       </trans-unit>
       <trans-unit id="6030453331794586802" datatype="html">
         <source>Error downloading document</source>
@@ -10907,7 +10907,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2108</context>
         </context-group>
-        <target state="needs-translation">PDF edit queued.</target>
+        <target state="translated">Urejanje PDF-ja je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="9119535739063074229" datatype="html">
         <source>PDF edit submitted for processing.</source>
@@ -10915,7 +10915,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2110</context>
         </context-group>
-        <target state="needs-translation">PDF edit submitted for processing.</target>
+        <target state="translated">Urejanje datoteke PDF je bilo oddano v obdelavo.</target>
       </trans-unit>
       <trans-unit id="9043972994040261999" datatype="html">
         <source>Error executing PDF edit operation</source>
@@ -10939,7 +10939,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2166</context>
         </context-group>
-        <target state="needs-translation">Password removal queued.</target>
+        <target state="translated">Odstranitev gesla je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="2990483969888485768" datatype="html">
         <source>Password removal submitted for processing.</source>
@@ -10947,7 +10947,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2168</context>
         </context-group>
-        <target state="needs-translation">Password removal submitted for processing.</target>
+        <target state="translated">Odstranitev gesla je bila oddana v obdelavo.</target>
       </trans-unit>
       <trans-unit id="2282118435712883014" datatype="html">
         <source>Error executing password removal operation</source>
@@ -11187,7 +11187,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts</context>
           <context context-type="linenumber">321</context>
         </context-group>
-        <target state="needs-translation">Existing document queued to be added as a version.</target>
+        <target state="translated">Obstoječi dokument je v čakalni vrsti za dodajanje kot različica.</target>
       </trans-unit>
       <trans-unit id="4050545381573552340" datatype="html">
         <source>Existing document added as a version.</source>
@@ -11371,7 +11371,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">374</context>
         </context-group>
-        <target state="needs-translation">Bulk operation '<x id="PH" equiv-text="label"/>' submitted for processing.</target>
+        <target state="translated">Množična operacija '<x id="PH" equiv-text="label"/>' je bila oddana v obdelavo.</target>
       </trans-unit>
       <trans-unit id="4999663813948260240" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="label"/>&apos; submitted for processing.</source>
@@ -11379,7 +11379,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">375</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="label"/>' submitted for processing.</target>
+        <target state="translated">Operacija '<x id="PH" equiv-text="label"/>' je bila oddana v obdelavo.</target>
       </trans-unit>
       <trans-unit id="4760594209934278264" datatype="html">
         <source>Bulk operation &apos;<x id="PH" equiv-text="label"/>&apos; completed.</source>
@@ -11387,7 +11387,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">377</context>
         </context-group>
-        <target state="needs-translation">Bulk operation '<x id="PH" equiv-text="label"/>' completed.</target>
+        <target state="translated">Množična operacija '<x id="PH" equiv-text="label"/>' je bila dokončana.</target>
       </trans-unit>
       <trans-unit id="2153417378410977618" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="label"/>&apos; completed.</source>
@@ -11395,7 +11395,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">378</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="label"/>' completed.</target>
+        <target state="translated">Operacija '<x id="PH" equiv-text="label"/>' je zaključena.</target>
       </trans-unit>
       <trans-unit id="111534503766643832" datatype="html">
         <source>Bulk operation &apos;<x id="PH" equiv-text="label"/>&apos; queued.</source>
@@ -11403,7 +11403,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">382</context>
         </context-group>
-        <target state="needs-translation">Bulk operation '<x id="PH" equiv-text="label"/>' queued.</target>
+        <target state="translated">Množična operacija '<x id="PH" equiv-text="label"/>' je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="831139107050884479" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="label"/>&apos; queued.</source>
@@ -11411,7 +11411,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">383</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="label"/>' queued.</target>
+        <target state="translated">Operacija '<x id="PH" equiv-text="label"/>' je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="1215215387232313677" datatype="html">
         <source>Error executing bulk operation</source>
@@ -11649,7 +11649,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1034</context>
         </context-group>
-        <target state="needs-translation">Run zone OCR confirm</target>
+        <target state="translated">Izvedi OCR območja in potrdi</target>
       </trans-unit>
       <trans-unit id="4539909512111047485" datatype="html">
         <source>This operation will run zone OCR on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11657,7 +11657,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1035</context>
         </context-group>
-        <target state="needs-translation">This operation will run zone OCR on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Ta operacija bo izvedla conski OCR na <x id="PH" equiv-text="this.getSelectionSize()"/> izbranem dokumentu (oz. dokumentih).</target>
       </trans-unit>
       <trans-unit id="6555329262222566158" datatype="html">
         <source>Rotate confirm</source>
@@ -13527,7 +13527,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">No zones yet. Drag anywhere on the sample document to create one.</target>
+        <target state="translated">Še ni območij. Povlecite kamor koli na vzorčnem dokumentu, da ustvarite območje.</target>
       </trans-unit>
       <trans-unit id="3173257148325613225" datatype="html">
         <source>No field selected</source>
@@ -13535,7 +13535,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">12,13</context>
         </context-group>
-        <target state="needs-translation">No field selected</target>
+        <target state="translated">Nobeno polje ni izbrano</target>
       </trans-unit>
       <trans-unit id="1669361874441049078" datatype="html">
         <source>Combined with other zones</source>
@@ -13543,7 +13543,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Combined with other zones</target>
+        <target state="translated">V kombinaciji z drugimi območji</target>
       </trans-unit>
       <trans-unit id="6784758141439994527" datatype="html">
         <source>Last page</source>
@@ -13555,7 +13555,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">134</context>
         </context-group>
-        <target state="needs-translation">Last page</target>
+        <target state="translated">Zadnja stran</target>
       </trans-unit>
       <trans-unit id="5048957535073058856" datatype="html">
         <source>Page <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></source>
@@ -13563,7 +13563,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">27,28</context>
         </context-group>
-        <target state="needs-translation">Page <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></target>
+        <target state="translated">Stran <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></target>
       </trans-unit>
       <trans-unit id="2744180860360494823" datatype="html">
         <source>Delete zone</source>
@@ -13583,7 +13583,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">55</context>
         </context-group>
-        <target state="needs-translation">Delete zone</target>
+        <target state="translated">Izbriši območje</target>
       </trans-unit>
       <trans-unit id="5610425955750546094" datatype="html">
         <source>Template</source>
@@ -13591,7 +13591,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">14,15</context>
         </context-group>
-        <target state="needs-translation">Template</target>
+        <target state="translated">Predloga</target>
       </trans-unit>
       <trans-unit id="3518640731486539180" datatype="html">
         <source>Template name</source>
@@ -13599,7 +13599,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Template name</target>
+        <target state="translated">Ime predloge</target>
       </trans-unit>
       <trans-unit id="4377629928032707348" datatype="html">
         <source>Zones</source>
@@ -13611,7 +13611,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">18,19</context>
         </context-group>
-        <target state="needs-translation">Zones</target>
+        <target state="translated">Območja</target>
       </trans-unit>
       <trans-unit id="5631498713632462661" datatype="html">
         <source>All zones</source>
@@ -13619,7 +13619,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">45</context>
         </context-group>
-        <target state="needs-translation">All zones</target>
+        <target state="translated">Vsa območja</target>
       </trans-unit>
       <trans-unit id="271943129422717990" datatype="html">
         <source>OCR text</source>
@@ -13627,7 +13627,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">65,66</context>
         </context-group>
-        <target state="needs-translation">OCR text</target>
+        <target state="translated">Besedilo OCR</target>
       </trans-unit>
       <trans-unit id="5792413034641197758" datatype="html">
         <source>Nothing detected</source>
@@ -13635,7 +13635,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">70,71</context>
         </context-group>
-        <target state="needs-translation">Nothing detected</target>
+        <target state="translated">Nič zaznano</target>
       </trans-unit>
       <trans-unit id="6555318547274416232" datatype="html">
         <source>Value</source>
@@ -13643,7 +13643,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">73,74</context>
         </context-group>
-        <target state="needs-translation">Value</target>
+        <target state="translated">Vrednost</target>
       </trans-unit>
       <trans-unit id="4165850386196559100" datatype="html">
         <source>Empty</source>
@@ -13651,7 +13651,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">78,79</context>
         </context-group>
-        <target state="needs-translation">Empty</target>
+        <target state="translated">Prazno</target>
       </trans-unit>
       <trans-unit id="2957163997998056771" datatype="html">
         <source>Validation</source>
@@ -13659,7 +13659,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">82,83</context>
         </context-group>
-        <target state="needs-translation">Validation</target>
+        <target state="translated">Validacija</target>
       </trans-unit>
       <trans-unit id="800704481459848689" datatype="html">
         <source>Regex matches</source>
@@ -13667,7 +13667,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">85,86</context>
         </context-group>
-        <target state="needs-translation">Regex matches</target>
+        <target state="translated">Ujemanja z regularnimi izrazi</target>
       </trans-unit>
       <trans-unit id="3635589649225066540" datatype="html">
         <source>Regex does not match</source>
@@ -13675,7 +13675,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">87,88</context>
         </context-group>
-        <target state="needs-translation">Regex does not match</target>
+        <target state="translated">Regularni izraz se ne ujema</target>
       </trans-unit>
       <trans-unit id="4820528532769775314" datatype="html">
         <source>Field</source>
@@ -13683,7 +13683,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">103</context>
         </context-group>
-        <target state="needs-translation">Field</target>
+        <target state="translated">Polje</target>
       </trans-unit>
       <trans-unit id="5633965000172418627" datatype="html">
         <source>Choose a field</source>
@@ -13691,7 +13691,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">104,105</context>
         </context-group>
-        <target state="needs-translation">Choose a field</target>
+        <target state="translated">Izberi polje</target>
       </trans-unit>
       <trans-unit id="7419883533069171568" datatype="html">
         <source>Where the extracted value is written.</source>
@@ -13699,7 +13699,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">106,107</context>
         </context-group>
-        <target state="needs-translation">Where the extracted value is written.</target>
+        <target state="translated">Kjer je zapisana pridobljena vrednost.</target>
       </trans-unit>
       <trans-unit id="5144243718299038065" datatype="html">
         <source>Combined value</source>
@@ -13707,7 +13707,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">115,116</context>
         </context-group>
-        <target state="needs-translation">Combined value</target>
+        <target state="translated">Skupna vrednost</target>
       </trans-unit>
       <trans-unit id="3082015122436559739" datatype="html">
         <source>Several zones write to this field. Set the format or leave empty to join them with spaces.</source>
@@ -13715,7 +13715,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">117,118</context>
         </context-group>
-        <target state="needs-translation">Several zones write to this field. Set the format or leave empty to join them with spaces.</target>
+        <target state="translated">V to polje piše več območij. Določite obliko ali pustite prazno, da jih združite s presledki.</target>
       </trans-unit>
       <trans-unit id="9155387182259025015" datatype="html">
         <source>Processing</source>
@@ -13735,7 +13735,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">145,146</context>
         </context-group>
-        <target state="needs-translation">OCR language</target>
+        <target state="translated">OCR Jezik</target>
       </trans-unit>
       <trans-unit id="8038702037830184148" datatype="html">
         <source>Select languages</source>
@@ -13743,7 +13743,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">147,148</context>
         </context-group>
-        <target state="needs-translation">Select languages</target>
+        <target state="translated">Izberi jezike</target>
       </trans-unit>
       <trans-unit id="3346120041247303902" datatype="html">
         <source>Transform</source>
@@ -13751,7 +13751,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">151</context>
         </context-group>
-        <target state="needs-translation">Transform</target>
+        <target state="translated">Preoblikuj</target>
       </trans-unit>
       <trans-unit id="386433647271848281" datatype="html">
         <source>Auto-detect</source>
@@ -13759,7 +13759,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">158,159</context>
         </context-group>
-        <target state="needs-translation">Auto-detect</target>
+        <target state="translated">Samodejno zaznavanje</target>
       </trans-unit>
       <trans-unit id="4385961794921984511" datatype="html">
         <source>Python date codes, e.g. %d.%m.%Y. Leave empty to detect the format automatically.</source>
@@ -13767,7 +13767,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">160,161</context>
         </context-group>
-        <target state="needs-translation">Python date codes, e.g. %d.%m.%Y. Leave empty to detect the format automatically.</target>
+        <target state="translated">Kode za datum v jeziku Python, npr. %d.%m.%Y. Pustite prazno za samodejno zaznavanje zapisa.</target>
       </trans-unit>
       <trans-unit id="3854555368597928088" datatype="html">
         <source>Validation regex</source>
@@ -13775,7 +13775,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">Validation regex</target>
+        <target state="translated">Regularni izraz za preverjanje</target>
       </trans-unit>
       <trans-unit id="2526932416597446002" datatype="html">
         <source>The value must match this pattern to be applied.</source>
@@ -13783,7 +13783,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">The value must match this pattern to be applied.</target>
+        <target state="translated">Vrednost mora ustrezati temu vzorcu, da se lahko uporabi.</target>
       </trans-unit>
       <trans-unit id="1089457915306192521" datatype="html">
         <source>Search for a sample document</source>
@@ -13791,7 +13791,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">189,190</context>
         </context-group>
-        <target state="needs-translation">Search for a sample document</target>
+        <target state="translated">Poišči vzorčni dokument</target>
       </trans-unit>
       <trans-unit id="3787205057553482493" datatype="html">
         <source>Reset zoom</source>
@@ -13799,7 +13799,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">201</context>
         </context-group>
-        <target state="needs-translation">Reset zoom</target>
+        <target state="translated">Ponastavi povečavo</target>
       </trans-unit>
       <trans-unit id="6758816514474891656" datatype="html">
         <source>Could not load this page.</source>
@@ -13807,7 +13807,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">211,212</context>
         </context-group>
-        <target state="needs-translation">Could not load this page.</target>
+        <target state="translated">Te strani ni bilo mogoče naložiti.</target>
       </trans-unit>
       <trans-unit id="7934833136974560675" datatype="html">
         <source>Retry</source>
@@ -13827,7 +13827,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">221,222</context>
         </context-group>
-        <target state="needs-translation">Sample document page</target>
+        <target state="translated">Stran vzorčnega dokumenta</target>
       </trans-unit>
       <trans-unit id="7416472703374909742" datatype="html">
         <source>Zone overlay</source>
@@ -13835,7 +13835,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">238</context>
         </context-group>
-        <target state="needs-translation">Zone overlay</target>
+        <target state="translated">Prekrivanje območij</target>
       </trans-unit>
       <trans-unit id="9202366720020738856" datatype="html">
         <source>Loading page...</source>
@@ -13843,7 +13843,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">292,293</context>
         </context-group>
-        <target state="needs-translation">Loading page...</target>
+        <target state="translated">Nalaganje strani...</target>
       </trans-unit>
       <trans-unit id="111007632007532122" datatype="html">
         <source>No sample document selected.</source>
@@ -13851,7 +13851,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">299,300</context>
         </context-group>
-        <target state="needs-translation">No sample document selected.</target>
+        <target state="translated">Noben vzorčni dokument ni izbran.</target>
       </trans-unit>
       <trans-unit id="7634416305956174434" datatype="html">
         <source>Strip whitespace</source>
@@ -13859,7 +13859,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">106</context>
         </context-group>
-        <target state="needs-translation">Strip whitespace</target>
+        <target state="translated">Odstrani presledke</target>
       </trans-unit>
       <trans-unit id="6131686574068357886" datatype="html">
         <source>Uppercase</source>
@@ -13867,7 +13867,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Uppercase</target>
+        <target state="translated">Velike črke</target>
       </trans-unit>
       <trans-unit id="1831185355933631853" datatype="html">
         <source>Lowercase</source>
@@ -13875,7 +13875,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Lowercase</target>
+        <target state="translated">Male črke</target>
       </trans-unit>
       <trans-unit id="2077143441127541170" datatype="html">
         <source>Numeric only</source>
@@ -13883,7 +13883,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">109</context>
         </context-group>
-        <target state="needs-translation">Numeric only</target>
+        <target state="translated">Samo številke</target>
       </trans-unit>
       <trans-unit id="2875371474509611173" datatype="html">
         <source>Remove leading/trailing punctuation</source>
@@ -13891,7 +13891,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">112</context>
         </context-group>
-        <target state="needs-translation">Remove leading/trailing punctuation</target>
+        <target state="translated">Odstrani ločila na začetku in koncu</target>
       </trans-unit>
       <trans-unit id="4664249268240488803" datatype="html">
         <source>Parse date</source>
@@ -13899,7 +13899,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">114</context>
         </context-group>
-        <target state="needs-translation">Parse date</target>
+        <target state="translated">Razčleni datum</target>
       </trans-unit>
       <trans-unit id="6023754397530778081" datatype="html">
         <source>Read QR/barcode</source>
@@ -13907,7 +13907,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">115</context>
         </context-group>
-        <target state="needs-translation">Read QR/barcode</target>
+        <target state="translated">Preberi QR kodo/črtno kodo</target>
       </trans-unit>
       <trans-unit id="5866254605255506989" datatype="html">
         <source>English</source>
@@ -13915,7 +13915,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">English</target>
+        <target state="translated">Angleščina</target>
       </trans-unit>
       <trans-unit id="1858110241312746425" datatype="html">
         <source>German</source>
@@ -13995,7 +13995,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">318</context>
         </context-group>
-        <target state="needs-translation">Edit OCR Template</target>
+        <target state="translated">Uredi predlogo za OCR</target>
       </trans-unit>
       <trans-unit id="4147755220976491301" datatype="html">
         <source>New OCR Template</source>
@@ -14003,7 +14003,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">319</context>
         </context-group>
-        <target state="needs-translation">New OCR Template</target>
+        <target state="translated">Nova predloga za OCR</target>
       </trans-unit>
       <trans-unit id="2787020738243815103" datatype="html">
         <source>Test failed</source>
@@ -14011,7 +14011,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">769</context>
         </context-group>
-        <target state="needs-translation">Test failed</target>
+        <target state="translated">Test ni uspel</target>
       </trans-unit>
       <trans-unit id="2841576394575513509" datatype="html">
         <source>Define extraction zones on document types to automatically populate custom fields via OCR.</source>
@@ -14019,7 +14019,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Define extraction zones on document types to automatically populate custom fields via OCR.</target>
+        <target state="translated">Določite območja ekstrakcije za vrste dokumentov, da se polja po meri samodejno izpolnijo prek optičnega prepoznavanja znakov (OCR).</target>
       </trans-unit>
       <trans-unit id="7308826808299076537" datatype="html">
         <source>Add Template</source>
@@ -14027,7 +14027,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">8</context>
         </context-group>
-        <target state="needs-translation">Add Template</target>
+        <target state="translated">Dodaj predlogo</target>
       </trans-unit>
       <trans-unit id="6011487016107427599" datatype="html">
         <source>No OCR templates defined.</source>
@@ -14035,7 +14035,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">73,75</context>
         </context-group>
-        <target state="needs-translation">No OCR templates defined.</target>
+        <target state="translated">Ni določenih predlog za OCR.</target>
       </trans-unit>
       <trans-unit id="5489032837003498434" datatype="html">
         <source>Saved OCR template &quot;<x id="PH" equiv-text="saved.name"/>&quot;.</source>
@@ -14043,7 +14043,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">99</context>
         </context-group>
-        <target state="needs-translation">Saved OCR template "<x id="PH" equiv-text="saved.name"/>".</target>
+        <target state="translated">Shranjena predloga OCR "<x id="PH" equiv-text="saved.name"/>".</target>
       </trans-unit>
       <trans-unit id="2908666902383810427" datatype="html">
         <source>Error saving OCR template.</source>
@@ -14051,7 +14051,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Error saving OCR template.</target>
+        <target state="translated">Napaka pri shranjevanju predloge OCR.</target>
       </trans-unit>
       <trans-unit id="7808311259149212027" datatype="html">
         <source>Enabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
@@ -14059,7 +14059,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">Enabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
+        <target state="translated">Omogočena predloga OCR "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
       <trans-unit id="8141972140792130028" datatype="html">
         <source>Disabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
@@ -14067,7 +14067,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">120</context>
         </context-group>
-        <target state="needs-translation">Disabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
+        <target state="translated">Onemogočena predloga OCR "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
       <trans-unit id="6673469860108964379" datatype="html">
         <source>Error toggling OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14075,7 +14075,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">126</context>
         </context-group>
-        <target state="needs-translation">Error toggling OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Napaka pri preklapljanju predloge OCR "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
       <trans-unit id="4234733119666093996" datatype="html">
         <source>Confirm delete OCR template</source>
@@ -14083,7 +14083,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">146</context>
         </context-group>
-        <target state="needs-translation">Confirm delete OCR template</target>
+        <target state="translated">Potrdi izbris predloge OCR</target>
       </trans-unit>
       <trans-unit id="6290128301792926053" datatype="html">
         <source>This operation will permanently delete this OCR template.</source>
@@ -14091,7 +14091,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">147</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently delete this OCR template.</target>
+        <target state="translated">S tem postopkom bo ta predloga OCR trajno izbrisana.</target>
       </trans-unit>
       <trans-unit id="7058946450643688858" datatype="html">
         <source>Deleted OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14099,7 +14099,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">157</context>
         </context-group>
-        <target state="needs-translation">Deleted OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Izbrisana predloga OCR "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
       <trans-unit id="7907422679090646191" datatype="html">
         <source>Error deleting OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14107,7 +14107,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">Error deleting OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Napaka pri brisanju predloge OCR "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
       <trans-unit id="1930477323485553035" datatype="html">
         <source>Customize the views of your documents.</source>
@@ -15960,7 +15960,7 @@
           <context context-type="sourcefile">src/app/services/settings.service.ts</context>
           <context context-type="linenumber">141</context>
         </context-group>
-        <target state="needs-translation">Croatian</target>
+        <target state="translated">Hrvaščina</target>
       </trans-unit>
       <trans-unit id="7891809788881004730" datatype="html">
         <source>Hungarian</source>
@@ -16160,7 +16160,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">86</context>
         </context-group>
-        <target state="needs-translation">Operation</target>
+        <target state="translated">Operacija</target>
       </trans-unit>
       <trans-unit id="7989947633363998639" datatype="html">
         <source>submitted for processing</source>
@@ -16168,7 +16168,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">89</context>
         </context-group>
-        <target state="needs-translation">submitted for processing</target>
+        <target state="translated">predloženo v obdelavo</target>
       </trans-unit>
       <trans-unit id="7510279840486540181" datatype="html">
         <source>completed</source>
@@ -16176,7 +16176,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">90</context>
         </context-group>
-        <target state="needs-translation">completed</target>
+        <target state="translated">dokončano</target>
       </trans-unit>
       <trans-unit id="5103071594235463574" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="operation"/>&apos; revoked.</source>
@@ -16184,7 +16184,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">94</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="operation"/>' revoked.</target>
+        <target state="translated">Operacija '<x id="PH" equiv-text="operation"/>' je bila preklicana.</target>
       </trans-unit>
       <trans-unit id="8285608125846583056" datatype="html">
         <source>Operation revoked.</source>
@@ -16192,7 +16192,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">95</context>
         </context-group>
-        <target state="needs-translation">Operation revoked.</target>
+        <target state="translated">Operacija preklicana.</target>
       </trans-unit>
       <trans-unit id="8679454508705700516" datatype="html">
         <source>Operation &apos;<x id="PH" equiv-text="operation"/>&apos; failed. Some changes may already have been applied.</source>
@@ -16200,7 +16200,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">98</context>
         </context-group>
-        <target state="needs-translation">Operation '<x id="PH" equiv-text="operation"/>' failed. Some changes may already have been applied.</target>
+        <target state="translated">Operacija '<x id="PH" equiv-text="operation"/>' ni uspela. Nekatere spremembe so bile morda že uveljavljene.</target>
       </trans-unit>
       <trans-unit id="8602541997805392165" datatype="html">
         <source>Operation failed. Some changes may already have been applied.</source>
@@ -16208,7 +16208,7 @@
           <context context-type="sourcefile">src/app/services/task-notification.service.ts</context>
           <context context-type="linenumber">99</context>
         </context-group>
-        <target state="needs-translation">Operation failed. Some changes may already have been applied.</target>
+        <target state="translated">Operacija ni uspela. Nekatere spremembe so bile morda že uveljavljene.</target>
       </trans-unit>
       <trans-unit id="5709555629190115111" datatype="html">
         <source>View task</source>
@@ -16224,7 +16224,7 @@
           <context context-type="sourcefile">src/app/services/trash.service.ts</context>
           <context context-type="linenumber">28</context>
         </context-group>
-        <target state="needs-translation">Bulk move to trash queued.</target>
+        <target state="translated">Množično premikanje v koš je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="4286214762600746325" datatype="html">
         <source>Move to trash queued.</source>
@@ -16232,7 +16232,7 @@
           <context context-type="sourcefile">src/app/services/trash.service.ts</context>
           <context context-type="linenumber">29</context>
         </context-group>
-        <target state="needs-translation">Move to trash queued.</target>
+        <target state="translated">Premik v smetnjak je v čakalni vrsti.</target>
       </trans-unit>
       <trans-unit id="135114644550399974" datatype="html">
         <source>Moved <x id="PH" equiv-text="count"/> document(s) to the trash</source>
@@ -16420,7 +16420,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">2</context>
         </context-group>
-        <target state="needs-translation">Set correspondent</target>
+        <target state="translated">Določi dopisnika</target>
       </trans-unit>
       <trans-unit id="4292688976954376368" datatype="html">
         <source>Set document type</source>
@@ -16428,7 +16428,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">3</context>
         </context-group>
-        <target state="needs-translation">Set document type</target>
+        <target state="translated">Določi vrsto dokumenta</target>
       </trans-unit>
       <trans-unit id="5109405110544204895" datatype="html">
         <source>Set storage path</source>
@@ -16436,7 +16436,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">4</context>
         </context-group>
-        <target state="needs-translation">Set storage path</target>
+        <target state="translated">Določi pot za shranjevanje</target>
       </trans-unit>
       <trans-unit id="3075968204292101205" datatype="html">
         <source>Update tags</source>
@@ -16444,7 +16444,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">7</context>
         </context-group>
-        <target state="needs-translation">Update tags</target>
+        <target state="translated">Posodobi oznake</target>
       </trans-unit>
       <trans-unit id="3943349643222715886" datatype="html">
         <source>Update custom fields</source>
@@ -16452,7 +16452,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">8</context>
         </context-group>
-        <target state="needs-translation">Update custom fields</target>
+        <target state="translated">Posodobi polja po meri</target>
       </trans-unit>
       <trans-unit id="742024533390828686" datatype="html">
         <source>Document reprocessing</source>
@@ -16460,7 +16460,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">11</context>
         </context-group>
-        <target state="needs-translation">Document reprocessing</target>
+        <target state="translated">Ponovna obdelava dokumentov</target>
       </trans-unit>
       <trans-unit id="2743114607877798826" datatype="html">
         <source>Run zone OCR</source>
@@ -16468,7 +16468,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">13</context>
         </context-group>
-        <target state="needs-translation">Run zone OCR</target>
+        <target state="translated">Zaženi OCR za območje</target>
       </trans-unit>
       <trans-unit id="1546135663242186236" datatype="html">
         <source>Rotate documents</source>
@@ -16476,7 +16476,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">14</context>
         </context-group>
-        <target state="needs-translation">Rotate documents</target>
+        <target state="translated">Zasukaj dokumente</target>
       </trans-unit>
       <trans-unit id="5504278582306547186" datatype="html">
         <source>Merge documents</source>
@@ -16484,7 +16484,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">15</context>
         </context-group>
-        <target state="needs-translation">Merge documents</target>
+        <target state="translated">Združi dokumente</target>
       </trans-unit>
       <trans-unit id="1476196615628995479" datatype="html">
         <source>Split documents</source>
@@ -16492,7 +16492,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">17</context>
         </context-group>
-        <target state="needs-translation">Split documents</target>
+        <target state="translated">Razdeli dokumente</target>
       </trans-unit>
       <trans-unit id="8000712978983709777" datatype="html">
         <source>Delete pages</source>
@@ -16500,7 +16500,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Delete pages</target>
+        <target state="translated">Izbriši strani</target>
       </trans-unit>
       <trans-unit id="2929825475781998453" datatype="html">
         <source>Edit PDF</source>
@@ -16508,7 +16508,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">19</context>
         </context-group>
-        <target state="needs-translation">Edit PDF</target>
+        <target state="translated">Uredi PDF</target>
       </trans-unit>
       <trans-unit id="1980007958971234231" datatype="html">
         <source>Remove password</source>
@@ -16516,7 +16516,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">20</context>
         </context-group>
-        <target state="needs-translation">Remove password</target>
+        <target state="translated">Odstrani geslo</target>
       </trans-unit>
       <trans-unit id="2501522447884928778" datatype="html">
         <source>Prev</source>

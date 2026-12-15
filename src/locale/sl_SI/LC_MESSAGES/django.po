@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:59+0000\n"
-"PO-Revision-Date: 2026-12-09 20:01\n"
+"POT-Creation-Date: 2026-12-15 00:06+0000\n"
+"PO-Revision-Date: 2026-12-15 00:08\n"
 "Last-Translator: \n"
 "Language-Team: Slovenian\n"
 "Language: sl_SI\n"
@@ -1656,203 +1656,203 @@ msgstr "poteka dela"
 
 #: documents/models.py:2266
 msgid "source width"
-msgstr ""
+msgstr "širina vira"
 
 #: documents/models.py:2268
 msgid "Width of the image the zones were drawn on (px)"
-msgstr ""
+msgstr "Širina slike, na katero so bile narisane cone (px)"
 
 #: documents/models.py:2272
 msgid "source height"
-msgstr ""
+msgstr "višina vira"
 
 #: documents/models.py:2274
 msgid "Height of the image the zones were drawn on (px)"
-msgstr ""
+msgstr "Višina slike, na katero so bile narisane cone (px)"
 
 #: documents/models.py:2283
 msgid "sample document"
-msgstr ""
+msgstr "vzorec dokumenta"
 
 #: documents/models.py:2284
 msgid "Document used for previewing zones in the editor"
-msgstr ""
+msgstr "Dokument, ki se v urejevalniku uporablja za predogled območij"
 
 #: documents/models.py:2290
 msgid "combine formats"
-msgstr ""
+msgstr "združi formate"
 
 #: documents/models.py:2294
 msgid "Per-target format strings for combining several zones into one field, keyed by target (custom field id, or 'title'/'asn'/'created'). Tokens like {Zone Name} are replaced with that zone's value."
-msgstr ""
+msgstr "Oblikovni nizi za posamezne cilje, namenjeni združevanju več con v eno polje; določeni so glede na cilj (ID poljubnega polja ali vrednosti »title«, »asn« oziroma »created«). Oznake, kot je {Zone Name}, se nadomestijo z vrednostjo zadevne cone."
 
 #: documents/models.py:2308
 msgid "updated"
-msgstr ""
+msgstr "posodobljeno"
 
 #: documents/models.py:2314
 msgid "OCR template"
-msgstr ""
+msgstr "Predloga za OCR"
 
 #: documents/models.py:2315
 msgid "OCR templates"
-msgstr ""
+msgstr "Predloge za OCR"
 
 #: documents/models.py:2340
 msgid "template"
-msgstr ""
+msgstr "predloga"
 
 #: documents/models.py:2344
 msgid "zone name"
-msgstr ""
+msgstr "ime območja"
 
 #: documents/models.py:2346
 msgid "Descriptive name for this zone (e.g. 'Invoice Number')"
-msgstr ""
+msgstr "Opisno ime za to območje (npr. »Številka računa«)"
 
 #: documents/models.py:2350
 msgid "Custom field"
-msgstr ""
+msgstr "Polje po meri"
 
 #: documents/models.py:2352
 msgid "Archive serial number"
-msgstr ""
+msgstr "Arhivska serijska številka"
 
 #: documents/models.py:2353
 msgid "Date created"
-msgstr ""
+msgstr "Datum nastanka"
 
 #: documents/models.py:2356
 msgid "target"
-msgstr ""
+msgstr "cilj"
 
 #: documents/models.py:2361
 msgid "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)"
-msgstr ""
+msgstr "Kam se zapiše pridobljena vrednost: v polje po meri ali v vgrajeno polje dokumenta (naslov, ASN, datum nastanka)"
 
 #: documents/models.py:2373
 msgid "Target custom field (only used when target is 'custom_field')"
-msgstr ""
+msgstr "Ciljno polje po meri (uporabi se le, če je cilj 'custom_field')"
 
 #: documents/models.py:2380
 msgid "Page (1 = first, -1 = last; blank = first page)"
-msgstr ""
+msgstr "Stran (1 = prva, -1 = zadnja; prazno = prva stran)"
 
 #: documents/models.py:2383
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #: documents/models.py:2383
 msgid "Left edge (px)"
-msgstr ""
+msgstr "Levi rob (px)"
 
 #: documents/models.py:2384
 msgid "y"
-msgstr ""
+msgstr "y"
 
 #: documents/models.py:2384
 msgid "Top edge (px)"
-msgstr ""
+msgstr "Zgornji rob (px)"
 
 #: documents/models.py:2386
 msgid "width"
-msgstr ""
+msgstr "širina"
 
 #: documents/models.py:2388
 msgid "Zone width (px)"
-msgstr ""
+msgstr "Širina območja (px)"
 
 #: documents/models.py:2391
 msgid "height"
-msgstr ""
+msgstr "višina"
 
 #: documents/models.py:2393
 msgid "Zone height (px)"
-msgstr ""
+msgstr "Višina območja (px)"
 
 #: documents/models.py:2398
 msgid "zone source width"
-msgstr ""
+msgstr "širina vira območja"
 
 #: documents/models.py:2402
 msgid "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."
-msgstr ""
+msgstr "Širina slike strani, na kateri je bilo narisano to območje (v slikovnih točkah). Če vrednost ni določena, se uporabi vrednost `source_width` iz predloge."
 
 #: documents/models.py:2407
 msgid "zone source height"
-msgstr ""
+msgstr "višina vira območja"
 
 #: documents/models.py:2411
 msgid "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."
-msgstr ""
+msgstr "Višina slike strani, na kateri je bilo narisano to območje (v slikovnih točkah). Če vrednost ni določena, se uporabi vrednost `source_height` iz predloge."
 
 #: documents/models.py:2417
 msgid "OCR language"
-msgstr ""
+msgstr "OCR Jezik"
 
 #: documents/models.py:2420
 msgid "Tesseract language code(s), e.g. 'deu+eng'"
-msgstr ""
+msgstr "Jezikovne kode Tesseract, npr. 'deu+eng'"
 
 #: documents/models.py:2425
 msgid "Strip whitespace"
-msgstr ""
+msgstr "Odstrani presledke"
 
 #: documents/models.py:2426
 msgid "Uppercase"
-msgstr ""
+msgstr "Velike črke"
 
 #: documents/models.py:2427
 msgid "Lowercase"
-msgstr ""
+msgstr "Male črke"
 
 #: documents/models.py:2428
 msgid "Numeric only"
-msgstr ""
+msgstr "Samo številke"
 
 #: documents/models.py:2431
 msgid "Remove leading/trailing punctuation"
-msgstr ""
+msgstr "Odstrani ločila na začetku in koncu"
 
 #: documents/models.py:2433
 msgid "Parse date"
-msgstr ""
+msgstr "Razčleni datum"
 
 #: documents/models.py:2434
 msgid "Read QR/barcode"
-msgstr ""
+msgstr "Preberi QR kodo/črtno kodo"
 
 #: documents/models.py:2437
 msgid "transform"
-msgstr ""
+msgstr "preoblikuj"
 
 #: documents/models.py:2444
 msgid "date format"
-msgstr ""
+msgstr "oblika datuma"
 
 #: documents/models.py:2449
 msgid "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."
-msgstr ""
+msgstr "Format Python strptime za transformacijo »Razčleni datum« (npr. %d.%m.%Y). Prazno = samodejno zaznavanje."
 
 #: documents/models.py:2455
 msgid "validation regex"
-msgstr ""
+msgstr "regularni izraz za preverjanje"
 
 #: documents/models.py:2460
 msgid "Optional regex pattern. Extracted text is only accepted if it fully matches."
-msgstr ""
+msgstr "Izbirni vzorec regularnega izraza. Izluščeno besedilo je sprejeto le, če se v celoti ujema."
 
 #: documents/models.py:2468
 msgid "OCR template zone"
-msgstr ""
+msgstr "Območje predloge za OCR"
 
 #: documents/models.py:2469
 msgid "OCR template zones"
-msgstr ""
+msgstr "Območja predloge OCR"
 
 #: documents/serialisers.py:495 documents/serialisers.py:819
-#: documents/serialisers.py:2918 documents/views.py:373 documents/views.py:638
-#: documents/views.py:2882 paperless_mail/serialisers.py:146
+#: documents/serialisers.py:2918 documents/views.py:375 documents/views.py:640
+#: documents/views.py:2884 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Nezadostna dovoljenja."
 
@@ -1891,7 +1891,7 @@ msgstr "Zaznani neveljavni znaki."
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Podvojeni identifikatorji dokumentov niso dovoljeni."
 
-#: documents/serialisers.py:3004 documents/views.py:5067
+#: documents/serialisers.py:3004 documents/views.py:5073
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Dokumentov ni bilo mogoče najti: %(ids)s"
@@ -2131,57 +2131,61 @@ msgstr "Kot zadnji korak vas prosimo, da izpolnite naslednji obrazec:"
 #: documents/validators.py:27
 #, python-format
 msgid "Unable to parse URI %(value)s, missing scheme"
-msgstr ""
+msgstr "URI-ja %(value)s ni mogoče razčleniti; manjka shema"
 
 #: documents/validators.py:32
 #, python-format
 msgid "Unable to parse URI %(value)s, missing net location or path"
-msgstr ""
+msgstr "URI-ja %(value)s ni mogoče razčleniti; manjka omrežna lokacija ali pot"
 
 #: documents/validators.py:39
 #, python-format
 msgid "URI scheme '%(scheme)s' is not allowed. Allowed schemes: %(allowed)s"
-msgstr ""
+msgstr "Shema URI »%(scheme)s« ni dovoljena. Dovoljene sheme: %(allowed)s"
 
 #: documents/validators.py:52
 #, python-format
 msgid "Unable to parse URI %(value)s"
-msgstr ""
+msgstr "URI-ja %(value)s ni mogoče razčleniti"
 
-#: documents/views.py:328
+#: documents/views.py:330
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr "Navedite samo eno od naslednjih vrednosti: text, title_search, query ali more_like_id."
 
-#: documents/views.py:366 documents/views.py:2879
+#: documents/views.py:368 documents/views.py:2881
 msgid "Invalid more_like_id"
 msgstr "Neveljaven more_like_id"
 
-#: documents/views.py:1709
+#: documents/views.py:1711
 msgid "Invalid AI configuration."
 msgstr "Neveljavna konfiguracija umetne inteligence."
 
-#: documents/views.py:1720
+#: documents/views.py:1722
 msgid "AI backend request timed out."
 msgstr "Časovna omejitev zahteve za umetno inteligenco je potekla."
 
-#: documents/views.py:1732
+#: documents/views.py:1734
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "Zaledni sistem umetne inteligence je zavrnil zahtevo. Za podrobnosti preverite dnevnike."
 
-#: documents/views.py:5083
+#: documents/views.py:5089
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Nezadostna dovoljenja za skupno rabo dokumenta %(id)s."
 
-#: documents/views.py:5130
+#: documents/views.py:5138
+msgid "Insufficient permissions to rebuild this bundle."
+msgstr "Nezadostna dovoljenja za ponovno izgradnjo tega paketa."
+
+#: documents/views.py:5142
 msgid "Bundle is already being processed."
 msgstr "Paket se že obdeluje."
 
-#: documents/views.py:5196
+#: documents/views.py:5208
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "Paket povezav za deljenje je še vedno v pripravi. Poskusite znova pozneje."
 
-#: documents/views.py:5210
+#: documents/views.py:5222
 msgid "The share link bundle is unavailable."
 msgstr "Paket povezav za deljenje ni na voljo."
 
@@ -2535,7 +2539,7 @@ msgstr "Francoščina"
 
 #: paperless/settings/__init__.py:611
 msgid "Croatian"
-msgstr ""
+msgstr "Hrvaščina"
 
 #: paperless/settings/__init__.py:612
 msgid "Hungarian"
