@@ -195,7 +195,6 @@ to a positive number to enable polling and disable native filesystem notificatio
     - `ghostscript`
     - `icc-profiles-free`
     - `qpdf`
-    - `liblept5`
     - `libxml2`
     - `pngquant` (suggested for certain PDF image optimizations)
     - `zlib1g`
@@ -206,7 +205,7 @@ to a positive number to enable polling and disable native filesystem notificatio
     Use this list for your preferred package management:
 
     ```
-    unpaper ghostscript icc-profiles-free qpdf liblept5 libxml2 pngquant zlib1g tesseract-ocr
+    unpaper ghostscript icc-profiles-free qpdf libxml2 pngquant zlib1g tesseract-ocr
     ```
 
     On Raspberry Pi, these libraries are required as well:
