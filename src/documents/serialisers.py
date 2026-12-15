@@ -97,7 +97,9 @@ from documents.validators import monetary_validator
 from documents.validators import uri_validator
 from documents.validators import url_validator
 from documents.versioning import has_prefetched_effective_content
+from documents.versioning import latest_version_content_prefetch
 from documents.versioning import sort_versions_newest_first
+from documents.versioning import version_metadata_prefetch
 from documents.zone_ocr import OCR_SUPPORTED_FIELD_TYPES
 from documents.zone_ocr import ZoneOcrSkipReason
 from documents.zone_ocr import field_key
@@ -1280,11 +1282,18 @@ class SearchResultListSerializer(serializers.ListSerializer[Document]):
 
 
 class SearchResultSerializer(DocumentSerializer):
-    @staticmethod
-    def fetch_documents(ids):
+    def fetch_documents(self, ids):
         """
         Return a dict that maps given document IDs to Document objects.
         """
+        prefetches = [
+            "tags",
+            "custom_fields",
+            "notes",
+            version_metadata_prefetch(),
+        ]
+        if "content" in self.fields:
+            prefetches.append(latest_version_content_prefetch())
         return {
             document.id: document
             for document in Document.objects.select_related(
@@ -1293,7 +1302,7 @@ class SearchResultSerializer(DocumentSerializer):
                 "document_type",
                 "owner",
             )
-            .prefetch_related("tags", "custom_fields", "notes")
+            .prefetch_related(*prefetches)
             .filter(id__in=ids)
         }
 

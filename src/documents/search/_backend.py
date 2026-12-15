@@ -532,6 +532,7 @@ class TantivyBackend:
         """
         from documents.models import Document
         from documents.permissions import get_permission_grantees
+        from documents.versioning import latest_version
 
         # Every searchable string is normalized on the way in, and every
         # query string on the way out (_parse_query), so the two agree on
@@ -666,8 +667,9 @@ class TantivyBackend:
         if document.archive_serial_number is not None:
             doc.add_unsigned("asn", document.archive_serial_number)
 
-        if document.page_count is not None:
-            doc.add_unsigned("page_count", document.page_count)
+        page_count = latest_version(document).page_count
+        if page_count is not None:
+            doc.add_unsigned("page_count", page_count)
 
         doc.add_unsigned("num_notes", num_notes)
 
