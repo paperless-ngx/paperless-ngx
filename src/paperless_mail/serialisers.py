@@ -135,10 +135,16 @@ class MailRuleSerializer(OwnedObjectSerializer):
         return attrs
 
     def validate_account(self, account):
-        if self.user is not None and has_perms_owner_aware(
-            self.user,
-            "change_mailaccount",
-            account,
+        # Unowned accounts pass the object check for anyone, so require the
+        # model permission too
+        if (
+            self.user is not None
+            and self.user.has_perm("paperless_mail.change_mailaccount")
+            and has_perms_owner_aware(
+                self.user,
+                "change_mailaccount",
+                account,
+            )
         ):
             return account
 
