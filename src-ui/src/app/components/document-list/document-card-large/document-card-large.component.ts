@@ -84,6 +84,9 @@ export class DocumentCardLargeComponent
   }
 
   @Output()
+  clickOpen = new EventEmitter<void>()
+
+  @Output()
   dblClickDocument = new EventEmitter()
 
   @Output()

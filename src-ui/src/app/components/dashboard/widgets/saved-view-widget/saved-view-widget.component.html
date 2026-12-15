@@ -154,7 +154,7 @@
         <pngx-document-card-small
           class="p-0"
           [ngStyle]="{ opacity: show() ? 1 : 1 - (i * 1/documents().length) }"
-          (click)="activateViewForNavigation()"
+          (clickOpen)="activateViewForNavigation()"
           (dblClickDocument)="openDocumentDetail(d)"
           [document]="d"
           [displayFields]="displayFields()"
@@ -178,7 +178,7 @@
       }
       @for (d of documents(); track d.id; let i = $index) {
         <pngx-document-card-large
-          (click)="activateViewForNavigation()"
+          (clickOpen)="activateViewForNavigation()"
           (dblClickDocument)="openDocumentDetail(d)"
           [document]="d"
           [ngStyle]="{ opacity: show() ? 1 : 1 - (i * 1/documents().length) }"

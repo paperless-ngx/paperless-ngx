@@ -81,6 +81,9 @@ export class DocumentCardSmallComponent
   toggleSelected = new EventEmitter()
 
   @Output()
+  clickOpen = new EventEmitter<void>()
+
+  @Output()
   dblClickDocument = new EventEmitter()
 
   @Output()

@@ -50,3 +50,21 @@ test('test slim sidebar', async ({ page }) => {
     page.getByRole('link', { name: 'Dashboard' }).getByText('Dashboard')
   ).toBeVisible()
 })
+
+for (const displayMode of ['smallCards', 'largeCards']) {
+  test(`dashboard Open link enables document navigation in ${displayMode}`, async ({
+    page,
+  }) => {
+    await page.route('**/api/saved_views/**', async (route) => {
+      const response = await route.fetch()
+      const json = await response.json()
+      json.results[0].display_mode = displayMode
+      await route.fulfill({ response, json })
+    })
+    await page.goto('/dashboard')
+    await page.locator('pngx-widget-frame a[href="/documents/2"]').click()
+    await expect(page).toHaveURL(/documents\/2\/details/)
+    await expect(page.getByTitle('Previous', { exact: true })).toBeEnabled()
+    await expect(page.getByTitle('Next', { exact: true })).toBeEnabled()
+  })
+}
