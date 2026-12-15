@@ -22,6 +22,12 @@ Please include as much of the following as possible:
 
 Reports that are specific, reproducible, and grounded in the actual behavior of the project are easier to validate and fix.
 
+## Security issues vs product behavior
+
+Please do not file a GitHub Security Advisory for a product bug, surprising behavior, or a request for stricter controls, even if a permission check or API response is inconsistent. Use a bug report or feature request. A valid bug is not necessarily a vulnerability.
+
+Security advisories must demonstrate concrete, meaningful harm from unauthorized access, action, or service disruption beyond what existing permissions, prior sharing, or public links allow. Reports based only on a code-path difference or hypothetical impact may be closed without extended review.
+
 ## AI-assisted submissions
 
 AI tools can be useful for security research, but they can also produce plausible-sounding reports that do not reflect actual vulnerabilities in Paperless-ngx.
@@ -51,6 +57,7 @@ We may close reports that are:
 - about third-party software, integrations, deployment choices, or client applications without a demonstrable Paperless-ngx vulnerability
 - duplicates
 - UI bugs, feature requests, scanner quirks, or general usability issues submitted through the security channel
+- differences between related actions or lifecycle behavior without a demonstrated permission boundary bypass
 
 ## Common non-vulnerability categories
 
@@ -71,6 +78,7 @@ The following are not generally considered vulnerabilities unless accompanied by
 - generic AI or static-analysis output that is not confirmed against the current codebase and a real deployment scenario
 - metadata names or normalized words visible in a document's custom storage path or through search/autocomplete for documents the user can access, even when the user cannot access the underlying metadata object; this is expected behavior
 - the ability to attach objects that a user cannot access to a document by ID is an intentional design choice, and not considered a vulnerability
+- the availability of prepared bundle ZIPs through share links even after changes to document permissions or deletion of source documents, as this is an expected behavior
 
 ## Transparency
 

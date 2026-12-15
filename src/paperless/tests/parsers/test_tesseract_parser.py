@@ -19,7 +19,7 @@ from PIL import Image
 
 from documents.parsers import ParseError
 from documents.parsers import get_default_thumbnail
-from documents.parsers import rasterize_pdf_page_to_png
+from documents.parsers import rasterize_pdf_page
 from paperless.models import ModeChoices
 from paperless.parsers import ParserProtocol
 from paperless.parsers.tesseract import RasterisedDocumentParser
@@ -292,7 +292,7 @@ class TestGetThumbnail:
         mime_type: str,
     ) -> None:
         original = tesseract_samples_dir / filename
-        render_pdf = mocker.patch("documents.parsers.rasterize_pdf_page_to_png")
+        render_pdf = mocker.patch("documents.parsers.rasterize_pdf_page")
 
         thumb = tesseract_parser.get_thumbnail(original, mime_type)
 
@@ -383,10 +383,10 @@ class TestGetThumbnail:
         def _fail_on_original(in_path: Path, out_path: Path, **kwargs) -> None:
             if in_path == original:
                 raise ParseError("Does not compute.")
-            rasterize_pdf_page_to_png(in_path, out_path, **kwargs)
+            return rasterize_pdf_page(in_path, out_path, **kwargs)
 
         rasterize = mocker.patch(
-            "documents.parsers.rasterize_pdf_page_to_png",
+            "documents.parsers.rasterize_pdf_page",
             side_effect=_fail_on_original,
         )
 

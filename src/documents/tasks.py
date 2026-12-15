@@ -59,6 +59,7 @@ from documents.models import Tag
 from documents.models import Workflow
 from documents.models import WorkflowRun
 from documents.models import WorkflowTrigger
+from documents.permissions import permitted_document_ids
 from documents.plugins.base import ConsumeTaskPlugin
 from documents.plugins.base import StopConsumeTaskError
 from documents.plugins.helpers import ProgressManager
@@ -72,6 +73,7 @@ from documents.signals.handlers import send_websocket_document_updated
 from documents.utils import IterWrapper
 from documents.utils import compute_checksum
 from documents.utils import identity
+from documents.utils import remove_nul_characters
 from documents.versioning import annotate_effective_content
 from documents.workflows.utils import get_workflows_for_trigger
 from paperless.config import AIConfig
@@ -445,6 +447,7 @@ def update_document_content_maybe_archive_file(
             barcodes = _read_barcodes_for_reprocess(document)
 
             thumbnail = parser.get_thumbnail(document.source_path, mime_type)
+            text = remove_nul_characters(parser.get_text())
 
             # media.lock first, then the transaction: never wait on media.lock
             # while this transaction holds the document row. Also keeps the
@@ -466,7 +469,7 @@ def update_document_content_maybe_archive_file(
                     )
                     Document.objects.filter(pk=document.pk).update(
                         archive_checksum=checksum,
-                        content=parser.get_text(),
+                        content=text,
                         archive_filename=document.archive_filename,
                     )
                     newDocument = Document.objects.get(pk=document.pk)
@@ -491,14 +494,14 @@ def update_document_content_maybe_archive_file(
                         )
                 else:
                     Document.objects.filter(pk=document.pk).update(
-                        content=parser.get_text(),
+                        content=text,
                     )
 
                     if settings.AUDIT_LOG_ENABLED:
                         LogEntry.objects.log_create(
                             instance=oldDocument,
                             changes={
-                                "content": [oldDocument.content, parser.get_text()],
+                                "content": [oldDocument.content, text],
                             },
                             additional_data={
                                 "reason": "Update document content",
@@ -975,9 +978,16 @@ def build_share_link_bundle(bundle_id: int) -> None:
         ],
     )
 
-    documents = list(bundle.documents.all().order_by("pk"))
-
     try:
+        if bundle.owner_id is not None and (
+            not bundle.owner.has_perm("documents.view_document")
+            or bundle.documents.exclude(
+                pk__in=permitted_document_ids(bundle.owner),
+            ).exists()
+        ):
+            raise PermissionError("Insufficient permissions to rebuild this bundle.")
+
+        documents = list(bundle.documents.all().order_by("pk"))
         strategy_class = (
             ArchiveOnlyStrategy
             if bundle.file_version == ShareLink.FileVersion.ARCHIVE

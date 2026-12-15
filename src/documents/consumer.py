@@ -58,6 +58,7 @@ from documents.templating.workflows import parse_w_workflow_placeholders
 from documents.utils import compute_checksum
 from documents.utils import copy_basic_file_stats
 from documents.utils import copy_file_with_basic_stats
+from documents.utils import remove_nul_characters
 from documents.utils import run_subprocess
 from documents.versioning import get_root_document
 from documents.zone_ocr import FieldKey
@@ -567,7 +568,7 @@ class ConsumerPlugin(
                         mime_type,
                     )
 
-                    text = document_parser.get_text()
+                    text = remove_nul_characters(document_parser.get_text())
                     date = document_parser.get_date()
                     if date is None:
                         self._send_progress(

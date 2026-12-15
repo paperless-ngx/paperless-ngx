@@ -119,12 +119,14 @@ def preview_last_modified(request, pk: int) -> datetime | None:
 
 def thumbnail_etag(request: Request, pk: int) -> str | None:
     """
-    Thumbnails are version-dependent, so use the effective document checksum as
-    the ETag to invalidate cache when the latest version changes.
+    Use both checksums for the effective document so version changes and
+    archive changes during reprocessing can invalidate cached thumbnails.
     """
     doc = resolve_effective_document_by_pk(pk, request).document
     if doc is None:
         return None
+    if doc.archive_checksum:
+        return f"{doc.checksum}:{doc.archive_checksum}"
     return doc.checksum
 
 

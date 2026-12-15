@@ -63,7 +63,7 @@ describe('OcrTemplatesComponent', () => {
 
     ocrTemplateService = TestBed.inject(OcrTemplateService)
     jest
-      .spyOn(ocrTemplateService, 'listAll')
+      .spyOn(ocrTemplateService, 'list')
       .mockReturnValue(of({ count: 1, all: [1], results: templates }))
     modalService = TestBed.inject(NgbModal)
     modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))
@@ -74,6 +74,15 @@ describe('OcrTemplatesComponent', () => {
   })
 
   afterEach(() => modalService.dismissAll())
+
+  it('should request the sharing grants needed by the editor on each reload', () => {
+    component.reload()
+
+    expect(jest.mocked(ocrTemplateService.list).mock.calls).toEqual([
+      [1, 100000, null, false, { full_perms: true }],
+      [1, 100000, null, false, { full_perms: true }],
+    ])
+  })
 
   it('should show templates with their matching', () => {
     const text = fixture.nativeElement.textContent

@@ -223,6 +223,14 @@ def get_boolean(boolstr: str) -> bool:
     return bool(boolstr.lower() in ("yes", "y", "1", "t", "true"))
 
 
+def remove_nul_characters(text: str) -> str:
+    """
+    Remove NUL (0x00) characters from parsed text, which PostgreSQL text
+    fields cannot store.
+    """
+    return text.replace("\x00", "")
+
+
 def compute_checksum(path: Path, chunk_size: int = 65536) -> str:
     """
     Compute the SHA-256 checksum of a file.

@@ -263,3 +263,30 @@ class TestCorruptedIndex:
         open_or_rebuild_index(current_index_missing_meta_json)
 
         assert needs_rebuild(current_index_missing_meta_json)
+
+
+class TestMissingIndexDirectory:
+    def test_missing_directory_gets_an_on_disk_index_flagged_for_reindex(
+        self,
+        tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """
+        GIVEN:
+            - An index directory which does not exist
+        WHEN:
+            - open_or_rebuild_index() is called against it
+        THEN:
+            - The index is created on disk, not in memory where this process
+              would never see what other processes write
+            - needs_rebuild() is True, so the next
+              `document_index reindex --if-needed` populates it
+            - A warning says to reindex, since the index is empty but healthy
+        """
+        index_dir = tmp_path / "index"
+
+        open_or_rebuild_index(index_dir)
+
+        assert (index_dir / "meta.json").exists()
+        assert needs_rebuild(index_dir)
+        assert "document_index reindex" in caplog.text

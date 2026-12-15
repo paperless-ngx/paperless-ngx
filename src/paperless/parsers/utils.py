@@ -135,9 +135,7 @@ def post_process_text(text: str | None) -> str | None:
     no_leading_whitespace = re.sub(r"([\n\r]+)([^\S\n\r]+)", "\\1", collapsed_spaces)
     no_trailing_whitespace = re.sub(r"([^\S\n\r]+)$", "", no_leading_whitespace)
 
-    # replace \0 prevents issues with saving to postgres.
-    # text may contain \0 when this character is present in PDF files.
-    result = no_trailing_whitespace.strip().replace("\0", " ")
+    result = no_trailing_whitespace.strip()
     return result or None
 
 
@@ -208,7 +206,7 @@ def read_file_handle_unicode_errors(
     filepath: Path,
     log: logging.Logger | None = None,
 ) -> str:
-    """Read a file as text, detecting encoding via BOM and stripping NUL bytes.
+    """Read a file as text, detecting encoding via BOM.
 
     Parameters
     ----------
@@ -221,8 +219,7 @@ def read_file_handle_unicode_errors(
     Returns
     -------
     str
-        File content as a string, with NUL bytes removed so the result is
-        safe to store in PostgreSQL text fields.
+        File content as a string.
     """
     _log = log or logger
     raw = filepath.read_bytes()
@@ -240,8 +237,7 @@ def read_file_handle_unicode_errors(
         _log.warning("Unicode error during text reading, continuing: %s", e)
         text = raw.decode("utf-8", errors="replace")
 
-    # PostgreSQL rejects NUL (0x00) bytes in text fields
-    return text.replace("\x00", "")
+    return text
 
 
 def get_page_count_for_pdf(

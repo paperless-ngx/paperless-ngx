@@ -49,7 +49,7 @@ export class OcrTemplatesComponent
   reload() {
     this.loading.set(true)
     this.ocrTemplateService
-      .listAll()
+      .list(1, 100000, null, false, { full_perms: true })
       .pipe(
         takeUntil(this.unsubscribeNotifier),
         tap((r) => this.templates.set(r.results))
