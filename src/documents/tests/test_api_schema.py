@@ -364,16 +364,16 @@ class TestOauthCallbackSchema:
 
 
 class TestOcrPageImageSchema:
-    def test_page_image_is_declared_as_png(self, api_schema: dict[str, Any]) -> None:
+    def test_page_image_is_declared_as_jpeg(self, api_schema: dict[str, Any]) -> None:
         """
         GIVEN:
             - The generated schema
         WHEN:
             - The 200 response of the OCR template page image is read
         THEN:
-            - It is a PNG, which is what the view serves
+            - It is a JPEG, which is what the view serves
         """
         path = "/api/ocr_templates/document-page-image/{doc_id}/{page}/"
         content = api_schema["paths"][path]["get"]["responses"]["200"]["content"]
 
-        assert list(content) == ["image/png"]
+        assert list(content) == ["image/jpeg"]
