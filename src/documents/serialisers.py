@@ -97,7 +97,9 @@ from documents.validators import monetary_validator
 from documents.validators import uri_validator
 from documents.validators import url_validator
 from documents.versioning import has_prefetched_effective_content
+from documents.versioning import latest_version_content_prefetch
 from documents.versioning import sort_versions_newest_first
+from documents.versioning import version_metadata_prefetch
 from documents.zone_ocr import OCR_SUPPORTED_FIELD_TYPES
 from documents.zone_ocr import ZoneOcrSkipReason
 from documents.zone_ocr import field_key
@@ -1293,7 +1295,13 @@ class SearchResultSerializer(DocumentSerializer):
                 "document_type",
                 "owner",
             )
-            .prefetch_related("tags", "custom_fields", "notes")
+            .prefetch_related(
+                "tags",
+                "custom_fields",
+                "notes",
+                version_metadata_prefetch(),
+                latest_version_content_prefetch(),
+            )
             .filter(id__in=ids)
         }
 
