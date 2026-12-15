@@ -1282,11 +1282,18 @@ class SearchResultListSerializer(serializers.ListSerializer[Document]):
 
 
 class SearchResultSerializer(DocumentSerializer):
-    @staticmethod
-    def fetch_documents(ids):
+    def fetch_documents(self, ids):
         """
         Return a dict that maps given document IDs to Document objects.
         """
+        prefetches = [
+            "tags",
+            "custom_fields",
+            "notes",
+            version_metadata_prefetch(),
+        ]
+        if "content" in self.fields:
+            prefetches.append(latest_version_content_prefetch())
         return {
             document.id: document
             for document in Document.objects.select_related(
@@ -1295,13 +1302,7 @@ class SearchResultSerializer(DocumentSerializer):
                 "document_type",
                 "owner",
             )
-            .prefetch_related(
-                "tags",
-                "custom_fields",
-                "notes",
-                version_metadata_prefetch(),
-                latest_version_content_prefetch(),
-            )
+            .prefetch_related(*prefetches)
             .filter(id__in=ids)
         }
 
