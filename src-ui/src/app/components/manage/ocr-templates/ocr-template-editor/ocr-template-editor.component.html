@@ -148,7 +148,7 @@
                 i18n-placeholder
               ></pngx-input-select>
 
-              <pngx-input-select [items]="transformOptions" [(ngModel)]="zone.transform" title="Transform" i18n-title></pngx-input-select>
+              <pngx-input-select [items]="transformOptions" [(ngModel)]="zone.transform" (ngModelChange)="$event !== OcrZoneTransform.Date && (zone.date_format = '')" title="Transform" i18n-title></pngx-input-select>
 
               @if (zone.transform === OcrZoneTransform.Date) {
                 <pngx-input-text
