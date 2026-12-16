@@ -143,7 +143,7 @@ class TestFileHandling(DirectoriesMixin, FileSystemAssertsMixin, TestCase):
             filename=generate_filename(root_doc),
         )
         Document.objects.filter(pk=version_doc.pk).update(
-            filename=generate_filename(version_doc),
+            filename="old/rootdoc_v1.pdf",  # Legacy suffix
         )
         root_doc.refresh_from_db()
         version_doc.refresh_from_db()
@@ -160,7 +160,7 @@ class TestFileHandling(DirectoriesMixin, FileSystemAssertsMixin, TestCase):
         version_doc.refresh_from_db()
 
         self.assertEqual(root_doc.filename, "new/rootdoc.pdf")
-        self.assertEqual(version_doc.filename, "new/rootdoc_v1.pdf")
+        self.assertEqual(version_doc.filename, "new/rootdoc_v2.pdf")
         self.assertIsFile(root_doc.source_path)
         self.assertIsFile(version_doc.source_path)
         self.assertIsNotFile(settings.ORIGINALS_DIR / "old" / "rootdoc.pdf")
@@ -1414,10 +1414,10 @@ class TestFilenameGeneration(DirectoriesMixin, TestCase):
             version_index=1,
         )
 
-        self.assertEqual(generate_filename(version_doc), Path("the_doc_v1.pdf"))
+        self.assertEqual(generate_filename(version_doc), Path("the_doc_v2.pdf"))
         self.assertEqual(
             generate_filename(version_doc, counter=1),
-            Path("the_doc_v1_01.pdf"),
+            Path("the_doc_v2_01.pdf"),
         )
 
     @override_settings(FILENAME_FORMAT=None)
@@ -1437,11 +1437,11 @@ class TestFilenameGeneration(DirectoriesMixin, TestCase):
 
         self.assertEqual(
             generate_filename(version_doc),
-            Path(f"{root_doc.pk:07d}_v2.txt"),
+            Path(f"{root_doc.pk:07d}_v3.txt"),
         )
         self.assertEqual(
             generate_filename(version_doc, archive_filename=True),
-            Path(f"{root_doc.pk:07d}_v2.pdf"),
+            Path(f"{root_doc.pk:07d}_v3.pdf"),
         )
 
     @override_settings(FILENAME_FORMAT="{original_name}")
@@ -1461,7 +1461,7 @@ class TestFilenameGeneration(DirectoriesMixin, TestCase):
             original_filename="version-upload.pdf",
         )
 
-        self.assertEqual(generate_filename(version_doc), Path("root-upload_v1.pdf"))
+        self.assertEqual(generate_filename(version_doc), Path("root-upload_v2.pdf"))
 
     def test_version_index_suffix_with_storage_path(self) -> None:
         storage_path = StoragePath.objects.create(
@@ -1484,7 +1484,7 @@ class TestFilenameGeneration(DirectoriesMixin, TestCase):
 
         self.assertEqual(
             generate_filename(version_doc),
-            Path("folder/storage_doc_v3.pdf"),
+            Path("folder/storage_doc_v4.pdf"),
         )
 
     @override_settings(
