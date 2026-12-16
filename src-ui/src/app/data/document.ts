@@ -172,6 +172,7 @@ export interface Document extends ObjectWithPermissions {
 
 export interface DocumentVersionInfo {
   id: number
+  version_index?: number | null
   added?: Date
   version_label?: string
   checksum?: string

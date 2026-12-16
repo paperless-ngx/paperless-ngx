@@ -2473,6 +2473,7 @@ class DocumentViewSet(
                     required=False,
                     allow_null=True,
                 ),
+                "version_index": serializers.IntegerField(allow_null=True),
                 "is_root": serializers.BooleanField(),
             },
         ),
@@ -2523,6 +2524,7 @@ class DocumentViewSet(
             {
                 "id": version_doc.id,
                 "added": version_doc.added,
+                "version_index": version_doc.version_index,
                 "version_label": version_doc.version_label,
                 "checksum": version_doc.checksum,
                 "is_root": version_doc.id == root_doc.id,

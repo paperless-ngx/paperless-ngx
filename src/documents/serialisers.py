@@ -975,6 +975,7 @@ class DuplicateDocumentSummarySerializer(serializers.Serializer[dict[str, Any]])
 
 class _DocumentVersionInfo(TypedDict):
     id: int
+    version_index: int | None
     added: datetime
     version_label: str | None
     checksum: str | None
@@ -984,6 +985,7 @@ class _DocumentVersionInfo(TypedDict):
 class DocumentVersionInfoSerializer(serializers.Serializer[_DocumentVersionInfo]):
     id = serializers.IntegerField()
     added = serializers.DateTimeField()
+    version_index = serializers.IntegerField(allow_null=True)
     version_label = serializers.CharField(required=False, allow_null=True)
     checksum = serializers.CharField(required=False, allow_null=True)
     is_root = serializers.BooleanField()
@@ -1089,6 +1091,7 @@ class DocumentSerializer(
             return {
                 "id": doc.id,
                 "added": doc.added,
+                "version_index": doc.version_index,
                 "version_label": doc.version_label,
                 "checksum": doc.checksum,
                 "is_root": doc.id == root_doc.id,
