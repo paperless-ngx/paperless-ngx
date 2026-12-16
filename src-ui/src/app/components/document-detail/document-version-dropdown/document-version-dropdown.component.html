@@ -113,7 +113,8 @@
                         @if (version.is_root) {
                           <ng-container i18n>Original</ng-container>
                         } @else {
-                          <ng-container i18n>Version</ng-container>&nbsp;{{ $count - $index - 1 }}
+                          @let number = version.version_index ? version.version_index + 1 : $count - $index;
+                          <ng-container i18n>Version</ng-container>&nbsp;{{ number }}
                         }
                         <span class="text-muted small">&nbsp;(#{{ version.id }})</span>
                       </span>
