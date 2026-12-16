@@ -116,6 +116,34 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         EMAIL_ENABLED=True,
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     )
+    def test_email_archive_of_eml_document(self) -> None:
+        self.doc1.mime_type = "message/rfc822"
+        self.doc1.filename = "test1.eml"
+        self.doc1.save()
+        shutil.copy(self.SAMPLE_DIR / "eml_with_umlaut.eml", self.doc1.source_path)
+
+        response = self.client.post(
+            self.ENDPOINT,
+            {
+                "documents": [self.doc1.pk],
+                "addresses": "test@example.com",
+                "subject": "Test",
+                "message": "Test message",
+                "use_archive_version": True,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        filename, content, mime_type = mail.outbox[0].attachments[0]
+        self.assertEqual(mime_type, "application/pdf")
+        self.assertEqual(filename, f"{self.doc1!s}.pdf")
+        self.assertEqual(content, self.doc1.archive_path.read_bytes())
+
+    @override_settings(
+        EMAIL_ENABLED=True,
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
     def test_email_use_original_version(self) -> None:
         """
         GIVEN:

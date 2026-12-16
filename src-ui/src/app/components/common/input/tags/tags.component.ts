@@ -24,6 +24,7 @@ import { Tag } from 'src/app/data/tag'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { SettingsService } from 'src/app/services/settings.service'
+import { ToastService } from 'src/app/services/toast.service'
 import { getTagAncestors, partitionTags } from 'src/app/utils/tag-display'
 import { matchesSearchText } from 'src/app/utils/text-search'
 import { ConfirmDialogComponent } from '../../confirm-dialog/confirm-dialog.component'
@@ -55,6 +56,7 @@ import { TagComponent } from '../../tag/tag.component'
 })
 export class TagsComponent implements OnInit, ControlValueAccessor {
   private tagService = inject(TagService)
+  private toastService = inject(ToastService)
   private modalService = inject(NgbModal)
   private readonly settingsService = inject(SettingsService)
   private readonly changeDetector = inject(ChangeDetectorRef)
@@ -330,6 +332,13 @@ export class TagsComponent implements OnInit, ControlValueAccessor {
       backdrop: 'static',
     })
     modal.componentInstance.dialogMode.set(EditDialogMode.CREATE)
+    modal.componentInstance.failed.subscribe((error) => {
+      const typeName = $localize`tag`
+      this.toastService.showError(
+        $localize`Error occurred while creating ${typeName}.`,
+        error
+      )
+    })
     if (name) modal.componentInstance.object = { name: name }
     else if (this.select.searchTerm)
       modal.componentInstance.object = { name: this.select.searchTerm }
