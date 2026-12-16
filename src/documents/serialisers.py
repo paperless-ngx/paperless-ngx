@@ -1008,7 +1008,7 @@ class DocumentSerializer(
     page_count = SerializerMethodField()
     duplicate_documents = SerializerMethodField()
 
-    notes = NotesSerializer(many=True, required=False, read_only=True)
+    notes = SerializerMethodField()
     root_document: RelatedField[Document, Document, Any] | ManyRelatedField = (
         serializers.PrimaryKeyRelatedField(read_only=True)
     )
@@ -1032,6 +1032,17 @@ class DocumentSerializer(
         allow_null=True,
         required=False,
     )
+
+    @property
+    def can_view_notes(self) -> bool:
+        user = getattr(self.context.get("request"), "user", self.user)
+        return user is not None and user.has_perm("documents.view_note")
+
+    @extend_schema_field(NotesSerializer(many=True))
+    def get_notes(self, obj: Document):
+        if not self.can_view_notes:
+            return []
+        return NotesSerializer(obj.notes.all(), many=True).data
 
     def get_page_count(self, obj) -> int | None:
         # Like content versions get their own page count from the newest version,
@@ -1321,7 +1332,9 @@ class SearchResultSerializer(DocumentSerializer):
         r["__search_hit__"] = {
             "score": hit["score"],
             "highlights": highlights.get("content", ""),
-            "note_highlights": highlights.get("notes") or None,
+            "note_highlights": (highlights.get("notes") or None)
+            if self.can_view_notes
+            else None,
             "rank": hit["rank"],
         }
 
