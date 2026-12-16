@@ -2154,7 +2154,11 @@ class DocumentViewSet(
                 attachments.append(
                     EmailAttachment(
                         path=attachment_path,
-                        mime_type=doc.mime_type,
+                        mime_type=(
+                            "application/pdf"
+                            if use_archive_version and doc.has_archive_version
+                            else doc.mime_type
+                        ),
                         friendly_name=doc.get_public_filename(
                             archive=use_archive_version and doc.has_archive_version,
                         ),
