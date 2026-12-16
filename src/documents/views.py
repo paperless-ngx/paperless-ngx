@@ -2146,22 +2146,12 @@ class DocumentViewSet(
         try:
             attachments: list[EmailAttachment] = []
             for doc in documents:
-                attachment_path = (
-                    doc.archive_path
-                    if use_archive_version and doc.has_archive_version
-                    else doc.source_path
-                )
+                use_archive = use_archive_version and doc.has_archive_version
                 attachments.append(
                     EmailAttachment(
-                        path=attachment_path,
-                        mime_type=(
-                            "application/pdf"
-                            if use_archive_version and doc.has_archive_version
-                            else doc.mime_type
-                        ),
-                        friendly_name=doc.get_public_filename(
-                            archive=use_archive_version and doc.has_archive_version,
-                        ),
+                        path=doc.archive_path if use_archive else doc.source_path,
+                        mime_type="application/pdf" if use_archive else doc.mime_type,
+                        friendly_name=doc.get_public_filename(archive=use_archive),
                     ),
                 )
 
