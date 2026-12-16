@@ -599,6 +599,29 @@ describe('DocumentDetailComponent', () => {
     currentUserCan = true
   })
 
+  it.each([
+    ['tag', 'createTag'],
+    ['document type', 'createDocumentType'],
+    ['correspondent', 'createCorrespondent'],
+    ['storage path', 'createStoragePath'],
+  ] as const)(
+    'should show a toast when creating a %s fails',
+    (type, method) => {
+      initNormally()
+      const toastSpy = jest.spyOn(toastService, 'showError')
+      let openModal: NgbModalRef
+      modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
+      component[method]('Example')
+      const error = { error: { non_field_errors: ['Duplicate name'] } }
+      openModal.componentInstance.failed.emit(error)
+      expect(toastSpy).toHaveBeenCalledTimes(1)
+      expect(toastSpy).toHaveBeenCalledWith(
+        `Error occurred while creating ${type}.`,
+        error
+      )
+    }
+  )
+
   it('should support creating tag, remove from suggestions', () => {
     initNormally()
     component.suggestions.set({

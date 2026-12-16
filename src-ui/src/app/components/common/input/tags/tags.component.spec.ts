@@ -24,6 +24,7 @@ import { Tag } from 'src/app/data/tag'
 import { IfOwnerDirective } from 'src/app/directives/if-owner.directive'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { SettingsService } from 'src/app/services/settings.service'
+import { ToastService } from 'src/app/services/toast.service'
 import { TagEditDialogComponent } from '../../edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { CheckComponent } from '../check/check.component'
 import { ColorComponent } from '../color/color.component'
@@ -131,6 +132,20 @@ describe('TagsComponent', () => {
     component.createTag('foo')
     expect(modalService.hasOpenModals()).toBeTruthy()
     expect(activeInstances[0].componentInstance.object.name).toEqual('foo')
+  })
+
+  it('should show a toast when creating a tag fails', () => {
+    const toastSpy = jest.spyOn(TestBed.inject(ToastService), 'showError')
+    let activeInstances: NgbModalRef[]
+    modalService.activeInstances.subscribe((v) => (activeInstances = v))
+    component.createTag('Example')
+    const error = { error: { non_field_errors: ['Duplicate name'] } }
+    activeInstances[0].componentInstance.failed.emit(error)
+    expect(toastSpy).toHaveBeenCalledTimes(1)
+    expect(toastSpy).toHaveBeenCalledWith(
+      'Error occurred while creating tag.',
+      error
+    )
   })
 
   it('should support create new using last search term and open a modal', () => {
