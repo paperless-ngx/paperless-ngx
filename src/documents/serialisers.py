@@ -1035,6 +1035,11 @@ class DocumentSerializer(
         required=False,
     )
 
+    @property
+    def can_view_notes(self) -> bool:
+        user = getattr(self.context.get("request"), "user", self.user)
+        return user is not None and user.has_perm("documents.view_note")
+
     def get_page_count(self, obj) -> int | None:
         # Like content versions get their own page count from the newest version,
         # use the prefetched versions cache to avoid an extra query
@@ -1120,6 +1125,8 @@ class DocumentSerializer(
             doc["content"] = instance.get_effective_content() or ""
         if self.truncate_content and "content" in self.fields:
             doc["content"] = doc.get("content")[0:550]
+        if "notes" in doc and not self.can_view_notes:
+            doc["notes"] = []
         return doc
 
     def to_internal_value(self, data):
@@ -1324,7 +1331,9 @@ class SearchResultSerializer(DocumentSerializer):
         r["__search_hit__"] = {
             "score": hit["score"],
             "highlights": highlights.get("content", ""),
-            "note_highlights": highlights.get("notes") or None,
+            "note_highlights": (highlights.get("notes") or None)
+            if self.can_view_notes
+            else None,
             "rank": hit["rank"],
         }
 
@@ -1342,6 +1351,11 @@ class SavedViewFilterRuleSerializer(serializers.ModelSerializer[SavedViewFilterR
 
 class SavedViewSerializer(OwnedObjectSerializer):
     filter_rules = SavedViewFilterRuleSerializer(many=True)
+    display_fields = serializers.ListField(
+        child=serializers.CharField(),
+        required=False,
+        allow_null=True,
+    )
 
     class Meta:
         model = SavedView
@@ -1483,15 +1497,20 @@ class SavedViewSerializer(OwnedObjectSerializer):
         attrs = super().validate(attrs)
         if "display_fields" in attrs and attrs["display_fields"] is not None:
             for field in attrs["display_fields"]:
-                if (
-                    SavedView.DisplayFields.CUSTOM_FIELD[:-2] in field
-                ):  # i.e. check for 'custom_field_' prefix
-                    field_id = int(re.search(r"\d+", field)[0])
-                    if not CustomField.objects.filter(id=field_id).exists():
+                # i.e. 'custom_field_' followed by the id of a custom field
+                custom_field = re.fullmatch(
+                    rf"{re.escape(SavedView.DisplayFields.CUSTOM_FIELD[:-2])}(\d{{1,18}})",
+                    field,
+                )
+                if custom_field:
+                    if not CustomField.objects.filter(id=custom_field[1]).exists():
                         raise serializers.ValidationError(
                             f"Invalid field: {field}",
                         )
-                elif field not in SavedView.DisplayFields.values:
+                elif (
+                    field not in SavedView.DisplayFields.values
+                    or field == SavedView.DisplayFields.CUSTOM_FIELD
+                ):
                     raise serializers.ValidationError(
                         f"Invalid field: {field}",
                     )

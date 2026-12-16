@@ -3924,6 +3924,29 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
         self.assertEqual(response.content, b"Insufficient permissions to delete notes")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_embedded_notes_require_view_note(self) -> None:
+        user = UserFactory()
+        grant_global(user, "view_document")
+        doc = DocumentFactory(owner=self.user)
+        grant_object(user, doc, "view_document")
+        note = Note.objects.create(document=doc, user=self.user, note="Reminder")
+        self.client.force_authenticate(user)
+
+        url = f"/api/documents/{doc.pk}/"
+        self.assertEqual(self.client.get(url).data["notes"], [])
+        self.assertEqual(
+            self.client.get("/api/documents/").data["results"][0]["notes"],
+            [],
+        )
+        self.assertEqual(
+            self.client.get(f"{url}notes/").status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        grant_global(user, "view_note")
+        self.client.force_authenticate(User.objects.get(pk=user.pk))
+        self.assertEqual(self.client.get(url).data["notes"][0]["note"], note.note)
+
     def test_notes_require_global_document_permissions(self) -> None:
         user = UserFactory(username="note_editor")
         grant_global(user, "view_note", "add_note", "delete_note")
