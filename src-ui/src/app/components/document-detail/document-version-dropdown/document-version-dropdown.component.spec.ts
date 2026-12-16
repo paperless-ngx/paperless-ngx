@@ -123,11 +123,11 @@ describe('DocumentVersionDropdownComponent', () => {
     fixture.detectChanges()
   })
 
-  it('labels the original separately and numbers revisions from one', () => {
+  it('counts the original as version one and keeps gaps after deletions', () => {
     component.versions = [
       { id: 30, is_root: false, checksum: 'dddd', version_label: 'Signed' },
-      { id: 20, is_root: false, checksum: 'cccc' },
-      { id: 10, is_root: false, checksum: 'bbbb' },
+      { id: 20, is_root: false, version_index: 3, checksum: 'cccc' },
+      { id: 10, is_root: false, version_index: 1, checksum: 'bbbb' },
       { id: 3, is_root: true, checksum: 'aaaa' },
     ]
     fixture.detectChanges()
@@ -137,8 +137,8 @@ describe('DocumentVersionDropdownComponent', () => {
       .map((el) => el.nativeElement.textContent.trim().replace(/\s+/g, ' '))
     expect(labels).toEqual([
       'Signed',
-      'Version 2 (#20)',
-      'Version 1 (#10)',
+      'Version 4 (#20)',
+      'Version 2 (#10)',
       'Original (#3)',
     ])
   })

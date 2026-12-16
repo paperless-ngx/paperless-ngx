@@ -332,6 +332,7 @@ class TestDocumentVersioningApi(DirectoriesMixin, APITestCase):
             checksum="v1",
             mime_type="application/pdf",
             root_document=root,
+            version_index=1,
             version_label="old",
         )
         original_modified = timezone.now() - datetime.timedelta(days=1)
@@ -348,6 +349,7 @@ class TestDocumentVersioningApi(DirectoriesMixin, APITestCase):
         self.assertEqual(version.version_label, "Label 1")
         self.assertEqual(resp.data["version_label"], "Label 1")
         self.assertEqual(resp.data["id"], version.id)
+        self.assertEqual(resp.data["version_index"], 1)
         self.assertFalse(resp.data["is_root"])
         root.refresh_from_db()
         self.assertGreater(root.modified, original_modified)
@@ -906,6 +908,10 @@ class TestDocumentVersioningApi(DirectoriesMixin, APITestCase):
         self.assertEqual(
             [(version["id"], version["is_root"]) for version in resp.data["versions"]],
             [(newest.id, False), (older.id, False), (root.id, True)],
+        )
+        self.assertEqual(
+            [version["version_index"] for version in resp.data["versions"]],
+            [2, 1, None],
         )
 
 
