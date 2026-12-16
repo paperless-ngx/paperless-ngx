@@ -163,7 +163,7 @@ def generate_filename(
     # version docs use the root document for formatting, just with a suffix
     context_doc = doc if doc.root_document_id is None else doc.root_document
     version_suffix = (
-        f"_v{doc.version_index}"
+        f"_v{doc.version_index + 1}"
         if doc.root_document_id is not None and doc.version_index is not None
         else ""
     )
