@@ -123,6 +123,26 @@ describe('DocumentVersionDropdownComponent', () => {
     fixture.detectChanges()
   })
 
+  it('labels the original separately and numbers revisions from one', () => {
+    component.versions = [
+      { id: 30, is_root: false, checksum: 'dddd', version_label: 'Signed' },
+      { id: 20, is_root: false, checksum: 'cccc' },
+      { id: 10, is_root: false, checksum: 'bbbb' },
+      { id: 3, is_root: true, checksum: 'aaaa' },
+    ]
+    fixture.detectChanges()
+
+    const labels = fixture.debugElement
+      .queryAll(By.css('.version-label'))
+      .map((el) => el.nativeElement.textContent.trim().replace(/\s+/g, ' '))
+    expect(labels).toEqual([
+      'Signed',
+      'Version 2 (#20)',
+      'Version 1 (#10)',
+      'Original (#3)',
+    ])
+  })
+
   it('selectVersion should emit the selected id', () => {
     const emitSpy = jest.spyOn(component.versionSelected, 'emit')
     component.selectVersion(10)
