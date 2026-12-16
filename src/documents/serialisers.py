@@ -1033,6 +1033,11 @@ class DocumentSerializer(
         required=False,
     )
 
+    @property
+    def can_view_notes(self) -> bool:
+        user = getattr(self.context.get("request"), "user", self.user)
+        return user is not None and user.has_perm("documents.view_note")
+
     def get_page_count(self, obj) -> int | None:
         # Like content versions get their own page count from the newest version,
         # use the prefetched versions cache to avoid an extra query
@@ -1117,6 +1122,8 @@ class DocumentSerializer(
             doc["content"] = instance.get_effective_content() or ""
         if self.truncate_content and "content" in self.fields:
             doc["content"] = doc.get("content")[0:550]
+        if "notes" in doc and not self.can_view_notes:
+            doc["notes"] = []
         return doc
 
     def to_internal_value(self, data):
@@ -1321,7 +1328,9 @@ class SearchResultSerializer(DocumentSerializer):
         r["__search_hit__"] = {
             "score": hit["score"],
             "highlights": highlights.get("content", ""),
-            "note_highlights": highlights.get("notes") or None,
+            "note_highlights": (highlights.get("notes") or None)
+            if self.can_view_notes
+            else None,
             "rank": hit["rank"],
         }
 
