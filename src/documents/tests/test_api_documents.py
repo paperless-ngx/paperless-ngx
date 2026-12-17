@@ -3763,6 +3763,8 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+        self.assertEqual(resp.json(), response.json())
+
         resp_data = response.json()
 
         self.assertEqual(len(resp_data), 1)
@@ -4047,6 +4049,7 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+        self.assertEqual(response.json(), [])
         self.assertEqual(len(Note.objects.all()), 0)
         doc = Document.objects.get(pk=doc.pk)
         # modified was updated to today
