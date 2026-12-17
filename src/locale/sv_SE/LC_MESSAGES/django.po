@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 00:06+0000\n"
-"PO-Revision-Date: 2026-12-15 00:08\n"
+"POT-Creation-Date: 2026-12-17 05:09+0000\n"
+"PO-Revision-Date: 2026-12-17 05:11\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Language: sv_SE\n"
@@ -1660,238 +1660,238 @@ msgstr "källbildens bredd"
 
 #: documents/models.py:2268
 msgid "Width of the image the zones were drawn on (px)"
-msgstr ""
+msgstr "Bildens bredd när zonerna ritades (px)"
 
 #: documents/models.py:2272
 msgid "source height"
-msgstr ""
+msgstr "källhöjd"
 
 #: documents/models.py:2274
 msgid "Height of the image the zones were drawn on (px)"
-msgstr ""
+msgstr "Bildens höjd när zonerna ritades (px)"
 
 #: documents/models.py:2283
 msgid "sample document"
-msgstr ""
+msgstr "exempeldokument"
 
 #: documents/models.py:2284
 msgid "Document used for previewing zones in the editor"
-msgstr ""
+msgstr "Dokument som används för förhandsvisning av zoner i redigeraren"
 
 #: documents/models.py:2290
 msgid "combine formats"
-msgstr ""
+msgstr "kombinera format"
 
 #: documents/models.py:2294
 msgid "Per-target format strings for combining several zones into one field, keyed by target (custom field id, or 'title'/'asn'/'created'). Tokens like {Zone Name} are replaced with that zone's value."
-msgstr ""
+msgstr "Per mål används formatsträngar för att kombinera flera zoner till ett fält (identifierare för anpassat fält eller någon av nycklarna 'title'/'asn'/'created'). Token som {Zone Name} ersätts med zonens värde."
 
 #: documents/models.py:2308
 msgid "updated"
-msgstr ""
+msgstr "uppdaterad"
 
 #: documents/models.py:2314
 msgid "OCR template"
-msgstr ""
+msgstr "OCR-mall"
 
 #: documents/models.py:2315
 msgid "OCR templates"
-msgstr ""
+msgstr "OCR-mallar"
 
 #: documents/models.py:2340
 msgid "template"
-msgstr ""
+msgstr "mall"
 
 #: documents/models.py:2344
 msgid "zone name"
-msgstr ""
+msgstr "zonnamn"
 
 #: documents/models.py:2346
 msgid "Descriptive name for this zone (e.g. 'Invoice Number')"
-msgstr ""
+msgstr "Beskrivande namn för zonen (t.ex. ”Fakturanummer”)"
 
 #: documents/models.py:2350
 msgid "Custom field"
-msgstr ""
+msgstr "Anpassat fält"
 
 #: documents/models.py:2352
 msgid "Archive serial number"
-msgstr ""
+msgstr "Arkivets serienummer"
 
 #: documents/models.py:2353
 msgid "Date created"
-msgstr ""
+msgstr "Skapandedatum"
 
 #: documents/models.py:2356
 msgid "target"
-msgstr ""
+msgstr "mål"
 
 #: documents/models.py:2361
 msgid "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)"
-msgstr ""
+msgstr "Här skrivs det extraherade värdet: i ett anpassat fält eller i ett inbyggt dokumentfält (titel, ASN eller skapandedatum)"
 
 #: documents/models.py:2373
 msgid "Target custom field (only used when target is 'custom_field')"
-msgstr ""
+msgstr "Målfält (används bara när målet är 'custom_field')"
 
 #: documents/models.py:2380
 msgid "Page (1 = first, -1 = last; blank = first page)"
-msgstr ""
+msgstr "Sida (1 = första, -1 = sista; lämna tomt för första sidan)"
 
 #: documents/models.py:2383
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #: documents/models.py:2383
 msgid "Left edge (px)"
-msgstr ""
+msgstr "Vänsterkant (px)"
 
 #: documents/models.py:2384
 msgid "y"
-msgstr ""
+msgstr "y"
 
 #: documents/models.py:2384
 msgid "Top edge (px)"
-msgstr ""
+msgstr "Överkant (px)"
 
 #: documents/models.py:2386
 msgid "width"
-msgstr ""
+msgstr "bredd"
 
 #: documents/models.py:2388
 msgid "Zone width (px)"
-msgstr ""
+msgstr "Zonens bredd (px)"
 
 #: documents/models.py:2391
 msgid "height"
-msgstr ""
+msgstr "höjd"
 
 #: documents/models.py:2393
 msgid "Zone height (px)"
-msgstr ""
+msgstr "Zonens höjd (px)"
 
 #: documents/models.py:2398
 msgid "zone source width"
-msgstr ""
+msgstr "zonens källbredd"
 
 #: documents/models.py:2402
 msgid "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."
-msgstr ""
+msgstr "Bredd på sidbilden som zonen ritades på (px). Om inget värde anges används mallens source_width."
 
 #: documents/models.py:2407
 msgid "zone source height"
-msgstr ""
+msgstr "zonens källhöjd"
 
 #: documents/models.py:2411
 msgid "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."
-msgstr ""
+msgstr "Höjd på sidbilden som zonen ritades på (px). Om inget värde anges används mallens source_height."
 
 #: documents/models.py:2417
 msgid "OCR language"
-msgstr ""
+msgstr "OCR-språk"
 
 #: documents/models.py:2420
 msgid "Tesseract language code(s), e.g. 'deu+eng'"
-msgstr ""
+msgstr "Tesseract-språkkod(er), t.ex. 'deu+eng'"
 
 #: documents/models.py:2425
 msgid "Strip whitespace"
-msgstr ""
+msgstr "Ta bort blanksteg"
 
 #: documents/models.py:2426
 msgid "Uppercase"
-msgstr ""
+msgstr "Versaler"
 
 #: documents/models.py:2427
 msgid "Lowercase"
-msgstr ""
+msgstr "Gemener"
 
 #: documents/models.py:2428
 msgid "Numeric only"
-msgstr ""
+msgstr "Endast siffror"
 
 #: documents/models.py:2431
 msgid "Remove leading/trailing punctuation"
-msgstr ""
+msgstr "Ta bort inledande och avslutande skiljetecken"
 
 #: documents/models.py:2433
 msgid "Parse date"
-msgstr ""
+msgstr "Tolka datum"
 
 #: documents/models.py:2434
 msgid "Read QR/barcode"
-msgstr ""
+msgstr "Läs QR-kod/streckkod"
 
 #: documents/models.py:2437
 msgid "transform"
-msgstr ""
+msgstr "omvandla"
 
 #: documents/models.py:2444
 msgid "date format"
-msgstr ""
+msgstr "datumformat"
 
 #: documents/models.py:2449
 msgid "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."
-msgstr ""
+msgstr "Python-format för datumparsning enligt strptime (t.ex. %d.%m.%Y). Lämna tomt för automatisk identifiering."
 
 #: documents/models.py:2455
 msgid "validation regex"
-msgstr ""
+msgstr "valideringsregex"
 
 #: documents/models.py:2460
 msgid "Optional regex pattern. Extracted text is only accepted if it fully matches."
-msgstr ""
+msgstr "Valfritt regexmönster. Den extraherade texten godtas bara om den matchar hela mönstret."
 
 #: documents/models.py:2468
 msgid "OCR template zone"
-msgstr ""
+msgstr "OCR-mallzon"
 
 #: documents/models.py:2469
 msgid "OCR template zones"
-msgstr ""
+msgstr "OCR-mallzoner"
 
-#: documents/serialisers.py:495 documents/serialisers.py:819
-#: documents/serialisers.py:2918 documents/views.py:375 documents/views.py:640
-#: documents/views.py:2884 paperless_mail/serialisers.py:146
+#: documents/serialisers.py:509 documents/serialisers.py:833
+#: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
+#: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Otillräckliga behörigheter."
 
-#: documents/serialisers.py:651
+#: documents/serialisers.py:665
 msgid "Invalid color."
 msgstr "Ogiltig färg."
 
-#: documents/serialisers.py:2385
+#: documents/serialisers.py:2428
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Filtypen %(type)s stöds inte"
 
-#: documents/serialisers.py:2429
+#: documents/serialisers.py:2472
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "Det anpassade fältets ID måste vara ett heltal: %(id)s"
 
-#: documents/serialisers.py:2436
+#: documents/serialisers.py:2479
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Det finns inget anpassat fält med ID %(id)s"
 
-#: documents/serialisers.py:2453 documents/serialisers.py:2463
+#: documents/serialisers.py:2496 documents/serialisers.py:2506
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Ange de anpassade fälten som en lista med heltal eller som ett objekt som kopplar fältens ID:n till deras värden."
 
-#: documents/serialisers.py:2458
+#: documents/serialisers.py:2501
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Vissa anpassade fält finns inte eller har angetts två gånger."
 
-#: documents/serialisers.py:2605
+#: documents/serialisers.py:2648
 msgid "Invalid variable detected."
 msgstr "En ogiltig variabel hittades."
 
-#: documents/serialisers.py:2974
+#: documents/serialisers.py:3017
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Dubbletter av dokumentidentifierare är inte tillåtna."
 
-#: documents/serialisers.py:3004 documents/views.py:5073
+#: documents/serialisers.py:3047 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Dokumenten hittades inte: %(ids)s"
@@ -2131,61 +2131,61 @@ msgstr "Fyll i följande formulär som ett sista steg:"
 #: documents/validators.py:27
 #, python-format
 msgid "Unable to parse URI %(value)s, missing scheme"
-msgstr ""
+msgstr "Det gick inte att tolka URI:n %(value)s: schema saknas"
 
 #: documents/validators.py:32
 #, python-format
 msgid "Unable to parse URI %(value)s, missing net location or path"
-msgstr ""
+msgstr "Det gick inte att tolka URI:n %(value)s: nätverksadress eller sökväg saknas"
 
 #: documents/validators.py:39
 #, python-format
 msgid "URI scheme '%(scheme)s' is not allowed. Allowed schemes: %(allowed)s"
-msgstr ""
+msgstr "URI-schemat %(scheme)s är inte tillåtet. Tillåtna scheman: %(allowed)s"
 
 #: documents/validators.py:52
 #, python-format
 msgid "Unable to parse URI %(value)s"
-msgstr ""
+msgstr "Det gick inte att tolka URI:n %(value)s"
 
-#: documents/views.py:330
+#: documents/views.py:331
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr "Ange bara en av parametrarna text, title_search, query och more_like_id."
 
-#: documents/views.py:368 documents/views.py:2881
+#: documents/views.py:369 documents/views.py:2866
 msgid "Invalid more_like_id"
 msgstr "Ogiltigt värde för more_like_id"
 
-#: documents/views.py:1711
+#: documents/views.py:1701
 msgid "Invalid AI configuration."
 msgstr "Ogiltig AI-konfiguration."
 
-#: documents/views.py:1722
+#: documents/views.py:1712
 msgid "AI backend request timed out."
 msgstr "Tidsgränsen för begäran till AI-tjänsten överskreds."
 
-#: documents/views.py:1734
+#: documents/views.py:1724
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "AI-tjänsten avvisade begäran. Mer information finns i loggarna."
 
-#: documents/views.py:5089
+#: documents/views.py:5074
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Otillräckliga behörigheter för att dela dokument %(id)s."
 
-#: documents/views.py:5138
+#: documents/views.py:5123
 msgid "Insufficient permissions to rebuild this bundle."
-msgstr ""
+msgstr "Du har inte behörighet att återskapa det här paketet."
 
-#: documents/views.py:5142
+#: documents/views.py:5127
 msgid "Bundle is already being processed."
 msgstr "Paketet behandlas redan."
 
-#: documents/views.py:5208
+#: documents/views.py:5193
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "Delningspaketet förbereds fortfarande. Försök igen senare."
 
-#: documents/views.py:5222
+#: documents/views.py:5207
 msgid "The share link bundle is unavailable."
 msgstr "Delningspaketet är inte tillgängligt."
 
@@ -2539,7 +2539,7 @@ msgstr "Franska"
 
 #: paperless/settings/__init__.py:611
 msgid "Croatian"
-msgstr ""
+msgstr "Kroatiska"
 
 #: paperless/settings/__init__.py:612
 msgid "Hungarian"

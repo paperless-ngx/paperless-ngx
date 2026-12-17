@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 00:06+0000\n"
-"PO-Revision-Date: 2026-12-15 00:08\n"
+"POT-Creation-Date: 2026-12-17 05:09+0000\n"
+"PO-Revision-Date: 2026-12-17 05:11\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese, Brazilian\n"
 "Language: pt_BR\n"
@@ -1851,48 +1851,48 @@ msgstr ""
 msgid "OCR template zones"
 msgstr ""
 
-#: documents/serialisers.py:495 documents/serialisers.py:819
-#: documents/serialisers.py:2918 documents/views.py:375 documents/views.py:640
-#: documents/views.py:2884 paperless_mail/serialisers.py:146
+#: documents/serialisers.py:509 documents/serialisers.py:833
+#: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
+#: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Permissões insuficientes."
 
-#: documents/serialisers.py:651
+#: documents/serialisers.py:665
 msgid "Invalid color."
 msgstr "Cor inválida."
 
-#: documents/serialisers.py:2385
+#: documents/serialisers.py:2428
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Tipo de arquivo %(type)s não suportado"
 
-#: documents/serialisers.py:2429
+#: documents/serialisers.py:2472
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "O ID do campo personalizado deve ser um número inteiro: %(id)s"
 
-#: documents/serialisers.py:2436
+#: documents/serialisers.py:2479
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Não existe um campo personalizado com o ID %(id)s"
 
-#: documents/serialisers.py:2453 documents/serialisers.py:2463
+#: documents/serialisers.py:2496 documents/serialisers.py:2506
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Campos personalizados devem estar em uma lista de números inteiros ou em um objeto que relacione IDs a valores."
 
-#: documents/serialisers.py:2458
+#: documents/serialisers.py:2501
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Campos personalizados inválidos ou duplicados."
 
-#: documents/serialisers.py:2605
+#: documents/serialisers.py:2648
 msgid "Invalid variable detected."
 msgstr "Variável inválida detectada."
 
-#: documents/serialisers.py:2974
+#: documents/serialisers.py:3017
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Não são permitidos identificadores de documento duplicados."
 
-#: documents/serialisers.py:3004 documents/views.py:5073
+#: documents/serialisers.py:3047 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Documentos não encontrados: %(ids)s"
@@ -2149,44 +2149,44 @@ msgstr ""
 msgid "Unable to parse URI %(value)s"
 msgstr ""
 
-#: documents/views.py:330
+#: documents/views.py:331
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr "Especifique apenas um text, title_search, consulta ou mais_like_id."
 
-#: documents/views.py:368 documents/views.py:2881
+#: documents/views.py:369 documents/views.py:2866
 msgid "Invalid more_like_id"
 msgstr "more_like_id inválido"
 
-#: documents/views.py:1711
+#: documents/views.py:1701
 msgid "Invalid AI configuration."
 msgstr "Configuração de IA inválida."
 
-#: documents/views.py:1722
+#: documents/views.py:1712
 msgid "AI backend request timed out."
 msgstr "A requisição backend da IA expirou."
 
-#: documents/views.py:1734
+#: documents/views.py:1724
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "O backend da IA rejeitou o pedido. Checar logs para detalhes."
 
-#: documents/views.py:5089
+#: documents/views.py:5074
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Permissões insuficientes para compartilhar o documento %(id)s."
 
-#: documents/views.py:5138
+#: documents/views.py:5123
 msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/views.py:5142
+#: documents/views.py:5127
 msgid "Bundle is already being processed."
 msgstr "Pacote já está sendo processado."
 
-#: documents/views.py:5208
+#: documents/views.py:5193
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "O pacote de link de compartilhamento ainda está sendo preparado. Tente novamente mais tarde."
 
-#: documents/views.py:5222
+#: documents/views.py:5207
 msgid "The share link bundle is unavailable."
 msgstr "O pacote de link de compartilhamento não está disponível."
 
