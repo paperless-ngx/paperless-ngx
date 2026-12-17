@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 05:09+0000\n"
-"PO-Revision-Date: 2026-12-17 05:11\n"
+"POT-Creation-Date: 2026-12-17 06:33+0000\n"
+"PO-Revision-Date: 2026-12-17 06:34\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
 "Language: fr_FR\n"
@@ -45,19 +45,19 @@ msgstr "Opérateur logique {op!r} invalide"
 msgid "Maximum number of query conditions exceeded."
 msgstr "Nombre maximum de conditions dans la requête dépassé."
 
-#: documents/filters.py:657
+#: documents/filters.py:660
 msgid "{name!r} is not a valid custom field."
 msgstr "{name!r} n'est pas un champ personnalisé valide."
 
-#: documents/filters.py:694
+#: documents/filters.py:697
 msgid "{data_type} does not support query expr {expr!r}."
 msgstr "{data_type} ne supporte pas l'expression {expr!r}."
 
-#: documents/filters.py:815 documents/models.py:192
+#: documents/filters.py:819 documents/models.py:192
 msgid "Maximum nesting depth exceeded."
 msgstr "Profondeur de récursion maximale dépassée."
 
-#: documents/filters.py:1192
+#: documents/filters.py:1196
 msgid "Custom field not found"
 msgstr "Champ personnalisé non trouvé"
 

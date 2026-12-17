@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 05:09+0000\n"
-"PO-Revision-Date: 2026-12-17 05:11\n"
+"POT-Creation-Date: 2026-12-17 06:33+0000\n"
+"PO-Revision-Date: 2026-12-17 06:34\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
 "Language: uk_UA\n"
@@ -45,19 +45,19 @@ msgstr "Неприпустимий логічний оператор {op!r}"
 msgid "Maximum number of query conditions exceeded."
 msgstr "Перевищено максимальну кількість умов запиту."
 
-#: documents/filters.py:657
+#: documents/filters.py:660
 msgid "{name!r} is not a valid custom field."
 msgstr "{name!r} не є дійсним користувацьким полем."
 
-#: documents/filters.py:694
+#: documents/filters.py:697
 msgid "{data_type} does not support query expr {expr!r}."
 msgstr "{data_type} не підтримує вираз {expr!r}."
 
-#: documents/filters.py:815 documents/models.py:192
+#: documents/filters.py:819 documents/models.py:192
 msgid "Maximum nesting depth exceeded."
 msgstr "Перевищена максимальна глибина вкладення."
 
-#: documents/filters.py:1192
+#: documents/filters.py:1196
 msgid "Custom field not found"
 msgstr "Не знайдено користувацьке поле"
 
