@@ -616,7 +616,10 @@ class CustomFieldQueryParser:
             op in self.EXPR_BY_CATEGORY["arithmetic"] or op in {"exact", "in"}
         ):
             value_field_name = "value_monetary_amount"
-        has_field = Q(custom_fields__field=custom_field)
+        has_field = Q(
+            custom_fields__field=custom_field,
+            custom_fields__deleted_at__isnull=True,
+        )
 
         # We need to use an annotation here because different atoms
         # might be referring to different instances of custom fields.
@@ -780,6 +783,7 @@ class CustomFieldQueryParser:
         if not value:
             return Q(
                 custom_fields__field=custom_field,
+                custom_fields__deleted_at__isnull=True,
                 custom_fields__value_document_ids__isnull=False,
             )
 

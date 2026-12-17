@@ -139,6 +139,12 @@ class TestCustomFieldsSearch(DirectoriesMixin, APITestCase):
         self._create_document(select_field="def-456")
         self._create_document(select_field="ghi-789")
 
+        document = self._create_document(
+            string_field="paperless",
+            documentlink_field=[],
+        )
+        document.custom_fields.all().delete()
+
     def _create_document(self, **kwargs):
         title = str(kwargs)
         document = Document.objects.create(
