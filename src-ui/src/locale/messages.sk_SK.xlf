@@ -8254,7 +8254,7 @@ zhodujúce sa</target>
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">233</context>
         </context-group>
-        <target state="needs-translation">Error occurred while creating <x id="PH" equiv-text="typeName"/>.</target>
+        <target state="translated">Chyba pri vytváraní <x id="PH" equiv-text="typeName"/>.</target>
       </trans-unit>
       <trans-unit id="1400555558847223243" datatype="html">
         <source>Suggestion:</source>

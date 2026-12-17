@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 05:09+0000\n"
-"PO-Revision-Date: 2026-12-17 05:11\n"
+"POT-Creation-Date: 2026-12-17 06:33+0000\n"
+"PO-Revision-Date: 2026-12-17 06:34\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
@@ -45,19 +45,19 @@ msgstr "無效的邏輯運算符 {op!r}"
 msgid "Maximum number of query conditions exceeded."
 msgstr "超過查詢條件的最大數量。"
 
-#: documents/filters.py:657
+#: documents/filters.py:660
 msgid "{name!r} is not a valid custom field."
 msgstr "{name!r} 不是有效的自訂欄位。"
 
-#: documents/filters.py:694
+#: documents/filters.py:697
 msgid "{data_type} does not support query expr {expr!r}."
 msgstr "{data_type} 不支援查詢表達式 {expr!r}。"
 
-#: documents/filters.py:815 documents/models.py:192
+#: documents/filters.py:819 documents/models.py:192
 msgid "Maximum nesting depth exceeded."
 msgstr "超過最大巢狀深度。"
 
-#: documents/filters.py:1192
+#: documents/filters.py:1196
 msgid "Custom field not found"
 msgstr "找不到自訂欄位"
 

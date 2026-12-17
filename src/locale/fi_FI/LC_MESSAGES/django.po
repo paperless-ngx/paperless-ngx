@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 05:09+0000\n"
-"PO-Revision-Date: 2026-12-17 05:11\n"
+"POT-Creation-Date: 2026-12-17 06:33+0000\n"
+"PO-Revision-Date: 2026-12-17 06:34\n"
 "Last-Translator: \n"
 "Language-Team: Finnish\n"
 "Language: fi_FI\n"
@@ -45,19 +45,19 @@ msgstr ""
 msgid "Maximum number of query conditions exceeded."
 msgstr ""
 
-#: documents/filters.py:657
+#: documents/filters.py:660
 msgid "{name!r} is not a valid custom field."
 msgstr ""
 
-#: documents/filters.py:694
+#: documents/filters.py:697
 msgid "{data_type} does not support query expr {expr!r}."
 msgstr ""
 
-#: documents/filters.py:815 documents/models.py:192
+#: documents/filters.py:819 documents/models.py:192
 msgid "Maximum nesting depth exceeded."
 msgstr ""
 
-#: documents/filters.py:1192
+#: documents/filters.py:1196
 msgid "Custom field not found"
 msgstr ""
 
