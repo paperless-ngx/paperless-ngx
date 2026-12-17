@@ -1882,7 +1882,6 @@ class DocumentViewSet(
         try:
             doc = (
                 Document.objects.select_related("owner", "root_document__owner")
-                .prefetch_related("notes")
                 .only(
                     "pk",
                     "owner__id",
