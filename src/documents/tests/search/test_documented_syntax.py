@@ -135,6 +135,83 @@ class TestPhraseSearch:
         assert matched_ids('"brown quick fox"') == set()
 
 
+class TestJoinedTerms:
+    """A term joined by a separator is split into words at index time, and
+    the docs promise every typed word is required, so every part of the
+    joined term must match, not just one of them."""
+
+    @pytest.mark.parametrize(
+        ("query", "wanted", "other"),
+        [
+            pytest.param("ORD-2003", "Order ORD-2003", "Order ORD-2001", id="hyphen"),
+            pytest.param("123.50", "Total 123.50", "Total 99.50", id="dot"),
+            pytest.param("2026-03-15", "Due 2026-03-15", "Due 2026-04-20", id="date"),
+        ],
+    )
+    def test_bare_joined_term_requires_every_part(
+        self,
+        index_document: Callable[..., Document],
+        matched_ids: Callable[[str], set[int]],
+        query: str,
+        wanted: str,
+        other: str,
+    ) -> None:
+        """
+        GIVEN:
+            - Two documents whose joined terms share one part
+        WHEN:
+            - The full joined term is searched with no field prefix
+        THEN:
+            - Only the document containing every part matches
+        """
+        doc = index_document(title="Wanted", content=wanted)
+        index_document(title="Other", content=other)
+
+        assert matched_ids(query) == {doc.pk}
+
+    def test_joined_term_inside_or_requires_every_part(
+        self,
+        index_document: Callable[..., Document],
+        matched_ids: Callable[[str], set[int]],
+    ) -> None:
+        """
+        GIVEN:
+            - Documents containing ORD-2003, ORD-2001 and "receipt"
+        WHEN:
+            - "ORD-2003 OR receipt" is searched
+        THEN:
+            - The ORD-2003 and receipt documents match, ORD-2001 does not
+        """
+        wanted = index_document(title="Wanted", content="Order ORD-2003")
+        index_document(title="Other", content="Order ORD-2001")
+        receipt = index_document(title="Receipt", content="a receipt")
+
+        assert matched_ids("ORD-2003 OR receipt") == {wanted.pk, receipt.pk}
+
+    def test_joined_term_on_json_field_requires_every_part(
+        self,
+        backend: TantivyBackend,
+        admin_user: User,
+        matched_ids: Callable[[str], set[int]],
+    ) -> None:
+        """
+        GIVEN:
+            - Two documents with notes containing ORD-2003 and ORD-2001
+        WHEN:
+            - "notes:ORD-2003 OR receipt" is searched
+        THEN:
+            - Only the document whose note contains ORD-2003 matches
+        """
+        docs: dict[str, int] = {}
+        for number in ("2003", "2001"):
+            doc = DocumentFactory(title="Order", content="body")
+            Note.objects.create(document=doc, user=admin_user, note=f"ORD-{number}")
+            backend.add_or_update(doc)
+            docs[number] = doc.pk
+
+        assert matched_ids("notes:ORD-2003 OR receipt") == {docs["2003"]}
+
+
 class TestTagCommaList:
     """``tag:bills,unpaid`` is published syntax (docs/usage.md), so this checks
     that the documented spelling still returns what the docs promise: only the
