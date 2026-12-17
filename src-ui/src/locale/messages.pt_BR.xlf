@@ -613,7 +613,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">34,35</context>
+          <context context-type="linenumber">29,30</context>
         </context-group>
         <target state="translated">Habilitar</target>
       </trans-unit>
@@ -1533,7 +1533,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2086</context>
+          <context context-type="linenumber">2106</context>
         </context-group>
         <target state="translated">Editor de PDF</target>
       </trans-unit>
@@ -2001,7 +2001,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">94</context>
+          <context context-type="linenumber">96</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
@@ -2773,7 +2773,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">741</context>
+          <context context-type="linenumber">742</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
@@ -3833,11 +3833,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1555</context>
+          <context context-type="linenumber">1575</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2087</context>
+          <context context-type="linenumber">2107</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -4697,7 +4697,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1504</context>
+          <context context-type="linenumber">1524</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -4857,7 +4857,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2141</context>
+          <context context-type="linenumber">2161</context>
         </context-group>
         <target state="translated">Remover a proteção por senha</target>
       </trans-unit>
@@ -4869,7 +4869,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2142</context>
+          <context context-type="linenumber">2162</context>
         </context-group>
         <target state="translated">Crie uma cópia sem proteção ou substitua o arquivo existente.</target>
       </trans-unit>
@@ -4881,7 +4881,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2143</context>
+          <context context-type="linenumber">2163</context>
         </context-group>
         <target state="translated">Iniciar</target>
       </trans-unit>
@@ -5209,11 +5209,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">26</context>
+          <context context-type="linenumber">21</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">77,78</context>
+          <context context-type="linenumber">72,73</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/share-link-bundle-dialog/share-link-bundle-dialog.component.ts</context>
@@ -7521,7 +7521,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1508</context>
+          <context context-type="linenumber">1528</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -7927,7 +7927,7 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">248</context>
+          <context context-type="linenumber">250</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/text/text.component.html</context>
@@ -8204,7 +8204,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Remove hidden tags</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">244</context>
+          <context context-type="linenumber">246</context>
         </context-group>
         <target state="needs-translation">Remove hidden tags</target>
       </trans-unit>
@@ -8212,7 +8212,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don&apos;t have access to?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">245</context>
+          <context context-type="linenumber">247</context>
         </context-group>
         <target state="needs-translation">Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don't have access to?</target>
       </trans-unit>
@@ -8220,9 +8220,41 @@ Erro ao enviar documentos por e-mail</target>
         <source>You will not be able to add them back.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">246</context>
+          <context context-type="linenumber">248</context>
         </context-group>
         <target state="needs-translation">You will not be able to add them back.</target>
+      </trans-unit>
+      <trans-unit id="6402703264596649214" datatype="html">
+        <source>tag</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
+          <context context-type="linenumber">336</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1191</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/tag-list/tag-list.component.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <target state="needs-review-translation" state-qualifier="leveraged-tm">etiqueta</target>
+      </trans-unit>
+      <trans-unit id="3928835053823658072" datatype="html">
+        <source>Error occurred while creating <x id="PH" equiv-text="typeName"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
+          <context context-type="linenumber">338</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1181</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
+          <context context-type="linenumber">233</context>
+        </context-group>
+        <target state="needs-translation">Error occurred while creating <x id="PH" equiv-text="typeName"/>.</target>
       </trans-unit>
       <trans-unit id="1400555558847223243" datatype="html">
         <source>Suggestion:</source>
@@ -8900,7 +8932,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Star Paperless-ngx on GitHub</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">16</context>
+          <context context-type="linenumber">15</context>
         </context-group>
         <target state="needs-translation">Star Paperless-ngx on GitHub</target>
       </trans-unit>
@@ -8908,23 +8940,15 @@ Erro ao enviar documentos por e-mail</target>
         <source>Star</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">17,18</context>
+          <context context-type="linenumber">16,17</context>
         </context-group>
         <target state="needs-translation">Star</target>
-      </trans-unit>
-      <trans-unit id="8690562446300830265" datatype="html">
-        <source>Stargazers</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">21</context>
-        </context-group>
-        <target state="needs-translation">Stargazers</target>
       </trans-unit>
       <trans-unit id="6915195443416731840" datatype="html">
         <source>Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">32,33</context>
+          <context context-type="linenumber">27,28</context>
         </context-group>
         <target state="needs-translation">Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</target>
       </trans-unit>
@@ -8932,7 +8956,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Disable</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">35,36</context>
+          <context context-type="linenumber">30,31</context>
         </context-group>
         <target state="needs-translation">Disable</target>
       </trans-unit>
@@ -8940,7 +8964,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Release notes are fetched from GitHub when update checking is enabled.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">38,39</context>
+          <context context-type="linenumber">33,34</context>
         </context-group>
         <target state="needs-translation">Release notes are fetched from GitHub when update checking is enabled.</target>
       </trans-unit>
@@ -8948,7 +8972,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Loading release notes...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">44</context>
+          <context context-type="linenumber">39</context>
         </context-group>
         <target state="needs-translation">Loading release notes...</target>
       </trans-unit>
@@ -8956,7 +8980,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Release notes could not be loaded.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">47,48</context>
+          <context context-type="linenumber">42,43</context>
         </context-group>
         <target state="needs-translation">Release notes could not be loaded.</target>
       </trans-unit>
@@ -8964,11 +8988,11 @@ Erro ao enviar documentos por e-mail</target>
         <source>View on GitHub</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">55</context>
+          <context context-type="linenumber">50</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">89</context>
+          <context context-type="linenumber">84</context>
         </context-group>
         <target state="needs-translation">View on GitHub</target>
       </trans-unit>
@@ -8976,7 +9000,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>All releases</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">70</context>
+          <context context-type="linenumber">65</context>
         </context-group>
         <target state="needs-translation">All releases</target>
       </trans-unit>
@@ -8984,7 +9008,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Need support? Ask in Discussions</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">73</context>
+          <context context-type="linenumber">68</context>
         </context-group>
         <target state="needs-translation">Need support? Ask in Discussions</target>
       </trans-unit>
@@ -8992,7 +9016,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>How to update</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">80</context>
+          <context context-type="linenumber">75</context>
         </context-group>
         <target state="needs-translation">How to update</target>
       </trans-unit>
@@ -10078,7 +10102,7 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1591</context>
+          <context context-type="linenumber">1611</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
@@ -10122,11 +10146,7 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1638</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1642</context>
+          <context context-type="linenumber">1658</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
@@ -10134,7 +10154,11 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1663</context>
+          <context context-type="linenumber">1682</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1683</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
@@ -10478,7 +10502,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error retrieving metadata</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">481</context>
+          <context context-type="linenumber">482</context>
         </context-group>
         <target state="translated">Erro ao recuperar metadados</target>
       </trans-unit>
@@ -10486,7 +10510,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>An error occurred loading content: <x id="PH" equiv-text="err.message ?? err.toString()"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">501,503</context>
+          <context context-type="linenumber">502,504</context>
         </context-group>
         <target state="translated">Ocorreu um erro ao carregar o conteúdo: <x id="PH" equiv-text="err.message ?? err.toString()"/></target>
       </trans-unit>
@@ -10494,7 +10518,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Document was updated</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">736</context>
+          <context context-type="linenumber">737</context>
         </context-group>
         <target state="translated">Documento Atualizado</target>
       </trans-unit>
@@ -10502,7 +10526,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Document was updated at <x id="PH" equiv-text="formattedModified"/>.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">737</context>
+          <context context-type="linenumber">738</context>
         </context-group>
         <target state="translated">O documento foi atualizado em <x id="PH" equiv-text="formattedModified"/>.</target>
       </trans-unit>
@@ -10510,7 +10534,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Reload to discard your local unsaved edits and load the latest remote version.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">738</context>
+          <context context-type="linenumber">739</context>
         </context-group>
         <target state="translated">Recarregue para descartar suas edições locais não salvas e carregar a última versão remota.</target>
       </trans-unit>
@@ -10518,7 +10542,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Reload</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">740</context>
+          <context context-type="linenumber">741</context>
         </context-group>
         <target state="translated">Recarregar</target>
       </trans-unit>
@@ -10526,7 +10550,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Document reloaded with latest changes.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">796</context>
+          <context context-type="linenumber">797</context>
         </context-group>
         <target state="translated">Documento recarregado com as últimas alterações.</target>
       </trans-unit>
@@ -10534,7 +10558,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Document reloaded.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">807</context>
+          <context context-type="linenumber">808</context>
         </context-group>
         <target state="translated">Documento recarregado.</target>
       </trans-unit>
@@ -10542,7 +10566,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Next document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">923</context>
+          <context context-type="linenumber">924</context>
         </context-group>
         <target state="translated">Próximo documento</target>
       </trans-unit>
@@ -10550,7 +10574,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Previous document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">933</context>
+          <context context-type="linenumber">934</context>
         </context-group>
         <target state="translated">Documento anterior</target>
       </trans-unit>
@@ -10558,7 +10582,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Close document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">941</context>
+          <context context-type="linenumber">942</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/services/open-documents.service.ts</context>
@@ -10570,7 +10594,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Save document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">948</context>
+          <context context-type="linenumber">949</context>
         </context-group>
         <target state="translated">Salvar documento</target>
       </trans-unit>
@@ -10578,7 +10602,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Save and close / next</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">957</context>
+          <context context-type="linenumber">958</context>
         </context-group>
         <target state="translated">Salvar e fechar / próximo</target>
       </trans-unit>
@@ -10586,7 +10610,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error retrieving version content</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1071</context>
+          <context context-type="linenumber">1072</context>
         </context-group>
         <target state="translated">Erro ao carregar o conteúdo da versão</target>
       </trans-unit>
@@ -10594,7 +10618,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Unsaved Changes</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1097</context>
+          <context context-type="linenumber">1098</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/guards/dirty-form.guard.ts</context>
@@ -10618,7 +10642,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>You have unsaved changes to the content of this version.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1098</context>
+          <context context-type="linenumber">1099</context>
         </context-group>
         <target state="translated">Você tem alterações não salvas no conteúdo desta versão.</target>
       </trans-unit>
@@ -10626,7 +10650,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Switching versions will discard them.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1099</context>
+          <context context-type="linenumber">1100</context>
         </context-group>
         <target state="translated">Mudar as versões irá descartar-las.</target>
       </trans-unit>
@@ -10634,7 +10658,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Discard and switch</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1101</context>
+          <context context-type="linenumber">1102</context>
         </context-group>
         <target state="translated">Descartar e alternar</target>
       </trans-unit>
@@ -10642,7 +10666,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Save and switch</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1103</context>
+          <context context-type="linenumber">1104</context>
         </context-group>
         <target state="translated">Salvar e alternar</target>
       </trans-unit>
@@ -10650,19 +10674,55 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error retrieving suggestions.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1146</context>
+          <context context-type="linenumber">1147</context>
         </context-group>
         <target state="needs-review-translation" state-qualifier="leveraged-tm">Erro ao recuperar sugestões.</target>
+      </trans-unit>
+      <trans-unit id="8084492669582894778" datatype="html">
+        <source>document type</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1223</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/document-type-list/document-type-list.component.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <target state="translated">tipo de documento</target>
+      </trans-unit>
+      <trans-unit id="6316128875819022658" datatype="html">
+        <source>correspondent</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1253</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/correspondent-list/correspondent-list.component.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+        <target state="translated">correspondente</target>
+      </trans-unit>
+      <trans-unit id="5101757640976222639" datatype="html">
+        <source>storage path</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1285</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/storage-path-list/storage-path-list.component.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <target state="translated">caminho de armazenamento</target>
       </trans-unit>
       <trans-unit id="2194092841814123758" datatype="html">
         <source>Document &quot;<x id="PH" equiv-text="newValues.title"/>&quot; saved successfully.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1378</context>
+          <context context-type="linenumber">1398</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1406</context>
+          <context context-type="linenumber">1426</context>
         </context-group>
         <target state="translated">Documento "<x id="PH" equiv-text="newValues.title"/>" salvo com sucesso.</target>
       </trans-unit>
@@ -10670,7 +10730,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error saving document &quot;<x id="PH" equiv-text="this.document().title"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1412</context>
+          <context context-type="linenumber">1432</context>
         </context-group>
         <target state="translated">Erro ao salvar o documento "<x id="PH" equiv-text="this.document().title"/>"</target>
       </trans-unit>
@@ -10678,7 +10738,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error saving document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1467</context>
+          <context context-type="linenumber">1487</context>
         </context-group>
         <target state="translated">Erro ao salvar documento</target>
       </trans-unit>
@@ -10686,7 +10746,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Do you really want to move the document &quot;<x id="PH" equiv-text="this.document().title"/>&quot; to the trash?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1505</context>
+          <context context-type="linenumber">1525</context>
         </context-group>
         <target state="translated">Você realmente deseja mover o documento "<x id="PH" equiv-text="this.document().title"/>"?</target>
       </trans-unit>
@@ -10694,7 +10754,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Documents can be restored prior to permanent deletion.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1506</context>
+          <context context-type="linenumber">1526</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10706,7 +10766,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Moved &quot;<x id="PH" equiv-text="this.document().title"/>&quot; to the trash</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1524</context>
+          <context context-type="linenumber">1544</context>
         </context-group>
         <target state="translated">Movido "<x id="PH" equiv-text="this.document().title"/>" para lixeira</target>
       </trans-unit>
@@ -10714,7 +10774,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error deleting document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1531</context>
+          <context context-type="linenumber">1551</context>
         </context-group>
         <target state="translated">Erro ao apagar documento</target>
       </trans-unit>
@@ -10722,7 +10782,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Reprocess confirm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1551</context>
+          <context context-type="linenumber">1571</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10734,7 +10794,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>This operation will permanently recreate the archive file for this document.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1552</context>
+          <context context-type="linenumber">1572</context>
         </context-group>
         <target state="translated">Essa operação irá recriar permanentemente o arquivo para este documento.</target>
       </trans-unit>
@@ -10742,7 +10802,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>The archive file will be re-generated with the current settings.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1553</context>
+          <context context-type="linenumber">1573</context>
         </context-group>
         <target state="translated">Os arquivos serão re-gerados com as configurações atuais.</target>
       </trans-unit>
@@ -10750,7 +10810,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Document reprocessing queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1567</context>
+          <context context-type="linenumber">1587</context>
         </context-group>
         <target state="needs-translation">Document reprocessing queued.</target>
       </trans-unit>
@@ -10758,7 +10818,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Document submitted for reprocessing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1568</context>
+          <context context-type="linenumber">1588</context>
         </context-group>
         <target state="needs-translation">Document submitted for reprocessing.</target>
       </trans-unit>
@@ -10766,11 +10826,11 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error executing operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1579</context>
+          <context context-type="linenumber">1599</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1618</context>
+          <context context-type="linenumber">1638</context>
         </context-group>
         <target state="translated">Erro ao executar a operação de divisão</target>
       </trans-unit>
@@ -10778,7 +10838,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Run a workflow on &quot;<x id="PH" equiv-text="this.document().title"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1592</context>
+          <context context-type="linenumber">1612</context>
         </context-group>
         <target state="needs-translation">Run a workflow on "<x id="PH" equiv-text="this.document().title"/>".</target>
       </trans-unit>
@@ -10786,7 +10846,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Run</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1593</context>
+          <context context-type="linenumber">1613</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10798,7 +10858,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Workflow queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1608</context>
+          <context context-type="linenumber">1628</context>
         </context-group>
         <target state="needs-translation">Workflow queued.</target>
       </trans-unit>
@@ -10806,7 +10866,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Workflow completed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1610</context>
+          <context context-type="linenumber">1630</context>
         </context-group>
         <target state="needs-translation">Workflow completed.</target>
       </trans-unit>
@@ -10814,11 +10874,11 @@ Erro ao enviar documentos por e-mail</target>
         <source>You have unsaved changes.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1639</context>
+          <context context-type="linenumber">1659</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1665</context>
+          <context context-type="linenumber">1685</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/guards/dirty-form.guard.ts</context>
@@ -10834,11 +10894,11 @@ Erro ao enviar documentos por e-mail</target>
         <source>Running Zone OCR will discard them.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1640</context>
+          <context context-type="linenumber">1660</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1666</context>
+          <context context-type="linenumber">1686</context>
         </context-group>
         <target state="needs-translation">Running Zone OCR will discard them.</target>
       </trans-unit>
@@ -10846,7 +10906,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Fields filled by the template will be overwritten.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1669</context>
+          <context context-type="linenumber">1689</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10858,7 +10918,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1696</context>
+          <context context-type="linenumber">1716</context>
         </context-group>
         <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
       </trans-unit>
@@ -10866,7 +10926,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Zone OCR queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1703</context>
+          <context context-type="linenumber">1723</context>
         </context-group>
         <target state="needs-translation">Zone OCR queued.</target>
       </trans-unit>
@@ -10874,7 +10934,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Zone OCR completed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1704</context>
+          <context context-type="linenumber">1724</context>
         </context-group>
         <target state="needs-translation">Zone OCR completed.</target>
       </trans-unit>
@@ -10882,7 +10942,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error running zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1718</context>
+          <context context-type="linenumber">1738</context>
         </context-group>
         <target state="needs-translation">Error running zone OCR.</target>
       </trans-unit>
@@ -10890,7 +10950,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error downloading document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1785</context>
+          <context context-type="linenumber">1805</context>
         </context-group>
         <target state="translated">Erro ao baixar o documento</target>
       </trans-unit>
@@ -10898,7 +10958,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Page Fit</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1864</context>
+          <context context-type="linenumber">1884</context>
         </context-group>
         <target state="translated">Ajustar à Página</target>
       </trans-unit>
@@ -10906,7 +10966,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>PDF edit queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2108</context>
+          <context context-type="linenumber">2128</context>
         </context-group>
         <target state="needs-translation">PDF edit queued.</target>
       </trans-unit>
@@ -10914,7 +10974,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>PDF edit submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2110</context>
+          <context context-type="linenumber">2130</context>
         </context-group>
         <target state="needs-translation">PDF edit submitted for processing.</target>
       </trans-unit>
@@ -10922,7 +10982,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error executing PDF edit operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2120</context>
+          <context context-type="linenumber">2140</context>
         </context-group>
         <target state="translated">Erro ao executar a operação de divisão</target>
       </trans-unit>
@@ -10930,7 +10990,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Please enter the current password before attempting to remove it.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2131</context>
+          <context context-type="linenumber">2151</context>
         </context-group>
         <target state="translated">Digite a senha atual antes de tentar removê-la.</target>
       </trans-unit>
@@ -10938,7 +10998,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Password removal queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2166</context>
+          <context context-type="linenumber">2186</context>
         </context-group>
         <target state="needs-translation">Password removal queued.</target>
       </trans-unit>
@@ -10946,7 +11006,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Password removal submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2168</context>
+          <context context-type="linenumber">2188</context>
         </context-group>
         <target state="needs-translation">Password removal submitted for processing.</target>
       </trans-unit>
@@ -10954,7 +11014,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error executing password removal operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2178</context>
+          <context context-type="linenumber">2198</context>
         </context-group>
         <target state="translated">Erro ao executar operação de remoção de senha</target>
       </trans-unit>
@@ -10962,7 +11022,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Print failed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2228</context>
+          <context context-type="linenumber">2248</context>
         </context-group>
         <target state="translated">Impressão falhou.</target>
       </trans-unit>
@@ -10970,7 +11030,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Error loading document for printing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2237</context>
+          <context context-type="linenumber">2257</context>
         </context-group>
         <target state="translated">Erro ao carregar o documento para impressão.</target>
       </trans-unit>
@@ -10978,11 +11038,11 @@ Erro ao enviar documentos por e-mail</target>
         <source>An error occurred loading tiff: <x id="PH" equiv-text="err.toString()"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2320</context>
+          <context context-type="linenumber">2340</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2326</context>
+          <context context-type="linenumber">2346</context>
         </context-group>
         <target state="translated">Ocorreu um erro ao carregar tiff: <x id="PH" equiv-text="err.toString()"/></target>
       </trans-unit>
@@ -11106,11 +11166,23 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <target state="translated">Nome da versão</target>
       </trans-unit>
+      <trans-unit id="7329217250595054697" datatype="html">
+        <source>Original</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/data/share-link-bundle.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <target state="needs-translation">Original</target>
+      </trans-unit>
       <trans-unit id="2724055831234181057" datatype="html">
         <source>Version</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
-          <context context-type="linenumber">112</context>
+          <context context-type="linenumber">117</context>
         </context-group>
         <target state="translated">Versão</target>
       </trans-unit>
@@ -11118,7 +11190,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Delete this version?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
-          <context context-type="linenumber">143,144</context>
+          <context context-type="linenumber">151,152</context>
         </context-group>
         <target state="translated">Excluir esta versão?</target>
       </trans-unit>
@@ -11126,7 +11198,7 @@ Erro ao enviar documentos por e-mail</target>
         <source>Delete version</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
-          <context context-type="linenumber">149,150</context>
+          <context context-type="linenumber">157,158</context>
         </context-group>
         <target state="translated">Deletar versão</target>
       </trans-unit>
@@ -12810,14 +12882,6 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <target state="translated">Adicionar Campo</target>
       </trans-unit>
-      <trans-unit id="6316128875819022658" datatype="html">
-        <source>correspondent</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/correspondent-list/correspondent-list.component.ts</context>
-          <context context-type="linenumber">46</context>
-        </context-group>
-        <target state="translated">correspondente</target>
-      </trans-unit>
       <trans-unit id="1612355304340685070" datatype="html">
         <source>correspondents</source>
         <context-group purpose="location">
@@ -12841,14 +12905,6 @@ Erro ao enviar documentos por e-mail</target>
           <context context-type="linenumber">77</context>
         </context-group>
         <target state="final">Você realmente deseja excluir o correspondente "<x id="PH" equiv-text="object.name"/>"?</target>
-      </trans-unit>
-      <trans-unit id="8084492669582894778" datatype="html">
-        <source>document type</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/document-type-list/document-type-list.component.ts</context>
-          <context context-type="linenumber">42</context>
-        </context-group>
-        <target state="translated">tipo de documento</target>
       </trans-unit>
       <trans-unit id="2992451138146293104" datatype="html">
         <source>document types</source>
@@ -13026,14 +13082,6 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <target state="translated">Criado com sucesso <x id="PH" equiv-text="this.typeName"/>.</target>
       </trans-unit>
-      <trans-unit id="3928835053823658072" datatype="html">
-        <source>Error occurred while creating <x id="PH" equiv-text="this.typeName"/>.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
-          <context context-type="linenumber">233</context>
-        </context-group>
-        <target state="translated">Ocorreu um erro ao criar <x id="PH" equiv-text="this.typeName"/>.</target>
-      </trans-unit>
       <trans-unit id="4835942264662718903" datatype="html">
         <source>Successfully updated <x id="PH" equiv-text="this.typeName"/> &quot;<x id="PH_1" equiv-text="object.name"/>&quot;.</source>
         <context-group purpose="location">
@@ -13130,14 +13178,6 @@ Erro ao enviar documentos por e-mail</target>
         </context-group>
         <target state="translated">Erro ao apagar objetos</target>
       </trans-unit>
-      <trans-unit id="5101757640976222639" datatype="html">
-        <source>storage path</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/storage-path-list/storage-path-list.component.ts</context>
-          <context context-type="linenumber">42</context>
-        </context-group>
-        <target state="translated">caminho de armazenamento</target>
-      </trans-unit>
       <trans-unit id="22235115124223314" datatype="html">
         <source>storage paths</source>
         <context-group purpose="location">
@@ -13153,14 +13193,6 @@ Erro ao enviar documentos por e-mail</target>
           <context context-type="linenumber">59</context>
         </context-group>
         <target state="translated">Você realmente deseja excluir o caminho de armazenamento "<x id="PH" equiv-text="object.name"/>"?</target>
-      </trans-unit>
-      <trans-unit id="6402703264596649214" datatype="html">
-        <source>tag</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/tag-list/tag-list.component.ts</context>
-          <context context-type="linenumber">42</context>
-        </context-group>
-        <target state="needs-review-translation" state-qualifier="leveraged-tm">etiqueta</target>
       </trans-unit>
       <trans-unit id="4975748273657042999" datatype="html">
         <source>tags</source>
@@ -15650,14 +15682,6 @@ Erro ao enviar documentos por e-mail</target>
           <context context-type="linenumber">43</context>
         </context-group>
         <target state="needs-translation">Ready</target>
-      </trans-unit>
-      <trans-unit id="7329217250595054697" datatype="html">
-        <source>Original</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/data/share-link-bundle.ts</context>
-          <context context-type="linenumber">52</context>
-        </context-group>
-        <target state="needs-translation">Original</target>
       </trans-unit>
       <trans-unit id="8542568275115626925" datatype="html">
         <source>7 days</source>

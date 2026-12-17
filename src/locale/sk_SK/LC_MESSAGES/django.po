@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 00:06+0000\n"
-"PO-Revision-Date: 2026-12-15 00:08\n"
+"POT-Creation-Date: 2026-12-17 05:09+0000\n"
+"PO-Revision-Date: 2026-12-17 05:11\n"
 "Last-Translator: \n"
 "Language-Team: Slovak\n"
 "Language: sk_SK\n"
@@ -1850,48 +1850,48 @@ msgstr "Zóna šablóny OCR"
 msgid "OCR template zones"
 msgstr "Zóny šablóny OCR"
 
-#: documents/serialisers.py:495 documents/serialisers.py:819
-#: documents/serialisers.py:2918 documents/views.py:375 documents/views.py:640
-#: documents/views.py:2884 paperless_mail/serialisers.py:146
+#: documents/serialisers.py:509 documents/serialisers.py:833
+#: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
+#: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Nedostatočné oprávnenia."
 
-#: documents/serialisers.py:651
+#: documents/serialisers.py:665
 msgid "Invalid color."
 msgstr "Neplatná farba."
 
-#: documents/serialisers.py:2385
+#: documents/serialisers.py:2428
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Typ súboru %(type)s nie je podporovaný"
 
-#: documents/serialisers.py:2429
+#: documents/serialisers.py:2472
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "ID vlastného poľa musí byť celé číslo: %(id)s"
 
-#: documents/serialisers.py:2436
+#: documents/serialisers.py:2479
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Vlastné pole s ID %(id)s neexistuje."
 
-#: documents/serialisers.py:2453 documents/serialisers.py:2463
+#: documents/serialisers.py:2496 documents/serialisers.py:2506
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Vlastné polia musia byť zoznamom celých čísel alebo objektom mapujúcim identifikátory na hodnoty."
 
-#: documents/serialisers.py:2458
+#: documents/serialisers.py:2501
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Niektoré vlastné polia neexistujú alebo boli zadané dvakrát."
 
-#: documents/serialisers.py:2605
+#: documents/serialisers.py:2648
 msgid "Invalid variable detected."
 msgstr "Zistená neplatná premenná."
 
-#: documents/serialisers.py:2974
+#: documents/serialisers.py:3017
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Duplicitné identifikátory dokumentov nie sú povolené."
 
-#: documents/serialisers.py:3004 documents/views.py:5073
+#: documents/serialisers.py:3047 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Dokumenty sa nenašli: %(ids)s"
@@ -2148,44 +2148,44 @@ msgstr "Schéma URI „%(scheme)s“ nie je povolená. Povolené schémy: %(allo
 msgid "Unable to parse URI %(value)s"
 msgstr "Nepodarilo sa analyzovať URI %(value)s"
 
-#: documents/views.py:330
+#: documents/views.py:331
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr "Zadajte iba jednu z možností: text, title_search, query alebo more_like_id."
 
-#: documents/views.py:368 documents/views.py:2881
+#: documents/views.py:369 documents/views.py:2866
 msgid "Invalid more_like_id"
 msgstr "Neplatné more_like_id"
 
-#: documents/views.py:1711
+#: documents/views.py:1701
 msgid "Invalid AI configuration."
 msgstr "Neplatná konfigurácia umelej inteligencie."
 
-#: documents/views.py:1722
+#: documents/views.py:1712
 msgid "AI backend request timed out."
 msgstr "Vypršal časový limit požiadavky na backend umelej inteligencie."
 
-#: documents/views.py:1734
+#: documents/views.py:1724
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "Backend umelej inteligencie zamietol požiadavku. Podrobnosti nájdete v záznamoch."
 
-#: documents/views.py:5089
+#: documents/views.py:5074
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Nedostatočné oprávnenia na zdieľanie dokumentu %(id)s."
 
-#: documents/views.py:5138
+#: documents/views.py:5123
 msgid "Insufficient permissions to rebuild this bundle."
-msgstr ""
+msgstr "Nedostatočné povolenia na opätovné vytvorenie tohto balíka."
 
-#: documents/views.py:5142
+#: documents/views.py:5127
 msgid "Bundle is already being processed."
 msgstr "Balík sa už spracúva."
 
-#: documents/views.py:5208
+#: documents/views.py:5193
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "Balík odkazov na zdieľanie sa stále pripravuje. Skúste to znova neskôr."
 
-#: documents/views.py:5222
+#: documents/views.py:5207
 msgid "The share link bundle is unavailable."
 msgstr "Balík odkazov na zdieľanie nie je k dispozícii."
 
@@ -2539,7 +2539,7 @@ msgstr "Francúzština"
 
 #: paperless/settings/__init__.py:611
 msgid "Croatian"
-msgstr ""
+msgstr "Chorvátčina"
 
 #: paperless/settings/__init__.py:612
 msgid "Hungarian"

@@ -613,7 +613,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">34,35</context>
+          <context context-type="linenumber">29,30</context>
         </context-group>
         <target state="translated">Aktivera</target>
       </trans-unit>
@@ -1533,7 +1533,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2086</context>
+          <context context-type="linenumber">2106</context>
         </context-group>
         <target state="translated">PDF-redigerare</target>
       </trans-unit>
@@ -2001,7 +2001,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">94</context>
+          <context context-type="linenumber">96</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
@@ -2103,7 +2103,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">OCR Templates</target>
+        <target state="translated">OCR-mallar</target>
       </trans-unit>
       <trans-unit id="1292737233370901804" datatype="html">
         <source>Mail</source>
@@ -2773,7 +2773,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">741</context>
+          <context context-type="linenumber">742</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
@@ -3833,11 +3833,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1555</context>
+          <context context-type="linenumber">1575</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2087</context>
+          <context context-type="linenumber">2107</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -4697,7 +4697,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1504</context>
+          <context context-type="linenumber">1524</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -4857,7 +4857,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2141</context>
+          <context context-type="linenumber">2161</context>
         </context-group>
         <target state="translated">Ta bort lösenordsskydd</target>
       </trans-unit>
@@ -4869,7 +4869,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2142</context>
+          <context context-type="linenumber">2162</context>
         </context-group>
         <target state="translated">Skapa en oskyddad kopia eller ersätt den befintliga filen.</target>
       </trans-unit>
@@ -4881,7 +4881,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2143</context>
+          <context context-type="linenumber">2163</context>
         </context-group>
         <target state="translated">Starta</target>
       </trans-unit>
@@ -4979,7 +4979,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/zone-ocr-confirm-dialog/zone-ocr-confirm-dialog.component.html</context>
           <context context-type="linenumber">17,18</context>
         </context-group>
-        <target state="needs-translation">OCR template</target>
+        <target state="translated">OCR-mall</target>
       </trans-unit>
       <trans-unit id="2860477693875784097" datatype="html">
         <source>All matching templates</source>
@@ -4987,7 +4987,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/zone-ocr-confirm-dialog/zone-ocr-confirm-dialog.component.html</context>
           <context context-type="linenumber">19,20</context>
         </context-group>
-        <target state="needs-translation">All matching templates</target>
+        <target state="translated">Alla matchande mallar</target>
       </trans-unit>
       <trans-unit id="2509141182388535183" datatype="html" approved="yes">
         <source>View</source>
@@ -5209,11 +5209,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">26</context>
+          <context context-type="linenumber">21</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">77,78</context>
+          <context context-type="linenumber">72,73</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/share-link-bundle-dialog/share-link-bundle-dialog.component.ts</context>
@@ -7521,7 +7521,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1508</context>
+          <context context-type="linenumber">1528</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -7868,7 +7868,7 @@
           <context context-type="sourcefile">src/app/components/common/hidden-tags-badge/hidden-tags-badge.component.html</context>
           <context context-type="linenumber">1</context>
         </context-group>
-        <target state="needs-translation">Tags you don't have access to</target>
+        <target state="translated">Taggar som du inte har åtkomst till</target>
       </trans-unit>
       <trans-unit id="8380614898235701745" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{count()}}"/> hidden</source>
@@ -7876,7 +7876,7 @@
           <context context-type="sourcefile">src/app/components/common/hidden-tags-badge/hidden-tags-badge.component.html</context>
           <context context-type="linenumber">3,4</context>
         </context-group>
-        <target state="needs-translation"><x id="INTERPOLATION" equiv-text="{{count()}}"/> hidden</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{count()}}"/> dolda</target>
       </trans-unit>
       <trans-unit id="7005745151564974365" datatype="html">
         <source>Keyboard shortcuts</source>
@@ -7926,7 +7926,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">248</context>
+          <context context-type="linenumber">250</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/text/text.component.html</context>
@@ -8177,7 +8177,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.html</context>
           <context context-type="linenumber">29</context>
         </context-group>
-        <target state="needs-translation">Remove tags you don't have access to</target>
+        <target state="translated">Ta bort taggar som du inte har åtkomst till</target>
       </trans-unit>
       <trans-unit id="3392754525167799121" datatype="html">
         <source>Remove tag</source>
@@ -8203,25 +8203,57 @@
         <source>Remove hidden tags</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">244</context>
+          <context context-type="linenumber">246</context>
         </context-group>
-        <target state="needs-translation">Remove hidden tags</target>
+        <target state="translated">Ta bort dolda taggar</target>
       </trans-unit>
       <trans-unit id="4678840195328848571" datatype="html">
         <source>Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don&apos;t have access to?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">245</context>
+          <context context-type="linenumber">247</context>
         </context-group>
-        <target state="needs-translation">Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don't have access to?</target>
+        <target state="translated">Ta bort <x id="PH" equiv-text="hidden.size"/> tagg(ar) som du inte har åtkomst till?</target>
       </trans-unit>
       <trans-unit id="636150860182684346" datatype="html">
         <source>You will not be able to add them back.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
-          <context context-type="linenumber">246</context>
+          <context context-type="linenumber">248</context>
         </context-group>
-        <target state="needs-translation">You will not be able to add them back.</target>
+        <target state="translated">Du kommer inte att kunna lägga till dem igen.</target>
+      </trans-unit>
+      <trans-unit id="6402703264596649214" datatype="html">
+        <source>tag</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
+          <context context-type="linenumber">336</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1191</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/tag-list/tag-list.component.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <target state="translated">tagg</target>
+      </trans-unit>
+      <trans-unit id="3928835053823658072" datatype="html">
+        <source>Error occurred while creating <x id="PH" equiv-text="typeName"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
+          <context context-type="linenumber">338</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1181</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
+          <context context-type="linenumber">233</context>
+        </context-group>
+        <target state="translated">Det gick inte att skapa <x id="PH" equiv-text="typeName"/>.</target>
       </trans-unit>
       <trans-unit id="1400555558847223243" datatype="html">
         <source>Suggestion:</source>
@@ -8899,7 +8931,7 @@
         <source>Star Paperless-ngx on GitHub</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">16</context>
+          <context context-type="linenumber">15</context>
         </context-group>
         <target state="translated">Ge Paperless-ngx en stjärna på GitHub</target>
       </trans-unit>
@@ -8907,23 +8939,15 @@
         <source>Star</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">17,18</context>
+          <context context-type="linenumber">16,17</context>
         </context-group>
         <target state="translated">Ge en stjärna</target>
-      </trans-unit>
-      <trans-unit id="8690562446300830265" datatype="html">
-        <source>Stargazers</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">21</context>
-        </context-group>
-        <target state="translated">Användare som gett en stjärna</target>
       </trans-unit>
       <trans-unit id="6915195443416731840" datatype="html">
         <source>Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">32,33</context>
+          <context context-type="linenumber">27,28</context>
         </context-group>
         <target state="translated">Paperless-ngx kan automatiskt söka efter uppdateringar och visa versionsinformation från GitHub här.</target>
       </trans-unit>
@@ -8931,7 +8955,7 @@
         <source>Disable</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">35,36</context>
+          <context context-type="linenumber">30,31</context>
         </context-group>
         <target state="translated">Inaktivera</target>
       </trans-unit>
@@ -8939,7 +8963,7 @@
         <source>Release notes are fetched from GitHub when update checking is enabled.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">38,39</context>
+          <context context-type="linenumber">33,34</context>
         </context-group>
         <target state="translated">Versionsinformationen hämtas från GitHub när uppdateringskontrollen är aktiverad.</target>
       </trans-unit>
@@ -8947,7 +8971,7 @@
         <source>Loading release notes...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">44</context>
+          <context context-type="linenumber">39</context>
         </context-group>
         <target state="translated">Hämtar versionsinformation...</target>
       </trans-unit>
@@ -8955,7 +8979,7 @@
         <source>Release notes could not be loaded.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">47,48</context>
+          <context context-type="linenumber">42,43</context>
         </context-group>
         <target state="translated">Det gick inte att hämta versionsinformationen.</target>
       </trans-unit>
@@ -8963,11 +8987,11 @@
         <source>View on GitHub</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">55</context>
+          <context context-type="linenumber">50</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">89</context>
+          <context context-type="linenumber">84</context>
         </context-group>
         <target state="translated">Visa på GitHub</target>
       </trans-unit>
@@ -8975,7 +8999,7 @@
         <source>All releases</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">70</context>
+          <context context-type="linenumber">65</context>
         </context-group>
         <target state="translated">Alla utgåvor</target>
       </trans-unit>
@@ -8983,7 +9007,7 @@
         <source>Need support? Ask in Discussions</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">73</context>
+          <context context-type="linenumber">68</context>
         </context-group>
         <target state="translated">Behöver du hjälp? Fråga i GitHub Discussions</target>
       </trans-unit>
@@ -8991,7 +9015,7 @@
         <source>How to update</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
-          <context context-type="linenumber">80</context>
+          <context context-type="linenumber">75</context>
         </context-group>
         <target state="translated">Så här uppdaterar du</target>
       </trans-unit>
@@ -10077,7 +10101,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1591</context>
+          <context context-type="linenumber">1611</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
@@ -10121,11 +10145,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1638</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1642</context>
+          <context context-type="linenumber">1658</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
@@ -10133,13 +10153,17 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1663</context>
+          <context context-type="linenumber">1682</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1683</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Run Zone OCR</target>
+        <target state="translated">Kör zon-OCR</target>
       </trans-unit>
       <trans-unit id="7576589877670968613" datatype="html">
         <source>Choose OCR template</source>
@@ -10147,7 +10171,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">79,80</context>
         </context-group>
-        <target state="needs-translation">Choose OCR template</target>
+        <target state="translated">Välj OCR-mall</target>
       </trans-unit>
       <trans-unit id="2336375155355449543" datatype="html">
         <source>Remove Password</source>
@@ -10415,7 +10439,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">517,518</context>
         </context-group>
-        <target state="needs-translation">Error loading the PDF preview.</target>
+        <target state="translated">Det gick inte att läsa in PDF-förhandsvisningen.</target>
       </trans-unit>
       <trans-unit id="2266163016683537825" datatype="html">
         <source>of <x id="INTERPOLATION" equiv-text="{{previewNumPages()}}"/></source>
@@ -10477,7 +10501,7 @@
         <source>Error retrieving metadata</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">481</context>
+          <context context-type="linenumber">482</context>
         </context-group>
         <target state="translated">Det gick inte att hämta metadata</target>
       </trans-unit>
@@ -10485,7 +10509,7 @@
         <source>An error occurred loading content: <x id="PH" equiv-text="err.message ?? err.toString()"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">501,503</context>
+          <context context-type="linenumber">502,504</context>
         </context-group>
         <target state="translated">Ett fel uppstod när innehållet lästes in: <x id="PH" equiv-text="err.message ?? err.toString()"/></target>
       </trans-unit>
@@ -10493,7 +10517,7 @@
         <source>Document was updated</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">736</context>
+          <context context-type="linenumber">737</context>
         </context-group>
         <target state="translated">Dokumentet uppdaterades</target>
       </trans-unit>
@@ -10501,7 +10525,7 @@
         <source>Document was updated at <x id="PH" equiv-text="formattedModified"/>.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">737</context>
+          <context context-type="linenumber">738</context>
         </context-group>
         <target state="translated">Dokumentet uppdaterades <x id="PH" equiv-text="formattedModified"/>.</target>
       </trans-unit>
@@ -10509,7 +10533,7 @@
         <source>Reload to discard your local unsaved edits and load the latest remote version.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">738</context>
+          <context context-type="linenumber">739</context>
         </context-group>
         <target state="translated">Läs in dokumentet på nytt för att förkasta dina lokala osparade ändringar och hämta den senaste versionen från servern.</target>
       </trans-unit>
@@ -10517,7 +10541,7 @@
         <source>Reload</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">740</context>
+          <context context-type="linenumber">741</context>
         </context-group>
         <target state="translated">Läs in på nytt</target>
       </trans-unit>
@@ -10525,7 +10549,7 @@
         <source>Document reloaded with latest changes.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">796</context>
+          <context context-type="linenumber">797</context>
         </context-group>
         <target state="translated">Dokumentet har lästs in på nytt med de senaste ändringarna.</target>
       </trans-unit>
@@ -10533,7 +10557,7 @@
         <source>Document reloaded.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">807</context>
+          <context context-type="linenumber">808</context>
         </context-group>
         <target state="translated">Dokumentet har lästs in på nytt.</target>
       </trans-unit>
@@ -10541,7 +10565,7 @@
         <source>Next document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">923</context>
+          <context context-type="linenumber">924</context>
         </context-group>
         <target state="translated">Nästa dokument</target>
       </trans-unit>
@@ -10549,7 +10573,7 @@
         <source>Previous document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">933</context>
+          <context context-type="linenumber">934</context>
         </context-group>
         <target state="translated">Föregående dokument</target>
       </trans-unit>
@@ -10557,7 +10581,7 @@
         <source>Close document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">941</context>
+          <context context-type="linenumber">942</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/services/open-documents.service.ts</context>
@@ -10569,7 +10593,7 @@
         <source>Save document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">948</context>
+          <context context-type="linenumber">949</context>
         </context-group>
         <target state="translated">Spara dokument</target>
       </trans-unit>
@@ -10577,7 +10601,7 @@
         <source>Save and close / next</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">957</context>
+          <context context-type="linenumber">958</context>
         </context-group>
         <target state="translated">Spara och stäng eller gå till nästa</target>
       </trans-unit>
@@ -10585,7 +10609,7 @@
         <source>Error retrieving version content</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1071</context>
+          <context context-type="linenumber">1072</context>
         </context-group>
         <target state="translated">Det gick inte att hämta versionens innehåll</target>
       </trans-unit>
@@ -10593,7 +10617,7 @@
         <source>Unsaved Changes</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1097</context>
+          <context context-type="linenumber">1098</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/guards/dirty-form.guard.ts</context>
@@ -10617,7 +10641,7 @@
         <source>You have unsaved changes to the content of this version.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1098</context>
+          <context context-type="linenumber">1099</context>
         </context-group>
         <target state="translated">Du har osparade ändringar i innehållet i den här versionen.</target>
       </trans-unit>
@@ -10625,7 +10649,7 @@
         <source>Switching versions will discard them.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1099</context>
+          <context context-type="linenumber">1100</context>
         </context-group>
         <target state="translated">Om du byter version förkastas de.</target>
       </trans-unit>
@@ -10633,7 +10657,7 @@
         <source>Discard and switch</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1101</context>
+          <context context-type="linenumber">1102</context>
         </context-group>
         <target state="translated">Förkasta och byt</target>
       </trans-unit>
@@ -10641,7 +10665,7 @@
         <source>Save and switch</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1103</context>
+          <context context-type="linenumber">1104</context>
         </context-group>
         <target state="translated">Spara och byt</target>
       </trans-unit>
@@ -10649,19 +10673,55 @@
         <source>Error retrieving suggestions.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1146</context>
+          <context context-type="linenumber">1147</context>
         </context-group>
         <target state="translated">Det gick inte att hämta förslagen.</target>
+      </trans-unit>
+      <trans-unit id="8084492669582894778" datatype="html">
+        <source>document type</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1223</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/document-type-list/document-type-list.component.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <target state="translated">dokumenttyp</target>
+      </trans-unit>
+      <trans-unit id="6316128875819022658" datatype="html">
+        <source>correspondent</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1253</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/correspondent-list/correspondent-list.component.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+        <target state="translated">korrespondent</target>
+      </trans-unit>
+      <trans-unit id="5101757640976222639" datatype="html">
+        <source>storage path</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
+          <context context-type="linenumber">1285</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/storage-path-list/storage-path-list.component.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <target state="translated">lagringssökväg</target>
       </trans-unit>
       <trans-unit id="2194092841814123758" datatype="html">
         <source>Document &quot;<x id="PH" equiv-text="newValues.title"/>&quot; saved successfully.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1378</context>
+          <context context-type="linenumber">1398</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1406</context>
+          <context context-type="linenumber">1426</context>
         </context-group>
         <target state="translated">Dokumentet "<x id="PH" equiv-text="newValues.title"/>" har sparats.</target>
       </trans-unit>
@@ -10669,7 +10729,7 @@
         <source>Error saving document &quot;<x id="PH" equiv-text="this.document().title"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1412</context>
+          <context context-type="linenumber">1432</context>
         </context-group>
         <target state="translated">Det gick inte att spara dokumentet ”<x id="PH" equiv-text="this.document().title"/>”</target>
       </trans-unit>
@@ -10677,7 +10737,7 @@
         <source>Error saving document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1467</context>
+          <context context-type="linenumber">1487</context>
         </context-group>
         <target state="translated">Kunde inte spara dokumentet</target>
       </trans-unit>
@@ -10685,7 +10745,7 @@
         <source>Do you really want to move the document &quot;<x id="PH" equiv-text="this.document().title"/>&quot; to the trash?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1505</context>
+          <context context-type="linenumber">1525</context>
         </context-group>
         <target state="translated">Vill du verkligen flytta dokumentet "<x id="PH" equiv-text="this.document().title"/>" till papperskorgen?</target>
       </trans-unit>
@@ -10693,7 +10753,7 @@
         <source>Documents can be restored prior to permanent deletion.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1506</context>
+          <context context-type="linenumber">1526</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10705,7 +10765,7 @@
         <source>Moved &quot;<x id="PH" equiv-text="this.document().title"/>&quot; to the trash</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1524</context>
+          <context context-type="linenumber">1544</context>
         </context-group>
         <target state="translated">Flyttade "<x id="PH" equiv-text="this.document().title"/>" till papperskorgen</target>
       </trans-unit>
@@ -10713,7 +10773,7 @@
         <source>Error deleting document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1531</context>
+          <context context-type="linenumber">1551</context>
         </context-group>
         <target state="translated">Fel vid borttagning av dokument</target>
       </trans-unit>
@@ -10721,7 +10781,7 @@
         <source>Reprocess confirm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1551</context>
+          <context context-type="linenumber">1571</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10733,7 +10793,7 @@
         <source>This operation will permanently recreate the archive file for this document.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1552</context>
+          <context context-type="linenumber">1572</context>
         </context-group>
         <target state="translated">Den här åtgärden ersätter dokumentets arkivfil permanent.</target>
       </trans-unit>
@@ -10741,7 +10801,7 @@
         <source>The archive file will be re-generated with the current settings.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1553</context>
+          <context context-type="linenumber">1573</context>
         </context-group>
         <target state="translated">Arkivfilen skapas på nytt med de aktuella inställningarna.</target>
       </trans-unit>
@@ -10749,7 +10809,7 @@
         <source>Document reprocessing queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1567</context>
+          <context context-type="linenumber">1587</context>
         </context-group>
         <target state="translated">Dokumentet har köats för ny bearbetning.</target>
       </trans-unit>
@@ -10757,7 +10817,7 @@
         <source>Document submitted for reprocessing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1568</context>
+          <context context-type="linenumber">1588</context>
         </context-group>
         <target state="translated">Dokumentet har skickats för ny bearbetning.</target>
       </trans-unit>
@@ -10765,11 +10825,11 @@
         <source>Error executing operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1579</context>
+          <context context-type="linenumber">1599</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1618</context>
+          <context context-type="linenumber">1638</context>
         </context-group>
         <target state="translated">Det gick inte att utföra åtgärden</target>
       </trans-unit>
@@ -10777,7 +10837,7 @@
         <source>Run a workflow on &quot;<x id="PH" equiv-text="this.document().title"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1592</context>
+          <context context-type="linenumber">1612</context>
         </context-group>
         <target state="translated">Kör ett arbetsflöde på ”<x id="PH" equiv-text="this.document().title"/>”.</target>
       </trans-unit>
@@ -10785,7 +10845,7 @@
         <source>Run</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1593</context>
+          <context context-type="linenumber">1613</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
@@ -10797,7 +10857,7 @@
         <source>Workflow queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1608</context>
+          <context context-type="linenumber">1628</context>
         </context-group>
         <target state="translated">Arbetsflödet har lagts i kö.</target>
       </trans-unit>
@@ -10805,7 +10865,7 @@
         <source>Workflow completed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1610</context>
+          <context context-type="linenumber">1630</context>
         </context-group>
         <target state="translated">Arbetsflödet har slutförts.</target>
       </trans-unit>
@@ -10813,11 +10873,11 @@
         <source>You have unsaved changes.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1639</context>
+          <context context-type="linenumber">1659</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1665</context>
+          <context context-type="linenumber">1685</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/guards/dirty-form.guard.ts</context>
@@ -10833,63 +10893,63 @@
         <source>Running Zone OCR will discard them.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1640</context>
+          <context context-type="linenumber">1660</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1666</context>
+          <context context-type="linenumber">1686</context>
         </context-group>
-        <target state="needs-translation">Running Zone OCR will discard them.</target>
+        <target state="translated">Om du kör zon-OCR försvinner de.</target>
       </trans-unit>
       <trans-unit id="7039481657292260940" datatype="html">
         <source>Fields filled by the template will be overwritten.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1669</context>
+          <context context-type="linenumber">1689</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1036</context>
         </context-group>
-        <target state="needs-translation">Fields filled by the template will be overwritten.</target>
+        <target state="translated">Fält som fylls i av mallen skrivs över.</target>
       </trans-unit>
       <trans-unit id="4647817632370627142" datatype="html">
         <source>No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1696</context>
+          <context context-type="linenumber">1716</context>
         </context-group>
-        <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
+        <target state="translated">Ingen OCR-mall gäller för det här dokumentet. Mallarna måste matcha dokumentet och vara synliga för ägaren. Du kan också välja en mall med knappen bredvid ”Kör zon-OCR”.</target>
       </trans-unit>
       <trans-unit id="5611262161768161179" datatype="html">
         <source>Zone OCR queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1703</context>
+          <context context-type="linenumber">1723</context>
         </context-group>
-        <target state="needs-translation">Zone OCR queued.</target>
+        <target state="translated">Zon-OCR har lagts i kö.</target>
       </trans-unit>
       <trans-unit id="2354052600142454167" datatype="html">
         <source>Zone OCR completed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1704</context>
+          <context context-type="linenumber">1724</context>
         </context-group>
-        <target state="needs-translation">Zone OCR completed.</target>
+        <target state="translated">Zon-OCR är klar.</target>
       </trans-unit>
       <trans-unit id="685067870444303505" datatype="html">
         <source>Error running zone OCR.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1718</context>
+          <context context-type="linenumber">1738</context>
         </context-group>
-        <target state="needs-translation">Error running zone OCR.</target>
+        <target state="translated">Det gick inte att köra zon-OCR.</target>
       </trans-unit>
       <trans-unit id="6030453331794586802" datatype="html">
         <source>Error downloading document</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1785</context>
+          <context context-type="linenumber">1805</context>
         </context-group>
         <target state="translated">Det gick inte att hämta dokumentet</target>
       </trans-unit>
@@ -10897,7 +10957,7 @@
         <source>Page Fit</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">1864</context>
+          <context context-type="linenumber">1884</context>
         </context-group>
         <target state="translated">Anpassa till sidan</target>
       </trans-unit>
@@ -10905,7 +10965,7 @@
         <source>PDF edit queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2108</context>
+          <context context-type="linenumber">2128</context>
         </context-group>
         <target state="translated">PDF-redigeringen har lagts i kö.</target>
       </trans-unit>
@@ -10913,7 +10973,7 @@
         <source>PDF edit submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2110</context>
+          <context context-type="linenumber">2130</context>
         </context-group>
         <target state="translated">PDF-redigeringen har skickats för bearbetning.</target>
       </trans-unit>
@@ -10921,7 +10981,7 @@
         <source>Error executing PDF edit operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2120</context>
+          <context context-type="linenumber">2140</context>
         </context-group>
         <target state="translated">Det gick inte att redigera PDF-filen</target>
       </trans-unit>
@@ -10929,7 +10989,7 @@
         <source>Please enter the current password before attempting to remove it.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2131</context>
+          <context context-type="linenumber">2151</context>
         </context-group>
         <target state="translated">Ange det aktuella lösenordet innan du försöker ta bort lösenordsskyddet.</target>
       </trans-unit>
@@ -10937,7 +10997,7 @@
         <source>Password removal queued.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2166</context>
+          <context context-type="linenumber">2186</context>
         </context-group>
         <target state="translated">Borttagningen av lösenordsskyddet har lagts i kö.</target>
       </trans-unit>
@@ -10945,7 +11005,7 @@
         <source>Password removal submitted for processing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2168</context>
+          <context context-type="linenumber">2188</context>
         </context-group>
         <target state="translated">Begäran om att ta bort lösenordsskyddet har skickats för bearbetning.</target>
       </trans-unit>
@@ -10953,7 +11013,7 @@
         <source>Error executing password removal operation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2178</context>
+          <context context-type="linenumber">2198</context>
         </context-group>
         <target state="translated">Fel när lösenordsskyddet skulle tas bort</target>
       </trans-unit>
@@ -10961,7 +11021,7 @@
         <source>Print failed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2228</context>
+          <context context-type="linenumber">2248</context>
         </context-group>
         <target state="translated">Utskriften misslyckades.</target>
       </trans-unit>
@@ -10969,7 +11029,7 @@
         <source>Error loading document for printing.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2237</context>
+          <context context-type="linenumber">2257</context>
         </context-group>
         <target state="translated">Det gick inte att läsa in dokumentet för utskrift.</target>
       </trans-unit>
@@ -10977,11 +11037,11 @@
         <source>An error occurred loading tiff: <x id="PH" equiv-text="err.toString()"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2320</context>
+          <context context-type="linenumber">2340</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
-          <context context-type="linenumber">2326</context>
+          <context context-type="linenumber">2346</context>
         </context-group>
         <target state="translated">Ett fel uppstod när TIFF-filen lästes in: <x id="PH" equiv-text="err.toString()"/></target>
       </trans-unit>
@@ -11105,11 +11165,23 @@
         </context-group>
         <target state="translated">Versionsetikett</target>
       </trans-unit>
+      <trans-unit id="7329217250595054697" datatype="html">
+        <source>Original</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/data/share-link-bundle.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <target state="translated">Original</target>
+      </trans-unit>
       <trans-unit id="2724055831234181057" datatype="html">
         <source>Version</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
-          <context context-type="linenumber">112</context>
+          <context context-type="linenumber">117</context>
         </context-group>
         <target state="translated">Version</target>
       </trans-unit>
@@ -11117,7 +11189,7 @@
         <source>Delete this version?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
-          <context context-type="linenumber">143,144</context>
+          <context context-type="linenumber">151,152</context>
         </context-group>
         <target state="translated">Ta bort denna version?</target>
       </trans-unit>
@@ -11125,7 +11197,7 @@
         <source>Delete version</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
-          <context context-type="linenumber">149,150</context>
+          <context context-type="linenumber">157,158</context>
         </context-group>
         <target state="translated">Ta bort version</target>
       </trans-unit>
@@ -11649,7 +11721,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1034</context>
         </context-group>
-        <target state="needs-translation">Run zone OCR confirm</target>
+        <target state="translated">Bekräfta körning av zon-OCR</target>
       </trans-unit>
       <trans-unit id="4539909512111047485" datatype="html">
         <source>This operation will run zone OCR on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</source>
@@ -11657,7 +11729,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1035</context>
         </context-group>
-        <target state="needs-translation">This operation will run zone OCR on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Åtgärden kör zon-OCR på <x id="PH" equiv-text="this.getSelectionSize()"/> dokument (ett eller flera) som markerats.</target>
       </trans-unit>
       <trans-unit id="6555329262222566158" datatype="html">
         <source>Rotate confirm</source>
@@ -12808,14 +12880,6 @@
         </context-group>
         <target state="translated">Lägg till fält</target>
       </trans-unit>
-      <trans-unit id="6316128875819022658" datatype="html">
-        <source>correspondent</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/correspondent-list/correspondent-list.component.ts</context>
-          <context context-type="linenumber">46</context>
-        </context-group>
-        <target state="translated">korrespondent</target>
-      </trans-unit>
       <trans-unit id="1612355304340685070" datatype="html">
         <source>correspondents</source>
         <context-group purpose="location">
@@ -12839,14 +12903,6 @@
           <context context-type="linenumber">77</context>
         </context-group>
         <target state="final">Vill du verkligen ta bort korrespondenten "<x id="PH" equiv-text="object.name"/>"?</target>
-      </trans-unit>
-      <trans-unit id="8084492669582894778" datatype="html">
-        <source>document type</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/document-type-list/document-type-list.component.ts</context>
-          <context context-type="linenumber">42</context>
-        </context-group>
-        <target state="translated">dokumenttyp</target>
       </trans-unit>
       <trans-unit id="2992451138146293104" datatype="html">
         <source>document types</source>
@@ -13024,14 +13080,6 @@
         </context-group>
         <target state="translated">Skapade <x id="PH" equiv-text="this.typeName"/>.</target>
       </trans-unit>
-      <trans-unit id="3928835053823658072" datatype="html">
-        <source>Error occurred while creating <x id="PH" equiv-text="this.typeName"/>.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
-          <context context-type="linenumber">233</context>
-        </context-group>
-        <target state="translated">Kunde inte skapa <x id="PH" equiv-text="this.typeName"/>.</target>
-      </trans-unit>
       <trans-unit id="4835942264662718903" datatype="html">
         <source>Successfully updated <x id="PH" equiv-text="this.typeName"/> &quot;<x id="PH_1" equiv-text="object.name"/>&quot;.</source>
         <context-group purpose="location">
@@ -13128,14 +13176,6 @@
         </context-group>
         <target state="translated">Det gick inte att ta bort objekten</target>
       </trans-unit>
-      <trans-unit id="5101757640976222639" datatype="html">
-        <source>storage path</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/storage-path-list/storage-path-list.component.ts</context>
-          <context context-type="linenumber">42</context>
-        </context-group>
-        <target state="translated">lagringssökväg</target>
-      </trans-unit>
       <trans-unit id="22235115124223314" datatype="html">
         <source>storage paths</source>
         <context-group purpose="location">
@@ -13151,14 +13191,6 @@
           <context context-type="linenumber">59</context>
         </context-group>
         <target state="translated">Vill du verkligen ta bort lagringssökvägen "<x id="PH" equiv-text="object.name"/>"?</target>
-      </trans-unit>
-      <trans-unit id="6402703264596649214" datatype="html">
-        <source>tag</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/tag-list/tag-list.component.ts</context>
-          <context context-type="linenumber">42</context>
-        </context-group>
-        <target state="translated">tagg</target>
       </trans-unit>
       <trans-unit id="4975748273657042999" datatype="html">
         <source>tags</source>
@@ -13526,7 +13558,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">No zones yet. Drag anywhere on the sample document to create one.</target>
+        <target state="translated">Det finns inga zoner ännu. Dra någonstans på exempeldokumentet för att skapa en zon.</target>
       </trans-unit>
       <trans-unit id="3173257148325613225" datatype="html">
         <source>No field selected</source>
@@ -13534,7 +13566,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">12,13</context>
         </context-group>
-        <target state="needs-translation">No field selected</target>
+        <target state="translated">Inget fält har valts</target>
       </trans-unit>
       <trans-unit id="1669361874441049078" datatype="html">
         <source>Combined with other zones</source>
@@ -13542,7 +13574,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Combined with other zones</target>
+        <target state="translated">Kombinerad med andra zoner</target>
       </trans-unit>
       <trans-unit id="6784758141439994527" datatype="html">
         <source>Last page</source>
@@ -13554,7 +13586,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">134</context>
         </context-group>
-        <target state="needs-translation">Last page</target>
+        <target state="translated">Sista sidan</target>
       </trans-unit>
       <trans-unit id="5048957535073058856" datatype="html">
         <source>Page <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></source>
@@ -13562,7 +13594,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor-zone-list/ocr-template-editor-zone-list.component.html</context>
           <context context-type="linenumber">27,28</context>
         </context-group>
-        <target state="needs-translation">Page <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></target>
+        <target state="translated">Sida <x id="INTERPOLATION" equiv-text="{{ zone.page ?? 1 }}"/></target>
       </trans-unit>
       <trans-unit id="2744180860360494823" datatype="html">
         <source>Delete zone</source>
@@ -13582,7 +13614,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">55</context>
         </context-group>
-        <target state="needs-translation">Delete zone</target>
+        <target state="translated">Ta bort zon</target>
       </trans-unit>
       <trans-unit id="5610425955750546094" datatype="html">
         <source>Template</source>
@@ -13590,7 +13622,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">14,15</context>
         </context-group>
-        <target state="needs-translation">Template</target>
+        <target state="translated">Mall</target>
       </trans-unit>
       <trans-unit id="3518640731486539180" datatype="html">
         <source>Template name</source>
@@ -13598,7 +13630,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
-        <target state="needs-translation">Template name</target>
+        <target state="translated">Mallnamn</target>
       </trans-unit>
       <trans-unit id="4377629928032707348" datatype="html">
         <source>Zones</source>
@@ -13610,7 +13642,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">18,19</context>
         </context-group>
-        <target state="needs-translation">Zones</target>
+        <target state="translated">Zoner</target>
       </trans-unit>
       <trans-unit id="5631498713632462661" datatype="html">
         <source>All zones</source>
@@ -13618,7 +13650,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">45</context>
         </context-group>
-        <target state="needs-translation">All zones</target>
+        <target state="translated">Alla zoner</target>
       </trans-unit>
       <trans-unit id="271943129422717990" datatype="html">
         <source>OCR text</source>
@@ -13626,7 +13658,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">65,66</context>
         </context-group>
-        <target state="needs-translation">OCR text</target>
+        <target state="translated">OCR-text</target>
       </trans-unit>
       <trans-unit id="5792413034641197758" datatype="html">
         <source>Nothing detected</source>
@@ -13634,7 +13666,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">70,71</context>
         </context-group>
-        <target state="needs-translation">Nothing detected</target>
+        <target state="translated">Inget hittades</target>
       </trans-unit>
       <trans-unit id="6555318547274416232" datatype="html">
         <source>Value</source>
@@ -13642,7 +13674,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">73,74</context>
         </context-group>
-        <target state="needs-translation">Value</target>
+        <target state="translated">Värde</target>
       </trans-unit>
       <trans-unit id="4165850386196559100" datatype="html">
         <source>Empty</source>
@@ -13650,7 +13682,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">78,79</context>
         </context-group>
-        <target state="needs-translation">Empty</target>
+        <target state="translated">Tom</target>
       </trans-unit>
       <trans-unit id="2957163997998056771" datatype="html">
         <source>Validation</source>
@@ -13658,7 +13690,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">82,83</context>
         </context-group>
-        <target state="needs-translation">Validation</target>
+        <target state="translated">Validering</target>
       </trans-unit>
       <trans-unit id="800704481459848689" datatype="html">
         <source>Regex matches</source>
@@ -13666,7 +13698,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">85,86</context>
         </context-group>
-        <target state="needs-translation">Regex matches</target>
+        <target state="translated">Regexen matchar</target>
       </trans-unit>
       <trans-unit id="3635589649225066540" datatype="html">
         <source>Regex does not match</source>
@@ -13674,7 +13706,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">87,88</context>
         </context-group>
-        <target state="needs-translation">Regex does not match</target>
+        <target state="translated">Regexen matchar inte</target>
       </trans-unit>
       <trans-unit id="4820528532769775314" datatype="html">
         <source>Field</source>
@@ -13682,7 +13714,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">103</context>
         </context-group>
-        <target state="needs-translation">Field</target>
+        <target state="translated">Fält</target>
       </trans-unit>
       <trans-unit id="5633965000172418627" datatype="html">
         <source>Choose a field</source>
@@ -13690,7 +13722,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">104,105</context>
         </context-group>
-        <target state="needs-translation">Choose a field</target>
+        <target state="translated">Välj ett fält</target>
       </trans-unit>
       <trans-unit id="7419883533069171568" datatype="html">
         <source>Where the extracted value is written.</source>
@@ -13698,7 +13730,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">106,107</context>
         </context-group>
-        <target state="needs-translation">Where the extracted value is written.</target>
+        <target state="translated">Här skrivs det extraherade värdet.</target>
       </trans-unit>
       <trans-unit id="5144243718299038065" datatype="html">
         <source>Combined value</source>
@@ -13706,7 +13738,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">115,116</context>
         </context-group>
-        <target state="needs-translation">Combined value</target>
+        <target state="translated">Kombinerat värde</target>
       </trans-unit>
       <trans-unit id="3082015122436559739" datatype="html">
         <source>Several zones write to this field. Set the format or leave empty to join them with spaces.</source>
@@ -13714,7 +13746,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">117,118</context>
         </context-group>
-        <target state="needs-translation">Several zones write to this field. Set the format or leave empty to join them with spaces.</target>
+        <target state="translated">Flera zoner skriver till det här fältet. Ange ett format eller lämna tomt för att sammanfoga värdena med blanksteg.</target>
       </trans-unit>
       <trans-unit id="9155387182259025015" datatype="html">
         <source>Processing</source>
@@ -13734,7 +13766,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">145,146</context>
         </context-group>
-        <target state="needs-translation">OCR language</target>
+        <target state="translated">OCR-språk</target>
       </trans-unit>
       <trans-unit id="8038702037830184148" datatype="html">
         <source>Select languages</source>
@@ -13742,7 +13774,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">147,148</context>
         </context-group>
-        <target state="needs-translation">Select languages</target>
+        <target state="translated">Välj språk</target>
       </trans-unit>
       <trans-unit id="3346120041247303902" datatype="html">
         <source>Transform</source>
@@ -13750,7 +13782,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">151</context>
         </context-group>
-        <target state="needs-translation">Transform</target>
+        <target state="translated">Omvandling</target>
       </trans-unit>
       <trans-unit id="386433647271848281" datatype="html">
         <source>Auto-detect</source>
@@ -13758,7 +13790,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">158,159</context>
         </context-group>
-        <target state="needs-translation">Auto-detect</target>
+        <target state="translated">Identifiera automatiskt</target>
       </trans-unit>
       <trans-unit id="4385961794921984511" datatype="html">
         <source>Python date codes, e.g. %d.%m.%Y. Leave empty to detect the format automatically.</source>
@@ -13766,7 +13798,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">160,161</context>
         </context-group>
-        <target state="needs-translation">Python date codes, e.g. %d.%m.%Y. Leave empty to detect the format automatically.</target>
+        <target state="translated">Datumformatkoder i Python, t.ex. %d.%m.%Y. Lämna tomt för att identifiera formatet automatiskt.</target>
       </trans-unit>
       <trans-unit id="3854555368597928088" datatype="html">
         <source>Validation regex</source>
@@ -13774,7 +13806,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">Validation regex</target>
+        <target state="translated">Valideringsregex</target>
       </trans-unit>
       <trans-unit id="2526932416597446002" datatype="html">
         <source>The value must match this pattern to be applied.</source>
@@ -13782,7 +13814,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">The value must match this pattern to be applied.</target>
+        <target state="translated">Värdet måste matcha det här mönstret för att användas.</target>
       </trans-unit>
       <trans-unit id="1089457915306192521" datatype="html">
         <source>Search for a sample document</source>
@@ -13790,7 +13822,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">189,190</context>
         </context-group>
-        <target state="needs-translation">Search for a sample document</target>
+        <target state="translated">Sök efter ett exempeldokument</target>
       </trans-unit>
       <trans-unit id="3787205057553482493" datatype="html">
         <source>Reset zoom</source>
@@ -13798,7 +13830,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">201</context>
         </context-group>
-        <target state="needs-translation">Reset zoom</target>
+        <target state="translated">Återställ zoom</target>
       </trans-unit>
       <trans-unit id="6758816514474891656" datatype="html">
         <source>Could not load this page.</source>
@@ -13806,7 +13838,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">211,212</context>
         </context-group>
-        <target state="needs-translation">Could not load this page.</target>
+        <target state="translated">Det gick inte att läsa in sidan.</target>
       </trans-unit>
       <trans-unit id="7934833136974560675" datatype="html">
         <source>Retry</source>
@@ -13826,7 +13858,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">221,222</context>
         </context-group>
-        <target state="needs-translation">Sample document page</target>
+        <target state="translated">Sida i exempeldokument</target>
       </trans-unit>
       <trans-unit id="7416472703374909742" datatype="html">
         <source>Zone overlay</source>
@@ -13834,7 +13866,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">238</context>
         </context-group>
-        <target state="needs-translation">Zone overlay</target>
+        <target state="translated">Zonmarkering</target>
       </trans-unit>
       <trans-unit id="9202366720020738856" datatype="html">
         <source>Loading page...</source>
@@ -13842,7 +13874,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">292,293</context>
         </context-group>
-        <target state="needs-translation">Loading page...</target>
+        <target state="translated">Läser in sidan…</target>
       </trans-unit>
       <trans-unit id="111007632007532122" datatype="html">
         <source>No sample document selected.</source>
@@ -13850,7 +13882,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">299,300</context>
         </context-group>
-        <target state="needs-translation">No sample document selected.</target>
+        <target state="translated">Inget exempeldokument har valts.</target>
       </trans-unit>
       <trans-unit id="7634416305956174434" datatype="html">
         <source>Strip whitespace</source>
@@ -13858,7 +13890,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">106</context>
         </context-group>
-        <target state="needs-translation">Strip whitespace</target>
+        <target state="translated">Ta bort blanksteg</target>
       </trans-unit>
       <trans-unit id="6131686574068357886" datatype="html">
         <source>Uppercase</source>
@@ -13866,7 +13898,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Uppercase</target>
+        <target state="translated">Versaler</target>
       </trans-unit>
       <trans-unit id="1831185355933631853" datatype="html">
         <source>Lowercase</source>
@@ -13874,7 +13906,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Lowercase</target>
+        <target state="translated">Gemener</target>
       </trans-unit>
       <trans-unit id="2077143441127541170" datatype="html">
         <source>Numeric only</source>
@@ -13882,7 +13914,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">109</context>
         </context-group>
-        <target state="needs-translation">Numeric only</target>
+        <target state="translated">Endast siffror</target>
       </trans-unit>
       <trans-unit id="2875371474509611173" datatype="html">
         <source>Remove leading/trailing punctuation</source>
@@ -13890,7 +13922,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">112</context>
         </context-group>
-        <target state="needs-translation">Remove leading/trailing punctuation</target>
+        <target state="translated">Ta bort inledande och avslutande skiljetecken</target>
       </trans-unit>
       <trans-unit id="4664249268240488803" datatype="html">
         <source>Parse date</source>
@@ -13898,7 +13930,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">114</context>
         </context-group>
-        <target state="needs-translation">Parse date</target>
+        <target state="translated">Tolka datum</target>
       </trans-unit>
       <trans-unit id="6023754397530778081" datatype="html">
         <source>Read QR/barcode</source>
@@ -13906,7 +13938,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">115</context>
         </context-group>
-        <target state="needs-translation">Read QR/barcode</target>
+        <target state="translated">Läs QR-kod/streckkod</target>
       </trans-unit>
       <trans-unit id="5866254605255506989" datatype="html">
         <source>English</source>
@@ -13914,7 +13946,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">English</target>
+        <target state="translated">Engelska</target>
       </trans-unit>
       <trans-unit id="1858110241312746425" datatype="html" approved="yes">
         <source>German</source>
@@ -13994,7 +14026,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">318</context>
         </context-group>
-        <target state="needs-translation">Edit OCR Template</target>
+        <target state="translated">Redigera OCR-mall</target>
       </trans-unit>
       <trans-unit id="4147755220976491301" datatype="html">
         <source>New OCR Template</source>
@@ -14002,7 +14034,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">319</context>
         </context-group>
-        <target state="needs-translation">New OCR Template</target>
+        <target state="translated">Ny OCR-mall</target>
       </trans-unit>
       <trans-unit id="2787020738243815103" datatype="html">
         <source>Test failed</source>
@@ -14010,7 +14042,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
           <context context-type="linenumber">769</context>
         </context-group>
-        <target state="needs-translation">Test failed</target>
+        <target state="translated">Testet misslyckades</target>
       </trans-unit>
       <trans-unit id="2841576394575513509" datatype="html">
         <source>Define extraction zones on document types to automatically populate custom fields via OCR.</source>
@@ -14018,7 +14050,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Define extraction zones on document types to automatically populate custom fields via OCR.</target>
+        <target state="translated">Definiera extraktionszoner för dokumenttyper så att anpassade fält fylls i automatiskt med OCR.</target>
       </trans-unit>
       <trans-unit id="7308826808299076537" datatype="html">
         <source>Add Template</source>
@@ -14026,7 +14058,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">8</context>
         </context-group>
-        <target state="needs-translation">Add Template</target>
+        <target state="translated">Lägg till mall</target>
       </trans-unit>
       <trans-unit id="6011487016107427599" datatype="html">
         <source>No OCR templates defined.</source>
@@ -14034,7 +14066,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">73,75</context>
         </context-group>
-        <target state="needs-translation">No OCR templates defined.</target>
+        <target state="translated">Inga OCR-mallar har definierats.</target>
       </trans-unit>
       <trans-unit id="5489032837003498434" datatype="html">
         <source>Saved OCR template &quot;<x id="PH" equiv-text="saved.name"/>&quot;.</source>
@@ -14042,7 +14074,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">99</context>
         </context-group>
-        <target state="needs-translation">Saved OCR template "<x id="PH" equiv-text="saved.name"/>".</target>
+        <target state="translated">OCR-mallen ”<x id="PH" equiv-text="saved.name"/>” har sparats.</target>
       </trans-unit>
       <trans-unit id="2908666902383810427" datatype="html">
         <source>Error saving OCR template.</source>
@@ -14050,7 +14082,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">107</context>
         </context-group>
-        <target state="needs-translation">Error saving OCR template.</target>
+        <target state="translated">Det gick inte att spara OCR-mallen.</target>
       </trans-unit>
       <trans-unit id="7808311259149212027" datatype="html">
         <source>Enabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
@@ -14058,7 +14090,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">119</context>
         </context-group>
-        <target state="needs-translation">Enabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
+        <target state="translated">OCR-mallen ”<x id="PH" equiv-text="template.name"/>” har aktiverats</target>
       </trans-unit>
       <trans-unit id="8141972140792130028" datatype="html">
         <source>Disabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
@@ -14066,7 +14098,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">120</context>
         </context-group>
-        <target state="needs-translation">Disabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
+        <target state="translated">OCR-mallen ”<x id="PH" equiv-text="template.name"/>” har inaktiverats</target>
       </trans-unit>
       <trans-unit id="6673469860108964379" datatype="html">
         <source>Error toggling OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14074,7 +14106,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">126</context>
         </context-group>
-        <target state="needs-translation">Error toggling OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Det gick inte att ändra status för OCR-mallen ”<x id="PH" equiv-text="template.name"/>”.</target>
       </trans-unit>
       <trans-unit id="4234733119666093996" datatype="html">
         <source>Confirm delete OCR template</source>
@@ -14082,7 +14114,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">146</context>
         </context-group>
-        <target state="needs-translation">Confirm delete OCR template</target>
+        <target state="translated">Bekräfta borttagning av OCR-mall</target>
       </trans-unit>
       <trans-unit id="6290128301792926053" datatype="html">
         <source>This operation will permanently delete this OCR template.</source>
@@ -14090,7 +14122,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">147</context>
         </context-group>
-        <target state="needs-translation">This operation will permanently delete this OCR template.</target>
+        <target state="translated">Den här OCR-mallen tas bort permanent.</target>
       </trans-unit>
       <trans-unit id="7058946450643688858" datatype="html">
         <source>Deleted OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14098,7 +14130,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">157</context>
         </context-group>
-        <target state="needs-translation">Deleted OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">OCR-mallen ”<x id="PH" equiv-text="template.name"/>” har tagits bort.</target>
       </trans-unit>
       <trans-unit id="7907422679090646191" datatype="html">
         <source>Error deleting OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
@@ -14106,7 +14138,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
           <context context-type="linenumber">165</context>
         </context-group>
-        <target state="needs-translation">Error deleting OCR template "<x id="PH" equiv-text="template.name"/>".</target>
+        <target state="translated">Det gick inte att ta bort OCR-mallen ”<x id="PH" equiv-text="template.name"/>”.</target>
       </trans-unit>
       <trans-unit id="1930477323485553035" datatype="html">
         <source>Customize the views of your documents.</source>
@@ -15649,14 +15681,6 @@
         </context-group>
         <target state="translated">Klar</target>
       </trans-unit>
-      <trans-unit id="7329217250595054697" datatype="html">
-        <source>Original</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/data/share-link-bundle.ts</context>
-          <context context-type="linenumber">52</context>
-        </context-group>
-        <target state="translated">Original</target>
-      </trans-unit>
       <trans-unit id="8542568275115626925" datatype="html">
         <source>7 days</source>
         <context-group purpose="location">
@@ -15959,7 +15983,7 @@
           <context context-type="sourcefile">src/app/services/settings.service.ts</context>
           <context context-type="linenumber">141</context>
         </context-group>
-        <target state="needs-translation">Croatian</target>
+        <target state="translated">Kroatiska</target>
       </trans-unit>
       <trans-unit id="7891809788881004730" datatype="html">
         <source>Hungarian</source>
@@ -16467,7 +16491,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">13</context>
         </context-group>
-        <target state="needs-translation">Run zone OCR</target>
+        <target state="translated">Kör zon-OCR</target>
       </trans-unit>
       <trans-unit id="1546135663242186236" datatype="html">
         <source>Rotate documents</source>
