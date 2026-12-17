@@ -869,6 +869,18 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.ocrLanguageArray(selected)).toEqual([])
   })
 
+  it('clears the date format when leaving Parse date', () => {
+    component.template.zones = [
+      zone({ transform: OcrZoneTransform.Date, date_format: '%m/%D' }),
+    ]
+    component.selectZone(0)
+    fixture.detectChanges()
+    fixture.debugElement
+      .query(By.css('pngx-input-select[title="Transform"]'))
+      .triggerEventHandler('ngModelChange', OcrZoneTransform.None)
+    expect(component.selectedZone.date_format).toBe('')
+  })
+
   it('should hide a test result once the zone changes', () => {
     const selected = zone()
     component.template.zones = [selected]
