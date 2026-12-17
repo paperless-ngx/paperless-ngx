@@ -736,7 +736,7 @@ def run_workflows(
         ):
             action: WorkflowAction
             has_move_to_trash_action = False
-            for action in workflow.actions.order_by("order", "pk"):
+            for action in workflow.actions.all():
                 message = f"Applying {action} from {workflow}"
                 if not use_overrides:
                     logger.info(message, extra={"group": logging_group})
