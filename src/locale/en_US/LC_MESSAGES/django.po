@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:47+0000\n"
+"POT-Creation-Date: 2026-12-17 05:09+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1881,7 +1881,7 @@ msgstr ""
 
 #: documents/serialisers.py:509 documents/serialisers.py:833
 #: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
-#: documents/views.py:2870 paperless_mail/serialisers.py:146
+#: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -1921,7 +1921,7 @@ msgstr ""
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3047 documents/views.py:5059
+#: documents/serialisers.py:3047 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
@@ -2192,7 +2192,7 @@ msgstr ""
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr ""
 
-#: documents/views.py:369 documents/views.py:2867
+#: documents/views.py:369 documents/views.py:2866
 msgid "Invalid more_like_id"
 msgstr ""
 
@@ -2208,24 +2208,24 @@ msgstr ""
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5075
+#: documents/views.py:5074
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5124
+#: documents/views.py:5123
 msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/views.py:5128
+#: documents/views.py:5127
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5194
+#: documents/views.py:5193
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5208
+#: documents/views.py:5207
 msgid "The share link bundle is unavailable."
 msgstr ""
 
