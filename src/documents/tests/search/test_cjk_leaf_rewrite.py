@@ -426,22 +426,22 @@ class TestAnalyzedTree:
             ),
         )
 
-    def test_under_or_the_original_side_keeps_or(self) -> None:
+    def test_under_or_the_original_side_still_ands(self) -> None:
         """
         GIVEN:
             - The same two-token term inside an Or group
         WHEN:
             - The tree is analyzed with the hook
         THEN:
-            - The original side ORs its tokens, as the group says, and the
+            - The original side still ANDs its tokens, because the field is
+              multitoken=AND and does not take the enclosing Or; the
               hook's Or flattens into the group
         """
         tree = wc_ast.Or(children=(content("東京・大阪"), content("report")))
 
         assert _analyze(tree) == wc_ast.Or(
             children=(
-                content("東京"),
-                content("大阪"),
+                wc_ast.And(children=(content("東京"), content("大阪"))),
                 bigram("東京"),
                 bigram("大阪"),
                 content("report"),
