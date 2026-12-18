@@ -845,6 +845,16 @@ class MailAccountHandler(LoggingMixin):
             if TYPE_CHECKING:
                 assert isinstance(message, MailMessage)
 
+            if message.uid is None:
+                # imap-tools can yield an empty item without a UID when the
+                # server sends an unsolicited FETCH response during a bulk fetch
+                # See https://github.com/ikvk/imap_tools/issues/283
+                self.log.debug(
+                    f"Rule {rule}: Skipping fetched item without a UID in folder "
+                    f"{rule.folder}.",
+                )
+                continue
+
             message_key = (rule.folder, message.uid)
             if message_key in rule_seen_messages:
                 self.log.debug(
