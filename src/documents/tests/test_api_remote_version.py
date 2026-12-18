@@ -14,7 +14,7 @@ class TestApiRemoteVersion:
 
     def test_remote_version_enabled_no_update_prefix(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         httpx_mock.add_response(
@@ -22,7 +22,7 @@ class TestApiRemoteVersion:
             json={"tag_name": "ngx-1.6.0"},
         )
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
 
         assert response.status_code == status.HTTP_200_OK
         assert "version" in response.data
@@ -33,7 +33,7 @@ class TestApiRemoteVersion:
 
     def test_remote_version_enabled_no_update_no_prefix(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         httpx_mock.add_response(
@@ -41,7 +41,7 @@ class TestApiRemoteVersion:
             json={"tag_name": version.__full_version_str__},
         )
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
 
         assert response.status_code == status.HTTP_200_OK
         assert "version" in response.data
@@ -52,7 +52,7 @@ class TestApiRemoteVersion:
 
     def test_remote_version_enabled_update(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         new_version = (
@@ -67,7 +67,7 @@ class TestApiRemoteVersion:
             json={"tag_name": new_version_str},
         )
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
 
         assert response.status_code == status.HTTP_200_OK
         assert "version" in response.data
@@ -78,7 +78,7 @@ class TestApiRemoteVersion:
 
     def test_remote_version_bad_json(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         httpx_mock.add_response(
@@ -86,7 +86,7 @@ class TestApiRemoteVersion:
             headers={"Content-Type": "application/json"},
         )
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
 
         assert response.status_code == status.HTTP_200_OK
         assert "version" in response.data
@@ -97,12 +97,12 @@ class TestApiRemoteVersion:
 
     def test_remote_version_exception(
         self,
-        rest_api_client: APIClient,
+        user_client: APIClient,
         httpx_mock: HTTPXMock,
     ) -> None:
         httpx_mock.add_response(status_code=503)
 
-        response = rest_api_client.get(self.ENDPOINT)
+        response = user_client.get(self.ENDPOINT)
 
         assert response.status_code == status.HTTP_200_OK
         assert "version" in response.data
@@ -110,3 +110,21 @@ class TestApiRemoteVersion:
 
         assert "update_available" in response.data
         assert not response.data["update_available"]
+
+    def test_requires_authentication(
+        self,
+        rest_api_client: APIClient,
+        httpx_mock: HTTPXMock,
+    ) -> None:
+        """
+        GIVEN:
+            - An unauthenticated client
+        WHEN:
+            - The remote version is requested
+        THEN:
+            - The request is rejected without contacting GitHub
+        """
+        response = rest_api_client.get(self.ENDPOINT)
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+        assert httpx_mock.get_requests() == []

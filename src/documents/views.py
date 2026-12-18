@@ -4544,6 +4544,7 @@ def get_github_stars() -> int | None:
     ),
 )
 class RemoteVersionView(GenericAPIView[Any]):
+    permission_classes = [IsAuthenticated]
     cache_key = "remote_version_view_latest_release"
 
     def get(self, request, format=None):
