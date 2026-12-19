@@ -3493,7 +3493,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">148</context>
+          <context context-type="linenumber">155</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
@@ -3877,7 +3877,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">150</context>
+          <context context-type="linenumber">157</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
@@ -5049,7 +5049,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">938</context>
+          <context context-type="linenumber">942</context>
         </context-group>
         <target state="translated">Shranjeno polje "<x id="PH" equiv-text="newField.name"/>".</target>
       </trans-unit>
@@ -5065,7 +5065,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">953</context>
+          <context context-type="linenumber">957</context>
         </context-group>
         <target state="translated">Napaka pri shranjevanju polja.</target>
       </trans-unit>
@@ -8253,7 +8253,7 @@
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">233</context>
         </context-group>
-        <target state="needs-translation">Error occurred while creating <x id="PH" equiv-text="typeName"/>.</target>
+        <target state="translated">Pri ustvarjanju <x id="PH" equiv-text="typeName"/> je prišlo do napake.</target>
       </trans-unit>
       <trans-unit id="1400555558847223243" datatype="html">
         <source>Suggestion:</source>
@@ -14025,7 +14025,7 @@
         <source>Edit OCR Template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">318</context>
+          <context context-type="linenumber">322</context>
         </context-group>
         <target state="translated">Uredi predlogo za OCR</target>
       </trans-unit>
@@ -14033,7 +14033,7 @@
         <source>New OCR Template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">319</context>
+          <context context-type="linenumber">323</context>
         </context-group>
         <target state="translated">Nova predloga za OCR</target>
       </trans-unit>
@@ -14041,7 +14041,7 @@
         <source>Test failed</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">769</context>
+          <context context-type="linenumber">773</context>
         </context-group>
         <target state="translated">Test ni uspel</target>
       </trans-unit>
@@ -14089,7 +14089,7 @@
         <source>Enabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">119</context>
+          <context context-type="linenumber">126</context>
         </context-group>
         <target state="translated">Omogočena predloga OCR "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
@@ -14097,7 +14097,7 @@
         <source>Disabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">120</context>
+          <context context-type="linenumber">127</context>
         </context-group>
         <target state="translated">Onemogočena predloga OCR "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
@@ -14105,7 +14105,7 @@
         <source>Error toggling OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">126</context>
+          <context context-type="linenumber">133</context>
         </context-group>
         <target state="translated">Napaka pri preklapljanju predloge OCR "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14113,7 +14113,7 @@
         <source>Confirm delete OCR template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">146</context>
+          <context context-type="linenumber">153</context>
         </context-group>
         <target state="translated">Potrdi izbris predloge OCR</target>
       </trans-unit>
@@ -14121,7 +14121,7 @@
         <source>This operation will permanently delete this OCR template.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">147</context>
+          <context context-type="linenumber">154</context>
         </context-group>
         <target state="translated">S tem postopkom bo ta predloga OCR trajno izbrisana.</target>
       </trans-unit>
@@ -14129,7 +14129,7 @@
         <source>Deleted OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">157</context>
+          <context context-type="linenumber">164</context>
         </context-group>
         <target state="translated">Izbrisana predloga OCR "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14137,7 +14137,7 @@
         <source>Error deleting OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">165</context>
+          <context context-type="linenumber">172</context>
         </context-group>
         <target state="translated">Napaka pri brisanju predloge OCR "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>

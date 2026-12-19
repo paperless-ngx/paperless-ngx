@@ -3495,7 +3495,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">148</context>
+          <context context-type="linenumber">155</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
@@ -3887,7 +3887,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">150</context>
+          <context context-type="linenumber">157</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
@@ -5067,7 +5067,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">938</context>
+          <context context-type="linenumber">942</context>
         </context-group>
         <target state="final">
      Trường đã lưu "".
@@ -5085,7 +5085,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">953</context>
+          <context context-type="linenumber">957</context>
         </context-group>
         <target state="final">Lỗi khi lưu trường dữ liệu.</target>
       </trans-unit>
@@ -14143,7 +14143,7 @@
         <source>Edit OCR Template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">318</context>
+          <context context-type="linenumber">322</context>
         </context-group>
         <target state="needs-translation">Edit OCR Template</target>
       </trans-unit>
@@ -14151,7 +14151,7 @@
         <source>New OCR Template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">319</context>
+          <context context-type="linenumber">323</context>
         </context-group>
         <target state="needs-translation">New OCR Template</target>
       </trans-unit>
@@ -14159,7 +14159,7 @@
         <source>Test failed</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">769</context>
+          <context context-type="linenumber">773</context>
         </context-group>
         <target state="needs-translation">Test failed</target>
       </trans-unit>
@@ -14207,7 +14207,7 @@
         <source>Enabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">119</context>
+          <context context-type="linenumber">126</context>
         </context-group>
         <target state="needs-translation">Enabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
@@ -14215,7 +14215,7 @@
         <source>Disabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">120</context>
+          <context context-type="linenumber">127</context>
         </context-group>
         <target state="needs-translation">Disabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
@@ -14223,7 +14223,7 @@
         <source>Error toggling OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">126</context>
+          <context context-type="linenumber">133</context>
         </context-group>
         <target state="needs-translation">Error toggling OCR template "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14231,7 +14231,7 @@
         <source>Confirm delete OCR template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">146</context>
+          <context context-type="linenumber">153</context>
         </context-group>
         <target state="needs-translation">Confirm delete OCR template</target>
       </trans-unit>
@@ -14239,7 +14239,7 @@
         <source>This operation will permanently delete this OCR template.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">147</context>
+          <context context-type="linenumber">154</context>
         </context-group>
         <target state="needs-translation">This operation will permanently delete this OCR template.</target>
       </trans-unit>
@@ -14247,7 +14247,7 @@
         <source>Deleted OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">157</context>
+          <context context-type="linenumber">164</context>
         </context-group>
         <target state="needs-translation">Deleted OCR template "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14255,7 +14255,7 @@
         <source>Error deleting OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">165</context>
+          <context context-type="linenumber">172</context>
         </context-group>
         <target state="needs-translation">Error deleting OCR template "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
