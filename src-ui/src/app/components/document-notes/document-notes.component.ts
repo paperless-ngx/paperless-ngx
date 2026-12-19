@@ -15,12 +15,10 @@ import {
 } from '@angular/forms'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { DocumentNote, NoteFormat } from 'src/app/data/document-note'
-import { User } from 'src/app/data/user'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
 import { MarkdownPipe } from 'src/app/pipes/markdown.pipe'
 import { DocumentNotesService } from 'src/app/services/rest/document-notes.service'
-import { UserService } from 'src/app/services/rest/user.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { ComponentWithPermissions } from '../with-permissions/with-permissions.component'
 
@@ -45,7 +43,6 @@ enum NoteViewMode {
 export class DocumentNotesComponent extends ComponentWithPermissions {
   private notesService = inject(DocumentNotesService)
   private toastService = inject(ToastService)
-  private usersService = inject(UserService)
   readonly documentId = model<number>(undefined)
   readonly notes = model<DocumentNote[]>([])
   readonly addDisabled = input(false)
@@ -62,16 +59,6 @@ export class DocumentNotesComponent extends ComponentWithPermissions {
 
   @Output()
   updated: EventEmitter<DocumentNote[]> = new EventEmitter()
-  users: User[]
-
-  constructor() {
-    super()
-    this.usersService.listAll().subscribe({
-      next: (users) => {
-        this.users = users.results
-      },
-    })
-  }
 
   addNote() {
     const note: string = this.noteForm.get('newNote').value.toString().trim()
@@ -111,9 +98,7 @@ export class DocumentNotesComponent extends ComponentWithPermissions {
   }
 
   displayName(note: DocumentNote): string {
-    if (!note.user) return ''
-    const user_id = typeof note.user === 'number' ? note.user : note.user.id
-    const user = this.users?.find((u) => u.id === user_id)
+    const user = note.user
     if (!user) return ''
     const nameComponents = []
     if (user.first_name) nameComponents.push(user.first_name)

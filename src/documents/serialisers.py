@@ -953,6 +953,18 @@ class NotesSerializer(serializers.ModelSerializer[Note]):
         fields = ["id", "note", "format", "created", "user"]
         ordering = ["-created"]
 
+    def to_representation(self, instance: Note) -> dict[str, Any]:
+        data = super().to_representation(instance)
+        viewer = getattr(self.context.get("request"), "user", None)
+        if data["user"] is None or (viewer and viewer.has_perm("auth.view_user")):
+            return data
+
+        if viewer and instance.user_id == viewer.pk:
+            data["user"] = {"id": viewer.pk, "username": viewer.username}
+        else:
+            data["user"] = None
+        return data
+
 
 class NoteCreateSerializer(serializers.Serializer[dict[str, Any]]):
     note = serializers.CharField()

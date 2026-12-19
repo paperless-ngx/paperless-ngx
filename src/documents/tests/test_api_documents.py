@@ -3731,6 +3731,38 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             },
         )
 
+    def test_note_authors_without_view_user(self) -> None:
+        viewer = UserFactory(first_name="Alex", last_name="Smith")
+        grant_global(
+            viewer,
+            "view_document",
+            "change_document",
+            "view_note",
+            "add_note",
+        )
+        self.client.force_authenticate(viewer)
+        doc = DocumentFactory(owner=viewer)
+        Note.objects.create(document=doc, user=self.user, note="Other")
+        Note.objects.create(document=doc, user=None, note="Deleted author")
+
+        url = f"/api/documents/{doc.pk}/"
+        notes_url = f"{url}notes/"
+        created = self.client.post(notes_url, {"note": "Mine"})
+        self.assertEqual(created.status_code, status.HTTP_200_OK)
+        for notes in (
+            created.json(),
+            self.client.get(notes_url).json(),
+            self.client.get(url).json()["notes"],
+        ):
+            self.assertEqual(
+                {note["note"]: note["user"] for note in notes},
+                {
+                    "Mine": {"id": viewer.pk, "username": viewer.username},
+                    "Other": None,
+                    "Deleted author": None,
+                },
+            )
+
     def test_create_note(self) -> None:
         """
         GIVEN:
