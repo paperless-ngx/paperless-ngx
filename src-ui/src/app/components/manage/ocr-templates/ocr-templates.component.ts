@@ -108,8 +108,15 @@ export class OcrTemplatesComponent
       })
   }
 
+  userCanToggle(template: OcrTemplate): boolean {
+    return (
+      this.userCanEdit(template) &&
+      this.permissionsService.currentUserOwnsObject(template)
+    )
+  }
+
   toggleTemplateEnabled(template: OcrTemplate) {
-    if (!this.userCanEdit(template)) return
+    if (!this.userCanToggle(template)) return
     this.ocrTemplateService
       .patch({ id: template.id, enabled: template.enabled } as OcrTemplate)
       .subscribe({

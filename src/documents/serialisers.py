@@ -4039,6 +4039,19 @@ class OcrTemplateSerializer(MatchRuleSerializer, OwnedObjectSerializer):
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         attrs = super().validate(attrs)
+        owner = attrs.get("owner", getattr(self.instance, "owner", self.user))
+        if (
+            owner is not None
+            and owner != self.user
+            and not (self.user and self.user.is_superuser)
+        ):
+            if self.instance is None or owner != self.instance.owner:
+                # Disable if changing owner
+                attrs["enabled"] = False
+            else:
+                # Shared editors can change rules but cannot toggle automatic OCR.
+                attrs.pop("enabled", None)
+
         zones: list[ZoneData] | None = attrs.get("zones")
         if zones is not None:
             names = [zone["name"] for zone in zones]
