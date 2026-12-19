@@ -607,6 +607,31 @@ describe('OcrTemplateEditorComponent', () => {
     )
   })
 
+  it.each([
+    { owner: 1, selected: 1, disabled: false },
+    { owner: 2, selected: 2, disabled: true },
+    { owner: 1, selected: 2, disabled: true },
+  ])(
+    'sets switch permissions for owner $owner and selected owner $selected',
+    async ({ owner, selected, disabled }) => {
+      component.object = { ...component.template, id: 3, owner, enabled: true }
+      fixture.detectChanges()
+      await fixture.whenStable()
+      component.permissionsForm = {
+        ...component.permissionsForm,
+        owner: selected,
+      }
+      fixture.detectChanges()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      await fixture.whenStable()
+      const toggle = fixture.nativeElement.querySelector(
+        'pngx-input-switch input'
+      )
+      expect(toggle.disabled).toBe(disabled)
+    }
+  )
+
   it('should hide sharing controls and omit permission changes for a shared editor', () => {
     component.object = {
       ...component.template,
