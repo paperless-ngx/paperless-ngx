@@ -18,7 +18,7 @@
                 <pngx-input-text [(ngModel)]="template.name" title="Template name" i18n-title></pngx-input-text>
               </div>
               <div class="col-3">
-                <pngx-input-switch [(ngModel)]="template.enabled" title="Enabled" i18n-title></pngx-input-switch>
+                <pngx-input-switch [(ngModel)]="template.enabled" [disabled]="!canToggleEnabled" title="Enabled" i18n-title></pngx-input-switch>
               </div>
             </div>
 
