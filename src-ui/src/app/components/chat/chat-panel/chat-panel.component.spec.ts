@@ -105,6 +105,38 @@ describe('ChatPanelComponent', () => {
     expect(component.selectedModel).toBe('second')
   })
 
+  it('restores a choice across new chats and document panels when available', () => {
+    const first = { id: 'default', provider: 'Mistral', name: 'Large' }
+    const flash = { id: 'default:flash', provider: 'Mistral', name: 'Flash' }
+    const catalog = { models: [first, flash], default_model: first.id }
+    chatService.getModels.mockReturnValue(of(catalog))
+    component.loadModels()
+    fixture.detectChanges()
+    fixture.nativeElement.querySelectorAll('.model-option')[1].click()
+    component.clear()
+    fixture.destroy()
+
+    fixture = TestBed.createComponent(ChatPanelComponent)
+    fixture.componentRef.setInput('documentId', 42)
+    component = fixture.componentInstance
+    fixture.detectChanges()
+    expect(component.selectedModel).toBe(flash.id)
+    send('hi', [{ type: 'done' }])
+    expect(chatService.streamChat).toHaveBeenLastCalledWith(
+      42,
+      'hi',
+      [],
+      flash.id
+    )
+
+    chatService.getModels.mockReturnValue(of({ ...catalog, models: [first] }))
+    component.loadModels()
+    expect(component.selectedModel).toBe(first.id)
+    chatService.getModels.mockReturnValue(of(catalog))
+    component.loadModels()
+    expect(component.selectedModel).toBe(flash.id)
+  })
+
   it('sends multiline input with Enter while preserving Shift+Enter and IME composition', () => {
     const input: HTMLTextAreaElement =
       fixture.nativeElement.querySelector('textarea')

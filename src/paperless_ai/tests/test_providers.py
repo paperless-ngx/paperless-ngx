@@ -153,3 +153,65 @@ def test_provider_client_uses_selected_endpoint_and_key(provider):
     for client in (sdk, async_sdk):
         assert client.call_args.kwargs["api_key"] == "test-provider-key"
         assert client.call_args.kwargs["base_url"] == PROVIDERS[provider][1]
+
+
+@override_settings(
+    AI_ENABLED=True,
+    LLM_BACKEND="openai-like",
+    LLM_ENDPOINT="https://api.mistral.ai/v1/",
+    LLM_API_KEY="test-discovery-key",
+    LLM_MODEL="large",
+)
+class TestMistralDiscovery(TestCase):
+    def setUp(self):
+        user = User.objects.create_user("model-user")
+        user.user_permissions.add(Permission.objects.get(codename="view_document"))
+        self.client.force_login(user)
+
+    @patch("paperless_ai.providers.create_pinned_httpx_client")
+    def test_refresh_and_select(self, factory):
+        get = factory.return_value.__enter__.return_value.get
+        caps = {"completion_chat": True, "function_calling": True}
+        payload = {
+            "data": [
+                {"id": name, "capabilities": caps}
+                for name in ("large", "small", "small", "bad id")
+            ]
+            + [{"id": "embed", "capabilities": {"completion_chat": False}}],
+        }
+        get.return_value.json.return_value = payload
+        response = self.client.get("/api/documents/chat/models/")
+        get.assert_called_once_with(
+            "https://api.mistral.ai/v1/models",
+            headers={"Authorization": "Bearer test-discovery-key"},
+        )
+        assert [m["id"] for m in response.json()["models"]] == [
+            "default",
+            "default:small",
+        ]
+        assert b"test-discovery-key" not in response.content
+        config = AIConfig()
+        apply_chat_model(config, "default:small")
+        assert config.llm_model == "small"
+        assert config.llm_api_key == "test-discovery-key"
+        assert get.call_count == 1
+        with override_settings(LLM_API_KEY="other-key"), pytest.raises(ValueError):
+            apply_chat_model(AIConfig(), "default:small")
+        get.return_value.json.side_effect = ValueError
+        assert self.client.get("/api/documents/chat/models/").json() == response.json()
+        get.return_value.json.side_effect = None
+        payload["data"] = []
+        self.client.get("/api/documents/chat/models/")
+        with pytest.raises(ValueError):
+            apply_chat_model(AIConfig(), "default:small")
+
+    @patch("paperless_ai.providers.create_pinned_httpx_client")
+    def test_respects_manual_list_and_custom_endpoints(self, factory):
+        with override_settings(LLM_ENDPOINT="https://other.example/v1"):
+            self.client.get("/api/documents/chat/models/")
+        ApplicationConfiguration(
+            chat_mistral_models="allowed", chat_mistral_api_key="key",
+        ).save()
+        result = self.client.get("/api/documents/chat/models/").json()
+        assert [m["id"] for m in result["models"]] == ["default", "mistral:allowed"]
+        factory.assert_not_called()

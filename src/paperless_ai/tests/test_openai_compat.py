@@ -22,13 +22,18 @@ CONTENT_BLOCKS = [
 ]
 
 
-@pytest.fixture
-def compatible_llm():
+@pytest.fixture(params=[{}, {"temperature": 0.4}])
+def compatible_llm(request):
+    params = request.param
     responses = []
 
     def respond(request):
         body = json.loads(request.content)
-        assert body["model"] == "test-model"
+        assert body["model"] == "mistral-5-flash"
+        if "temperature" in params:
+            assert body["temperature"] == params["temperature"]
+        else:
+            assert "temperature" not in body
         if body.get("stream"):
             deltas = [
                 {
@@ -97,12 +102,12 @@ def compatible_llm():
 
     config = SimpleNamespace(
         llm_backend="openai-like",
-        llm_endpoint="https://provider.example/v1",
+        llm_endpoint="https://api.mistral.ai/v1/",
         llm_api_key="test-key",
-        llm_model="test-model",
+        llm_model="mistral-5-flash",
         llm_request_timeout=30,
         llm_allow_internal_endpoints=False,
-        llm_extra_params={},
+        llm_extra_params=params,
     )
     transport = httpx.MockTransport(respond)
     with (

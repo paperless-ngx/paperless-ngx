@@ -43,7 +43,7 @@
               [attr.aria-checked]="selectedModel === model.id"
               [class.selected]="selectedModel === model.id"
               [disabled]="loading || modelsLoading"
-              (click)="selectedModel = model.id"
+              (click)="selectModel(model.id)"
             >
               <span class="model-details">
                 <span class="model-option-name">{{ model.name }}</span>
@@ -277,6 +277,7 @@
                 type="button"
                 class="btn btn-sm btn-outline-secondary mt-2"
                 (click)="retry()"
+                [disabled]="modelsLoading"
                 i18n
               >
                 Retry response
@@ -364,7 +365,7 @@
         <button
           type="submit"
           class="btn btn-primary composer-action"
-          [disabled]="!input.trim()"
+          [disabled]="modelsLoading || !input.trim()"
           aria-label="Send message"
           i18n-aria-label
           title="Send message"

@@ -112,6 +112,13 @@ class AIClient:
                     allow_internal=self.settings.llm_allow_internal_endpoints,
                     timeout=self.settings.llm_request_timeout,
                 )
+            extra_params = self.settings.llm_extra_params
+            if (endpoint or "").rstrip("/") == "https://api.mistral.ai/v1":
+                from openai import omit
+
+                # Let Mistral choose the model default instead of sending
+                # LlamaIndex's implicit temperature (rejected by Flash).
+                extra_params = {"temperature": omit, **extra_params}
             sdk_options = {
                 "api_key": self.settings.llm_api_key or PLACEHOLDER_API_KEY,
                 "base_url": endpoint,
@@ -137,7 +144,7 @@ class AIClient:
                 is_chat_model=True,
                 is_function_calling_model=True,
                 system_prompt=LLM_SYSTEM_PROMPT,
-                additional_kwargs=self.settings.llm_extra_params,
+                additional_kwargs=extra_params,
                 http_client=http_client,
                 async_http_client=async_http_client,
                 openai_client=CompatibleOpenAI(

@@ -119,6 +119,11 @@ export class ChatPanelComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  public selectModel(model: string): void {
+    this.selectedModel = model
+    this.history.preferredModel = model
+  }
+
   public loadModels(): void {
     this.modelsLoading = true
     this.modelsError = false
@@ -126,9 +131,13 @@ export class ChatPanelComponent implements OnInit, OnChanges, OnDestroy {
     this.modelsSub = this.chatService.getModels().subscribe({
       next: (result) => {
         this.models = result.models
-        if (!this.models.some((model) => model.id === this.selectedModel)) {
-          this.selectedModel = result.default_model ?? this.models[0]?.id ?? ''
-        }
+        const preferred = this.history.preferredModel
+        this.selectedModel =
+          this.models.find((model) => model.id === preferred)?.id ??
+          this.models.find((model) => model.id === this.selectedModel)?.id ??
+          result.default_model ??
+          this.models[0]?.id ??
+          ''
         this.modelsLoading = false
         this.render()
       },
@@ -155,7 +164,7 @@ export class ChatPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   public retry(): void {
-    if (this.loading) return
+    if (this.loading || this.modelsLoading) return
     const last = this.messages[this.messages.length - 1]
     const question = this.messages[this.messages.length - 2]
     if (last?.role !== 'assistant' || question?.role !== 'user') return
@@ -246,7 +255,7 @@ export class ChatPanelComponent implements OnInit, OnChanges, OnDestroy {
 
   sendMessage(): void {
     const prompt = this.input.trim()
-    if (prompt === '' || this.loading) {
+    if (prompt === '' || this.loading || this.modelsLoading) {
       return
     }
 

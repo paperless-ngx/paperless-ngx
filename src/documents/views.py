@@ -2437,7 +2437,7 @@ class ChatModelsView(GenericAPIView[Any]):
     def get(self, request, *args, **kwargs):
         from paperless_ai.providers import available_chat_models
 
-        response = Response(available_chat_models())
+        response = Response(available_chat_models(refresh=True))
         response["Cache-Control"] = "no-store"
         return response
 

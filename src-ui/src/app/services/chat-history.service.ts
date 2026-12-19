@@ -21,6 +21,23 @@ interface StoredMessage {
 export class ChatHistoryService {
   private readonly prefix = 'pngx:chat:'
 
+  // Shared by dashboard and document chats, independent of thread history.
+  get preferredModel(): string | null {
+    try {
+      return localStorage.getItem(`${this.prefix}model`)
+    } catch {
+      return null
+    }
+  }
+
+  set preferredModel(model: string) {
+    try {
+      localStorage.setItem(`${this.prefix}model`, model)
+    } catch {
+      // The current selection still works when storage is disabled.
+    }
+  }
+
   /** Storage key for a chat context (a document id, or the dashboard chat). */
   key(documentId?: number): string {
     return documentId != null
