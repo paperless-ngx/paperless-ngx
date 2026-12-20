@@ -7,6 +7,7 @@ import {
 import { environment } from 'src/environments/environment'
 import { PaperlessTaskStatus } from '../data/paperless-task'
 import { DocumentListViewService } from './document-list-view.service'
+import { SavedViewService } from './rest/saved-view.service'
 import { TaskNotificationService } from './task-notification.service'
 import { Toast, ToastLevel, ToastService } from './toast.service'
 import { TrashService } from './trash.service'
@@ -71,6 +72,11 @@ describe('TrashService', () => {
     const reloadSpy = jest
       .spyOn(documentListViewService, 'reload')
       .mockImplementation(() => {})
+    const savedViewService = TestBed.inject(SavedViewService)
+    const refreshCountsSpy = jest.spyOn(
+      savedViewService,
+      'maybeRefreshDocumentCounts'
+    )
 
     service.notifyMovedToTrash('Moved 2 document(s) to the trash', [1, 2])
     expect(toasts).toHaveLength(1)
@@ -82,7 +88,8 @@ describe('TrashService', () => {
     )
     expect(req.request.body).toEqual({ action: 'restore', documents: [1, 2] })
     req.flush('OK')
-    expect(reloadSpy).toHaveBeenCalled()
+    expect(reloadSpy).toHaveBeenCalledWith(null, false)
+    expect(refreshCountsSpy).toHaveBeenCalled()
     expect(toasts[0].content).toEqual('Document(s) restored')
   })
 

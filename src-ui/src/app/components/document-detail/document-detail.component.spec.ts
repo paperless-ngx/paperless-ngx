@@ -41,8 +41,8 @@ import {
   FILTER_HAS_TAGS_ALL,
   FILTER_STORAGE_PATH,
 } from 'src/app/data/filter-rule-type'
-import { StoragePath } from 'src/app/data/storage-path'
 import { PaperlessTaskStatus } from 'src/app/data/paperless-task'
+import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { SETTINGS_KEYS, SuggestionSource } from 'src/app/data/ui-settings'
 import { PermissionsGuard } from 'src/app/guards/permissions.guard'
@@ -56,12 +56,13 @@ import { CorrespondentService } from 'src/app/services/rest/correspondent.servic
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
+import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
-import { ToastService } from 'src/app/services/toast.service'
 import { TaskNotificationService } from 'src/app/services/task-notification.service'
+import { ToastService } from 'src/app/services/toast.service'
 import { TrashService } from 'src/app/services/trash.service'
 import { WebsocketStatusService } from 'src/app/services/websocket-status.service'
 import { environment } from 'src/environments/environment'
@@ -1019,6 +1020,67 @@ describe('DocumentDetailComponent', () => {
     openModal.componentInstance.confirmClicked.next()
     expect(deleteSpy).toHaveBeenCalled()
     expect(modalCloseSpy).toHaveBeenCalled()
+  })
+
+  it('should navigate to the next document after delete when one exists', () => {
+    initNormally()
+    let openModal: NgbModalRef
+    modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
+    jest.spyOn(documentService, 'delete').mockReturnValue(of(true))
+    jest
+      .spyOn(documentListViewService, 'removeDocumentAndGetNext')
+      .mockReturnValue(of(4))
+    const closeDocSpy = jest.spyOn(openDocumentsService, 'closeDocument')
+    const refreshCountsSpy = jest.spyOn(
+      TestBed.inject(SavedViewService),
+      'maybeRefreshDocumentCounts'
+    )
+    const navigateSpy = jest.spyOn(router, 'navigate')
+
+    component.delete()
+    openModal.componentInstance.confirmClicked.next()
+
+    expect(closeDocSpy).toHaveBeenCalledWith(doc)
+    expect(refreshCountsSpy).toHaveBeenCalled()
+    expect(navigateSpy).toHaveBeenCalledWith(['documents', 4])
+  })
+
+  it('should clear dirty state before closing on delete without prompting again', () => {
+    initNormally()
+    let openModal: NgbModalRef
+    modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
+    jest.spyOn(documentService, 'delete').mockReturnValue(of(true))
+    jest
+      .spyOn(documentListViewService, 'removeDocumentAndGetNext')
+      .mockReturnValue(of(null))
+    const setDirtySpy = jest.spyOn(openDocumentsService, 'setDirty')
+    const openSpy = jest.spyOn(modalService, 'open')
+
+    component.delete()
+    expect(openSpy).toHaveBeenCalledTimes(1)
+    openModal.componentInstance.confirmClicked.next()
+
+    expect(setDirtySpy).toHaveBeenCalledWith(doc, false)
+    expect(openSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should fall back to close navigation after delete when there is no next document', () => {
+    initNormally()
+    let openModal: NgbModalRef
+    modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
+    jest.spyOn(documentService, 'delete').mockReturnValue(of(true))
+    jest
+      .spyOn(documentListViewService, 'removeDocumentAndGetNext')
+      .mockReturnValue(of(null))
+    jest
+      .spyOn(documentListViewService, 'activeSavedViewId', 'get')
+      .mockReturnValue(7)
+    const navigateSpy = jest.spyOn(router, 'navigate')
+
+    component.delete()
+    openModal.componentInstance.confirmClicked.next()
+
+    expect(navigateSpy).toHaveBeenCalledWith(['view', 7])
   })
 
   it('should support more like quick filter', () => {

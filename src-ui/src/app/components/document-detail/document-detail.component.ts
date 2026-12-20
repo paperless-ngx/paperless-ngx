@@ -1497,61 +1497,103 @@ export class DocumentDetailComponent
       .subscribe((closed) => {
         if (!closed) return
         if (closedCallback) closedCallback()
-        if (
-          this.componentRouterService.getComponentURLBefore() === 'dashboard'
-        ) {
-          // e.g. opened from a dashboard widget
-          this.router.navigate(['dashboard'])
-        } else if (this.documentListViewService.activeSavedViewId) {
-          this.router.navigate([
-            'view',
-            this.documentListViewService.activeSavedViewId,
-          ])
-        } else if (this.componentRouterService.getComponentURLBefore()) {
-          this.router.navigate([
-            this.componentRouterService.getComponentURLBefore(),
-          ])
-        } else {
-          this.router.navigate(['documents'])
-        }
+        this.navigateAfterClose()
       })
   }
 
+  private navigateAfterClose() {
+    if (this.componentRouterService.getComponentURLBefore() === 'dashboard') {
+      // e.g. opened from a dashboard widget
+      this.router.navigate(['dashboard'])
+    } else if (this.documentListViewService.activeSavedViewId) {
+      this.router.navigate([
+        'view',
+        this.documentListViewService.activeSavedViewId,
+      ])
+    } else if (this.componentRouterService.getComponentURLBefore()) {
+      this.router.navigate([
+        this.componentRouterService.getComponentURLBefore(),
+      ])
+    } else {
+      this.router.navigate(['documents'])
+    }
+  }
+
   delete() {
+    const targetDocument = this.document()
+    if (!targetDocument) return
     let modal = this.modalService.open(ConfirmDialogComponent, {
       backdrop: 'static',
     })
     modal.componentInstance.title = $localize`Confirm`
-    modal.componentInstance.messageBold = $localize`Do you really want to move the document "${this.document().title}" to the trash?`
+    modal.componentInstance.messageBold = $localize`Do you really want to move the document "${targetDocument.title}" to the trash?`
     modal.componentInstance.message = $localize`Documents can be restored prior to permanent deletion.`
     modal.componentInstance.btnClass = 'btn-danger'
     modal.componentInstance.btnCaption = $localize`Move to trash`
-    this.subscribeModalDelete(modal) // so can be re-subscribed if error
+    this.subscribeModalDelete(modal, targetDocument) // so can be re-subscribed if error
   }
 
-  subscribeModalDelete(modal) {
+  subscribeModalDelete(
+    modal: NgbModalRef,
+    targetDocument: Document = this.document()
+  ) {
     modal.componentInstance.confirmClicked
       .pipe(
+        first(),
         switchMap(() => {
           modal.componentInstance.buttonsEnabled.set(false)
-          return this.documentsService.delete(this.document())
-        })
+          return this.documentsService.delete(targetDocument)
+        }),
+        takeUntil(this.unsubscribeNotifier)
       )
-      .pipe(takeUntil(this.unsubscribeNotifier))
       .subscribe({
         next: () => {
           this.trashService.notifyMovedToTrash(
-            $localize`Moved "${this.document().title}" to the trash`,
-            [this.document().id]
+            $localize`Moved "${targetDocument.title}" to the trash`,
+            [targetDocument.id]
           )
           modal.close()
-          this.close()
+          this.onDocumentDeleted(targetDocument)
         },
         error: (error) => {
           this.toastService.showError($localize`Error deleting document`, error)
-          modal.componentInstance.buttonsEnabled.set(true)
-          this.subscribeModalDelete(modal)
+          if (modal.componentInstance) {
+            modal.componentInstance.buttonsEnabled.set(true)
+            this.subscribeModalDelete(modal, targetDocument)
+          }
         },
+      })
+  }
+
+  private onDocumentDeleted(deletedDocument: Document) {
+    this.openDocumentService.setDirty(deletedDocument, false)
+    this.openDocumentService
+      .closeDocument(deletedDocument)
+      .pipe(first())
+      .subscribe()
+    this.savedViewService.maybeRefreshDocumentCounts()
+
+    if (this.documentId() === deletedDocument.id) {
+      this.closeIncomingUpdateModal()
+      this.pendingIncomingUpdate = null
+      this.lastLocalSaveModified = null
+      this.error.set(null)
+    }
+
+    this.documentListViewService
+      .removeDocumentAndGetNext(deletedDocument.id)
+      .pipe(
+        first(),
+        takeUntil(this.unsubscribeNotifier),
+        takeUntil(this.docChangeNotifier)
+      )
+      .subscribe((nextDocId) => {
+        if (this.documentId() !== deletedDocument.id) return
+        if (nextDocId != null) {
+          this.router.navigate(['documents', nextDocId])
+        } else {
+          this.navigateAfterClose()
+        }
       })
   }
 

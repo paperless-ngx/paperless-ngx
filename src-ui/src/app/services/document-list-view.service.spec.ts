@@ -885,4 +885,106 @@ describe('DocumentListViewService', () => {
     expect(urlTree).toBeDefined()
     expect(router.createUrlTree).toBeDefined()
   })
+
+  describe('removeDocumentAndGetNext', () => {
+    const seedList = (
+      docs: any[],
+      collectionSize: number,
+      pageSize: number = 3,
+      currentPage: number = 1
+    ) => {
+      Object.assign(documentListViewService['activeListViewState'], {
+        documents: docs,
+        collectionSize,
+        pageSize,
+        currentPage,
+        filterRules: [],
+        sortField: 'created',
+        sortReverse: true,
+        selected: new Set<number>(),
+        allSelected: false,
+        excluded: new Set<number>(),
+      })
+    }
+
+    const pageUrl = (page: number, pageSize: number) =>
+      `${environment.apiBaseUrl}documents/?page=${page}&page_size=${pageSize}&ordering=-created&truncate_content=true&include_selection_data=true`
+
+    afterEach(() => {
+      localStorage.removeItem(DOCUMENT_LIST_SERVICE.CURRENT_VIEW_CONFIG)
+    })
+
+    it('removes the document and returns the next one on the final page', () => {
+      seedList(documents.slice(0, 3), 3, 10)
+      let nextId: number | null
+      documentListViewService
+        .removeDocumentAndGetNext(2)
+        .subscribe((id) => (nextId = id))
+
+      expect(nextId).toEqual(3)
+      expect(documentListViewService.documents.map((d) => d.id)).toEqual([1, 3])
+      expect(documentListViewService.collectionSize).toEqual(2)
+
+      let prevId: number
+      documentListViewService.getPrevious(3).subscribe((id) => (prevId = id))
+      expect(prevId).toEqual(1)
+    })
+
+    it('returns null when deleting the last document and clamps an empty final page', () => {
+      seedList([documents[2]], 3, 2, 2)
+      let nextId: number | null = 99
+      documentListViewService
+        .removeDocumentAndGetNext(3)
+        .subscribe((id) => (nextId = id))
+
+      expect(nextId).toBeNull()
+      expect(documentListViewService.documents).toEqual([])
+      expect(documentListViewService.collectionSize).toEqual(2)
+      expect(documentListViewService.currentPage).toEqual(1)
+    })
+
+    it('returns null without mutating state for an unknown document', () => {
+      seedList(documents.slice(0, 2), 2, 10)
+      let nextId: number | null = 99
+      documentListViewService
+        .removeDocumentAndGetNext(99)
+        .subscribe((id) => (nextId = id))
+
+      expect(nextId).toBeNull()
+      expect(documentListViewService.documents.map((d) => d.id)).toEqual([1, 2])
+      expect(documentListViewService.collectionSize).toEqual(2)
+    })
+
+    it('silently refreshes the same page on a non-final page and returns the successor', () => {
+      const navigateSpy = jest.spyOn(router, 'navigate')
+      seedList(documents.slice(0, 3), 6, 3, 1)
+      let nextId: number | null
+      documentListViewService
+        .removeDocumentAndGetNext(3)
+        .subscribe((id) => (nextId = id))
+
+      httpTestingController.expectOne(pageUrl(1, 3)).flush({
+        count: 5,
+        results: [documents[0], documents[1], documents[3]],
+      })
+      expect(nextId).toEqual(4)
+      expect(documentListViewService.documents.map((d) => d.id)).toEqual([
+        1, 2, 4,
+      ])
+      expect(navigateSpy).not.toHaveBeenCalled()
+    })
+
+    it('falls back to null when the non-final page refresh fails', () => {
+      seedList(documents.slice(0, 3), 6, 3, 1)
+      let nextId: number | null = 99
+      documentListViewService
+        .removeDocumentAndGetNext(3)
+        .subscribe((id) => (nextId = id))
+
+      httpTestingController
+        .expectOne(pageUrl(1, 3))
+        .flush('error', { status: 500, statusText: 'Server Error' })
+      expect(nextId).toBeNull()
+    })
+  })
 })

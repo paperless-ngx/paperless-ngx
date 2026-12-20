@@ -1,6 +1,15 @@
-import { Injectable, inject, signal } from '@angular/core'
+import { inject, Injectable, signal } from '@angular/core'
 import { ParamMap, Router, UrlTree } from '@angular/router'
-import { Observable, Subject, takeUntil } from 'rxjs'
+import {
+  catchError,
+  defaultIfEmpty,
+  finalize,
+  map,
+  Observable,
+  of,
+  Subject,
+  takeUntil,
+} from 'rxjs'
 import {
   DEFAULT_DISPLAY_FIELDS,
   DisplayField,
@@ -362,7 +371,10 @@ export class DocumentListViewService {
         activeListViewState.filterRules,
         { truncate_content: true, include_selection_data: true }
       )
-      .pipe(takeUntil(this.unsubscribeNotifier))
+      .pipe(
+        takeUntil(this.unsubscribeNotifier),
+        finalize(() => (this.isReloading = false))
+      )
       .subscribe({
         next: (result) => {
           const resultWithSelectionData = result as DocumentResults
@@ -435,6 +447,81 @@ export class DocumentListViewService {
           }
         },
       })
+  }
+
+  removeDocumentAndGetNext(documentId: number): Observable<number | null> {
+    const index = this.documents?.findIndex((d) => d.id == documentId) ?? -1
+    if (index === -1) return of(null)
+
+    const hadNext = this.hasNext(documentId)
+    const hadMorePages = this.currentPage < this.getLastPage()
+    const expectedNextId = this.documents[index + 1]?.id ?? null
+    const listViewState = this.activeListViewState
+
+    this.cancelPending()
+
+    listViewState.documents = listViewState.documents.filter(
+      (d) => d.id != documentId
+    )
+    if (listViewState.collectionSize != null) {
+      listViewState.collectionSize = Math.max(
+        0,
+        listViewState.collectionSize - 1
+      )
+    }
+    listViewState.selected?.delete(documentId)
+    listViewState.excluded?.delete(documentId)
+    this.rangeSelectionAnchorIndex = this.lastRangeSelectionToIndex = null
+    this.selectionData = null
+    if (
+      !hadMorePages &&
+      listViewState.documents.length === 0 &&
+      listViewState.currentPage > 1
+    ) {
+      listViewState.currentPage -= 1
+    }
+    this.syncSelectedToCurrentPage()
+    this.markChanged()
+    this.saveDocumentListView()
+
+    const pickSuccessor = () =>
+      listViewState.documents.some((d) => d.id === expectedNextId)
+        ? expectedNextId
+        : (listViewState.documents[index]?.id ?? null)
+
+    if (!hadNext) return of(null)
+    if (!hadMorePages) return of(pickSuccessor())
+
+    const page = listViewState.currentPage
+    return this.documentService
+      .listFiltered(
+        page,
+        listViewState.pageSize ?? this.pageSize,
+        listViewState.sortField,
+        listViewState.sortReverse,
+        listViewState.filterRules,
+        { truncate_content: true, include_selection_data: true }
+      )
+      .pipe(
+        takeUntil(this.unsubscribeNotifier),
+        map((result) => {
+          if (
+            this.activeListViewState !== listViewState ||
+            listViewState.currentPage !== page
+          ) {
+            return null
+          }
+          const resultWithSelectionData = result as DocumentResults
+          listViewState.collectionSize = result.count
+          listViewState.documents = result.results
+          this.selectionData = resultWithSelectionData.selection_data ?? null
+          this.syncSelectedToCurrentPage()
+          this.markChanged()
+          return pickSuccessor()
+        }),
+        catchError(() => of(null)),
+        defaultIfEmpty(null)
+      )
   }
 
   setFilterRules(filterRules: FilterRule[], resetPage: boolean = false) {

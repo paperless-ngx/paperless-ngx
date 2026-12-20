@@ -5,6 +5,7 @@ import { environment } from 'src/environments/environment'
 import { Document } from '../data/document'
 import { Results } from '../data/results'
 import { DocumentListViewService } from './document-list-view.service'
+import { SavedViewService } from './rest/saved-view.service'
 import { TaskNotificationService } from './task-notification.service'
 import { Toast, ToastLevel, ToastService } from './toast.service'
 
@@ -16,6 +17,7 @@ export class TrashService {
   private toastService = inject(ToastService)
   private documentListViewService = inject(DocumentListViewService)
   private taskNotifications = inject(TaskNotificationService)
+  private savedViewService = inject(SavedViewService)
 
   public trackMovedToTrash(
     taskId: string,
@@ -88,7 +90,8 @@ export class TrashService {
           delay: 5000,
           level: ToastLevel.Success,
         })
-        this.documentListViewService.reload()
+        this.documentListViewService.reload(null, false)
+        this.savedViewService.maybeRefreshDocumentCounts()
       },
       error: (e) => {
         this.toastService.showError($localize`Error restoring document(s)`, e)
