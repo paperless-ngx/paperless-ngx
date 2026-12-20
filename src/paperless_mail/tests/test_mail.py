@@ -380,9 +380,10 @@ class TestMail(
 
     def test_handle_empty_message(self) -> None:
         message = self.mailMocker.messageBuilder.create_message(
-            subject="No attachments here",
+            subject="=?utf-8?b?UGFwZXJsZXNzIE5VTC1UZXN0AA==?=",
             attachments=[],
         )
+        self.assertEqual(message.subject, "Paperless NUL-Test\x00")
 
         account = MailAccount.objects.create()
         owner = UserFactory()
@@ -403,6 +404,7 @@ class TestMail(
             folder=rule.folder,
         )
         self.assertEqual(processed.status, "PROCESSED_WO_CONSUMPTION")
+        self.assertEqual(processed.subject, "Paperless NUL-Test")
         self.assertEqual(processed.owner, owner)
 
         # Calling it again must not create a second row
