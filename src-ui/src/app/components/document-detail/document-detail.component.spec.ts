@@ -1083,6 +1083,25 @@ describe('DocumentDetailComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['view', 7])
   })
 
+  it('should navigate back to previous URL after delete when no saved view is active', () => {
+    initNormally()
+    let openModal: NgbModalRef
+    modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
+    jest.spyOn(documentService, 'delete').mockReturnValue(of(true))
+    jest
+      .spyOn(documentListViewService, 'removeDocumentAndGetNext')
+      .mockReturnValue(of(null))
+    jest
+      .spyOn(componentRouterService, 'getComponentURLBefore')
+      .mockReturnValue('tasks')
+    const navigateSpy = jest.spyOn(router, 'navigate')
+
+    component.delete()
+    openModal.componentInstance.confirmClicked.next()
+
+    expect(navigateSpy).toHaveBeenCalledWith(['tasks'])
+  })
+
   it('should support more like quick filter', () => {
     initNormally()
     const qfSpy = jest.spyOn(documentListViewService, 'quickFilter')

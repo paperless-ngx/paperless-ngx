@@ -986,5 +986,26 @@ describe('DocumentListViewService', () => {
         .flush('error', { status: 500, statusText: 'Server Error' })
       expect(nextId).toBeNull()
     })
+
+    it('returns null if the active view changes during the non-final page refresh', () => {
+      seedList(documents.slice(0, 3), 6, 3, 1)
+      let nextId: number | null = 99
+      documentListViewService
+        .removeDocumentAndGetNext(3)
+        .subscribe((id) => (nextId = id))
+
+      documentListViewService.activateSavedView({
+        id: 10,
+        name: 'Other',
+        filter_rules: [],
+        sort_field: 'created',
+        sort_reverse: true,
+      } as SavedView)
+      httpTestingController.expectOne(pageUrl(1, 3)).flush({
+        count: 5,
+        results: [documents[0], documents[1], documents[3]],
+      })
+      expect(nextId).toBeNull()
+    })
   })
 })
