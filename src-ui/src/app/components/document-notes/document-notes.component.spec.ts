@@ -10,7 +10,6 @@ import { IfPermissionsDirective } from 'src/app/directives/if-permissions.direct
 import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
 import { PermissionsService } from 'src/app/services/permissions.service'
 import { DocumentNotesService } from 'src/app/services/rest/document-notes.service'
-import { UserService } from 'src/app/services/rest/user.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { DocumentNotesComponent } from './document-notes.component'
 
@@ -63,30 +62,6 @@ describe('DocumentNotesComponent', () => {
         IfPermissionsDirective,
       ],
       providers: [
-        {
-          provide: UserService,
-          useValue: {
-            listAll: () =>
-              of({
-                results: [
-                  {
-                    id: 1,
-                    username: 'user1',
-                    first_name: 'User1',
-                    last_name: 'Lastname1',
-                  },
-                  {
-                    id: 2,
-                    username: 'user2',
-                  },
-                  {
-                    id: 3,
-                    username: 'user3',
-                  },
-                ],
-              }),
-          },
-        },
         {
           provide: PermissionsService,
           useValue: {
@@ -189,6 +164,27 @@ describe('DocumentNotesComponent', () => {
     expect(component.noteView()).toBe('edit')
   })
 
+  it('shows the supplied author without user access and only the date for a missing author', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(false)
+    const restricted = TestBed.createComponent(DocumentNotesComponent)
+    const created = new Date(2026, 11, 17)
+    restricted.componentInstance.notes.set([
+      { id: 2, user: { id: 4, username: 'user4' }, created },
+      { id: 4, user: null, created },
+    ])
+    restricted.detectChanges()
+    const date = TestBed.inject(CustomDatePipe).transform(created)
+    const footers = restricted.debugElement.queryAll(
+      By.css('.card-footer > span')
+    )
+    expect(footers.map((el) => el.nativeElement.textContent.trim())).toEqual([
+      `user4 - ${date}`,
+      date,
+    ])
+  })
+
   it('should handle note user display in all situations', () => {
     expect(
       component.displayName({
@@ -204,10 +200,6 @@ describe('DocumentNotesComponent', () => {
     expect(
       component.displayName({ id: 1, user: { id: 2, username: 'user2' } })
     ).toEqual('user2')
-    expect(component.displayName({ id: 1, user: 2 } as any)).toEqual('user2')
-    expect(
-      component.displayName({ id: 1, user: { id: 4, username: 'user4' } })
-    ).toEqual('')
     expect(component.displayName({ id: 1 })).toEqual('')
   })
 
