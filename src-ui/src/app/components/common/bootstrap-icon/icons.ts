@@ -103,6 +103,7 @@ import inbox from 'bootstrap-icons/icons/inbox.svg'
 import infoCircle from 'bootstrap-icons/icons/info-circle.svg'
 import journalBookmarkFill from 'bootstrap-icons/icons/journal-bookmark-fill.svg'
 import journals from 'bootstrap-icons/icons/journals.svg'
+import keyboard from 'bootstrap-icons/icons/keyboard.svg'
 import lightbulb from 'bootstrap-icons/icons/lightbulb.svg'
 import link from 'bootstrap-icons/icons/link.svg'
 import listNested from 'bootstrap-icons/icons/list-nested.svg'
@@ -270,6 +271,7 @@ export const icons: Record<string, string> = {
   infoCircle,
   journalBookmarkFill,
   journals,
+  keyboard,
   lightbulb,
   link,
   list,

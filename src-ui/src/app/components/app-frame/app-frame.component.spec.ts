@@ -24,6 +24,7 @@ import {
   DjangoMessagesService,
 } from 'src/app/services/django-messages.service'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
+import { HotKeyService } from 'src/app/services/hot-key.service'
 import { OpenDocumentsService } from 'src/app/services/open-documents.service'
 import {
   PermissionsService,
@@ -687,6 +688,15 @@ describe('AppFrameComponent', () => {
       backdrop: 'static',
       size: 'xl',
     })
+  })
+
+  it('should show keyboard shortcuts from the user menu', () => {
+    const helpSpy = jest.spyOn(TestBed.inject(HotKeyService), 'openHelpModal')
+    const icon = fixture.nativeElement.querySelector(
+      '[aria-labelledby="userDropdown"] pngx-bs-icon[name="keyboard"]'
+    )
+    icon.closest('button').click()
+    expect(helpSpy).toHaveBeenCalled()
   })
 
   it('should show toasts for django messages', () => {

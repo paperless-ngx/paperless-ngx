@@ -1213,7 +1213,7 @@ All of these can be combined. Syntax not described here may not work as expected
 ## Keyboard shortcuts / hotkeys
 
 A list of available hotkeys can be shown on any page using <kbd>Shift</kbd> +
-<kbd>?</kbd>. The help dialog shows only the keys that are currently available
+<kbd>?</kbd> or "Shortcuts" in the user menu. The help dialog shows only the keys that are currently available
 based on which area of Paperless-ngx you are using.
 
 ## The recommended workflow {#usage-recommended-workflow}
