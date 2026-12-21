@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 06:33+0000\n"
-"PO-Revision-Date: 2026-12-17 06:34\n"
+"POT-Creation-Date: 2026-12-21 06:30+0000\n"
+"PO-Revision-Date: 2026-12-21 06:32\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
 "Language: it_IT\n"
@@ -1851,7 +1851,7 @@ msgid "OCR template zones"
 msgstr "zone del modello OCR"
 
 #: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Autorizzazioni insufficienti."
@@ -1860,38 +1860,38 @@ msgstr "Autorizzazioni insufficienti."
 msgid "Invalid color."
 msgstr "Colore non valido."
 
-#: documents/serialisers.py:2428
+#: documents/serialisers.py:2440
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Il tipo di file %(type)s non è supportato"
 
-#: documents/serialisers.py:2472
+#: documents/serialisers.py:2484
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "L'ID del campo personalizzato deve essere un numero intero: %(id)s"
 
-#: documents/serialisers.py:2479
+#: documents/serialisers.py:2491
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Il campo personalizzato con ID %(id)s non esiste"
 
-#: documents/serialisers.py:2496 documents/serialisers.py:2506
+#: documents/serialisers.py:2508 documents/serialisers.py:2518
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "I campi personalizzati devono essere un elenco di numeri interi o un oggetto che mappa gli ID ai valori."
 
-#: documents/serialisers.py:2501
+#: documents/serialisers.py:2513
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Alcuni campi personalizzati non esistono o sono stati specificati due volte."
 
-#: documents/serialisers.py:2648
+#: documents/serialisers.py:2660
 msgid "Invalid variable detected."
 msgstr "Variabile non valida rilevata."
 
-#: documents/serialisers.py:3017
+#: documents/serialisers.py:3029
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Non sono consentiti identificatori di documenti duplicati."
 
-#: documents/serialisers.py:3047 documents/views.py:5058
+#: documents/serialisers.py:3059 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Documenti non trovati: %(ids)s"
@@ -2175,7 +2175,7 @@ msgstr "Autorizzazioni insufficienti per condividere il documento %(id)s."
 
 #: documents/views.py:5123
 msgid "Insufficient permissions to rebuild this bundle."
-msgstr ""
+msgstr "Permessi insufficienti per ricostruire questo bundle."
 
 #: documents/views.py:5127
 msgid "Bundle is already being processed."
