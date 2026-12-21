@@ -46,6 +46,7 @@ from documents.models import Correspondent
 from documents.models import PaperlessTask
 from documents.parsers import is_mime_type_supported
 from documents.tasks import consume_file
+from documents.utils import remove_nul_characters
 from paperless.network import is_public_ip
 from paperless.network import resolve_hostname_ips
 from paperless_mail.models import MailAccount
@@ -903,6 +904,7 @@ class MailAccountHandler(LoggingMixin):
 
     def _handle_message(self, message, rule: MailRule) -> int:
         message = self._preprocess_message(message)
+        message.subject = remove_nul_characters(message.subject)
 
         # Skip Message handling when only attachments are to be processed but
         # message doesn't have any.

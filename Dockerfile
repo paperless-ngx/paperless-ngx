@@ -240,7 +240,9 @@ RUN set -eux \
   && echo "Collecting static files" \
     && PAPERLESS_SECRET_KEY=build-time-dummy s6-setuidgid paperless python3 manage.py collectstatic --clear --no-input --link \
     && PAPERLESS_SECRET_KEY=build-time-dummy s6-setuidgid paperless python3 manage.py compilemessages \
-    && /usr/local/bin/deduplicate.py --verbose /usr/src/paperless/static/
+    && /usr/local/bin/deduplicate.py --verbose /usr/src/paperless/static/ \
+  # Keep usermod from changing ownership of static assets during UID remapping.
+  && chown -hR root:root /usr/src/paperless/src/documents/static/frontend /usr/src/paperless/static
 
 VOLUME ["/usr/src/paperless/data", \
         "/usr/src/paperless/media", \
