@@ -2,10 +2,6 @@
 
 ## paperless-ngx 3.6.3
 
-### Features / Enhancements
-
-- Change/fix: disable templates when changing owner, require owner for toggling enabled [@shamoon](https://github.com/shamoon) ([#15125](https://github.com/paperless-ngx/paperless-ngx/pull/15125))
-
 ### Bug Fixes
 
 - Fix: prevent some modal double-submits [@shamoon](https://github.com/shamoon) ([#15137](https://github.com/paperless-ngx/paperless-ngx/pull/15137))
