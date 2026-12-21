@@ -101,32 +101,32 @@ describe('OcrTemplatesComponent', () => {
       owner: 1,
       user_can_change: true,
       editable: true,
-      deletable: true,
+      ownerControls: true,
     },
     {
       name: 'unowned',
       owner: null,
       user_can_change: true,
       editable: true,
-      deletable: true,
+      ownerControls: true,
     },
     {
       name: 'view-only shared',
       owner: 2,
       user_can_change: false,
       editable: false,
-      deletable: false,
+      ownerControls: false,
     },
     {
       name: 'editable shared',
       owner: 2,
       user_can_change: true,
       editable: true,
-      deletable: false,
+      ownerControls: false,
     },
   ])(
     'should respect permissions for $name templates',
-    async ({ owner, user_can_change, editable, deletable }) => {
+    async ({ owner, user_can_change, editable, ownerControls }) => {
       const template = { ...templates[0], owner, user_can_change }
       component.templates.set([template])
       fixture.detectChanges()
@@ -137,7 +137,7 @@ describe('OcrTemplatesComponent', () => {
       )
       expect(
         fixture.nativeElement.querySelector('.form-switch input').disabled
-      ).toBe(!editable)
+      ).toBe(!ownerControls)
       const buttons = Array.from<HTMLButtonElement>(
         fixture.nativeElement.querySelectorAll('button')
       )
@@ -149,7 +149,7 @@ describe('OcrTemplatesComponent', () => {
       for (const button of buttons.filter(
         (button) => button.textContent.trim() === 'Delete'
       )) {
-        expect(button.disabled).toBe(!deletable)
+        expect(button.disabled).toBe(!ownerControls)
       }
     }
   )

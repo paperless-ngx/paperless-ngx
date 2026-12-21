@@ -313,6 +313,10 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     })
   }
 
+  get canToggleEnabled(): boolean {
+    return this.permissionsService.currentUserOwnsObject(this.permissionsForm)
+  }
+
   get dialogTitle(): string {
     return this.template.id
       ? $localize`Edit OCR Template`

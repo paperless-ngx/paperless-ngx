@@ -479,6 +479,69 @@ class TestOcrTemplateCreate:
 class TestOcrTemplatePermissions:
     """Visibility and modification rights for OCR templates."""
 
+    def test_create_for_another_owner_starts_disabled(
+        self,
+        regular_user: User,
+        user_client: APIClient,
+    ) -> None:
+        grant_global(regular_user, "add_ocrtemplate", "view_ocrtemplate")
+        owner = UserFactory()
+        response = user_client.post(
+            ENDPOINT,
+            template_payload(owner=owner.pk),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert not OcrTemplate.objects.get(owner=owner).enabled
+
+    def test_owner_can_enable_until_ownership_transfers(
+        self,
+        regular_user: User,
+        user_client: APIClient,
+    ) -> None:
+        grant_global(regular_user, "view_ocrtemplate", "change_ocrtemplate")
+        template = OcrTemplateFactory(owner=regular_user, enabled=False)
+        url = detail_url(template.pk)
+        response = user_client.patch(url, {"enabled": True}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data["enabled"]
+
+        other = UserFactory()
+        response = user_client.patch(url, {"owner": other.pk}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+        template.refresh_from_db()
+        assert template.owner == other
+        assert not template.enabled
+
+    def test_superuser_can_enable_another_users_template(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        template = OcrTemplateFactory(owner=UserFactory(), enabled=False)
+        response = admin_client.patch(
+            detail_url(template.pk),
+            {"enabled": True},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data["enabled"]
+
+    def test_unowned_template_can_be_enabled(
+        self,
+        regular_user: User,
+        user_client: APIClient,
+    ) -> None:
+        grant_global(regular_user, "view_ocrtemplate", "change_ocrtemplate")
+        template = OcrTemplateFactory(owner=None, enabled=False)
+        response = user_client.patch(
+            detail_url(template.pk),
+            {"enabled": True},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data["enabled"]
+
     def test_list_only_shows_permitted_templates(
         self,
         regular_user: User,
@@ -546,6 +609,27 @@ class TestOcrTemplatePermissions:
         template.refresh_from_db()
         assert template.name == "Renamed"
         assert template.owner == other
+        assert template.enabled
+
+    @pytest.mark.parametrize("enabled", [True, False])
+    def test_shared_editor_cannot_toggle_template(
+        self,
+        regular_user: User,
+        user_client: APIClient,
+        enabled: bool,  # noqa: FBT001
+    ) -> None:
+        grant_global(regular_user, "view_ocrtemplate", "change_ocrtemplate")
+        template = OcrTemplateFactory(owner=UserFactory(), enabled=enabled)
+        grant_object(regular_user, template, "view_ocrtemplate", "change_ocrtemplate")
+        response = user_client.patch(
+            detail_url(template.pk),
+            {"enabled": not enabled, "name": "Renamed"},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+        template.refresh_from_db()
+        assert template.name == "Renamed"
+        assert template.enabled is enabled
 
     def test_cannot_delete_another_users_template(
         self,
