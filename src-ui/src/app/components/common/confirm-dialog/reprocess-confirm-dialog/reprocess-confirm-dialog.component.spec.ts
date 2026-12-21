@@ -69,4 +69,14 @@ describe('ReprocessConfirmDialogComponent', () => {
     fixture.detectChanges()
     expect(component.remoteOcr).toBeTruthy()
   })
+
+  it('should disable the buttons while running', () => {
+    createComponent(false, RemoteOCRModeConfig.WORKFLOW_ONLY)
+    component.buttonsEnabled.set(false)
+    fixture.detectChanges()
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.modal-footer button')
+    )
+    expect(buttons.map((b) => b.disabled)).toEqual([true, true])
+  })
 })

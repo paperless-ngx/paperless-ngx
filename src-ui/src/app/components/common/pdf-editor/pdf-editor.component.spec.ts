@@ -151,4 +151,13 @@ describe('PDFEditorComponent', () => {
     expect(component.pdfSrc).toBe('preview-version')
     expect(previewSpy).toHaveBeenCalledWith(3, false, 10)
   })
+
+  it('should disable confirm while running', () => {
+    component.pages = [{ page: 1, rotate: 0, splitAfter: false }]
+    component.buttonsEnabled.set(false)
+    fixture.detectChanges()
+    const confirmButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.modal-footer button:last-child')
+    expect(confirmButton.disabled).toBe(true)
+  })
 })

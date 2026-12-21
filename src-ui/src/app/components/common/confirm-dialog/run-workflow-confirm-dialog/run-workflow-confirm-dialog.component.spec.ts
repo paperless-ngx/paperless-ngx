@@ -60,4 +60,14 @@ describe('RunWorkflowConfirmDialogComponent', () => {
       'Run on all selected documents'
     )
   })
+
+  it('should disable the buttons while running', () => {
+    component.confirmButtonEnabled = true
+    component.buttonsEnabled.set(false)
+    fixture.detectChanges()
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.modal-footer button')
+    )
+    expect(buttons.map((b) => b.disabled)).toEqual([true, true])
+  })
 })
