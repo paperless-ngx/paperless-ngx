@@ -1205,7 +1205,7 @@ class DocumentViewSet(
         queryset = (
             Document.objects.filter(root_document__isnull=True)
             .order_by("-created", "-id")
-            .annotate(num_notes=Coalesce(note_count, 0))
+            .alias(num_notes=Coalesce(note_count, 0))
             .select_related("correspondent", "storage_path", "document_type", "owner")
             .prefetch_related(*prefetches)
         )

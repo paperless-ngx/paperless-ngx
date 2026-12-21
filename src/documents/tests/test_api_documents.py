@@ -21,7 +21,9 @@ from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import DataError
+from django.db import connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -1648,6 +1650,35 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
                 older_doc.id,
             ],
         )
+
+    def test_list_only_counts_notes_when_ordering_by_note_count(self) -> None:
+        one_note = DocumentFactory()
+        no_notes = DocumentFactory()
+        two_notes = DocumentFactory()
+        Note.objects.create(document=one_note, note="First")
+        Note.objects.create(document=two_notes, note="First")
+        Note.objects.create(document=two_notes, note="Second")
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/api/documents/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        assert not any(
+            Note._meta.db_table in query["sql"] and "COUNT(" in query["sql"]
+            for query in queries
+        )
+
+        for ordering, expected in (
+            ("num_notes", [no_notes.pk, one_note.pk, two_notes.pk]),
+            ("-num_notes", [two_notes.pk, one_note.pk, no_notes.pk]),
+        ):
+            with self.subTest(ordering=ordering):
+                response = self.client.get("/api/documents/", {"ordering": ordering})
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                self.assertEqual(
+                    [doc["id"] for doc in response.data["results"]],
+                    expected,
+                )
 
     def test_list_with_include_selection_data(self) -> None:
         correspondent = Correspondent.objects.create(name="c1")
