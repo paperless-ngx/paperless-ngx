@@ -2750,7 +2750,7 @@ requires-dist = [
     { name = "sqlite-vec", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://github.com/paperless-ngx/builder/releases/download/sqlite-vec-0.1.10%2Bpaperless.3/sqlite_vec-0.1.10%2Bpaperless.3-py3-none-manylinux_2_29_aarch64.whl" },
     { name = "sqlite-vec", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", url = "https://github.com/paperless-ngx/builder/releases/download/sqlite-vec-0.1.10%2Bpaperless.3/sqlite_vec-0.1.10%2Bpaperless.3-py3-none-manylinux_2_29_x86_64.whl" },
     { name = "tantivy", specifier = "~=0.27.0" },
-    { name = "tika-client", extras = ["httpx"], specifier = "~=1.0" },
+    { name = "tika-client", extras = ["httpx"], specifier = "~=2.0" },
     { name = "torch", specifier = ">=2.13,<2.16", index = "https://download.pytorch.org/whl/cpu" },
     { name = "turbohtml", specifier = "~=1.16.0" },
     { name = "watchfiles", specifier = ">=1.2" },
@@ -4253,14 +4253,14 @@ wheels = [
 
 [[package]]
 name = "tika-client"
-version = "1.0.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/54/7525db2491a1bdfbaf869a713d1492572161b24a145d3c8dec9688635ec3/tika_client-1.0.0.tar.gz", hash = "sha256:899c2fd08c717d8d590d46d76942103ef972fc37d43eadbfd6772a9961351ced", size = 2212108, upload-time = "2026-08-07T04:22:26.265Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/87/a99d73f1f3c429e14e4962dd085a7fb67feb99ff93e1f2c4431fb1c383f9/tika_client-2.0.0.tar.gz", hash = "sha256:0a3957e188ede45149c1ae2895967e05f823e5ebabfaa2d9122623648cc6fc43", size = 2244588, upload-time = "2026-10-28T17:08:49.008Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f5/9d/5b0815192600f338ee18f6c37bc61be28cd9618e3f46cc3311c4c1677abb/tika_client-1.0.0-py3-none-any.whl", hash = "sha256:f9d4c86b2cf037a71d8b6322aaace78c16c7f1fcca47e3726a442f87cee9a0b8", size = 25584, upload-time = "2026-08-07T04:22:25.106Z" },
+    { url = "https://files.pythonhosted.org/packages/81/fe/ee25b47093fc1a71fa49bffdf8ede1f6dc0fde3212fa3568fac20d63e2ac/tika_client-2.0.0-py3-none-any.whl", hash = "sha256:44dd7a5227ab2d25bc88b8ff282039602eaac0592e542ee0486d9535ec1be9b2", size = 40873, upload-time = "2026-10-28T17:08:47.375Z" },
 ]
 
 [package.optional-dependencies]

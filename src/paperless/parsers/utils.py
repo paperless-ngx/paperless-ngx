@@ -18,7 +18,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Final
 
+from tika_client.exceptions import TikaEmbeddedParseError
+
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from tika_client import TikaResponse
+
     from paperless.parsers import MetadataEntry
 
 logger = logging.getLogger("paperless.parsers.utils")
@@ -404,3 +410,44 @@ def extract_pdf_metadata(
             )
 
     return result
+
+
+def tika_response_or_partial(
+    request: Callable[[], TikaResponse],
+    *,
+    source: str,
+    log: logging.Logger,
+) -> TikaResponse:
+    """Run a Tika request, accepting a parse which only partly succeeded.
+
+    Parameters
+    ----------
+    request:
+        Performs the Tika request and returns its response.
+    source:
+        Names what was sent to Tika, for the log messages.
+    log:
+        Logger for the warnings.
+
+    Returns
+    -------
+    TikaResponse
+        The response, which may be missing the content of an embedded
+        document or content past Tika's time limit.
+    """
+    try:
+        response = request()
+    except TikaEmbeddedParseError as err:
+        log.warning(
+            "Tika could not parse an embedded document in %s, "
+            "its content is missing: %s",
+            source,
+            err,
+        )
+        response = err.partial
+    if response.truncated:
+        log.warning(
+            "Tika reached its time limit parsing %s, the content is incomplete",
+            source,
+        )
+    return response

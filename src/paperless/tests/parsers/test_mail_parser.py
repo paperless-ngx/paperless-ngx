@@ -374,7 +374,7 @@ class TestTikaHtmlParse:
         """
         # Check unsuccessful parsing
         httpx_mock.add_response(
-            json={"Content-Type": "text/html", "X-TIKA:Parsed-By": []},
+            json={"Content-Type": "text/html", "tk:parsed-by": []},
         )
         parsed = mail_parser.tika_parse("None")
         assert parsed == ""
@@ -398,13 +398,37 @@ class TestTikaHtmlParse:
         httpx_mock.add_response(
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": expected_text,
+                "tk:parsed-by": [],
+                "tk:content": expected_text,
             },
         )
         parsed = mail_parser.tika_parse(html)
         assert expected_text == parsed.strip()
         assert "http://localhost:9998" in str(httpx_mock.get_request().url)
+
+    def test_tika_parse_partial_keeps_text(
+        self,
+        httpx_mock: HTTPXMock,
+        mail_parser: MailDocumentParser,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """
+        GIVEN:
+            - Tika can only parse part of an HTML body
+        WHEN:
+            - tika parsing is called
+        THEN:
+            - The extracted text is kept and a warning is logged
+        """
+        httpx_mock.add_response(
+            json={
+                "tk:content": "partial text",
+                "tk:exception:embedded-exception": "boom",
+            },
+        )
+
+        assert mail_parser.tika_parse("<p>partial text</p>") == "partial text"
+        assert any(r.levelname == "WARNING" for r in caplog.records)
 
     def test_tika_parse_exception(
         self,
@@ -526,8 +550,8 @@ class TestParser:
         httpx_mock.add_response(
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "tika return",
+                "tk:parsed-by": [],
+                "tk:content": "tika return",
             },
         )
 
@@ -630,12 +654,12 @@ class TestParser:
             - Archive file is generated
         """
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -683,12 +707,12 @@ class TestParser:
             - ParseError is raised
         """
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -722,12 +746,12 @@ class TestParser:
             - ParseError is raised
         """
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -834,12 +858,12 @@ class TestParser:
         """
         settings.EMAIL_PARSE_DEFAULT_LAYOUT = 3
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(

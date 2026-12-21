@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Self
 
-import httpx
 from django.conf import settings
 from django.utils import timezone
 from gotenberg_client import GotenbergClient
@@ -28,6 +27,7 @@ from documents.parsers import ParseError
 from documents.parsers import make_thumbnail_from_pdf
 from paperless.config import OutputTypeConfig
 from paperless.models import OutputTypeChoices
+from paperless.parsers.utils import tika_response_or_partial
 from paperless.version import __full_version_str__
 
 if TYPE_CHECKING:
@@ -243,22 +243,14 @@ class TikaDocumentParser:
 
         logger.info("Sending %s to Tika server", document_path)
 
+        tika_client = self._tika_client
+
         try:
-            try:
-                parsed = self._tika_client.tika.as_text.from_file(
-                    document_path,
-                    mime_type,
-                )
-            except httpx.HTTPStatusError as err:
-                # Workaround https://issues.apache.org/jira/browse/TIKA-4110
-                # Tika fails with some files as multi-part form data
-                if err.response.status_code == httpx.codes.INTERNAL_SERVER_ERROR:
-                    parsed = self._tika_client.tika.as_text.from_buffer(
-                        document_path.read_bytes(),
-                        mime_type,
-                    )
-                else:  # pragma: no cover
-                    raise
+            parsed = tika_response_or_partial(
+                lambda: tika_client.tika.as_text.from_file(document_path, mime_type),
+                source=str(document_path),
+                log=logger,
+            )
         except Exception as err:
             raise ParseError(
                 f"Could not parse {document_path} with tika server at "
