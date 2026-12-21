@@ -17,7 +17,7 @@
           <context context-type="linenumber">386,393</context>
         </context-group>
         <note priority="1" from="description">Currently selected slide number read by screen reader</note>
-        <target state="needs-translation"> Slide <x id="INTERPOLATION" equiv-text="source?: NgbSli"/> of <x id="INTERPOLATION_1" equiv-text="s._cycleToSelec"/> </target>
+        <target state="translated"> Diapositive <x id="INTERPOLATION" equiv-text="source?: NgbSli"/> sur <x id="INTERPOLATION_1" equiv-text="s._cycleToSelec"/></target>
       </trans-unit>
       <trans-unit id="ngb.carousel.previous" datatype="html" approved="yes">
         <source>Previous</source>
@@ -325,15 +325,15 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">106</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">108</context>
+          <context context-type="linenumber">109</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">111</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">114</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/dashboard/dashboard.component.html</context>
@@ -357,11 +357,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">118</context>
+          <context context-type="linenumber">121</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">120</context>
+          <context context-type="linenumber">123</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/share-link-bundle-dialog/share-link-bundle-dialog.component.html</context>
@@ -413,11 +413,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">332</context>
+          <context context-type="linenumber">335</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">334</context>
+          <context context-type="linenumber">337</context>
         </context-group>
         <target state="final">Paramètres</target>
       </trans-unit>
@@ -559,7 +559,7 @@
           <context context-type="sourcefile">src/app/components/admin/config/config.component.html</context>
           <context context-type="linenumber">35</context>
         </context-group>
-        <target state="needs-translation">This value overrides <x id="INTERPOLATION" equiv-text="{{option.config_key}}"/>, which is set outside Paperless.</target>
+        <target state="translated">Cette valeur remplace <x id="INTERPOLATION" equiv-text="{{option.config_key}}"/>, qui est défini en dehors de Paperless.</target>
       </trans-unit>
       <trans-unit id="7221396516204435584" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{option.config_key}}"/> is set outside Paperless. Enter a value here to override it.</source>
@@ -567,7 +567,7 @@
           <context context-type="sourcefile">src/app/components/admin/config/config.component.html</context>
           <context context-type="linenumber">37</context>
         </context-group>
-        <target state="needs-translation"><x id="INTERPOLATION" equiv-text="{{option.config_key}}"/> is set outside Paperless. Enter a value here to override it.</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{option.config_key}}"/> est défini en dehors de Paperless. Entrez une valeur ici pour le remplacer.</target>
       </trans-unit>
       <trans-unit id="8318849619178340389" datatype="html">
         <source>Use the externally configured value</source>
@@ -575,7 +575,7 @@
           <context context-type="sourcefile">src/app/components/admin/config/config.component.html</context>
           <context context-type="linenumber">42</context>
         </context-group>
-        <target state="needs-translation">Use the externally configured value</target>
+        <target state="translated">Utiliser la valeur de la configuration externe</target>
       </trans-unit>
       <trans-unit id="6032629623003430385" datatype="html">
         <source>Reset to external</source>
@@ -583,7 +583,7 @@
           <context context-type="sourcefile">src/app/components/admin/config/config.component.html</context>
           <context context-type="linenumber">43</context>
         </context-group>
-        <target state="needs-translation">Reset to external</target>
+        <target state="translated">Rétablir à la valeur externe</target>
       </trans-unit>
       <trans-unit id="7808756054397155068" datatype="html" approved="yes">
         <source>Reset</source>
@@ -837,11 +837,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">369</context>
+          <context context-type="linenumber">372</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">371</context>
+          <context context-type="linenumber">374</context>
         </context-group>
         <target state="final">Journaux</target>
       </trans-unit>
@@ -1147,7 +1147,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">115,116</context>
         </context-group>
-        <target state="needs-translation">Sidebar items to show:</target>
+        <target state="translated">Éléments de la barre latérale à afficher :</target>
       </trans-unit>
       <trans-unit id="1356890996281769972" datatype="html" approved="yes">
         <source>Dark mode</source>
@@ -1305,15 +1305,15 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">260</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">262</context>
+          <context context-type="linenumber">263</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">265</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">268</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/saved-views/saved-views.component.html</context>
@@ -1351,7 +1351,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">232</context>
         </context-group>
-        <target state="needs-translation">Show nested tags with their parents</target>
+        <target state="translated">Afficher les tags imbriqués avec leurs parents</target>
       </trans-unit>
       <trans-unit id="3479844904527277181" datatype="html">
         <source>Child tags are shown together with their parent tags, instead of separately.</source>
@@ -1359,7 +1359,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">232</context>
         </context-group>
-        <target state="needs-translation">Child tags are shown together with their parent tags, instead of separately.</target>
+        <target state="translated">Les tags enfants sont affichés avec leurs tags parents, au lieu de les afficher séparément.</target>
       </trans-unit>
       <trans-unit id="908152367861642592" datatype="html">
         <source>Document editing</source>
@@ -1431,7 +1431,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">265,266</context>
         </context-group>
-        <target state="needs-translation">Suggestions default to</target>
+        <target state="translated">Les suggestions sont par défaut</target>
       </trans-unit>
       <trans-unit id="6251586038459969294" datatype="html">
         <source>Both</source>
@@ -1439,7 +1439,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">270</context>
         </context-group>
-        <target state="needs-translation">Both</target>
+        <target state="translated">Les deux</target>
       </trans-unit>
       <trans-unit id="8967224283122923634" datatype="html">
         <source>ML only</source>
@@ -1447,7 +1447,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">272</context>
         </context-group>
-        <target state="needs-translation">ML only</target>
+        <target state="translated">ML seulement</target>
       </trans-unit>
       <trans-unit id="6418969597665857901" datatype="html">
         <source>AI only</source>
@@ -1455,7 +1455,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">274</context>
         </context-group>
-        <target state="needs-translation">AI only</target>
+        <target state="translated">IA seulement</target>
       </trans-unit>
       <trans-unit id="1043449647727456069" datatype="html">
         <source>Automatically request suggestions for inbox documents</source>
@@ -1463,7 +1463,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">282</context>
         </context-group>
-        <target state="needs-translation">Automatically request suggestions for inbox documents</target>
+        <target state="translated">Demander automatiquement des suggestions pour les documents de la boîte de réception</target>
       </trans-unit>
       <trans-unit id="460700039378563125" datatype="html">
         <source>If un-checked, suggestions must be requested via the Suggest button.</source>
@@ -1471,7 +1471,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">282</context>
         </context-group>
-        <target state="needs-translation">If un-checked, suggestions must be requested via the Suggest button.</target>
+        <target state="translated">Si cette option n'est pas cochée, les suggestions doivent être demandées via le bouton Suggérer</target>
       </trans-unit>
       <trans-unit id="8793267604636304297" datatype="html">
         <source>Show document thumbnail during loading</source>
@@ -1831,7 +1831,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">434</context>
         </context-group>
-        <target state="needs-translation">Add notifications when document processing completes successfully</target>
+        <target state="translated">Afficher des notifications lorsque le traitement des documents se termine avec succès</target>
       </trans-unit>
       <trans-unit id="3005242982728923065" datatype="html">
         <source>These are added to the notifications menu without a popup, processing progress is shown at the bottom of the screen.</source>
@@ -1839,7 +1839,7 @@
           <context context-type="sourcefile">src/app/components/admin/settings/settings.component.html</context>
           <context context-type="linenumber">434</context>
         </context-group>
-        <target state="needs-translation">These are added to the notifications menu without a popup, processing progress is shown at the bottom of the screen.</target>
+        <target state="translated">Celles-ci sont ajoutées au menu des notifications sans popup, la progression du traitement est affichée en bas de l'écran.</target>
       </trans-unit>
       <trans-unit id="370315664367425513" datatype="html" approved="yes">
         <source>Show notifications when document processing fails</source>
@@ -1993,7 +1993,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">231</context>
+          <context context-type="linenumber">234</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.ts</context>
@@ -2045,7 +2045,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">276</context>
+          <context context-type="linenumber">279</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/share-links-dialog/share-links-dialog.component.ts</context>
@@ -2065,15 +2065,15 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">284</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">286</context>
+          <context context-type="linenumber">287</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">289</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">292</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.html</context>
@@ -2089,21 +2089,21 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">295</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">297</context>
+          <context context-type="linenumber">298</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">300</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">303</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">OCR Templates</target>
+        <target state="translated">Modèles OCR</target>
       </trans-unit>
       <trans-unit id="1292737233370901804" datatype="html">
         <source>Mail</source>
@@ -2113,15 +2113,15 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">306</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">308</context>
+          <context context-type="linenumber">309</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">311</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">314</context>
         </context-group>
         <target state="translated">Courriel</target>
       </trans-unit>
@@ -2133,19 +2133,19 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">78</context>
+          <context context-type="linenumber">81</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">378,379</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">381</context>
+          <context context-type="linenumber">381,382</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">384</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">387</context>
         </context-group>
         <target state="final">Documentation</target>
       </trans-unit>
@@ -2225,15 +2225,15 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.ts</context>
-          <context context-type="linenumber">256</context>
+          <context context-type="linenumber">258</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.ts</context>
-          <context context-type="linenumber">374</context>
+          <context context-type="linenumber">376</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.ts</context>
-          <context context-type="linenumber">403</context>
+          <context context-type="linenumber">405</context>
         </context-group>
         <target state="final">Une erreur est survenue lors de la sauvegarde des paramètres.</target>
       </trans-unit>
@@ -2245,11 +2245,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">355</context>
+          <context context-type="linenumber">358</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">357</context>
+          <context context-type="linenumber">360</context>
         </context-group>
         <target state="translated">Tâches</target>
       </trans-unit>
@@ -2367,7 +2367,7 @@
           <context context-type="sourcefile">src/app/components/document-list/filter-editor/filter-editor.component.html</context>
           <context context-type="linenumber">21</context>
         </context-group>
-        <target state="needs-translation">Clear search</target>
+        <target state="translated">Effacer la recherche</target>
       </trans-unit>
       <trans-unit id="3570013039254960445" datatype="html">
         <source>Search tasks</source>
@@ -2399,7 +2399,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">126,127</context>
         </context-group>
-        <target state="needs-translation"><x id="INTERPOLATION" equiv-text="{{tasks.length}}"/> of <x id="INTERPOLATION_1" equiv-text="{{count}}"/> tasks</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{tasks.length}}"/> sur <x id="INTERPOLATION_1" equiv-text="{{count}}"/> tâches</target>
       </trans-unit>
       <trans-unit id="2946624699882754313" datatype="html" approved="yes">
         <source>Show all</source>
@@ -2723,7 +2723,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">182,184</context>
         </context-group>
-        <target state="needs-translation">(<x id="ICU" equiv-text="{documentCount, plural, =1 {1 document} other {{{ documentCount }} documents}}" xid="3525051995339063052"/>)</target>
+        <target state="translated">(<x id="ICU" equiv-text="{documentCount, plural, =1 {1 document} other {{{ documentCount }} documents}}" xid="3525051995339063052"/>)</target>
       </trans-unit>
       <trans-unit id="5840176726125597945" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {1 document} other {<x id="INTERPOLATION"/> documents}}</source>
@@ -2731,7 +2731,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">182</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {1 document} other {<x id="INTERPOLATION"/> documents}}</target>
+        <target state="translated">{VAR_PLURAL, plural, =1 {1 document} other {<x id="INTERPOLATION"/> documents}}</target>
       </trans-unit>
       <trans-unit id="8958063833276423847" datatype="html">
         <source>click for full output</source>
@@ -2747,7 +2747,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">221</context>
         </context-group>
-        <target state="needs-translation">View task details</target>
+        <target state="translated">Voir les détails de la tâche</target>
       </trans-unit>
       <trans-unit id="1536087519743707362" datatype="html" approved="yes">
         <source>Dismiss</source>
@@ -2765,11 +2765,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">407</context>
+          <context context-type="linenumber">410</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">407</context>
+          <context context-type="linenumber">410</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
@@ -2875,7 +2875,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">60</context>
         </context-group>
-        <target state="needs-translation">Task ID</target>
+        <target state="translated">ID de la tâche</target>
       </trans-unit>
       <trans-unit id="2952127331314675199" datatype="html" approved="yes">
         <source>Needs attention</source>
@@ -2959,7 +2959,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">94</context>
         </context-group>
-        <target state="translated">Processus de contrôle</target>
+        <target state="translated">Vérifier les flux de travail</target>
       </trans-unit>
       <trans-unit id="2065831805515896240" datatype="html">
         <source>Bulk Update</source>
@@ -2999,7 +2999,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">114</context>
         </context-group>
-        <target state="needs-translation">Apply AI Suggestions</target>
+        <target state="translated">Appliquer les suggestions de l'IA</target>
       </trans-unit>
       <trans-unit id="9172233176401579786" datatype="html">
         <source>Scheduled</source>
@@ -3147,7 +3147,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">426</context>
         </context-group>
-        <target state="needs-translation">Bulk operation: <x id="PH" equiv-text="operation"/></target>
+        <target state="translated">Opération en masse : <x id="PH" equiv-text="operation"/></target>
       </trans-unit>
       <trans-unit id="8149502458056418229" datatype="html">
         <source>Success. New document id <x id="PH" equiv-text="documentId"/> created</source>
@@ -3175,7 +3175,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">477</context>
         </context-group>
-        <target state="needs-translation">Submitted for processing</target>
+        <target state="translated">Soumis pour traitement</target>
       </trans-unit>
       <trans-unit id="1161299114153631702" datatype="html">
         <source>Completed</source>
@@ -3183,7 +3183,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.ts</context>
           <context context-type="linenumber">478</context>
         </context-group>
-        <target state="needs-translation">Completed</target>
+        <target state="translated">Terminé</target>
       </trans-unit>
       <trans-unit id="3418677553313974490" datatype="html" approved="yes">
         <source>Trash</source>
@@ -3193,11 +3193,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">316</context>
+          <context context-type="linenumber">319</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">318</context>
+          <context context-type="linenumber">321</context>
         </context-group>
         <target state="final">Corbeille</target>
       </trans-unit>
@@ -3493,7 +3493,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">148</context>
+          <context context-type="linenumber">155</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
@@ -3597,11 +3597,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">346</context>
+          <context context-type="linenumber">349</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">348</context>
+          <context context-type="linenumber">351</context>
         </context-group>
         <target state="final">Utilisateurs &amp; Groupes</target>
       </trans-unit>
@@ -3877,7 +3877,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">150</context>
+          <context context-type="linenumber">157</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
@@ -3991,7 +3991,7 @@
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">41</context>
         </context-group>
-        <target state="needs-translation">Show document processing status</target>
+        <target state="translated">Afficher le statut de traitement du document</target>
       </trans-unit>
       <trans-unit id="7228136119811576789" datatype="html">
         <source>User menu</source>
@@ -3999,7 +3999,7 @@
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
           <context context-type="linenumber">54</context>
         </context-group>
-        <target state="needs-translation">User menu</target>
+        <target state="translated">Menu utilisateur</target>
       </trans-unit>
       <trans-unit id="2448391510242468907" datatype="html" approved="yes">
         <source>Logged in as <x id="INTERPOLATION" equiv-text="{{this.settingsService.displayName}}"/></source>
@@ -4025,23 +4025,31 @@
         </context-group>
         <target state="final">Déconnexion</target>
       </trans-unit>
+      <trans-unit id="7884965915711326781" datatype="html">
+        <source>Shortcuts</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+        <target state="needs-translation">Shortcuts</target>
+      </trans-unit>
       <trans-unit id="3975259698791708574" datatype="html">
         <source>Upload Files</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">86,88</context>
+          <context context-type="linenumber">89,91</context>
         </context-group>
-        <target state="needs-translation">Upload Files</target>
+        <target state="translated">Télécharger des fichiers</target>
       </trans-unit>
       <trans-unit id="472206565520537964" datatype="html" approved="yes">
         <source>Saved views</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">128,129</context>
+          <context context-type="linenumber">131,132</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">158,159</context>
+          <context context-type="linenumber">161,162</context>
         </context-group>
         <target state="final">Vues enregistrées</target>
       </trans-unit>
@@ -4049,7 +4057,7 @@
         <source>Open documents</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">167,168</context>
+          <context context-type="linenumber">170,171</context>
         </context-group>
         <target state="final">Documents ouverts</target>
       </trans-unit>
@@ -4057,11 +4065,11 @@
         <source>Close all</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">189</context>
+          <context context-type="linenumber">192</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">191</context>
+          <context context-type="linenumber">194</context>
         </context-group>
         <target state="final">Tout fermer</target>
       </trans-unit>
@@ -4069,7 +4077,7 @@
         <source>Manage</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">200,201</context>
+          <context context-type="linenumber">203,204</context>
         </context-group>
         <target state="final">Gestion</target>
       </trans-unit>
@@ -4077,11 +4085,11 @@
         <source>Attributes</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">208</context>
+          <context context-type="linenumber">211</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">210</context>
+          <context context-type="linenumber">213</context>
         </context-group>
         <target state="translated">Attributs</target>
       </trans-unit>
@@ -4089,7 +4097,7 @@
         <source>Correspondents</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">236</context>
+          <context context-type="linenumber">239</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
@@ -4109,7 +4117,7 @@
         <source>Document types</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">241</context>
+          <context context-type="linenumber">244</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/document-attributes/document-attributes.component.ts</context>
@@ -4121,7 +4129,7 @@
         <source>Storage paths</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">246</context>
+          <context context-type="linenumber">249</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/document-attributes/document-attributes.component.ts</context>
@@ -4133,7 +4141,7 @@
         <source>Custom fields</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">251</context>
+          <context context-type="linenumber">254</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
@@ -4153,23 +4161,23 @@
         <source>Share links</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">271</context>
+          <context context-type="linenumber">274</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">273</context>
+          <context context-type="linenumber">276</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/share-links/share-links.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">Share links</target>
+        <target state="translated">Liens de partage</target>
       </trans-unit>
       <trans-unit id="7844706011418789951" datatype="html" approved="yes">
         <source>Administration</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">326,327</context>
+          <context context-type="linenumber">329,330</context>
         </context-group>
         <target state="final">Administration</target>
       </trans-unit>
@@ -4177,11 +4185,11 @@
         <source>Configuration</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">339</context>
+          <context context-type="linenumber">342</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">341</context>
+          <context context-type="linenumber">344</context>
         </context-group>
         <target state="final">Configuration</target>
       </trans-unit>
@@ -4189,39 +4197,39 @@
         <source>See what&apos;s new in this version</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">388</context>
+          <context context-type="linenumber">391</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">399</context>
+          <context context-type="linenumber">402</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">405</context>
+          <context context-type="linenumber">408</context>
         </context-group>
-        <target state="needs-translation">See what's new in this version</target>
+        <target state="translated">Voir les nouveautés de cette version</target>
       </trans-unit>
       <trans-unit id="2518237780867209325" datatype="html">
         <source>What&apos;s new</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">389</context>
+          <context context-type="linenumber">392</context>
         </context-group>
-        <target state="needs-translation">What's new</target>
+        <target state="translated">Nouveautés</target>
       </trans-unit>
       <trans-unit id="5280218112746407598" datatype="html">
         <source>New</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">405,406</context>
+          <context context-type="linenumber">408,409</context>
         </context-group>
-        <target state="needs-translation">New</target>
+        <target state="translated">Nouveau </target>
       </trans-unit>
       <trans-unit id="9811291095862612" datatype="html" approved="yes">
         <source>Paperless-ngx can automatically check for updates</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">417</context>
+          <context context-type="linenumber">420</context>
         </context-group>
         <target state="final">Paperless-ngx peut automatiquement vérifier la disponibilité des mises à jour</target>
       </trans-unit>
@@ -4229,7 +4237,7 @@
         <source> How does this work? </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">425</context>
+          <context context-type="linenumber">428</context>
         </context-group>
         <target state="final"> Comment ça fonctionne ? </target>
       </trans-unit>
@@ -4237,19 +4245,19 @@
         <source>Paperless-ngx <x id="INTERPOLATION" equiv-text="{{ appRemoteVersion().version }}"/> is available</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">432,433</context>
+          <context context-type="linenumber">435,436</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Paperless-ngx <x id="INTERPOLATION" equiv-text="{{ appRemoteVersion().version }}"/> is available</target>
+        <target state="translated">Paperless-ngx <x id="INTERPOLATION" equiv-text="{{ appRemoteVersion().version }}"/> est disponible</target>
       </trans-unit>
       <trans-unit id="509090351011426949" datatype="html" approved="yes">
         <source>Update available</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">435</context>
+          <context context-type="linenumber">438</context>
         </context-group>
         <target state="final">Mise à jour disponible</target>
       </trans-unit>
@@ -4257,15 +4265,15 @@
         <source>Configure update checking</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.html</context>
-          <context context-type="linenumber">440</context>
+          <context context-type="linenumber">443</context>
         </context-group>
-        <target state="needs-translation">Configure update checking</target>
+        <target state="translated">Configurer la vérification des mises à jour</target>
       </trans-unit>
       <trans-unit id="1542489069631984294" datatype="html">
         <source>Sidebar views updated</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.ts</context>
-          <context context-type="linenumber">539</context>
+          <context context-type="linenumber">541</context>
         </context-group>
         <target state="translated">Vues sur la barre latérale mises à jour</target>
       </trans-unit>
@@ -4273,7 +4281,7 @@
         <source>Error updating sidebar views</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.ts</context>
-          <context context-type="linenumber">542</context>
+          <context context-type="linenumber">544</context>
         </context-group>
         <target state="translated">Erreur lors de la mise à jour des vues de la barre latérale</target>
       </trans-unit>
@@ -4281,7 +4289,7 @@
         <source>An error occurred while saving update checking settings.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/app-frame/app-frame.component.ts</context>
-          <context context-type="linenumber">601</context>
+          <context context-type="linenumber">603</context>
         </context-group>
         <target state="final">Une erreur s'est produite lors de l'enregistrement des paramètres de vérification des mises à jour.</target>
       </trans-unit>
@@ -4503,7 +4511,7 @@
           <context context-type="sourcefile">src/app/data/saved-view-icons.ts</context>
           <context context-type="linenumber">21</context>
         </context-group>
-        <target state="needs-translation">Chat</target>
+        <target state="translated">Discussion</target>
       </trans-unit>
       <trans-unit id="7034531658243957622" datatype="html">
         <source>Ask about this document</source>
@@ -4511,7 +4519,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">11</context>
         </context-group>
-        <target state="needs-translation">Ask about this document</target>
+        <target state="translated">Demander à propos de ce document</target>
       </trans-unit>
       <trans-unit id="2784642599396678242" datatype="html">
         <source>Ask about your documents</source>
@@ -4519,7 +4527,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">13</context>
         </context-group>
-        <target state="needs-translation">Ask about your documents</target>
+        <target state="translated">Renseignez-vous au sujet de vos documents</target>
       </trans-unit>
       <trans-unit id="7835692693643268189" datatype="html">
         <source>Clear chat</source>
@@ -4527,7 +4535,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">17</context>
         </context-group>
-        <target state="needs-translation">Clear chat</target>
+        <target state="translated">Effacer le chat</target>
       </trans-unit>
       <trans-unit id="7152327329150387611" datatype="html">
         <source>Answers come from your documents, with links to their sources.</source>
@@ -4535,7 +4543,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">25,26</context>
         </context-group>
-        <target state="needs-translation">Answers come from your documents, with links to their sources.</target>
+        <target state="translated">Les réponses proviennent de vos documents, avec des liens vers leurs sources.</target>
       </trans-unit>
       <trans-unit id="8518960802695658850" datatype="html">
         <source>Still thinking...</source>
@@ -4543,7 +4551,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">34</context>
         </context-group>
-        <target state="needs-translation">Still thinking...</target>
+        <target state="translated">En cours de réflexion...</target>
       </trans-unit>
       <trans-unit id="8763211465841977542" datatype="html">
         <source>Thinking...</source>
@@ -4551,7 +4559,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">36</context>
         </context-group>
-        <target state="needs-translation">Thinking...</target>
+        <target state="translated">Réflexion...</target>
       </trans-unit>
       <trans-unit id="3998597663055219440" datatype="html">
         <source>Sources</source>
@@ -4559,7 +4567,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">47,48</context>
         </context-group>
-        <target state="needs-translation">Sources</target>
+        <target state="translated">Sources</target>
       </trans-unit>
       <trans-unit id="6025275430560167531" datatype="html">
         <source>+<x id="INTERPOLATION" equiv-text="{{ hiddenReferenceCount(message) }}"/> more</source>
@@ -4567,7 +4575,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">49,50</context>
         </context-group>
-        <target state="needs-translation">+<x id="INTERPOLATION" equiv-text="{{ hiddenReferenceCount(message) }}"/> more</target>
+        <target state="translated">+<x id="INTERPOLATION" equiv-text="{{ hiddenReferenceCount(message) }}"/> de plus</target>
       </trans-unit>
       <trans-unit id="8066608938393600549" datatype="html">
         <source>Message</source>
@@ -4591,7 +4599,7 @@
           <context context-type="sourcefile">src/app/components/chat/chat/chat.component.html</context>
           <context context-type="linenumber">79</context>
         </context-group>
-        <target state="needs-translation">Stop</target>
+        <target state="translated">Arrêter</target>
       </trans-unit>
       <trans-unit id="6490688569532630280" datatype="html">
         <source>Send</source>
@@ -4731,7 +4739,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/merge-as-versions-confirm-dialog/merge-as-versions-confirm-dialog.component.html</context>
           <context context-type="linenumber">8,9</context>
         </context-group>
-        <target state="needs-translation">Root document:</target>
+        <target state="translated">Document racine :</target>
       </trans-unit>
       <trans-unit id="2121026240713807342" datatype="html">
         <source>Versions (oldest first):</source>
@@ -4739,7 +4747,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/merge-as-versions-confirm-dialog/merge-as-versions-confirm-dialog.component.html</context>
           <context context-type="linenumber">16,17</context>
         </context-group>
-        <target state="needs-translation">Versions (oldest first):</target>
+        <target state="translated">Versions (plus ancienne en premier) :</target>
       </trans-unit>
       <trans-unit id="6705735915615634619" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {One page} other {<x id="INTERPOLATION"/> pages}}</source>
@@ -4759,7 +4767,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/merge-as-versions-confirm-dialog/merge-as-versions-confirm-dialog.component.html</context>
           <context context-type="linenumber">40,41</context>
         </context-group>
-        <target state="needs-translation">Current version</target>
+        <target state="translated">Version actuelle</target>
       </trans-unit>
       <trans-unit id="7991662994966139727" datatype="html">
         <source>Drag to reorder.</source>
@@ -4767,7 +4775,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/merge-as-versions-confirm-dialog/merge-as-versions-confirm-dialog.component.html</context>
           <context context-type="linenumber">47,48</context>
         </context-group>
-        <target state="needs-translation">Drag to reorder.</target>
+        <target state="translated">Faites glisser pour réorganiser</target>
       </trans-unit>
       <trans-unit id="994016933065248559" datatype="html">
         <source>Documents:</source>
@@ -4891,7 +4899,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/reprocess-confirm-dialog/reprocess-confirm-dialog.component.html</context>
           <context context-type="linenumber">16,17</context>
         </context-group>
-        <target state="needs-translation">Use remote OCR</target>
+        <target state="translated">Utiliser l'OCR distant</target>
       </trans-unit>
       <trans-unit id="6733578401091585663" datatype="html">
         <source>Sends the document to the configured remote OCR service, which may incur costs.</source>
@@ -4899,7 +4907,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/reprocess-confirm-dialog/reprocess-confirm-dialog.component.html</context>
           <context context-type="linenumber">17,18</context>
         </context-group>
-        <target state="needs-translation">Sends the document to the configured remote OCR service, which may incur costs.</target>
+        <target state="translated">Envoie le document au service OCR distant configuré, ce qui peut entraîner des coûts.</target>
       </trans-unit>
       <trans-unit id="3883144805282469432" datatype="html">
         <source>Rotate counterclockwise</source>
@@ -4907,7 +4915,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/rotate-confirm-dialog/rotate-confirm-dialog.component.html</context>
           <context context-type="linenumber">9</context>
         </context-group>
-        <target state="needs-translation">Rotate counterclockwise</target>
+        <target state="translated">Tourner dans le sens antihoraire</target>
       </trans-unit>
       <trans-unit id="631338357809243389" datatype="html">
         <source>Rotate clockwise</source>
@@ -4915,7 +4923,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/rotate-confirm-dialog/rotate-confirm-dialog.component.html</context>
           <context context-type="linenumber">19</context>
         </context-group>
-        <target state="needs-translation">Rotate clockwise</target>
+        <target state="translated">Tourner dans le sens horaire</target>
       </trans-unit>
       <trans-unit id="8157388568390631653" datatype="html" approved="yes">
         <source>Note that only PDFs will be rotated.</source>
@@ -4931,7 +4939,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/run-workflow-confirm-dialog/run-workflow-confirm-dialog.component.html</context>
           <context context-type="linenumber">11,12</context>
         </context-group>
-        <target state="needs-translation">Workflow</target>
+        <target state="translated">Flux de travail</target>
       </trans-unit>
       <trans-unit id="6185505570283812140" datatype="html">
         <source>Select a workflow</source>
@@ -4939,7 +4947,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/run-workflow-confirm-dialog/run-workflow-confirm-dialog.component.html</context>
           <context context-type="linenumber">13,14</context>
         </context-group>
-        <target state="needs-translation">Select a workflow</target>
+        <target state="translated">Sélectionner un flux de travail</target>
       </trans-unit>
       <trans-unit id="261810320774538615" datatype="html">
         <source>Run on this document regardless of trigger filters</source>
@@ -4947,7 +4955,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/run-workflow-confirm-dialog/run-workflow-confirm-dialog.component.html</context>
           <context context-type="linenumber">22,23</context>
         </context-group>
-        <target state="needs-translation">Run on this document regardless of trigger filters</target>
+        <target state="translated">Exécuter sur ce document indépendamment des filtres de déclenchement</target>
       </trans-unit>
       <trans-unit id="2322522720854680528" datatype="html">
         <source>Ignore the workflow&apos;s trigger filters for this document.</source>
@@ -4955,7 +4963,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/run-workflow-confirm-dialog/run-workflow-confirm-dialog.component.html</context>
           <context context-type="linenumber">23,24</context>
         </context-group>
-        <target state="needs-translation">Ignore the workflow's trigger filters for this document.</target>
+        <target state="translated">Ignorer les filtres de déclenchement du flux de travail pour ce document.</target>
       </trans-unit>
       <trans-unit id="4512110365422311821" datatype="html">
         <source>Run on all selected documents</source>
@@ -4963,7 +4971,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/run-workflow-confirm-dialog/run-workflow-confirm-dialog.component.html</context>
           <context context-type="linenumber">25,26</context>
         </context-group>
-        <target state="needs-translation">Run on all selected documents</target>
+        <target state="translated">Exécuter sur tous les documents sélectionnés</target>
       </trans-unit>
       <trans-unit id="6575910678008555513" datatype="html">
         <source>Ignore the workflow&apos;s trigger filters and run on every selected document.</source>
@@ -4971,7 +4979,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/run-workflow-confirm-dialog/run-workflow-confirm-dialog.component.html</context>
           <context context-type="linenumber">26,27</context>
         </context-group>
-        <target state="needs-translation">Ignore the workflow's trigger filters and run on every selected document.</target>
+        <target state="translated">Ignorer les filtres de déclenchement du flux de travail et s'exécuter sur chaque document sélectionné.</target>
       </trans-unit>
       <trans-unit id="6866255410784675840" datatype="html">
         <source>OCR template</source>
@@ -4979,7 +4987,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/zone-ocr-confirm-dialog/zone-ocr-confirm-dialog.component.html</context>
           <context context-type="linenumber">17,18</context>
         </context-group>
-        <target state="needs-translation">OCR template</target>
+        <target state="translated">Modèle OCR</target>
       </trans-unit>
       <trans-unit id="2860477693875784097" datatype="html">
         <source>All matching templates</source>
@@ -4987,7 +4995,7 @@
           <context context-type="sourcefile">src/app/components/common/confirm-dialog/zone-ocr-confirm-dialog/zone-ocr-confirm-dialog.component.html</context>
           <context context-type="linenumber">19,20</context>
         </context-group>
-        <target state="needs-translation">All matching templates</target>
+        <target state="translated">Tous les modèles correspondants</target>
       </trans-unit>
       <trans-unit id="2509141182388535183" datatype="html" approved="yes">
         <source>View</source>
@@ -5049,7 +5057,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">938</context>
+          <context context-type="linenumber">942</context>
         </context-group>
         <target state="translated">Champ "<x id="PH" equiv-text="newField.name"/> " enregistré.</target>
       </trans-unit>
@@ -5065,7 +5073,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">953</context>
+          <context context-type="linenumber">957</context>
         </context-group>
         <target state="translated">Erreur lors de l'enregistrement du champ.</target>
       </trans-unit>
@@ -5075,7 +5083,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">38</context>
         </context-group>
-        <target state="needs-translation">Date mode</target>
+        <target state="translated">Mode de date</target>
       </trans-unit>
       <trans-unit id="7572800523712857519" datatype="html">
         <source>Fixed date</source>
@@ -5087,7 +5095,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">40</context>
         </context-group>
-        <target state="needs-translation">Fixed date</target>
+        <target state="translated">Date fixe</target>
       </trans-unit>
       <trans-unit id="4108478337308251505" datatype="html">
         <source>Fixed</source>
@@ -5095,7 +5103,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">41,42</context>
         </context-group>
-        <target state="needs-translation">Fixed</target>
+        <target state="translated">Fixe</target>
       </trans-unit>
       <trans-unit id="8283919074858117329" datatype="html">
         <source>Relative date</source>
@@ -5107,7 +5115,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">44</context>
         </context-group>
-        <target state="needs-translation">Relative date</target>
+        <target state="translated">Date relative</target>
       </trans-unit>
       <trans-unit id="2731996625798485199" datatype="html">
         <source>Relative</source>
@@ -5115,7 +5123,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">45,46</context>
         </context-group>
-        <target state="needs-translation">Relative</target>
+        <target state="translated">Relative</target>
       </trans-unit>
       <trans-unit id="6533918067030990396" datatype="html">
         <source>Amount</source>
@@ -5123,7 +5131,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">51</context>
         </context-group>
-        <target state="needs-translation">Amount</target>
+        <target state="translated">Quantité</target>
       </trans-unit>
       <trans-unit id="8932917860978648376" datatype="html">
         <source>Unit</source>
@@ -5131,7 +5139,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">56,57</context>
         </context-group>
-        <target state="needs-translation">Unit</target>
+        <target state="translated">Unité</target>
       </trans-unit>
       <trans-unit id="9138811584797805840" datatype="html">
         <source>Open date picker</source>
@@ -5143,7 +5151,7 @@
           <context context-type="sourcefile">src/app/components/common/input/date/date.component.html</context>
           <context context-type="linenumber">16</context>
         </context-group>
-        <target state="needs-translation">Open date picker</target>
+        <target state="translated">Ouvrir le sélecteur de date</target>
       </trans-unit>
       <trans-unit id="6048892649018070225" datatype="html">
         <source>Today</source>
@@ -5287,7 +5295,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">119,120</context>
         </context-group>
-        <target state="needs-translation">Operator</target>
+        <target state="translated">Opérateur</target>
       </trans-unit>
       <trans-unit id="2328549728463836983" datatype="html">
         <source>Remove query</source>
@@ -5295,7 +5303,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">189</context>
         </context-group>
-        <target state="needs-translation">Remove query</target>
+        <target state="translated">Supprimer la requête</target>
       </trans-unit>
       <trans-unit id="3184700926171002527" datatype="html">
         <source>Any</source>
@@ -5339,7 +5347,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.html</context>
           <context context-type="linenumber">230</context>
         </context-group>
-        <target state="needs-translation">Remove expression</target>
+        <target state="translated">Supprimer l’expression</target>
       </trans-unit>
       <trans-unit id="5620397708418210833" datatype="html">
         <source>days ago</source>
@@ -5347,7 +5355,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">330</context>
         </context-group>
-        <target state="needs-translation">days ago</target>
+        <target state="translated">il y a quelques jours</target>
       </trans-unit>
       <trans-unit id="2871318661796659216" datatype="html">
         <source>weeks ago</source>
@@ -5355,7 +5363,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">331</context>
         </context-group>
-        <target state="needs-translation">weeks ago</target>
+        <target state="translated">il y a quelques semaines</target>
       </trans-unit>
       <trans-unit id="6041340836190906216" datatype="html">
         <source>months ago</source>
@@ -5363,7 +5371,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">332</context>
         </context-group>
-        <target state="needs-translation">months ago</target>
+        <target state="translated">il y a quelques mois</target>
       </trans-unit>
       <trans-unit id="963494111451627204" datatype="html">
         <source>years ago</source>
@@ -5371,7 +5379,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">333</context>
         </context-group>
-        <target state="needs-translation">years ago</target>
+        <target state="translated">il y a quelques années</target>
       </trans-unit>
       <trans-unit id="5555905617885007774" datatype="html">
         <source>days from now</source>
@@ -5379,7 +5387,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">334</context>
         </context-group>
-        <target state="needs-translation">days from now</target>
+        <target state="translated">dans quelques jours</target>
       </trans-unit>
       <trans-unit id="4298377021616940216" datatype="html">
         <source>weeks from now</source>
@@ -5387,7 +5395,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">335</context>
         </context-group>
-        <target state="needs-translation">weeks from now</target>
+        <target state="translated">dans quelques semaines</target>
       </trans-unit>
       <trans-unit id="2772874767134148305" datatype="html">
         <source>months from now</source>
@@ -5395,7 +5403,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">336</context>
         </context-group>
-        <target state="needs-translation">months from now</target>
+        <target state="translated">dans quelques mois</target>
       </trans-unit>
       <trans-unit id="6363533917780225967" datatype="html">
         <source>years from now</source>
@@ -5403,7 +5411,7 @@
           <context context-type="sourcefile">src/app/components/common/custom-fields-query-dropdown/custom-fields-query-dropdown.component.ts</context>
           <context context-type="linenumber">337</context>
         </context-group>
-        <target state="needs-translation">years from now</target>
+        <target state="translated">dans quelques années</target>
       </trans-unit>
       <trans-unit id="6630533861307510614" datatype="html">
         <source>Clear created relative date</source>
@@ -5411,7 +5419,7 @@
           <context context-type="sourcefile">src/app/components/common/dates-dropdown/dates-dropdown.component.html</context>
           <context context-type="linenumber">12</context>
         </context-group>
-        <target state="needs-translation">Clear created relative date</target>
+        <target state="translated">Effacer la date relative de création</target>
       </trans-unit>
       <trans-unit id="6312759212949884929" datatype="html">
         <source>Relative dates</source>
@@ -5431,7 +5439,7 @@
           <context context-type="sourcefile">src/app/components/common/dates-dropdown/dates-dropdown.component.html</context>
           <context context-type="linenumber">37</context>
         </context-group>
-        <target state="needs-translation">Clear created from date</target>
+        <target state="translated">Effacer la date de création</target>
       </trans-unit>
       <trans-unit id="5203279511751768967" datatype="html">
         <source>From</source>
@@ -6471,7 +6479,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/mail-rule-edit-dialog/mail-rule-edit-dialog.component.ts</context>
           <context context-type="linenumber">182</context>
         </context-group>
-        <target state="needs-translation">Error retrieving correspondents</target>
+        <target state="translated">Erreur lors de la récupération des correspondants</target>
       </trans-unit>
       <trans-unit id="3407606224361082860" datatype="html">
         <source>Error retrieving document types</source>
@@ -6479,7 +6487,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/mail-rule-edit-dialog/mail-rule-edit-dialog.component.ts</context>
           <context context-type="linenumber">195</context>
         </context-group>
-        <target state="needs-translation">Error retrieving document types</target>
+        <target state="translated">Erreur de récupération des types de document</target>
       </trans-unit>
       <trans-unit id="3147349817770432927" datatype="html">
         <source>Create new mail rule</source>
@@ -7051,7 +7059,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">195,196</context>
         </context-group>
-        <target state="translated">Aucun filtre de workflow avancé défini.</target>
+        <target state="translated">Aucun filtre de flux de travail avancé défini.</target>
       </trans-unit>
       <trans-unit id="6892734625735572404" datatype="html">
         <source> Complete the custom field query configuration. </source>
@@ -7331,7 +7339,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">438</context>
         </context-group>
-        <target state="translated"> Un mot de passe par ligne. Le workflow les essaiera dans l'ordre jusqu'à ce qu'un réussisse. </target>
+        <target state="translated"> Un mot de passe par ligne. Le flux de travail les essaiera dans l'ordre jusqu'à ce qu'un réussisse. </target>
       </trans-unit>
       <trans-unit id="3853121441237751087" datatype="html">
         <source>Passwords</source>
@@ -7355,7 +7363,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">455,456</context>
         </context-group>
-        <target state="translated">Le document sera déplacé dans la corbeille à la fin de l'exécution du workflow.</target>
+        <target state="translated">Le document sera déplacé dans la corbeille à la fin de l'exécution du flux de travail.</target>
       </trans-unit>
       <trans-unit id="7532958562244845095" datatype="html">
         <source>The document will be sent to the configured remote OCR service. May incur costs.</source>
@@ -7363,7 +7371,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">462,463</context>
         </context-group>
-        <target state="needs-translation">The document will be sent to the configured remote OCR service. May incur costs.</target>
+        <target state="translated">Le document sera envoyé au service OCR distant configuré. Il peut entraîner des coûts.</target>
       </trans-unit>
       <trans-unit id="4231754882471903566" datatype="html">
         <source>The document will be sent to the configured AI service for suggestions. Consider costs and privacy.</source>
@@ -7371,7 +7379,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">469,470</context>
         </context-group>
-        <target state="needs-translation">The document will be sent to the configured AI service for suggestions. Consider costs and privacy.</target>
+        <target state="translated">Le document sera envoyé au service IA configuré pour les suggestions. Considérez les coûts et la confidentialité.</target>
       </trans-unit>
       <trans-unit id="7160869275743386191" datatype="html">
         <source>This action runs in the background, so the suggestions may be applied after the other actions of this workflow have finished.</source>
@@ -7379,7 +7387,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">470,471</context>
         </context-group>
-        <target state="needs-translation">This action runs in the background, so the suggestions may be applied after the other actions of this workflow have finished.</target>
+        <target state="translated">Cette action s'exécute en arrière-plan, donc les suggestions peuvent être appliquées après la fin des autres actions de ce flux de travail.</target>
       </trans-unit>
       <trans-unit id="3473589590476379802" datatype="html">
         <source>Apply suggestions for</source>
@@ -7387,7 +7395,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">473,474</context>
         </context-group>
-        <target state="needs-translation">Apply suggestions for</target>
+        <target state="translated">Appliquer des suggestions pour</target>
       </trans-unit>
       <trans-unit id="6859826074028847234" datatype="html">
         <source>Suggestions for fields that are not selected are discarded.</source>
@@ -7395,7 +7403,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">478,479</context>
         </context-group>
-        <target state="needs-translation">Suggestions for fields that are not selected are discarded.</target>
+        <target state="translated">Les suggestions pour les champs qui ne sont pas sélectionnés sont ignorées.</target>
       </trans-unit>
       <trans-unit id="1137167921211640884" datatype="html">
         <source>Create missing items</source>
@@ -7403,7 +7411,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">488,489</context>
         </context-group>
-        <target state="needs-translation">Create missing items</target>
+        <target state="translated">Créer les objets manquants</target>
       </trans-unit>
       <trans-unit id="449779688394460071" datatype="html">
         <source>Create suggested tags, correspondents and document types that do not exist yet.</source>
@@ -7411,7 +7419,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">490,491</context>
         </context-group>
-        <target state="needs-translation">Create suggested tags, correspondents and document types that do not exist yet.</target>
+        <target state="translated">Créez des tags suggérés, des correspondants et des types de documents qui n'existent pas encore.</target>
       </trans-unit>
       <trans-unit id="5192325026233872238" datatype="html">
         <source>Overwrite existing values</source>
@@ -7419,7 +7427,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">498,499</context>
         </context-group>
-        <target state="needs-translation">Overwrite existing values</target>
+        <target state="translated">Remplacer les valeurs existantes</target>
       </trans-unit>
       <trans-unit id="9010697250406492150" datatype="html">
         <source>Apply suggestions even if the document already has a value. Tags are always added, never replaced.</source>
@@ -7427,7 +7435,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.html</context>
           <context context-type="linenumber">500,501</context>
         </context-group>
-        <target state="needs-translation">Apply suggestions even if the document already has a value. Tags are always added, never replaced.</target>
+        <target state="translated">Appliquer les suggestions même si le document a déjà une valeur pour ce champ. Les tags sont toujours ajoutés, jamais remplacés.</target>
       </trans-unit>
       <trans-unit id="4626030417479279989" datatype="html">
         <source>Consume Folder</source>
@@ -7543,7 +7551,7 @@
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">58</context>
         </context-group>
-        <target state="needs-translation">Remote OCR</target>
+        <target state="translated">OCR distant</target>
       </trans-unit>
       <trans-unit id="4101630920511881483" datatype="html">
         <source>Apply AI suggestions</source>
@@ -7551,7 +7559,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.ts</context>
           <context context-type="linenumber">163</context>
         </context-group>
-        <target state="needs-translation">Apply AI suggestions</target>
+        <target state="translated">Appliquer les suggestions de l'IA</target>
       </trans-unit>
       <trans-unit id="5701618810648052610" datatype="html" approved="yes">
         <source>Title</source>
@@ -7591,7 +7599,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.ts</context>
           <context context-type="linenumber">190</context>
         </context-group>
-        <target state="needs-translation">Created date</target>
+        <target state="translated">Date de création</target>
       </trans-unit>
       <trans-unit id="4522609911791833187" datatype="html">
         <source>Has any of these tags</source>
@@ -7703,7 +7711,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.ts</context>
           <context context-type="linenumber">574</context>
         </context-group>
-        <target state="needs-translation">Some workflow options could not be loaded.</target>
+        <target state="translated">Certaines options de flux de travail n'ont pas pu être chargées.</target>
       </trans-unit>
       <trans-unit id="3138206142174978019" datatype="html" approved="yes">
         <source>Create new workflow</source>
@@ -7719,7 +7727,7 @@
           <context context-type="sourcefile">src/app/components/common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component.ts</context>
           <context context-type="linenumber">600</context>
         </context-group>
-        <target state="translated">Modifier le workflow</target>
+        <target state="translated">Modifier le flux de travail</target>
       </trans-unit>
       <trans-unit id="5457837313196342910" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {Email Document} other {Email <x id="INTERPOLATION"/> Documents}}</source>
@@ -7868,7 +7876,7 @@
           <context context-type="sourcefile">src/app/components/common/hidden-tags-badge/hidden-tags-badge.component.html</context>
           <context context-type="linenumber">1</context>
         </context-group>
-        <target state="needs-translation">Tags you don't have access to</target>
+        <target state="translated">Tags auxquels vous n'avez pas accès</target>
       </trans-unit>
       <trans-unit id="8380614898235701745" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{count()}}"/> hidden</source>
@@ -7876,7 +7884,7 @@
           <context context-type="sourcefile">src/app/components/common/hidden-tags-badge/hidden-tags-badge.component.html</context>
           <context context-type="linenumber">3,4</context>
         </context-group>
-        <target state="needs-translation"><x id="INTERPOLATION" equiv-text="{{count()}}"/> hidden</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{count()}}"/> masqué(s)</target>
       </trans-unit>
       <trans-unit id="7005745151564974365" datatype="html">
         <source>Keyboard shortcuts</source>
@@ -7948,7 +7956,7 @@
           <context context-type="sourcefile">src/app/components/common/input/color/color.component.html</context>
           <context context-type="linenumber">7</context>
         </context-group>
-        <target state="needs-translation">Open color picker</target>
+        <target state="translated">Ouvrir le sélecteur de couleurs</target>
       </trans-unit>
       <trans-unit id="5160950092313963851" datatype="html">
         <source>Choose a random color</source>
@@ -7956,7 +7964,7 @@
           <context context-type="sourcefile">src/app/components/common/input/color/color.component.html</context>
           <context context-type="linenumber">17</context>
         </context-group>
-        <target state="needs-translation">Choose a random color</target>
+        <target state="translated">Choisir une couleur aléatoire</target>
       </trans-unit>
       <trans-unit id="2428453580333624503" datatype="html">
         <source>Remove custom field</source>
@@ -7968,7 +7976,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/custom-fields-bulk-edit-dialog/custom-fields-bulk-edit-dialog.component.html</context>
           <context context-type="linenumber">64</context>
         </context-group>
-        <target state="needs-translation">Remove custom field</target>
+        <target state="translated">Retirer le champ personnalisé</target>
       </trans-unit>
       <trans-unit id="445302259125375799" datatype="html" approved="yes">
         <source>Invalid date.</source>
@@ -8032,7 +8040,7 @@
           <context context-type="sourcefile">src/app/components/common/input/document-link/document-link.component.html</context>
           <context context-type="linenumber">52,53</context>
         </context-group>
-        <target state="needs-translation">Unavailable</target>
+        <target state="translated">Indisponible</target>
       </trans-unit>
       <trans-unit id="5676637575587497817" datatype="html">
         <source>Search for documents</source>
@@ -8076,7 +8084,7 @@
           <context context-type="sourcefile">src/app/components/common/input/entries/entries.component.html</context>
           <context context-type="linenumber">16</context>
         </context-group>
-        <target state="needs-translation">Remove entry</target>
+        <target state="translated">Supprimer l'entrée</target>
       </trans-unit>
       <trans-unit id="5554528553553249088" datatype="html">
         <source>Show password</source>
@@ -8117,7 +8125,7 @@
           <context context-type="sourcefile">src/app/components/common/input/select/select.component.html</context>
           <context context-type="linenumber">41</context>
         </context-group>
-        <target state="needs-translation">Remove item</target>
+        <target state="translated">Supprimer l'élément</target>
       </trans-unit>
       <trans-unit id="3686284950598311784" datatype="html" approved="yes">
         <source>Private</source>
@@ -8177,7 +8185,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.html</context>
           <context context-type="linenumber">29</context>
         </context-group>
-        <target state="needs-translation">Remove tags you don't have access to</target>
+        <target state="translated">Supprimer les tags auxquels vous n'avez pas accès</target>
       </trans-unit>
       <trans-unit id="3392754525167799121" datatype="html">
         <source>Remove tag</source>
@@ -8205,7 +8213,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
           <context context-type="linenumber">246</context>
         </context-group>
-        <target state="needs-translation">Remove hidden tags</target>
+        <target state="translated">Supprimer les tags cachés</target>
       </trans-unit>
       <trans-unit id="4678840195328848571" datatype="html">
         <source>Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don&apos;t have access to?</source>
@@ -8213,7 +8221,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
           <context context-type="linenumber">247</context>
         </context-group>
-        <target state="needs-translation">Remove <x id="PH" equiv-text="hidden.size"/> tag(s) you don't have access to?</target>
+        <target state="translated">Supprimer le(s) tag(s) <x id="PH" equiv-text="hidden.size"/> auquel vous n'avez pas accès ?</target>
       </trans-unit>
       <trans-unit id="636150860182684346" datatype="html">
         <source>You will not be able to add them back.</source>
@@ -8221,7 +8229,7 @@
           <context context-type="sourcefile">src/app/components/common/input/tags/tags.component.ts</context>
           <context context-type="linenumber">248</context>
         </context-group>
-        <target state="needs-translation">You will not be able to add them back.</target>
+        <target state="translated">Vous ne pourrez pas les rajouter.</target>
       </trans-unit>
       <trans-unit id="6402703264596649214" datatype="html" approved="yes">
         <source>tag</source>
@@ -8253,7 +8261,7 @@
           <context context-type="sourcefile">src/app/components/manage/document-attributes/management-list/management-list.component.ts</context>
           <context context-type="linenumber">233</context>
         </context-group>
-        <target state="needs-translation">Error occurred while creating <x id="PH" equiv-text="typeName"/>.</target>
+        <target state="translated">Une erreur s'est produite lors de la création de <x id="PH" equiv-text="typeName"/>.</target>
       </trans-unit>
       <trans-unit id="1400555558847223243" datatype="html">
         <source>Suggestion:</source>
@@ -8269,7 +8277,7 @@
           <context context-type="sourcefile">src/app/components/common/page-header/page-header.component.html</context>
           <context context-type="linenumber">7</context>
         </context-group>
-        <target state="needs-translation">Copy ID</target>
+        <target state="translated">Copier l'ID</target>
       </trans-unit>
       <trans-unit id="5392341774767336507" datatype="html" approved="yes">
         <source>Copied!</source>
@@ -8477,7 +8485,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.html</context>
           <context context-type="linenumber">61</context>
         </context-group>
-        <target state="needs-translation">Clear selected users</target>
+        <target state="translated">Effacer les utilisateurs sélectionnés</target>
       </trans-unit>
       <trans-unit id="8999708063434507268" datatype="html" approved="yes">
         <source>Hide unowned</source>
@@ -8501,7 +8509,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">110</context>
         </context-group>
-        <target state="needs-translation">Owned by <x id="PH" equiv-text="username"/></target>
+        <target state="translated">Appartient à <x id="PH" equiv-text="username"/></target>
       </trans-unit>
       <trans-unit id="5339682692608120628" datatype="html">
         <source>Owned by another user</source>
@@ -8509,7 +8517,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">111</context>
         </context-group>
-        <target state="needs-translation">Owned by another user</target>
+        <target state="translated">Appartient à un autre utilisateur</target>
       </trans-unit>
       <trans-unit id="231920238966427751" datatype="html" approved="yes">
         <source>Shared with me</source>
@@ -8525,7 +8533,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">128</context>
         </context-group>
-        <target state="needs-translation">Not owned by <x id="PH" equiv-text="usernames.join(', ')"/></target>
+        <target state="translated">N'appartient pas à <x id="PH" equiv-text="usernames.join(', ')"/></target>
       </trans-unit>
       <trans-unit id="4647949080250052038" datatype="html">
         <source>Not owned by another user</source>
@@ -8533,7 +8541,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">131</context>
         </context-group>
-        <target state="needs-translation">Not owned by another user</target>
+        <target state="translated">N’appartient pas à un autre utilisateur</target>
       </trans-unit>
       <trans-unit id="8858352775080403297" datatype="html">
         <source>Not owned by selected users</source>
@@ -8541,7 +8549,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">132</context>
         </context-group>
-        <target state="needs-translation">Not owned by selected users</target>
+        <target state="translated">N'appartient pas aux utilisateurs sélectionnés</target>
       </trans-unit>
       <trans-unit id="175385209536581523" datatype="html">
         <source>Shared by me</source>
@@ -8557,7 +8565,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">145</context>
         </context-group>
-        <target state="needs-translation">Shared by <x id="PH" equiv-text="username"/></target>
+        <target state="translated">Partagé par <x id="PH" equiv-text="username"/></target>
       </trans-unit>
       <trans-unit id="391557549689505150" datatype="html">
         <source>Shared by another user</source>
@@ -8565,7 +8573,7 @@
           <context context-type="sourcefile">src/app/components/common/permissions-filter-dropdown/permissions-filter-dropdown.component.ts</context>
           <context context-type="linenumber">146</context>
         </context-group>
-        <target state="needs-translation">Shared by another user</target>
+        <target state="translated">Partagé par un autre utilisateur</target>
       </trans-unit>
       <trans-unit id="941924371433275463" datatype="html">
         <source>Global permissions define what areas of the app and API endpoints users can access.</source>
@@ -8909,7 +8917,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">5,6</context>
         </context-group>
-        <target state="needs-translation">You are running <x id="INTERPOLATION" equiv-text="{{ version }}"/></target>
+        <target state="translated">Vous exécutez <x id="INTERPOLATION" equiv-text="{{ version }}"/></target>
       </trans-unit>
       <trans-unit id="7006907352030120065" datatype="html">
         <source>What&apos;s new in Paperless-ngx</source>
@@ -8917,7 +8925,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">7,8</context>
         </context-group>
-        <target state="needs-translation">What's new in Paperless-ngx</target>
+        <target state="translated">Nouveautés de Paperless-ngx</target>
       </trans-unit>
       <trans-unit id="389072682253988920" datatype="html">
         <source>Updated from <x id="INTERPOLATION" equiv-text="{{ since() }}"/> to <x id="INTERPOLATION_1" equiv-text="{{ version }}"/></source>
@@ -8925,7 +8933,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">9,12</context>
         </context-group>
-        <target state="needs-translation">Updated from <x id="INTERPOLATION" equiv-text="{{ since() }}"/> to <x id="INTERPOLATION_1" equiv-text="{{ version }}"/></target>
+        <target state="translated">Mis à jour de <x id="INTERPOLATION" equiv-text="{{ since() }}"/> à <x id="INTERPOLATION_1" equiv-text="{{ version }}"/></target>
       </trans-unit>
       <trans-unit id="8842508877109723703" datatype="html">
         <source>Star Paperless-ngx on GitHub</source>
@@ -8933,7 +8941,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">15</context>
         </context-group>
-        <target state="needs-translation">Star Paperless-ngx on GitHub</target>
+        <target state="translated">Mettre une étoile à Paperless-ngx sur GitHub</target>
       </trans-unit>
       <trans-unit id="6664152940140781978" datatype="html">
         <source>Star</source>
@@ -8941,7 +8949,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">16,17</context>
         </context-group>
-        <target state="needs-translation">Star</target>
+        <target state="translated">Étoile</target>
       </trans-unit>
       <trans-unit id="6915195443416731840" datatype="html">
         <source>Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</source>
@@ -8949,7 +8957,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">27,28</context>
         </context-group>
-        <target state="needs-translation">Paperless-ngx can automatically check for updates and show release notes here, fetched from GitHub.</target>
+        <target state="translated">Paperless-ngx peut automatiquement vérifier les mises à jour et afficher les notes de publication ici, extraites de GitHub.</target>
       </trans-unit>
       <trans-unit id="9187855490716817910" datatype="html">
         <source>Disable</source>
@@ -8957,7 +8965,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">30,31</context>
         </context-group>
-        <target state="needs-translation">Disable</target>
+        <target state="translated">Désactiver</target>
       </trans-unit>
       <trans-unit id="848030772962929773" datatype="html">
         <source>Release notes are fetched from GitHub when update checking is enabled.</source>
@@ -8965,7 +8973,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">33,34</context>
         </context-group>
-        <target state="needs-translation">Release notes are fetched from GitHub when update checking is enabled.</target>
+        <target state="translated">Les notes de version sont extraites de GitHub lorsque la vérification des mises à jour est activée.</target>
       </trans-unit>
       <trans-unit id="8889343662607906285" datatype="html">
         <source>Loading release notes...</source>
@@ -8973,7 +8981,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">39</context>
         </context-group>
-        <target state="needs-translation">Loading release notes...</target>
+        <target state="translated">Chargement des notes de mise à jour...</target>
       </trans-unit>
       <trans-unit id="3905769796953580006" datatype="html">
         <source>Release notes could not be loaded.</source>
@@ -8981,7 +8989,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">42,43</context>
         </context-group>
-        <target state="needs-translation">Release notes could not be loaded.</target>
+        <target state="translated">Les notes de version n'ont pas pu être chargées.</target>
       </trans-unit>
       <trans-unit id="7123461329735788421" datatype="html">
         <source>View on GitHub</source>
@@ -8993,7 +9001,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">84</context>
         </context-group>
-        <target state="needs-translation">View on GitHub</target>
+        <target state="translated">Voir sur GitHub</target>
       </trans-unit>
       <trans-unit id="5209375229038355212" datatype="html">
         <source>All releases</source>
@@ -9001,7 +9009,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">65</context>
         </context-group>
-        <target state="needs-translation">All releases</target>
+        <target state="translated">Toutes les versions</target>
       </trans-unit>
       <trans-unit id="8716179943241079117" datatype="html">
         <source>Need support? Ask in Discussions</source>
@@ -9009,7 +9017,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">68</context>
         </context-group>
-        <target state="needs-translation">Need support? Ask in Discussions</target>
+        <target state="translated">Besoin d'aide ? Demander dans les discussions</target>
       </trans-unit>
       <trans-unit id="972346719789721379" datatype="html">
         <source>How to update</source>
@@ -9017,7 +9025,7 @@
           <context context-type="sourcefile">src/app/components/common/release-notes-dialog/release-notes-dialog.component.html</context>
           <context context-type="linenumber">75</context>
         </context-group>
-        <target state="needs-translation">How to update</target>
+        <target state="translated">Comment mettre à jour</target>
       </trans-unit>
       <trans-unit id="4452415362871534100" datatype="html">
         <source>Selected documents:</source>
@@ -9081,7 +9089,7 @@
           <context context-type="sourcefile">src/app/components/common/share-link-bundle-dialog/share-link-bundle-dialog.component.html</context>
           <context context-type="linenumber">56,57</context>
         </context-group>
-        <target state="translated"> Vous pouvez copier le lien de partage ci-dessous ou ouvrir le gestionnaire pour suivre l'avancement. Le lien commencera à fonctionner une fois le bundle prêt. </target>
+        <target state="translated"> Vous pouvez copier le lien de partage ci-dessous ou ouvrir le gestionnaire pour suivre l'avancement. Le lien commencera à fonctionner une fois le lot prêt. </target>
       </trans-unit>
       <trans-unit id="5611592591303869712" datatype="html">
         <source>Status</source>
@@ -9353,7 +9361,7 @@
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
           <context context-type="linenumber">53</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {1 suggestion available below} other {<x id="INTERPOLATION"/> suggestions available below}}</target>
+        <target state="translated">{VAR_PLURAL, plural, =1 {1 suggestion disponible ci-dessous} other {<x id="INTERPOLATION"/> suggestions disponibles ci-dessous}}</target>
       </trans-unit>
       <trans-unit id="4169875112244042673" datatype="html">
         <source>Suggestion options</source>
@@ -9361,7 +9369,7 @@
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
           <context context-type="linenumber">63,64</context>
         </context-group>
-        <target state="needs-translation">Suggestion options</target>
+        <target state="translated">Options de suggestion</target>
       </trans-unit>
       <trans-unit id="3145824396228856507" datatype="html">
         <source>Not using default</source>
@@ -9369,7 +9377,7 @@
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
           <context context-type="linenumber">67,68</context>
         </context-group>
-        <target state="needs-translation">Not using default</target>
+        <target state="translated">Ne pas utiliser la valeur par défaut</target>
       </trans-unit>
       <trans-unit id="8102623853570619759" datatype="html">
         <source>Suggest using:</source>
@@ -9377,7 +9385,7 @@
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
           <context context-type="linenumber">72,73</context>
         </context-group>
-        <target state="needs-translation">Suggest using:</target>
+        <target state="translated">Suggérer d’utiliser :</target>
       </trans-unit>
       <trans-unit id="5799391967036896978" datatype="html">
         <source>ML</source>
@@ -9385,7 +9393,7 @@
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
           <context context-type="linenumber">75</context>
         </context-group>
-        <target state="needs-translation">ML</target>
+        <target state="translated">ML</target>
       </trans-unit>
       <trans-unit id="3484984238852181071" datatype="html">
         <source>AI</source>
@@ -9393,7 +9401,7 @@
           <context context-type="sourcefile">src/app/components/common/suggestions-dropdown/suggestions-dropdown.component.html</context>
           <context context-type="linenumber">79</context>
         </context-group>
-        <target state="needs-translation">AI</target>
+        <target state="translated">IA</target>
       </trans-unit>
       <trans-unit id="9180110319941008393" datatype="html" approved="yes">
         <source>Environment</source>
@@ -9417,7 +9425,7 @@
           <context context-type="sourcefile">src/app/components/common/system-status-dialog/system-status-dialog.component.html</context>
           <context context-type="linenumber">26</context>
         </context-group>
-        <target state="needs-translation">View version mismatch details</target>
+        <target state="translated">Voir les détails de l'incompatibilité de la version</target>
       </trans-unit>
       <trans-unit id="6269705781013540301" datatype="html" approved="yes">
         <source>Install Type</source>
@@ -9529,7 +9537,7 @@
           <context context-type="sourcefile">src/app/components/common/system-status-dialog/system-status-dialog.component.html</context>
           <context context-type="linenumber">147,148</context>
         </context-group>
-        <target state="needs-translation">Recent Task Activity <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;small text-muted fw-light&quot;&gt;"/>(<x id="INTERPOLATION" equiv-text="{{status().tasks.summary.days}}"/> days)<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
+        <target state="translated">Activité récente liée aux tâches <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;small text-muted fw-light&quot;&gt;"/>(<x id="INTERPOLATION" equiv-text="{{status().tasks.summary.days}}"/> jours)<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
       </trans-unit>
       <trans-unit id="3448462145758383019" datatype="html">
         <source>Total</source>
@@ -9702,7 +9710,7 @@
           <context context-type="sourcefile">src/app/components/common/upload-status-tray/upload-status-tray.component.html</context>
           <context context-type="linenumber">16</context>
         </context-group>
-        <target state="needs-translation">Toggle document processing status</target>
+        <target state="translated">Basculer l’état de traitement du document</target>
       </trans-unit>
       <trans-unit id="6443586946875325554" datatype="html" approved="yes">
         <source>Processing: <x id="PH" equiv-text="countUploadingAndProcessing"/></source>
@@ -10047,7 +10055,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-barcodes/document-barcodes.component.html</context>
           <context context-type="linenumber">40,41</context>
         </context-group>
-        <target state="needs-translation">Copy content</target>
+        <target state="translated">Copier le contenu</target>
       </trans-unit>
       <trans-unit id="1729587756365741367" datatype="html">
         <source>Download options</source>
@@ -10059,7 +10067,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
           <context context-type="linenumber">164</context>
         </context-group>
-        <target state="needs-translation">Download options</target>
+        <target state="translated">Options de téléchargement</target>
       </trans-unit>
       <trans-unit id="8659635229098859487" datatype="html" approved="yes">
         <source>Download original</source>
@@ -10115,7 +10123,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">12</context>
         </context-group>
-        <target state="needs-translation">Run workflow</target>
+        <target state="translated">Exécuter le flux de travail</target>
       </trans-unit>
       <trans-unit id="7049887240439736400" datatype="html">
         <source>Print</source>
@@ -10163,7 +10171,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
           <context context-type="linenumber">108</context>
         </context-group>
-        <target state="needs-translation">Run Zone OCR</target>
+        <target state="translated">Exécuter la zone OCR</target>
       </trans-unit>
       <trans-unit id="7576589877670968613" datatype="html">
         <source>Choose OCR template</source>
@@ -10171,7 +10179,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">79,80</context>
         </context-group>
-        <target state="needs-translation">Choose OCR template</target>
+        <target state="translated">Choisir un modèle OCR</target>
       </trans-unit>
       <trans-unit id="2336375155355449543" datatype="html">
         <source>Remove Password</source>
@@ -10323,7 +10331,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">360,361</context>
         </context-group>
-        <target state="needs-translation">Barcodes</target>
+        <target state="translated">Code-barres</target>
       </trans-unit>
       <trans-unit id="6992781481378431874" datatype="html" approved="yes">
         <source>Original document metadata</source>
@@ -10347,7 +10355,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">386,389</context>
         </context-group>
-        <target state="needs-translation">Notes <x id="START_BLOCK_IF" equiv-text="@if (document()?.notes.length) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{document().notes.length}}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></target>
+        <target state="translated">Notes <x id="START_BLOCK_IF" equiv-text="@if (document()?.notes.length) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{document().notes.length}}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></target>
       </trans-unit>
       <trans-unit id="186236568870281953" datatype="html">
         <source>History</source>
@@ -10363,7 +10371,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">420,423</context>
         </context-group>
-        <target state="needs-translation"> Duplicates <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ document().duplicate_documents.length }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
+        <target state="translated"> Doublons <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ document().duplicate_documents.length }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
       </trans-unit>
       <trans-unit id="6449374629822973702" datatype="html">
         <source>Duplicate documents detected:</source>
@@ -10423,7 +10431,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">476</context>
         </context-group>
-        <target state="needs-translation">More save options</target>
+        <target state="translated">Plus d'options de sauvegarde</target>
       </trans-unit>
       <trans-unit id="1309556917227148591" datatype="html">
         <source>Document loading...</source>
@@ -10439,7 +10447,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">517,518</context>
         </context-group>
-        <target state="needs-translation">Error loading the PDF preview.</target>
+        <target state="translated">Erreur du chargement de l'aperçu PDF.</target>
       </trans-unit>
       <trans-unit id="2266163016683537825" datatype="html">
         <source>of <x id="INTERPOLATION" equiv-text="{{previewNumPages()}}"/></source>
@@ -10463,7 +10471,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">200</context>
         </context-group>
-        <target state="needs-translation">Zoom out</target>
+        <target state="translated">Dézoomer</target>
       </trans-unit>
       <trans-unit id="6421460271971606186" datatype="html">
         <source>Zoom</source>
@@ -10475,7 +10483,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">199</context>
         </context-group>
-        <target state="needs-translation">Zoom</target>
+        <target state="translated">Zoom</target>
       </trans-unit>
       <trans-unit id="6500061599200357251" datatype="html">
         <source>Zoom in</source>
@@ -10487,7 +10495,7 @@
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.html</context>
           <context context-type="linenumber">202</context>
         </context-group>
-        <target state="needs-translation">Zoom in</target>
+        <target state="translated">Zoomer</target>
       </trans-unit>
       <trans-unit id="8191371354890763172" datatype="html">
         <source>Enter Password</source>
@@ -10643,7 +10651,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1099</context>
         </context-group>
-        <target state="needs-translation">You have unsaved changes to the content of this version.</target>
+        <target state="translated">Vous avez des modifications non enregistrées du contenu de cette version.</target>
       </trans-unit>
       <trans-unit id="85184271222513014" datatype="html">
         <source>Switching versions will discard them.</source>
@@ -10651,7 +10659,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1100</context>
         </context-group>
-        <target state="needs-translation">Switching versions will discard them.</target>
+        <target state="translated">Le changement de version les rejettera.</target>
       </trans-unit>
       <trans-unit id="2565707334844767610" datatype="html">
         <source>Discard and switch</source>
@@ -10659,7 +10667,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1102</context>
         </context-group>
-        <target state="needs-translation">Discard and switch</target>
+        <target state="translated">Abandonner et changer</target>
       </trans-unit>
       <trans-unit id="2109314380040637387" datatype="html">
         <source>Save and switch</source>
@@ -10667,7 +10675,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1104</context>
         </context-group>
-        <target state="needs-translation">Save and switch</target>
+        <target state="translated">Enregistrer et changer</target>
       </trans-unit>
       <trans-unit id="3456881259945295697" datatype="html" approved="yes">
         <source>Error retrieving suggestions.</source>
@@ -10767,7 +10775,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1544</context>
         </context-group>
-        <target state="needs-translation">Moved "<x id="PH" equiv-text="this.document().title"/>" to the trash</target>
+        <target state="translated">« <x id="PH" equiv-text="this.document().title"/> » a été déplacé vers la corbeille</target>
       </trans-unit>
       <trans-unit id="7295637485862454066" datatype="html" approved="yes">
         <source>Error deleting document</source>
@@ -10811,7 +10819,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1587</context>
         </context-group>
-        <target state="needs-translation">Document reprocessing queued.</target>
+        <target state="translated">Retraitement du document mis en file d’attente.</target>
       </trans-unit>
       <trans-unit id="1865394555747989374" datatype="html">
         <source>Document submitted for reprocessing.</source>
@@ -10819,7 +10827,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1588</context>
         </context-group>
-        <target state="needs-translation">Document submitted for reprocessing.</target>
+        <target state="translated">Document soumis pour retraitement.</target>
       </trans-unit>
       <trans-unit id="4409560272830824468" datatype="html" approved="yes">
         <source>Error executing operation</source>
@@ -10839,7 +10847,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1612</context>
         </context-group>
-        <target state="needs-translation">Run a workflow on "<x id="PH" equiv-text="this.document().title"/>".</target>
+        <target state="translated">Exécuter un flux de travail sur « <x id="PH" equiv-text="this.document().title"/> ».</target>
       </trans-unit>
       <trans-unit id="3759965007855499397" datatype="html">
         <source>Run</source>
@@ -10851,7 +10859,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">318</context>
         </context-group>
-        <target state="needs-translation">Run</target>
+        <target state="translated">Executer</target>
       </trans-unit>
       <trans-unit id="8256281222998430237" datatype="html">
         <source>Workflow queued.</source>
@@ -10859,7 +10867,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1628</context>
         </context-group>
-        <target state="needs-translation">Workflow queued.</target>
+        <target state="translated">Flux de travail mis en file d’attente.</target>
       </trans-unit>
       <trans-unit id="3321568156074471424" datatype="html">
         <source>Workflow completed.</source>
@@ -10867,7 +10875,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1630</context>
         </context-group>
-        <target state="needs-translation">Workflow completed.</target>
+        <target state="translated">Flux de travail terminé.</target>
       </trans-unit>
       <trans-unit id="2573823578527613511" datatype="html" approved="yes">
         <source>You have unsaved changes.</source>
@@ -10899,7 +10907,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1686</context>
         </context-group>
-        <target state="needs-translation">Running Zone OCR will discard them.</target>
+        <target state="translated">Exécuter la zone OCR les rejettera.</target>
       </trans-unit>
       <trans-unit id="7039481657292260940" datatype="html">
         <source>Fields filled by the template will be overwritten.</source>
@@ -10911,7 +10919,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1036</context>
         </context-group>
-        <target state="needs-translation">Fields filled by the template will be overwritten.</target>
+        <target state="translated">Les champs remplis par le modèle seront écrasés.</target>
       </trans-unit>
       <trans-unit id="4647817632370627142" datatype="html">
         <source>No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</source>
@@ -10919,7 +10927,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1716</context>
         </context-group>
-        <target state="needs-translation">No OCR template applies to this document. Templates must match and be visible to its owner, or choose one with the button next to Run Zone OCR.</target>
+        <target state="translated">Aucun modèle OCR ne s'applique à ce document. Les modèles doivent correspondre au document et être accessibles à son propriétaire. Vous pouvez également en sélectionner un à l'aide du bouton situé à côté de « Lancer l'OCR des zones ».</target>
       </trans-unit>
       <trans-unit id="5611262161768161179" datatype="html">
         <source>Zone OCR queued.</source>
@@ -10927,7 +10935,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1723</context>
         </context-group>
-        <target state="needs-translation">Zone OCR queued.</target>
+        <target state="translated">Zone OCR en file d'attente.</target>
       </trans-unit>
       <trans-unit id="2354052600142454167" datatype="html">
         <source>Zone OCR completed.</source>
@@ -10935,7 +10943,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1724</context>
         </context-group>
-        <target state="needs-translation">Zone OCR completed.</target>
+        <target state="translated">Zone OCR terminée.</target>
       </trans-unit>
       <trans-unit id="685067870444303505" datatype="html">
         <source>Error running zone OCR.</source>
@@ -10943,7 +10951,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">1738</context>
         </context-group>
-        <target state="needs-translation">Error running zone OCR.</target>
+        <target state="translated">Erreur lors de l'exécution de la zone OCR.</target>
       </trans-unit>
       <trans-unit id="6030453331794586802" datatype="html">
         <source>Error downloading document</source>
@@ -10967,7 +10975,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2128</context>
         </context-group>
-        <target state="needs-translation">PDF edit queued.</target>
+        <target state="translated">Modification du PDF mise en file d’attente.</target>
       </trans-unit>
       <trans-unit id="9119535739063074229" datatype="html">
         <source>PDF edit submitted for processing.</source>
@@ -10975,7 +10983,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2130</context>
         </context-group>
-        <target state="needs-translation">PDF edit submitted for processing.</target>
+        <target state="translated">Modification du PDF soumise pour traitement.</target>
       </trans-unit>
       <trans-unit id="9043972994040261999" datatype="html">
         <source>Error executing PDF edit operation</source>
@@ -10999,7 +11007,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2186</context>
         </context-group>
-        <target state="needs-translation">Password removal queued.</target>
+        <target state="translated">Suppression du mot de passe en attente.</target>
       </trans-unit>
       <trans-unit id="2990483969888485768" datatype="html">
         <source>Password removal submitted for processing.</source>
@@ -11007,7 +11015,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.ts</context>
           <context context-type="linenumber">2188</context>
         </context-group>
-        <target state="needs-translation">Password removal submitted for processing.</target>
+        <target state="translated">Suppression de mot de passe soumise pour traitement.</target>
       </trans-unit>
       <trans-unit id="2282118435712883014" datatype="html">
         <source>Error executing password removal operation</source>
@@ -11059,7 +11067,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/add-existing-document-version-dialog/add-existing-document-version-dialog.component.html</context>
           <context context-type="linenumber">2,3</context>
         </context-group>
-        <target state="needs-translation">Add existing document as version</target>
+        <target state="translated">Ajouter un document existant en tant que version</target>
       </trans-unit>
       <trans-unit id="6171854073064644775" datatype="html">
         <source>Select one document to add as a version.</source>
@@ -11067,7 +11075,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/add-existing-document-version-dialog/add-existing-document-version-dialog.component.html</context>
           <context context-type="linenumber">13,14</context>
         </context-group>
-        <target state="needs-translation">Select one document to add as a version.</target>
+        <target state="translated">Sélectionnez un document à ajouter en tant que version.</target>
       </trans-unit>
       <trans-unit id="337558081609002420" datatype="html">
         <source>Add version</source>
@@ -11075,7 +11083,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/add-existing-document-version-dialog/add-existing-document-version-dialog.component.html</context>
           <context context-type="linenumber">17,18</context>
         </context-group>
-        <target state="needs-translation">Add version</target>
+        <target state="translated">Ajouter une version</target>
       </trans-unit>
       <trans-unit id="2369423116644077158" datatype="html">
         <source>Versions</source>
@@ -11111,7 +11119,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
           <context context-type="linenumber">35,36</context>
         </context-group>
-        <target state="needs-translation">Upload a new version</target>
+        <target state="translated">Charger une nouvelle version</target>
       </trans-unit>
       <trans-unit id="278763911843514709" datatype="html">
         <source>Use an existing document</source>
@@ -11119,7 +11127,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
           <context context-type="linenumber">44,45</context>
         </context-group>
-        <target state="needs-translation">Use an existing document</target>
+        <target state="translated">Utiliser un document existant</target>
       </trans-unit>
       <trans-unit id="1906507263389090131" datatype="html">
         <source>Existing</source>
@@ -11127,7 +11135,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.html</context>
           <context context-type="linenumber">47,48</context>
         </context-group>
-        <target state="needs-translation">Existing</target>
+        <target state="translated">Existant</target>
       </trans-unit>
       <trans-unit id="3119565892291077820" datatype="html">
         <source>Uploading version...</source>
@@ -11215,7 +11223,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts</context>
           <context context-type="linenumber">199</context>
         </context-group>
-        <target state="needs-translation">Error updating version label</target>
+        <target state="translated">Erreur lors de la mise à jour de l'étiquette de version</target>
       </trans-unit>
       <trans-unit id="3567158019134759286" datatype="html">
         <source>Uploading new version. Processing will happen in the background.</source>
@@ -11223,7 +11231,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts</context>
           <context context-type="linenumber">221</context>
         </context-group>
-        <target state="needs-translation">Uploading new version. Processing will happen in the background.</target>
+        <target state="translated">Envoi de la nouvelle version. Le traitement se fera en arrière-plan.</target>
       </trans-unit>
       <trans-unit id="1549684689040001385" datatype="html">
         <source>Missing task ID.</source>
@@ -11259,7 +11267,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts</context>
           <context context-type="linenumber">321</context>
         </context-group>
-        <target state="needs-translation">Existing document queued to be added as a version.</target>
+        <target state="translated">Document existant en attente d'être ajouté en tant que version.</target>
       </trans-unit>
       <trans-unit id="4050545381573552340" datatype="html">
         <source>Existing document added as a version.</source>
@@ -11267,7 +11275,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts</context>
           <context context-type="linenumber">322</context>
         </context-group>
-        <target state="needs-translation">Existing document added as a version.</target>
+        <target state="translated">Document existant ajouté en tant que version.</target>
       </trans-unit>
       <trans-unit id="8552490241798412439" datatype="html">
         <source>Error adding existing document as a version</source>
@@ -11275,7 +11283,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts</context>
           <context context-type="linenumber">327</context>
         </context-group>
-        <target state="needs-translation">Error adding existing document as a version</target>
+        <target state="translated">Erreur lors de l'ajout du document existant en tant que version</target>
       </trans-unit>
       <trans-unit id="1603172228799869455" datatype="html">
         <source>Toggle document metadata</source>
@@ -11283,7 +11291,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/metadata-collapse/metadata-collapse.component.html</context>
           <context context-type="linenumber">3</context>
         </context-group>
-        <target state="needs-translation">Toggle document metadata</target>
+        <target state="translated">Basculer les métadonnées du document</target>
       </trans-unit>
       <trans-unit id="6299008920007331381" datatype="html" approved="yes">
         <source>Edit:</source>
@@ -11387,7 +11395,7 @@
           <context context-type="sourcefile">src/app/utils/document-operation.ts</context>
           <context context-type="linenumber">16</context>
         </context-group>
-        <target state="needs-translation">Merge as versions</target>
+        <target state="translated">Fusionner en tant que versions</target>
       </trans-unit>
       <trans-unit id="7251533806673754434" datatype="html">
         <source>Create a share link bundle</source>
@@ -11395,7 +11403,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.html</context>
           <context context-type="linenumber">129</context>
         </context-group>
-        <target state="needs-translation">Create a share link bundle</target>
+        <target state="translated">Créer un ensemble de liens de partage</target>
       </trans-unit>
       <trans-unit id="1015374532025907183" datatype="html">
         <source>Include:</source>
@@ -11427,7 +11435,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">317</context>
         </context-group>
-        <target state="needs-translation">Run a workflow on <x id="PH" equiv-text="this.getSelectionSize()"/> selected document(s).</target>
+        <target state="translated">Exécuter un flux de travail sur <x id="PH" equiv-text="this.getSelectionSize()"/> document(s) sélectionné(s).</target>
       </trans-unit>
       <trans-unit id="8161885405686762788" datatype="html">
         <source>Workflow will run on the selected documents in the background.</source>
@@ -11435,7 +11443,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">334</context>
         </context-group>
-        <target state="needs-translation">Workflow will run on the selected documents in the background.</target>
+        <target state="translated">Le flux de travail s’exécutera en arrière-plan sur les documents sélectionnés.</target>
       </trans-unit>
       <trans-unit id="6198773644658556874" datatype="html">
         <source>Bulk operation &apos;<x id="PH" equiv-text="label"/>&apos; submitted for processing.</source>
@@ -11785,7 +11793,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1224</context>
         </context-group>
-        <target state="needs-translation">Share link bundle creation requested.</target>
+        <target state="translated">Création du lot de liens de partage demandée.</target>
       </trans-unit>
       <trans-unit id="46019676931295023" datatype="html">
         <source>Share link bundle creation is not available yet.</source>
@@ -11793,7 +11801,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/bulk-editor.component.ts</context>
           <context context-type="linenumber">1231</context>
         </context-group>
-        <target state="needs-translation">Share link bundle creation is not available yet.</target>
+        <target state="translated">La création de lot de liens de partage n'est pas encore disponible.</target>
       </trans-unit>
       <trans-unit id="6307402210351946694" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {Set custom fields for 1 document} other {Set custom fields for <x id="INTERPOLATION"/> documents}}</source>
@@ -12752,11 +12760,11 @@
         <source>Delete note</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
-          <context context-type="linenumber">46</context>
+          <context context-type="linenumber">47</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.html</context>
-          <context context-type="linenumber">48,49</context>
+          <context context-type="linenumber">49,50</context>
         </context-group>
         <target state="final">Supprimer une note</target>
       </trans-unit>
@@ -12764,7 +12772,7 @@
         <source>Error saving note</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.ts</context>
-          <context context-type="linenumber">94</context>
+          <context context-type="linenumber">81</context>
         </context-group>
         <target state="final">Erreur lors de la sauvegarde de la note</target>
       </trans-unit>
@@ -12772,7 +12780,7 @@
         <source>Error deleting note</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/document-notes/document-notes.component.ts</context>
-          <context context-type="linenumber">108</context>
+          <context context-type="linenumber">95</context>
         </context-group>
         <target state="final">Erreur lors de la supression de la note</target>
       </trans-unit>
@@ -14024,7 +14032,7 @@
         <source>Edit OCR Template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">318</context>
+          <context context-type="linenumber">322</context>
         </context-group>
         <target state="needs-translation">Edit OCR Template</target>
       </trans-unit>
@@ -14032,7 +14040,7 @@
         <source>New OCR Template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">319</context>
+          <context context-type="linenumber">323</context>
         </context-group>
         <target state="needs-translation">New OCR Template</target>
       </trans-unit>
@@ -14040,7 +14048,7 @@
         <source>Test failed</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-template-editor/ocr-template-editor.component.ts</context>
-          <context context-type="linenumber">769</context>
+          <context context-type="linenumber">773</context>
         </context-group>
         <target state="needs-translation">Test failed</target>
       </trans-unit>
@@ -14088,7 +14096,7 @@
         <source>Enabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">119</context>
+          <context context-type="linenumber">126</context>
         </context-group>
         <target state="needs-translation">Enabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
@@ -14096,7 +14104,7 @@
         <source>Disabled OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">120</context>
+          <context context-type="linenumber">127</context>
         </context-group>
         <target state="needs-translation">Disabled OCR template "<x id="PH" equiv-text="template.name"/>"</target>
       </trans-unit>
@@ -14104,7 +14112,7 @@
         <source>Error toggling OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">126</context>
+          <context context-type="linenumber">133</context>
         </context-group>
         <target state="needs-translation">Error toggling OCR template "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14112,7 +14120,7 @@
         <source>Confirm delete OCR template</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">146</context>
+          <context context-type="linenumber">153</context>
         </context-group>
         <target state="needs-translation">Confirm delete OCR template</target>
       </trans-unit>
@@ -14120,7 +14128,7 @@
         <source>This operation will permanently delete this OCR template.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">147</context>
+          <context context-type="linenumber">154</context>
         </context-group>
         <target state="needs-translation">This operation will permanently delete this OCR template.</target>
       </trans-unit>
@@ -14128,7 +14136,7 @@
         <source>Deleted OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">157</context>
+          <context context-type="linenumber">164</context>
         </context-group>
         <target state="needs-translation">Deleted OCR template "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14136,7 +14144,7 @@
         <source>Error deleting OCR template &quot;<x id="PH" equiv-text="template.name"/>&quot;.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage/ocr-templates/ocr-templates.component.ts</context>
-          <context context-type="linenumber">165</context>
+          <context context-type="linenumber">172</context>
         </context-group>
         <target state="needs-translation">Error deleting OCR template "<x id="PH" equiv-text="template.name"/>".</target>
       </trans-unit>
@@ -14250,7 +14258,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">32</context>
         </context-group>
-        <target state="translated">Compilé:</target>
+        <target state="translated">Compilé :</target>
       </trans-unit>
       <trans-unit id="6960185462060327523" datatype="html">
         <source>View error details</source>
@@ -14306,7 +14314,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.html</context>
           <context context-type="linenumber">164,165</context>
         </context-group>
-        <target state="needs-translation">Share link bundles pagination</target>
+        <target state="translated">Pagination des lots de liens de partage</target>
       </trans-unit>
       <trans-unit id="1541995860059283227" datatype="html">
         <source>Failed to load share link bundles.</source>
@@ -14314,7 +14322,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">111</context>
         </context-group>
-        <target state="needs-translation">Failed to load share link bundles.</target>
+        <target state="translated">Impossible de charger les lots de liens de partage.</target>
       </trans-unit>
       <trans-unit id="5417797597565486403" datatype="html">
         <source>Error retrieving share link bundles.</source>
@@ -14322,7 +14330,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">113</context>
         </context-group>
-        <target state="needs-translation">Error retrieving share link bundles.</target>
+        <target state="translated">Erreur lors de la récupération des lots de liens de partage.</target>
       </trans-unit>
       <trans-unit id="7268517108785510779" datatype="html">
         <source>Share link bundle deleted.</source>
@@ -14330,7 +14338,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">181</context>
         </context-group>
-        <target state="needs-translation">Share link bundle deleted.</target>
+        <target state="translated">Lot de liens de partage demandé.</target>
       </trans-unit>
       <trans-unit id="1490142629811806945" datatype="html">
         <source>Error deleting share link bundle.</source>
@@ -14338,7 +14346,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">187</context>
         </context-group>
-        <target state="needs-translation">Error deleting share link bundle.</target>
+        <target state="translated">Erreur lors de la suppression du lot de liens de partage.</target>
       </trans-unit>
       <trans-unit id="2691420511799012896" datatype="html">
         <source>Share link bundle rebuild requested.</source>
@@ -14346,7 +14354,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">199</context>
         </context-group>
-        <target state="needs-translation">Share link bundle rebuild requested.</target>
+        <target state="translated">Reconstruction du lot de liens de partage demandée.</target>
       </trans-unit>
       <trans-unit id="4785611384051617752" datatype="html">
         <source>Error requesting rebuild.</source>
@@ -14354,7 +14362,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts</context>
           <context context-type="linenumber">204</context>
         </context-group>
-        <target state="needs-translation">Error requesting rebuild.</target>
+        <target state="translated">Erreur lors de la requête de la reconstruction.</target>
       </trans-unit>
       <trans-unit id="889470233645532242" datatype="html">
         <source> No document share links currently exist. </source>
@@ -14426,7 +14434,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-links.component.html</context>
           <context context-type="linenumber">4,5</context>
         </context-group>
-        <target state="needs-translation">Manage public links to individual documents and document bundles.</target>
+        <target state="translated">Gérer les liens publics vers des documents individuels et des lots de documents.</target>
       </trans-unit>
       <trans-unit id="3740311348735113099" datatype="html">
         <source>Document links</source>
@@ -14442,7 +14450,7 @@
           <context context-type="sourcefile">src/app/components/manage/share-links/share-links.component.html</context>
           <context context-type="linenumber">26,27</context>
         </context-group>
-        <target state="needs-translation">Bundles</target>
+        <target state="translated">Lots</target>
       </trans-unit>
       <trans-unit id="1229748338333965418" datatype="html" approved="yes">
         <source>Use workflows to customize the behavior of Paperless-ngx when events &apos;trigger&apos; a workflow.</source>
@@ -14458,7 +14466,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.html</context>
           <context context-type="linenumber">9</context>
         </context-group>
-        <target state="translated">Ajouter un workflow</target>
+        <target state="translated">Ajouter un flux de travail</target>
       </trans-unit>
       <trans-unit id="1624023882313260402" datatype="html" approved="yes">
         <source>No workflows defined.</source>
@@ -14474,7 +14482,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">90</context>
         </context-group>
-        <target state="translated">Le workflow "<x id="PH" equiv-text="newWorkflow.name"/>" a été enregistré.</target>
+        <target state="translated">Le flux de travail "<x id="PH" equiv-text="newWorkflow.name"/>" a été enregistré.</target>
       </trans-unit>
       <trans-unit id="7593065565369163325" datatype="html">
         <source>Error saving workflow.</source>
@@ -14482,7 +14490,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">98</context>
         </context-group>
-        <target state="translated">Erreur lors de l'enregistrement du workflow.</target>
+        <target state="translated">Erreur lors de l'enregistrement du flux de travail.</target>
       </trans-unit>
       <trans-unit id="563460864902055482" datatype="html">
         <source>Confirm delete workflow</source>
@@ -14490,7 +14498,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">131</context>
         </context-group>
-        <target state="translated">Confirmer la suppression du workflow</target>
+        <target state="translated">Confirmer la suppression du flux de travail</target>
       </trans-unit>
       <trans-unit id="6874008462443189248" datatype="html">
         <source>This operation will permanently delete this workflow.</source>
@@ -14498,7 +14506,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">132</context>
         </context-group>
-        <target state="translated">Cette opération supprimera définitivement ce workflow.</target>
+        <target state="translated">Cette opération supprimera définitivement ce flux de travail.</target>
       </trans-unit>
       <trans-unit id="1284828901551483140" datatype="html">
         <source>Deleted workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;.</source>
@@ -14506,7 +14514,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">142</context>
         </context-group>
-        <target state="translated">Workflow "<x id="PH" equiv-text="workflow.name"/> " supprimé.</target>
+        <target state="translated">Flux de travail "<x id="PH" equiv-text="workflow.name"/> " supprimé.</target>
       </trans-unit>
       <trans-unit id="1427555175623563103" datatype="html">
         <source>Error deleting workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;.</source>
@@ -14514,7 +14522,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">149</context>
         </context-group>
-        <target state="translated">Erreur lors de la suppression du workflow "<x id="PH" equiv-text="workflow.name"/>».</target>
+        <target state="translated">Erreur lors de la suppression du flux de travail "<x id="PH" equiv-text="workflow.name"/>».</target>
       </trans-unit>
       <trans-unit id="3737192425004139518" datatype="html">
         <source>Enabled workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;</source>
@@ -14522,7 +14530,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">162</context>
         </context-group>
-        <target state="translated">Workflow "<x id="PH" equiv-text="workflow.name"/> " activé</target>
+        <target state="translated">Flux de travail "<x id="PH" equiv-text="workflow.name"/> " activé</target>
       </trans-unit>
       <trans-unit id="7404075898344576079" datatype="html">
         <source>Disabled workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;</source>
@@ -14530,7 +14538,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">163</context>
         </context-group>
-        <target state="translated">Workflow "<x id="PH" equiv-text="workflow.name"/> " désactivé</target>
+        <target state="translated">Flux de travail "<x id="PH" equiv-text="workflow.name"/> " désactivé</target>
       </trans-unit>
       <trans-unit id="6597823365851861961" datatype="html">
         <source>Error toggling workflow &quot;<x id="PH" equiv-text="workflow.name"/>&quot;.</source>
@@ -14538,7 +14546,7 @@
           <context context-type="sourcefile">src/app/components/manage/workflows/workflows.component.ts</context>
           <context context-type="linenumber">170</context>
         </context-group>
-        <target state="translated">Erreur lors de la basculement du workflow "<x id="PH" equiv-text="workflow.name"/>".</target>
+        <target state="translated">Erreur lors de la basculement du flux de travail "<x id="PH" equiv-text="workflow.name"/>".</target>
       </trans-unit>
       <trans-unit id="2649252321173430744" datatype="html" approved="yes">
         <source>Not Found</source>
@@ -15003,7 +15011,7 @@
           <context context-type="sourcefile">src/app/data/paperless-config.ts</context>
           <context context-type="linenumber">233</context>
         </context-group>
-        <target state="needs-translation">Which documents are sent to the remote engine. Use 'workflow_only' to keep remote OCR off unless a workflow enables it for a document.</target>
+        <target state="translated">Quels documents sont envoyés au moteur distant ? Utilisez « workflow_only » pour désactiver l'OCR distant, sauf si un flux de travail l'active pour un document donné.</target>
       </trans-unit>
       <trans-unit id="7106327322456204362" datatype="html" approved="yes">
         <source>Application Logo</source>

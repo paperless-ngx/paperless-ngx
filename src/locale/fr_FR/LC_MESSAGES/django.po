@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 06:33+0000\n"
-"PO-Revision-Date: 2026-12-17 06:34\n"
+"POT-Creation-Date: 2026-12-21 06:30+0000\n"
+"PO-Revision-Date: 2026-12-21 06:32\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
 "Language: fr_FR\n"
@@ -121,7 +121,7 @@ msgstr "correspondants"
 
 #: documents/models.py:115
 msgid "Parent"
-msgstr ""
+msgstr "Parent"
 
 #: documents/models.py:118
 msgid "color"
@@ -404,7 +404,7 @@ msgstr "Fichiers"
 
 #: documents/models.py:688
 msgid "Folder"
-msgstr ""
+msgstr "Dossier"
 
 #: documents/models.py:689 paperless_mail/admin.py:58
 msgid "Filter"
@@ -416,7 +416,7 @@ msgstr "Paramètre"
 
 #: documents/models.py:691
 msgid "Globe"
-msgstr ""
+msgstr "Globe"
 
 #: documents/models.py:692
 msgid "Hash"
@@ -428,7 +428,7 @@ msgstr "Cœur"
 
 #: documents/models.py:694
 msgid "House"
-msgstr ""
+msgstr "Maison"
 
 #: documents/models.py:695
 msgid "Inbox"
@@ -1000,7 +1000,7 @@ msgstr "Tâches"
 
 #: documents/models.py:1038
 msgid "Plain"
-msgstr ""
+msgstr "Plaine"
 
 #: documents/models.py:1039
 msgid "Markdown"
@@ -1202,7 +1202,7 @@ msgstr "Champ personnalisé"
 
 #: documents/models.py:1589
 msgid "Workflow Trigger Type"
-msgstr "Type de déclencheur de workflow"
+msgstr "Type de déclenchement du flux de travail"
 
 #: documents/models.py:1601
 msgid "filter path"
@@ -1318,11 +1318,11 @@ msgstr "Champ personnalisé date de l'horaire"
 
 #: documents/models.py:1779
 msgid "workflow trigger"
-msgstr "Déclencheur workflow"
+msgstr "déclencheur de flux de travail"
 
 #: documents/models.py:1780
 msgid "workflow triggers"
-msgstr "Déclencheurs workflow"
+msgstr "déclencheurs de flux de travail"
 
 #: documents/models.py:1788
 msgid "email subject"
@@ -1426,7 +1426,7 @@ msgstr "OCR distant"
 
 #: documents/models.py:1905
 msgid "Apply AI suggestions"
-msgstr ""
+msgstr "Appliquer les suggestions de l'IA"
 
 #: documents/models.py:1912
 msgid "Document type"
@@ -1442,7 +1442,7 @@ msgstr "Date de création"
 
 #: documents/models.py:1917
 msgid "Workflow Action Type"
-msgstr "Type d'action de workflow"
+msgstr "Type d’action de flux de travail"
 
 #: documents/models.py:1922 documents/models.py:2191 documents/models.py:2464
 #: paperless_mail/models.py:145
@@ -1615,11 +1615,11 @@ msgstr "Appliquer les suggestions même si le document a déjà une valeur pour 
 
 #: documents/models.py:2181
 msgid "workflow action"
-msgstr "action de workflow"
+msgstr "action de flux de travail"
 
 #: documents/models.py:2182
 msgid "workflow actions"
-msgstr "actions de workflow"
+msgstr "actions de flux de travail"
 
 #: documents/models.py:2197
 msgid "triggers"
@@ -1636,7 +1636,7 @@ msgstr "activé"
 
 #: documents/models.py:2218
 msgid "workflow"
-msgstr "workflow"
+msgstr "flux de travail"
 
 #: documents/models.py:2222
 msgid "workflow trigger type"
@@ -1648,7 +1648,7 @@ msgstr "date d'exécution"
 
 #: documents/models.py:2242
 msgid "workflow run"
-msgstr "exécution du workflow"
+msgstr "exécution du flux de travail"
 
 #: documents/models.py:2243
 msgid "workflow runs"
@@ -1684,7 +1684,7 @@ msgstr "combiner les formats"
 
 #: documents/models.py:2294
 msgid "Per-target format strings for combining several zones into one field, keyed by target (custom field id, or 'title'/'asn'/'created'). Tokens like {Zone Name} are replaced with that zone's value."
-msgstr ""
+msgstr "Chaînes de format par cible permettant de regrouper plusieurs zones dans un même champ. Elles sont associées à une cible (identifiant de champ personnalisé ou « title », « asn », « created »). Les jetons tels que `{Zone Name}` sont remplacés par la valeur de la zone correspondante."
 
 #: documents/models.py:2308
 msgid "updated"
@@ -1740,7 +1740,7 @@ msgstr "Page (1 = première, -1 = dernière; vide = première page)"
 
 #: documents/models.py:2383
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #: documents/models.py:2383
 msgid "Left edge (px)"
@@ -1748,7 +1748,7 @@ msgstr "Bord gauche (px)"
 
 #: documents/models.py:2384
 msgid "y"
-msgstr ""
+msgstr "y"
 
 #: documents/models.py:2384
 msgid "Top edge (px)"
@@ -1756,102 +1756,102 @@ msgstr "Bord haut (px)"
 
 #: documents/models.py:2386
 msgid "width"
-msgstr ""
+msgstr "largeur"
 
 #: documents/models.py:2388
 msgid "Zone width (px)"
-msgstr ""
+msgstr "Largeur de la zone (px)"
 
 #: documents/models.py:2391
 msgid "height"
-msgstr ""
+msgstr "hauteur"
 
 #: documents/models.py:2393
 msgid "Zone height (px)"
-msgstr ""
+msgstr "Hauteur de la zone (px)"
 
 #: documents/models.py:2398
 msgid "zone source width"
-msgstr ""
+msgstr "largeur source de la zone"
 
 #: documents/models.py:2402
 msgid "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."
-msgstr ""
+msgstr "Largeur de l'image de la page sur laquelle cette zone a été dessinée (en px). Utilise la valeur source_width du modèle si aucune valeur n'est définie."
 
 #: documents/models.py:2407
 msgid "zone source height"
-msgstr ""
+msgstr "hauteur source de la zone"
 
 #: documents/models.py:2411
 msgid "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."
-msgstr ""
+msgstr "Hauteur de l'image de la page sur laquelle cette zone a été dessinée (en px). Utilise la valeur source_height du modèle si aucune valeur n'est définie."
 
 #: documents/models.py:2417
 msgid "OCR language"
-msgstr ""
+msgstr "Langue OCR"
 
 #: documents/models.py:2420
 msgid "Tesseract language code(s), e.g. 'deu+eng'"
-msgstr ""
+msgstr "Codes de langue Tesseract, par exemple « deu+eng »"
 
 #: documents/models.py:2425
 msgid "Strip whitespace"
-msgstr ""
+msgstr "Supprimer les espaces"
 
 #: documents/models.py:2426
 msgid "Uppercase"
-msgstr ""
+msgstr "Majuscule"
 
 #: documents/models.py:2427
 msgid "Lowercase"
-msgstr ""
+msgstr "Minuscule"
 
 #: documents/models.py:2428
 msgid "Numeric only"
-msgstr ""
+msgstr "Chiffres uniquement"
 
 #: documents/models.py:2431
 msgid "Remove leading/trailing punctuation"
-msgstr ""
+msgstr "Supprimer la ponctuation au début et à la fin"
 
 #: documents/models.py:2433
 msgid "Parse date"
-msgstr ""
+msgstr "Analyser la date"
 
 #: documents/models.py:2434
 msgid "Read QR/barcode"
-msgstr ""
+msgstr "Lire un code QR/code-barres"
 
 #: documents/models.py:2437
 msgid "transform"
-msgstr ""
+msgstr "transformer"
 
 #: documents/models.py:2444
 msgid "date format"
-msgstr ""
+msgstr "format de date"
 
 #: documents/models.py:2449
 msgid "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."
-msgstr ""
+msgstr "Format strptime Python pour la transformation « Analyser la date » (par ex. %d.%m.%Y). Laisser vide pour une détection automatique."
 
 #: documents/models.py:2455
 msgid "validation regex"
-msgstr ""
+msgstr "expression régulière de validation"
 
 #: documents/models.py:2460
 msgid "Optional regex pattern. Extracted text is only accepted if it fully matches."
-msgstr ""
+msgstr "Modèle d’expression régulière facultatif. Le texte extrait n’est accepté que s’il correspond intégralement au modèle."
 
 #: documents/models.py:2468
 msgid "OCR template zone"
-msgstr ""
+msgstr "Zone de modèle OCR"
 
 #: documents/models.py:2469
 msgid "OCR template zones"
-msgstr ""
+msgstr "Zones de modèle OCR"
 
 #: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Droits insuffisants."
@@ -1860,38 +1860,38 @@ msgstr "Droits insuffisants."
 msgid "Invalid color."
 msgstr "Couleur incorrecte."
 
-#: documents/serialisers.py:2428
+#: documents/serialisers.py:2440
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Type de fichier %(type)s non pris en charge"
 
-#: documents/serialisers.py:2472
+#: documents/serialisers.py:2484
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "L'id du champ personnalisé doit être un entier : %(id)s"
 
-#: documents/serialisers.py:2479
+#: documents/serialisers.py:2491
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Le champ personnalisé avec l'id %(id)s n'existe pas"
 
-#: documents/serialisers.py:2496 documents/serialisers.py:2506
+#: documents/serialisers.py:2508 documents/serialisers.py:2518
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Les champs personnalisés doivent être une liste d'entiers ou un mappage d'identifiants à des valeurs."
 
-#: documents/serialisers.py:2501
+#: documents/serialisers.py:2513
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Certains champs personnalisés n'existent pas ou ont été spécifiés deux fois."
 
-#: documents/serialisers.py:2648
+#: documents/serialisers.py:2660
 msgid "Invalid variable detected."
 msgstr "Variable invalide détectée."
 
-#: documents/serialisers.py:3017
+#: documents/serialisers.py:3029
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Les identificateurs de document en double ne sont pas autorisés."
 
-#: documents/serialisers.py:3047 documents/views.py:5058
+#: documents/serialisers.py:3059 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Documents introuvables : %(ids)s"
@@ -2130,22 +2130,22 @@ msgstr "Pour finir, veuillez remplir le formulaire suivant :"
 #: documents/validators.py:27
 #, python-format
 msgid "Unable to parse URI %(value)s, missing scheme"
-msgstr ""
+msgstr "Impossible d’analyser l’URI %(value)s ; le schéma est absent"
 
 #: documents/validators.py:32
 #, python-format
 msgid "Unable to parse URI %(value)s, missing net location or path"
-msgstr ""
+msgstr "Impossible d’analyser l’URI %(value)s ; il manque l’emplacement réseau ou le chemin"
 
 #: documents/validators.py:39
 #, python-format
 msgid "URI scheme '%(scheme)s' is not allowed. Allowed schemes: %(allowed)s"
-msgstr ""
+msgstr "Le schéma d’URI « %(scheme)s » n’est pas autorisé. Schémas autorisés : %(allowed)s"
 
 #: documents/validators.py:52
 #, python-format
 msgid "Unable to parse URI %(value)s"
-msgstr ""
+msgstr "Impossible d'analyser l'URI %(value)s"
 
 #: documents/views.py:331
 msgid "Specify only one of text, title_search, query, or more_like_id."
@@ -2165,7 +2165,7 @@ msgstr "La requête d'arrière-plan IA a expiré."
 
 #: documents/views.py:1724
 msgid "AI backend rejected the request. Check logs for details."
-msgstr ""
+msgstr "Le backend d'IA a rejeté la requête. Consultez les journaux pour plus de détails."
 
 #: documents/views.py:5074
 #, python-format
@@ -2174,7 +2174,7 @@ msgstr "Droits d'accès insuffisant pour partager %(id)s document."
 
 #: documents/views.py:5123
 msgid "Insufficient permissions to rebuild this bundle."
-msgstr ""
+msgstr "Autorisations insuffisantes pour reconstruire cet ensemble."
 
 #: documents/views.py:5127
 msgid "Bundle is already being processed."
@@ -2270,15 +2270,15 @@ msgstr "CMJN"
 
 #: paperless/models.py:82
 msgid "Azure AI Document Intelligence"
-msgstr ""
+msgstr "Azure AI Document Intelligence"
 
 #: paperless/models.py:90
 msgid "All supported documents"
-msgstr ""
+msgstr "Tous les documents pris en charge"
 
 #: paperless/models.py:91
 msgid "Only when a workflow enables it"
-msgstr ""
+msgstr "Seulement quand un flux de travail l'active"
 
 #: paperless/models.py:95 paperless/models.py:105
 msgid "OpenAI-compatible"
@@ -2402,23 +2402,23 @@ msgstr "Active la division sur les codes à barres des tags"
 
 #: paperless/models.py:308
 msgid "Stores the values of detected barcodes"
-msgstr ""
+msgstr "Stocke les valeurs des codes-barres détectés"
 
 #: paperless/models.py:318
 msgid "Sets the remote OCR engine"
-msgstr ""
+msgstr "Définit le moteur OCR distant"
 
 #: paperless/models.py:327
 msgid "Sets the remote OCR API key"
-msgstr ""
+msgstr "Définit la clé API OCR distante"
 
 #: paperless/models.py:335
 msgid "Sets the remote OCR endpoint"
-msgstr ""
+msgstr "Définit le point de terminaison OCR distant"
 
 #: paperless/models.py:343
 msgid "Sets which documents are sent to the remote OCR engine"
-msgstr ""
+msgstr "Définit quels documents sont envoyés au moteur OCR distant"
 
 #: paperless/models.py:355
 msgid "Enables AI features"
@@ -2434,7 +2434,7 @@ msgstr "Définit le modèle d'embedding LLM"
 
 #: paperless/models.py:375
 msgid "Sets the LLM embedding API key"
-msgstr ""
+msgstr "Définit la clé API d’embedding pour le LLM"
 
 #: paperless/models.py:382
 msgid "Sets the LLM embedding endpoint, optional"
@@ -2538,7 +2538,7 @@ msgstr "Français"
 
 #: paperless/settings/__init__.py:611
 msgid "Croatian"
-msgstr ""
+msgstr "Croate"
 
 #: paperless/settings/__init__.py:612
 msgid "Hungarian"

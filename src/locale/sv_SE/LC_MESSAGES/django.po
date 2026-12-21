@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 06:33+0000\n"
-"PO-Revision-Date: 2026-12-17 06:34\n"
+"POT-Creation-Date: 2026-12-21 06:30+0000\n"
+"PO-Revision-Date: 2026-12-21 06:32\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Language: sv_SE\n"
@@ -23,7 +23,7 @@ msgstr "Dokument"
 
 #: documents/filters.py:349
 msgid "Expected a date or a relative date such as \"today\" or \"in 30 days\"."
-msgstr "Ange ett datum eller ett relativt datum, till exempel ”today” (i dag) eller ”in 30 days” (om 30 dagar)."
+msgstr "Ange ett datum eller en relativ datumangivelse, till exempel ”i dag” eller ”om 30 dagar”."
 
 #: documents/filters.py:527
 msgid "Value must be valid JSON."
@@ -1851,7 +1851,7 @@ msgid "OCR template zones"
 msgstr "OCR-mallzoner"
 
 #: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2961 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Otillräckliga behörigheter."
@@ -1860,38 +1860,38 @@ msgstr "Otillräckliga behörigheter."
 msgid "Invalid color."
 msgstr "Ogiltig färg."
 
-#: documents/serialisers.py:2428
+#: documents/serialisers.py:2440
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Filtypen %(type)s stöds inte"
 
-#: documents/serialisers.py:2472
+#: documents/serialisers.py:2484
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "Det anpassade fältets ID måste vara ett heltal: %(id)s"
 
-#: documents/serialisers.py:2479
+#: documents/serialisers.py:2491
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Det finns inget anpassat fält med ID %(id)s"
 
-#: documents/serialisers.py:2496 documents/serialisers.py:2506
+#: documents/serialisers.py:2508 documents/serialisers.py:2518
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Ange de anpassade fälten som en lista med heltal eller som ett objekt som kopplar fältens ID:n till deras värden."
 
-#: documents/serialisers.py:2501
+#: documents/serialisers.py:2513
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Vissa anpassade fält finns inte eller har angetts två gånger."
 
-#: documents/serialisers.py:2648
+#: documents/serialisers.py:2660
 msgid "Invalid variable detected."
 msgstr "En ogiltig variabel hittades."
 
-#: documents/serialisers.py:3017
+#: documents/serialisers.py:3029
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Dubbletter av dokumentidentifierare är inte tillåtna."
 
-#: documents/serialisers.py:3047 documents/views.py:5058
+#: documents/serialisers.py:3059 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Dokumenten hittades inte: %(ids)s"
