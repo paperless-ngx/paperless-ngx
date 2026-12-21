@@ -69,21 +69,35 @@ describe('HotKeyService', () => {
     expect(modalSpy).not.toHaveBeenCalled()
   })
 
-  it('should dismiss all modals on escape and not fire event', () => {
-    const callback = jest.fn()
-    service
-      .addShortcut({ keys: 'escape', description: 'Escape' })
-      .subscribe(callback)
-    const modalSpy = jest.spyOn(modalService, 'open')
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: '?', shiftKey: true })
-    )
-    expect(modalSpy).toHaveBeenCalled()
-    const dismissAllSpy = jest.spyOn(modalService, 'dismissAll')
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    expect(dismissAllSpy).toHaveBeenCalled()
-    expect(callback).not.toHaveBeenCalled()
-  })
+  it.each([
+    ['d', { key: 'd' }],
+    ['control.s', { key: 's', ctrlKey: true }],
+    ['escape', { key: 'Escape' }],
+  ])(
+    'should not fire %s or dismiss modals while a modal is open',
+    (keys, eventInit) => {
+      const callback = jest.fn()
+      service.addShortcut({ keys }).subscribe(callback)
+      const dismissAllSpy = jest.spyOn(modalService, 'dismissAll')
+      const hasOpenModalsSpy = jest
+        .spyOn(modalService, 'hasOpenModals')
+        .mockReturnValue(true)
+
+      const event = new KeyboardEvent('keydown', {
+        ...eventInit,
+        cancelable: true,
+      })
+      document.dispatchEvent(event)
+      expect(callback).not.toHaveBeenCalled()
+      expect(dismissAllSpy).not.toHaveBeenCalled()
+      // ng-bootstrap only closes the modal on escape if default is not prevented
+      expect(event.defaultPrevented).toBe(false)
+
+      hasOpenModalsSpy.mockReturnValue(false)
+      document.dispatchEvent(new KeyboardEvent('keydown', eventInit))
+      expect(callback).toHaveBeenCalledTimes(1)
+    }
+  )
 
   it('should not fire event on escape when open dropdowns ', () => {
     const callback = jest.fn()

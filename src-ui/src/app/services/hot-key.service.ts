@@ -54,14 +54,16 @@ export class HotKeyService {
           return
         }
 
-        this.modalService.dismissAll()
+        if (this.modalService.hasOpenModals()) {
+          // If modal is open, ignore the keydown event
+          return
+        }
+
         if (
           e.key === 'Escape' &&
-          (this.modalService.hasOpenModals() ||
-            this.document.getElementsByClassName('dropdown-menu show').length >
-              0)
+          this.document.getElementsByClassName('dropdown-menu show').length > 0
         ) {
-          // If there is a modal open or menu open, ignore the keydown event
+          // If there is a menu open, ignore the keydown event
           return
         }
 
