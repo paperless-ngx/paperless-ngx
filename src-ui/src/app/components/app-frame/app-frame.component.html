@@ -73,6 +73,9 @@
           <pngx-bs-icon class="me-2" name="door-open"></pngx-bs-icon><ng-container i18n>Logout</ng-container>
         </a>
         <div class="dropdown-divider"></div>
+        <button ngbDropdownItem class="nav-link d-none d-md-flex align-items-center" (click)="showKeyboardShortcuts()">
+          <pngx-bs-icon class="me-2" name="keyboard"></pngx-bs-icon><span class="me-2" i18n>Shortcuts</span><kbd class="ms-auto">?</kbd>
+        </button>
         <a ngbDropdownItem class="nav-link" target="_blank" rel="noopener noreferrer"
           href="https://docs.paperless-ngx.com">
           <pngx-bs-icon class="me-2" name="question-circle"></pngx-bs-icon><ng-container i18n>Documentation</ng-container>

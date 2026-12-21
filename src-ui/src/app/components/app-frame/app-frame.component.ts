@@ -45,6 +45,7 @@ import {
   DjangoMessagesService,
 } from 'src/app/services/django-messages.service'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
+import { HotKeyService } from 'src/app/services/hot-key.service'
 import { OpenDocumentsService } from 'src/app/services/open-documents.service'
 import {
   PermissionAction,
@@ -123,6 +124,7 @@ export class AppFrameComponent
   private djangoMessagesService = inject(DjangoMessagesService)
   private uploadDocumentsService = inject(UploadDocumentsService)
   private websocketStatusService = inject(WebsocketStatusService)
+  private readonly hotKeyService = inject(HotKeyService)
 
   private readonly uploadStatusTray = viewChild(UploadStatusTrayComponent)
 
@@ -633,5 +635,10 @@ export class AppFrameComponent
       this.sidebarViewsShowCountSetting() &&
       !this.settingsService.organizingSidebarSavedViews()
     )
+  }
+
+  showKeyboardShortcuts() {
+    this.hotKeyService.openHelpModal()
+    this.closeMenu()
   }
 }
