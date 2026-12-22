@@ -32,6 +32,8 @@ from gotenberg_client.options import Measurement
 from gotenberg_client.options import MeasurementUnitType
 from gotenberg_client.options import PageMarginsType
 from gotenberg_client.options import PdfAFormat
+from gotenberg_client.stages import Merge
+from gotenberg_client.stages import Remediate
 from humanize import naturalsize
 from imap_tools import MailAttachment
 from imap_tools import MailMessage
@@ -581,31 +583,33 @@ class MailDocumentParser:
 
             logger.debug("Merging email text and HTML content into single PDF")
 
-            with (
-                GotenbergClient(
-                    host=settings.TIKA_GOTENBERG_ENDPOINT,
-                    timeout=settings.CELERY_TASK_TIME_LIMIT,
-                ) as client,
-                client.merge.merge() as route,
-            ):
+            match pdf_layout:
+                case MailRule.PdfLayout.HTML_TEXT:
+                    sources = [pdf_of_html_content, mail_pdf_file]
+                case MailRule.PdfLayout.HTML_ONLY:
+                    sources = [pdf_of_html_content]
+                case MailRule.PdfLayout.TEXT_ONLY:
+                    sources = [mail_pdf_file]
+                case MailRule.PdfLayout.TEXT_HTML | _:
+                    sources = [mail_pdf_file, pdf_of_html_content]
+
+            with GotenbergClient(
+                host=settings.TIKA_GOTENBERG_ENDPOINT,
+                timeout=settings.CELERY_TASK_TIME_LIMIT,
+            ) as client:
+                route = client.pdf.pipe()
+                # Gotenberg merges in the alphanumeric order of the upload names
+                for index, source in enumerate(sources, start=1):
+                    route.add_file(source, name=f"{index}-{source.name}")
+                route.add_stage(Merge())
+
                 # Configure requested PDF/A formatting, if any
                 pdf_a_format = self._settings_to_gotenberg_pdfa()
                 if pdf_a_format is not None:
-                    route.pdf_format(pdf_a_format)
-
-                match pdf_layout:
-                    case MailRule.PdfLayout.HTML_TEXT:
-                        route.merge([pdf_of_html_content, mail_pdf_file])
-                    case MailRule.PdfLayout.HTML_ONLY:
-                        route.merge([pdf_of_html_content])
-                    case MailRule.PdfLayout.TEXT_ONLY:
-                        route.merge([mail_pdf_file])
-                    case MailRule.PdfLayout.TEXT_HTML | _:
-                        route.merge([mail_pdf_file, pdf_of_html_content])
+                    route.add_stage(Remediate(pdf_a_format))
 
                 try:
-                    response = route.run()
-                    archive_path.write_bytes(response.content)
+                    route.run().to_file(archive_path)
                 except Exception as err:
                     raise ParseError(
                         f"Error while merging email HTML into PDF: {err}",
@@ -717,17 +721,15 @@ class MailDocumentParser:
         )
         email_html_file = self.mail_to_html(mail)
 
-        with (
-            GotenbergClient(
-                host=settings.TIKA_GOTENBERG_ENDPOINT,
-                timeout=settings.CELERY_TASK_TIME_LIMIT,
-            ) as client,
-            client.chromium.html_to_pdf() as route,
-        ):
+        with GotenbergClient(
+            host=settings.TIKA_GOTENBERG_ENDPOINT,
+            timeout=settings.CELERY_TASK_TIME_LIMIT,
+        ) as client:
+            route = client.chromium.html_to_pdf()
             if convert_to_pdfa:
                 pdf_a_format = self._settings_to_gotenberg_pdfa()
                 if pdf_a_format is not None:
-                    route.pdf_format(pdf_a_format)
+                    route.add_stage(Remediate(pdf_a_format))
 
             try:
                 response = (
@@ -751,7 +753,7 @@ class MailDocumentParser:
                 ) from err
 
         email_as_pdf_file = Path(self._tempdir) / "email_as_pdf.pdf"
-        email_as_pdf_file.write_bytes(response.content)
+        email_as_pdf_file.write_bytes(response.single())
 
         return email_as_pdf_file
 
@@ -800,17 +802,15 @@ class MailDocumentParser:
         html_clean_file = tempdir / "index.html"
         html_clean_file.write_text(html_clean)
 
-        with (
-            GotenbergClient(
-                host=settings.TIKA_GOTENBERG_ENDPOINT,
-                timeout=settings.CELERY_TASK_TIME_LIMIT,
-            ) as client,
-            client.chromium.html_to_pdf() as route,
-        ):
+        with GotenbergClient(
+            host=settings.TIKA_GOTENBERG_ENDPOINT,
+            timeout=settings.CELERY_TASK_TIME_LIMIT,
+        ) as client:
+            route = client.chromium.html_to_pdf()
             if convert_to_pdfa:
                 pdf_a_format = self._settings_to_gotenberg_pdfa()
                 if pdf_a_format is not None:
-                    route.pdf_format(pdf_a_format)
+                    route.add_stage(Remediate(pdf_a_format))
 
             # Add attachments as resources, cleaning the filename and replacing
             # it in the index file for inclusion
@@ -853,5 +853,5 @@ class MailDocumentParser:
                 ) from err
 
         html_pdf = tempdir / "html.pdf"
-        html_pdf.write_bytes(response.content)
+        html_pdf.write_bytes(response.single())
         return html_pdf
