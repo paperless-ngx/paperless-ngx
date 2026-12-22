@@ -1,10 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core'
 import { RouterModule } from '@angular/router'
-import {
-  NgbDropdownModule,
-  NgbModal,
-  NgbPaginationModule,
-} from '@ng-bootstrap/ng-bootstrap'
+import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { Subscription, takeUntil } from 'rxjs'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { ConfirmDialogComponent } from 'src/app/components/common/confirm-dialog/confirm-dialog.component'
@@ -37,7 +33,6 @@ import { ToastService } from 'src/app/services/toast.service'
   imports: [
     IfPermissionsDirective,
     NgbDropdownModule,
-    NgbPaginationModule,
     BootstrapIconComponent,
     RouterModule,
     SortableDirective,
