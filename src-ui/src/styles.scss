@@ -641,6 +641,10 @@ ul.pagination {
   }
 }
 
+.management-table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
 table.table {
   --bs-table-color: var(--bs-body-color);
   --bs-table-bg: var(--bs-light-rgb);
