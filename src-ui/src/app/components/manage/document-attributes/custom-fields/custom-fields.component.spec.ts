@@ -101,6 +101,34 @@ describe('CustomFieldsComponent', () => {
     jest.advanceTimersByTime(100)
   })
 
+  it('sorts by displayed name or type and restores the original order', () => {
+    const [name, type] = fixture.nativeElement.querySelectorAll(
+      'button.pngx-sortable'
+    )
+    const names = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('button.btn-link.text-start'),
+        (button: HTMLButtonElement) => button.textContent.trim()
+      )
+
+    type.click()
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 2', 'Field 1'])
+    expect(type.classList.contains('asc')).toBe(true)
+
+    name.click()
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 1', 'Field 2'])
+    name.click()
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 2', 'Field 1'])
+    expect(name.classList.contains('des')).toBe(true)
+    name.click()
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 1', 'Field 2'])
+    expect(name.classList.contains('des')).toBe(false)
+  })
+
   it('should support create, show notification on error / success', () => {
     let modal: NgbModalRef
     modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))

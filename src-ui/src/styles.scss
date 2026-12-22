@@ -320,8 +320,12 @@ a.btn-link:focus-visible,
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .25);
 }
 
-// Sortable table headers
-th[pngxSortable] {
+pngx-saved-views pngx-input-text[formControlName="name"] input {
+  font-weight: bold;
+}
+
+// Sortable column headers
+.pngx-sortable {
   cursor: pointer;
   user-select: none;
   white-space: nowrap;

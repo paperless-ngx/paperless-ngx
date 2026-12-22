@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core'
+import { Component, OnInit, computed, inject, signal } from '@angular/core'
 import { RouterModule } from '@angular/router'
 import {
   NgbDropdownModule,
@@ -18,6 +18,10 @@ import {
 } from 'src/app/data/custom-field-query'
 import { FILTER_CUSTOM_FIELDS_QUERY } from 'src/app/data/filter-rule-type'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
+import {
+  SortableDirective,
+  SortEvent,
+} from 'src/app/directives/sortable.directive'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { PermissionsService } from 'src/app/services/permissions.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
@@ -36,6 +40,7 @@ import { ToastService } from 'src/app/services/toast.service'
     NgbPaginationModule,
     BootstrapIconComponent,
     RouterModule,
+    SortableDirective,
   ],
 })
 export class CustomFieldsComponent
@@ -52,6 +57,18 @@ export class CustomFieldsComponent
   private readonly savedViewService = inject(SavedViewService)
 
   readonly fields = signal<CustomField[]>([])
+
+  readonly sort = signal<SortEvent>({ column: null, reverse: false })
+  readonly sortedFields = computed(() => {
+    const { column, reverse } = this.sort()
+    if (!column) return this.fields()
+
+    const value = (field: CustomField) =>
+      column === 'name' ? field.name : this.getDataType(field)
+    return [...this.fields()].sort(
+      (a, b) => value(a).localeCompare(value(b)) * (reverse ? -1 : 1)
+    )
+  })
 
   ngOnInit() {
     this.reload()

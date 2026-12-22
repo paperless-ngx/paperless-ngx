@@ -11,7 +11,7 @@ import { SortEvent, SortableDirective } from './sortable.directive'
         <th class="d-none d-lg-table-cell" pngxSortable="archive_serial_number">
           ASN
         </th>
-        <th class="d-none d-md-table-cell" pngxSortable="correspondent__name">
+        <th class="d-none d-md-table-cell" [pngxSortable]="column">
           Correspondent
         </th>
       </thead>
@@ -26,7 +26,9 @@ import { SortEvent, SortableDirective } from './sortable.directive'
   `,
   imports: [SortableDirective],
 })
-class TestComponent {}
+class TestComponent {
+  column = 'correspondent__name'
+}
 
 describe('SortableDirective', () => {
   let fixture: ComponentFixture<TestComponent>
@@ -47,8 +49,13 @@ describe('SortableDirective', () => {
     directive.currentSortField = 'correspondent__name'
   })
 
-  it('should have three 2 sortable elements', () => {
+  it('applies the sort indicator class to static and bound columns', () => {
     expect(des.length).toBe(2)
+    for (const header of des) {
+      expect(header.nativeElement.classList.contains('pngx-sortable')).toBe(
+        true
+      )
+    }
   })
 
   it('should trigger sort on click', () => {
