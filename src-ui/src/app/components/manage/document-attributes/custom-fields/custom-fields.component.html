@@ -2,7 +2,7 @@
   <table class="table table-striped align-middle shadow-sm mb-0">
     <thead>
       <tr>
-        <th scope="col" class="fw-normal" pngxSortable="name" [currentSortField]="sort().column" [currentSortReverse]="sort().reverse" (sort)="sort.set($event)">
+        <th scope="col" class="fw-normal ps-3" pngxSortable="name" [currentSortField]="sort().column" [currentSortReverse]="sort().reverse" (sort)="sort.set($event)">
           <button type="button" class="border-0 bg-transparent text-reset p-0" i18n>Name</button>
         </th>
         <th scope="col" class="fw-normal" pngxSortable="data_type" [currentSortField]="sort().column" [currentSortReverse]="sort().reverse" (sort)="sort.set($event)">
@@ -14,7 +14,7 @@
     <tbody>
       @if (loading()) {
         <tr>
-          <td colspan="3">
+          <td class="ps-3" colspan="3">
             <div class="spinner-border spinner-border-sm me-2" role="status"></div>
             <ng-container i18n>Loading...</ng-container>
           </td>
@@ -22,8 +22,8 @@
       }
       @for (field of sortedFields(); track field.id) {
         <tr class="fade" [class.show]="show()">
-          <td>
-            <button class="btn btn-link p-0 text-start" type="button" (click)="editField(field)" [disabled]="!permissionsService.currentUserCan(PermissionAction.Change, PermissionType.CustomField)">{{field.name}}</button>
+          <td class="ps-3">
+            <button class="btn btn-link p-0 border-0 text-start" type="button" (click)="editField(field)" [disabled]="!permissionsService.currentUserCan(PermissionAction.Change, PermissionType.CustomField)">{{field.name}}</button>
           </td>
           <td>{{getDataType(field)}}</td>
           <td>
@@ -73,7 +73,7 @@
       } @empty {
         @if (!loading()) {
           <tr>
-            <td colspan="3" i18n>No fields defined.</td>
+            <td class="ps-3" colspan="3" i18n>No fields defined.</td>
           </tr>
         }
       }
