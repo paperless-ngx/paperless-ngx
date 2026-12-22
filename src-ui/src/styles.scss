@@ -587,6 +587,12 @@ ul.pagination {
   &:focus {
     color: var(--bs-body-color);
   }
+
+  &.list-group-item-striped {
+    // Match Bootstrap's .table-striped cells on list rows.
+    color: var(--bs-emphasis-color);
+    box-shadow: inset 0 0 0 9999px rgba(var(--bs-emphasis-color-rgb), 0.05);
+  }
 }
 
 .dropdown-menu {

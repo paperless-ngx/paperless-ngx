@@ -8,7 +8,7 @@
 <form [formGroup]="savedViewsForm" (ngSubmit)="save()">
   <ul class="list-group mb-3" formGroupName="savedViews">
     @for (view of pagedSavedViews(); track view) {
-      <li class="list-group-item py-3">
+      <li class="list-group-item py-3" [class.list-group-item-striped]="$even">
       <div [formGroupName]="view.id">
         <div class="row">
           <div class="col-md">

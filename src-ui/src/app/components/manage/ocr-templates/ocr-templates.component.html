@@ -29,7 +29,7 @@
   }
 
   @for (template of templates(); track template.id) {
-    <li class="list-group-item">
+    <li class="list-group-item" [class.list-group-item-striped]="$even">
       <div class="row fade" [class.show]="show()">
         <div class="col d-flex align-items-center"><button class="btn btn-link p-0 text-start" type="button" (click)="editTemplate(template)" [disabled]="!userCanEdit(template)">{{template.name}}</button></div>
         <div class="col d-flex align-items-center d-none d-sm-flex">{{getMatching(template)}}</div>
