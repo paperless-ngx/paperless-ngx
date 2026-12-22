@@ -7,7 +7,6 @@ import {
   NgbModal,
   NgbModalModule,
   NgbModalRef,
-  NgbPaginationModule,
   NgbPopoverModule,
 } from '@ng-bootstrap/ng-bootstrap'
 import { of, throwError } from 'rxjs'
@@ -81,7 +80,6 @@ describe('WorkflowsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        NgbPaginationModule,
         FormsModule,
         ReactiveFormsModule,
         NgbModalModule,

@@ -641,8 +641,14 @@ ul.pagination {
   }
 }
 
-.management-table > tbody > tr:last-child > td {
-  border-bottom: 0;
+.management-table {
+  > tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .d-block.d-sm-none .dropdown-toggle::after {
+    display: none;
+  }
 }
 
 table.table {

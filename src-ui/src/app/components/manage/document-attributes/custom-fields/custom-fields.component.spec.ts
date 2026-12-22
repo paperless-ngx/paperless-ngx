@@ -12,7 +12,6 @@ import {
   NgbModal,
   NgbModalModule,
   NgbModalRef,
-  NgbPaginationModule,
   NgbPopoverModule,
 } from '@ng-bootstrap/ng-bootstrap'
 import { of, throwError } from 'rxjs'
@@ -24,7 +23,10 @@ import {
 import { FILTER_CUSTOM_FIELDS_QUERY } from 'src/app/data/filter-rule-type'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
-import { PermissionsService } from 'src/app/services/permissions.service'
+import {
+  PermissionsService,
+  PermissionType,
+} from 'src/app/services/permissions.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
@@ -66,7 +68,6 @@ describe('CustomFieldsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        NgbPaginationModule,
         FormsModule,
         ReactiveFormsModule,
         NgbModalModule,
@@ -134,6 +135,28 @@ describe('CustomFieldsComponent', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0].cells[0].colSpan).toBe(3)
     expect(rows[0].textContent).toContain('No fields defined.')
+  })
+
+  it('links each mobile actions menu to its own toggle', () => {
+    const rows = Array.from<HTMLTableRowElement>(
+      fixture.nativeElement.querySelectorAll('tbody tr')
+    )
+    const ids = rows.map((row) => {
+      const toggle = row.querySelector('.dropdown-toggle')
+      const menu = row.querySelector('.dropdown-menu')
+      expect(menu.getAttribute('aria-labelledby')).toBe(toggle.id)
+      return toggle.id
+    })
+    expect(new Set(ids).size).toBe(fields.length)
+  })
+
+  it('hides both document links without document view permission', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockImplementation((_, type) => type !== PermissionType.Document)
+    component.fields.set([{ ...fields[0], document_count: 1 }])
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelectorAll('tbody a')).toHaveLength(0)
   })
 
   it('requests API ordering by type and name and clears it on the third click', () => {
