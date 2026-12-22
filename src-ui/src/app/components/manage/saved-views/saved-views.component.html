@@ -6,9 +6,9 @@
   >
 </pngx-page-header>
 <form [formGroup]="savedViewsForm" (ngSubmit)="save()">
-  <ul class="list-group mb-3" formGroupName="savedViews">
+  <ul class="list-group gap-3 mb-3" formGroupName="savedViews">
     @for (view of pagedSavedViews(); track view) {
-      <li class="list-group-item py-3" [class.list-group-item-striped]="$even">
+      <li class="list-group-item border rounded py-3">
       <div [formGroupName]="view.id">
         <div class="row">
           <div class="col-md">

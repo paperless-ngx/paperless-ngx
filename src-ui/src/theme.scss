@@ -302,8 +302,7 @@ $form-check-radio-checked-bg-image-dark: url("data:image/svg+xml,%3csvg xmlns='h
     --bs-alert-border-color: var(--pngx-bg-darker);
   }
 
-  .table-striped > tbody > tr:nth-of-type(odd) > *,
-  .list-group-item.list-group-item-striped {
+  .table-striped > tbody > tr:nth-of-type(odd) > * {
     color: var(--pngx-body-color-accent);
   }
 
