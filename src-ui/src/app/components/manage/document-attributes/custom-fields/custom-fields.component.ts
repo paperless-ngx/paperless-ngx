@@ -1,11 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core'
+import { Component, inject, OnInit, signal } from '@angular/core'
 import { RouterModule } from '@angular/router'
-import {
-  NgbDropdownModule,
-  NgbModal,
-  NgbPaginationModule,
-} from '@ng-bootstrap/ng-bootstrap'
-import { takeUntil, tap } from 'rxjs'
+import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap'
+import { Subscription, takeUntil } from 'rxjs'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { ConfirmDialogComponent } from 'src/app/components/common/confirm-dialog/confirm-dialog.component'
 import { CustomFieldEditDialogComponent } from 'src/app/components/common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
@@ -18,6 +14,10 @@ import {
 } from 'src/app/data/custom-field-query'
 import { FILTER_CUSTOM_FIELDS_QUERY } from 'src/app/data/filter-rule-type'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
+import {
+  SortableDirective,
+  SortEvent,
+} from 'src/app/directives/sortable.directive'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { PermissionsService } from 'src/app/services/permissions.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
@@ -33,9 +33,9 @@ import { ToastService } from 'src/app/services/toast.service'
   imports: [
     IfPermissionsDirective,
     NgbDropdownModule,
-    NgbPaginationModule,
     BootstrapIconComponent,
     RouterModule,
+    SortableDirective,
   ],
 })
 export class CustomFieldsComponent
@@ -53,21 +53,22 @@ export class CustomFieldsComponent
 
   readonly fields = signal<CustomField[]>([])
 
+  readonly sort = signal<SortEvent>({ column: null, reverse: false })
+  private listRequest?: Subscription
+
   ngOnInit() {
     this.reload()
   }
 
-  reload() {
+  reload(sort = this.sort()) {
+    this.listRequest?.unsubscribe()
+    this.sort.set(sort)
     this.loading.set(true)
-    this.customFieldsService
-      .listAll()
-      .pipe(
-        takeUntil(this.unsubscribeNotifier),
-        tap((r) => {
-          this.fields.set(r.results)
-        })
-      )
-      .subscribe(() => {
+    this.listRequest = this.customFieldsService
+      .list(1, 100000, sort.column, sort.reverse)
+      .pipe(takeUntil(this.unsubscribeNotifier))
+      .subscribe((response) => {
+        this.fields.set(response.results)
         this.show.set(true)
         this.loading.set(false)
       })

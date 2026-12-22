@@ -7,7 +7,6 @@ import {
   NgbModal,
   NgbModalModule,
   NgbModalRef,
-  NgbPaginationModule,
   NgbPopoverModule,
 } from '@ng-bootstrap/ng-bootstrap'
 import { of, throwError } from 'rxjs'
@@ -81,7 +80,6 @@ describe('WorkflowsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        NgbPaginationModule,
         FormsModule,
         ReactiveFormsModule,
         NgbModalModule,
@@ -120,6 +118,21 @@ describe('WorkflowsComponent', () => {
     component = fixture.componentInstance
     fixture.detectChanges()
     jest.advanceTimersByTime(100)
+  })
+
+  it('renders rows in a striped table and spans all columns when empty', () => {
+    const table: HTMLTableElement = fixture.nativeElement.querySelector(
+      'table.table-striped'
+    )
+    const rows = table.tBodies[0].rows
+    expect(rows).toHaveLength(workflows.length)
+    expect(rows[0].cells[0].textContent).toContain(workflows[0].name)
+
+    component.workflows.set([])
+    fixture.detectChanges()
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(table.tHead.rows[0].cells.length)
+    expect(rows[0].textContent).toContain('No workflows defined.')
   })
 
   it('should support create, show notification on error / success', () => {

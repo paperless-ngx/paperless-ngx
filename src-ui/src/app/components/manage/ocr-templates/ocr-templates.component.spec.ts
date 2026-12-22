@@ -75,6 +75,21 @@ describe('OcrTemplatesComponent', () => {
 
   afterEach(() => modalService.dismissAll())
 
+  it('renders rows in a striped table and spans all columns when empty', () => {
+    const table: HTMLTableElement = fixture.nativeElement.querySelector(
+      'table.table-striped'
+    )
+    const rows = table.tBodies[0].rows
+    expect(rows).toHaveLength(templates.length)
+    expect(rows[0].cells[0].textContent).toContain(templates[0].name)
+
+    component.templates.set([])
+    fixture.detectChanges()
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(table.tHead.rows[0].cells.length)
+    expect(rows[0].textContent).toContain('No OCR templates defined.')
+  })
+
   it('should request the sharing grants needed by the editor on each reload', () => {
     component.reload()
 

@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { provideHttpClientTesting } from '@angular/common/http/testing'
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { By } from '@angular/platform-browser'
 import { RouterTestingModule } from '@angular/router/testing'
@@ -9,7 +12,6 @@ import {
   NgbModal,
   NgbModalModule,
   NgbModalRef,
-  NgbPaginationModule,
   NgbPopoverModule,
 } from '@ng-bootstrap/ng-bootstrap'
 import { of, throwError } from 'rxjs'
@@ -21,7 +23,10 @@ import {
 import { FILTER_CUSTOM_FIELDS_QUERY } from 'src/app/data/filter-rule-type'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
-import { PermissionsService } from 'src/app/services/permissions.service'
+import {
+  PermissionsService,
+  PermissionType,
+} from 'src/app/services/permissions.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
@@ -52,10 +57,17 @@ describe('CustomFieldsComponent', () => {
   let listViewService: DocumentListViewService
   let settingsService: SettingsService
 
+  function listRequest(ordering: string | null) {
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      (req) => req.method === 'GET' && req.url.endsWith('/custom_fields/')
+    )
+    expect(request.request.params.get('ordering')).toBe(ordering)
+    return request
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        NgbPaginationModule,
         FormsModule,
         ReactiveFormsModule,
         NgbModalModule,
@@ -97,8 +109,96 @@ describe('CustomFieldsComponent', () => {
     fixture = TestBed.createComponent(CustomFieldsComponent)
     component = fixture.componentInstance
     fixture.detectChanges()
+    listRequest(null).flush({ results: fields })
+    fixture.detectChanges()
     jest.useFakeTimers()
     jest.advanceTimersByTime(100)
+  })
+
+  it('renders a striped table with full-width loading and empty states', () => {
+    const table: HTMLTableElement = fixture.nativeElement.querySelector(
+      'table.table-striped'
+    )
+    expect(table.tHead.rows[0].cells).toHaveLength(3)
+    expect(table.tBodies[0].rows).toHaveLength(fields.length)
+
+    component.fields.set([])
+    component.loading.set(true)
+    fixture.detectChanges()
+    const rows = table.tBodies[0].rows
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(3)
+    expect(rows[0].textContent).toContain('Loading...')
+
+    component.loading.set(false)
+    fixture.detectChanges()
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(3)
+    expect(rows[0].textContent).toContain('No fields defined.')
+  })
+
+  it('links each mobile actions menu to its own toggle', () => {
+    const rows = Array.from<HTMLTableRowElement>(
+      fixture.nativeElement.querySelectorAll('tbody tr')
+    )
+    const ids = rows.map((row) => {
+      const toggle = row.querySelector('.dropdown-toggle')
+      const menu = row.querySelector('.dropdown-menu')
+      expect(menu.getAttribute('aria-labelledby')).toBe(toggle.id)
+      return toggle.id
+    })
+    expect(new Set(ids).size).toBe(fields.length)
+  })
+
+  it('hides both document links without document view permission', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockImplementation((_, type) => type !== PermissionType.Document)
+    component.fields.set([{ ...fields[0], document_count: 1 }])
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelectorAll('tbody a')).toHaveLength(0)
+  })
+
+  it('requests API ordering by type and name and clears it on the third click', () => {
+    const [name, type] =
+      fixture.nativeElement.querySelectorAll('th.pngx-sortable')
+    const names = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('tbody td:first-child button'),
+        (button: HTMLButtonElement) => button.textContent.trim()
+      )
+
+    type.querySelector('button').click()
+    listRequest('data_type').flush({ results: [...fields].reverse() })
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 2', 'Field 1'])
+    expect(type.classList.contains('asc')).toBe(true)
+
+    name.click()
+    listRequest('name').flush({ results: fields })
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 1', 'Field 2'])
+    name.click()
+    listRequest('-name').flush({ results: [...fields].reverse() })
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 2', 'Field 1'])
+    expect(name.classList.contains('des')).toBe(true)
+    name.click()
+    listRequest(null).flush({ results: fields })
+    fixture.detectChanges()
+    expect(names()).toEqual(['Field 1', 'Field 2'])
+    expect(name.classList.contains('des')).toBe(false)
+  })
+
+  it('cancels stale requests and retains API ordering on reload', () => {
+    component.reload({ column: 'name', reverse: false })
+    const stale = listRequest('name')
+    component.reload({ column: 'data_type', reverse: true })
+    expect(stale.cancelled).toBe(true)
+    listRequest('-data_type').flush({ results: fields })
+    component.reload()
+    listRequest('-data_type').flush({ results: fields })
+    expect(component.fields()).toEqual(fields)
   })
 
   it('should support create, show notification on error / success', () => {
