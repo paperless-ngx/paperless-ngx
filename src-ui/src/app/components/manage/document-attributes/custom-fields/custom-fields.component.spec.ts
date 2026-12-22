@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { provideHttpClientTesting } from '@angular/common/http/testing'
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { By } from '@angular/platform-browser'
 import { RouterTestingModule } from '@angular/router/testing'
@@ -52,6 +55,14 @@ describe('CustomFieldsComponent', () => {
   let listViewService: DocumentListViewService
   let settingsService: SettingsService
 
+  function listRequest(ordering: string | null) {
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      (req) => req.method === 'GET' && req.url.endsWith('/custom_fields/')
+    )
+    expect(request.request.params.get('ordering')).toBe(ordering)
+    return request
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -97,6 +108,8 @@ describe('CustomFieldsComponent', () => {
     fixture = TestBed.createComponent(CustomFieldsComponent)
     component = fixture.componentInstance
     fixture.detectChanges()
+    listRequest(null).flush({ results: fields })
+    fixture.detectChanges()
     jest.useFakeTimers()
     jest.advanceTimersByTime(100)
   })
@@ -123,7 +136,7 @@ describe('CustomFieldsComponent', () => {
     expect(rows[0].textContent).toContain('No fields defined.')
   })
 
-  it('sorts by displayed name or type and restores the original order', () => {
+  it('requests API ordering by type and name and clears it on the third click', () => {
     const [name, type] =
       fixture.nativeElement.querySelectorAll('th.pngx-sortable')
     const names = () =>
@@ -133,21 +146,36 @@ describe('CustomFieldsComponent', () => {
       )
 
     type.querySelector('button').click()
+    listRequest('data_type').flush({ results: [...fields].reverse() })
     fixture.detectChanges()
     expect(names()).toEqual(['Field 2', 'Field 1'])
     expect(type.classList.contains('asc')).toBe(true)
 
     name.click()
+    listRequest('name').flush({ results: fields })
     fixture.detectChanges()
     expect(names()).toEqual(['Field 1', 'Field 2'])
     name.click()
+    listRequest('-name').flush({ results: [...fields].reverse() })
     fixture.detectChanges()
     expect(names()).toEqual(['Field 2', 'Field 1'])
     expect(name.classList.contains('des')).toBe(true)
     name.click()
+    listRequest(null).flush({ results: fields })
     fixture.detectChanges()
     expect(names()).toEqual(['Field 1', 'Field 2'])
     expect(name.classList.contains('des')).toBe(false)
+  })
+
+  it('cancels stale requests and retains API ordering on reload', () => {
+    component.reload({ column: 'name', reverse: false })
+    const stale = listRequest('name')
+    component.reload({ column: 'data_type', reverse: true })
+    expect(stale.cancelled).toBe(true)
+    listRequest('-data_type').flush({ results: fields })
+    component.reload()
+    listRequest('-data_type').flush({ results: fields })
+    expect(component.fields()).toEqual(fields)
   })
 
   it('should support create, show notification on error / success', () => {

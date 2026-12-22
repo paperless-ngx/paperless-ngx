@@ -1,11 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core'
+import { Component, inject, OnInit, signal } from '@angular/core'
 import { RouterModule } from '@angular/router'
 import {
   NgbDropdownModule,
   NgbModal,
   NgbPaginationModule,
 } from '@ng-bootstrap/ng-bootstrap'
-import { takeUntil, tap } from 'rxjs'
+import { Subscription, takeUntil } from 'rxjs'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { ConfirmDialogComponent } from 'src/app/components/common/confirm-dialog/confirm-dialog.component'
 import { CustomFieldEditDialogComponent } from 'src/app/components/common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
@@ -59,32 +59,21 @@ export class CustomFieldsComponent
   readonly fields = signal<CustomField[]>([])
 
   readonly sort = signal<SortEvent>({ column: null, reverse: false })
-  readonly sortedFields = computed(() => {
-    const { column, reverse } = this.sort()
-    if (!column) return this.fields()
-
-    const value = (field: CustomField) =>
-      column === 'name' ? field.name : this.getDataType(field)
-    return [...this.fields()].sort(
-      (a, b) => value(a).localeCompare(value(b)) * (reverse ? -1 : 1)
-    )
-  })
+  private listRequest?: Subscription
 
   ngOnInit() {
     this.reload()
   }
 
-  reload() {
+  reload(sort = this.sort()) {
+    this.listRequest?.unsubscribe()
+    this.sort.set(sort)
     this.loading.set(true)
-    this.customFieldsService
-      .listAll()
-      .pipe(
-        takeUntil(this.unsubscribeNotifier),
-        tap((r) => {
-          this.fields.set(r.results)
-        })
-      )
-      .subscribe(() => {
+    this.listRequest = this.customFieldsService
+      .list(1, 100000, sort.column, sort.reverse)
+      .pipe(takeUntil(this.unsubscribeNotifier))
+      .subscribe((response) => {
+        this.fields.set(response.results)
         this.show.set(true)
         this.loading.set(false)
       })
