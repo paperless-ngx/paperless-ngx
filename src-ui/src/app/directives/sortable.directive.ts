@@ -13,7 +13,7 @@ export interface SortEvent {
 }
 
 @Directive({
-  selector: 'th[pngxSortable], button[pngxSortable]',
+  selector: 'th[pngxSortable]',
   host: { class: 'pngx-sortable' },
 })
 export class SortableDirective {

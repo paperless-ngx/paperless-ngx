@@ -101,17 +101,38 @@ describe('CustomFieldsComponent', () => {
     jest.advanceTimersByTime(100)
   })
 
-  it('sorts by displayed name or type and restores the original order', () => {
-    const [name, type] = fixture.nativeElement.querySelectorAll(
-      'button.pngx-sortable'
+  it('renders a striped table with full-width loading and empty states', () => {
+    const table: HTMLTableElement = fixture.nativeElement.querySelector(
+      'table.table-striped'
     )
+    expect(table.tHead.rows[0].cells).toHaveLength(3)
+    expect(table.tBodies[0].rows).toHaveLength(fields.length)
+
+    component.fields.set([])
+    component.loading.set(true)
+    fixture.detectChanges()
+    const rows = table.tBodies[0].rows
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(3)
+    expect(rows[0].textContent).toContain('Loading...')
+
+    component.loading.set(false)
+    fixture.detectChanges()
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(3)
+    expect(rows[0].textContent).toContain('No fields defined.')
+  })
+
+  it('sorts by displayed name or type and restores the original order', () => {
+    const [name, type] =
+      fixture.nativeElement.querySelectorAll('th.pngx-sortable')
     const names = () =>
       Array.from(
-        fixture.nativeElement.querySelectorAll('button.btn-link.text-start'),
+        fixture.nativeElement.querySelectorAll('tbody td:first-child button'),
         (button: HTMLButtonElement) => button.textContent.trim()
       )
 
-    type.click()
+    type.querySelector('button').click()
     fixture.detectChanges()
     expect(names()).toEqual(['Field 2', 'Field 1'])
     expect(type.classList.contains('asc')).toBe(true)
