@@ -261,7 +261,7 @@ class ProfileView(GenericAPIView[Any]):
         return Response(serializer.to_representation(user))
 
     def patch(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
+        serializer = self.get_serializer(request.user, data=request.data)
         serializer.is_valid(raise_exception=True)
         user = self.request.user if hasattr(self.request, "user") else None
 

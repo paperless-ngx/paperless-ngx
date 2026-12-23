@@ -195,6 +195,13 @@ class TestApiProfile(DirectoriesMixin, APITestCase):
         self.assertEqual(user.first_name, user_data["first_name"])
         self.assertEqual(user.last_name, user_data["last_name"])
 
+    def test_profile_password_similarity_uses_current_user(self) -> None:
+        self.user.email = "profile@example.org"
+        self.user.save()
+        response = self.client.patch(self.ENDPOINT, {"password": self.user.email})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("password", response.data)
+
     def test_update_profile_invalid_password_returns_field_error(self) -> None:
         """
         GIVEN:
