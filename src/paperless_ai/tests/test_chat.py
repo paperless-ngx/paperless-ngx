@@ -717,7 +717,10 @@ def test_stream_chat_with_history_uses_condensed_question() -> None:
         ) as mock_retriever_cls,
     ):
         mock_llm = mock_client_cls.return_value.llm
-        mock_llm.complete.return_value = MagicMock(text=f" {CONDENSED_QUESTION}\n")
+        mock_client_cls.return_value.settings.llm_context_size = 8192
+        mock_llm.acomplete = AsyncMock(
+            return_value=MagicMock(text=f" {CONDENSED_QUESTION}\n"),
+        )
         nodes = [
             MagicMock(
                 metadata={"document_id": str(document.pk), "title": "Carpet invoice"},
@@ -737,7 +740,7 @@ def test_stream_chat_with_history_uses_condensed_question() -> None:
             ),
         )
 
-    mock_llm.complete.assert_called_once()
+    mock_llm.acomplete.assert_awaited_once()
     mock_retriever_cls.return_value.retrieve.assert_called_once_with(
         CONDENSED_QUESTION,
     )
@@ -747,6 +750,28 @@ def test_stream_chat_with_history_uses_condensed_question() -> None:
     )
     mock_client_cls.assert_called_once()
     assert output[0] == "300 EUR"
+
+
+def test_stream_chat_with_history_but_no_documents_skips_llm() -> None:
+    """
+    GIVEN:
+        - A follow-up question, but no documents to ask about
+    WHEN:
+        - The chat is streamed
+    THEN:
+        - The no-content message is returned without contacting the LLM
+    """
+    with patch("paperless_ai.chat.AIClient") as mock_client_cls:
+        output = collect(
+            stream_chat_with_documents(
+                "What was the invoice amount?",
+                Document.objects.none(),
+                history=CARPET_HISTORY,
+            ),
+        )
+
+    assert output == [chat.CHAT_NO_CONTENT_MESSAGE]
+    mock_client_cls.assert_not_called()
 
 
 class TestCondenseQuestion:
@@ -759,10 +784,12 @@ class TestCondenseQuestion:
         THEN:
             - The LLM is not called and the question is returned as asked
         """
-        llm = MagicMock()
+        llm = MagicMock(acomplete=AsyncMock())
 
-        assert _condense_question(llm, "Any invoices?", (), 8192) == "Any invoices?"
-        llm.complete.assert_not_called()
+        result = async_to_sync(_condense_question)(llm, "Any invoices?", (), 8192)
+
+        assert result == "Any invoices?"
+        llm.acomplete.assert_not_called()
 
     def test_returns_rewritten_question_without_quotes(self) -> None:
         """
@@ -773,10 +800,10 @@ class TestCondenseQuestion:
         THEN:
             - The bare rewritten question is returned
         """
-        llm = MagicMock()
-        llm.complete.return_value = MagicMock(text=f'  "{CONDENSED_QUESTION}"\n')
+        llm = MagicMock(acomplete=AsyncMock())
+        llm.acomplete.return_value = MagicMock(text=f'  "{CONDENSED_QUESTION}"\n')
 
-        result = _condense_question(
+        result = async_to_sync(_condense_question)(
             llm,
             "What was the invoice amount?",
             CARPET_HISTORY,
@@ -784,7 +811,7 @@ class TestCondenseQuestion:
         )
 
         assert result == CONDENSED_QUESTION
-        prompt = llm.complete.call_args.args[0]
+        prompt = llm.acomplete.call_args.args[0]
         assert "BrightClean Carpet Services Ltd." in prompt
         assert "Follow-up question: What was the invoice amount?" in prompt
 
@@ -805,10 +832,10 @@ class TestCondenseQuestion:
         THEN:
             - The question is returned as asked
         """
-        llm = MagicMock()
-        llm.complete.return_value = MagicMock(text=llm_text)
+        llm = MagicMock(acomplete=AsyncMock())
+        llm.acomplete.return_value = MagicMock(text=llm_text)
 
-        result = _condense_question(
+        result = async_to_sync(_condense_question)(
             llm,
             "What was the invoice amount?",
             CARPET_HISTORY,
@@ -826,10 +853,10 @@ class TestCondenseQuestion:
         THEN:
             - The question is returned as asked and the failure is logged
         """
-        llm = MagicMock()
-        llm.complete.side_effect = RuntimeError("provider down")
+        llm = MagicMock(acomplete=AsyncMock())
+        llm.acomplete.side_effect = RuntimeError("provider down")
 
-        result = _condense_question(
+        result = async_to_sync(_condense_question)(
             llm,
             "What was the invoice amount?",
             CARPET_HISTORY,
@@ -848,9 +875,9 @@ class TestCondenseQuestion:
         THEN:
             - The LLM is not called and the question is returned as asked
         """
-        llm = MagicMock()
+        llm = MagicMock(acomplete=AsyncMock())
 
-        result = _condense_question(
+        result = async_to_sync(_condense_question)(
             llm,
             "What was the invoice amount?",
             CARPET_HISTORY,
@@ -858,7 +885,7 @@ class TestCondenseQuestion:
         )
 
         assert result == "What was the invoice amount?"
-        llm.complete.assert_not_called()
+        llm.acomplete.assert_not_called()
 
 
 class TestTrimHistoryForCondense:

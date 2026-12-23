@@ -92,7 +92,7 @@ def _trim_history_for_condense(
     return trimmed
 
 
-def _condense_question(
+async def _condense_question(
     llm: "LLM",
     question: str,
     history: Sequence[ChatHistoryMessage],
@@ -101,14 +101,17 @@ def _condense_question(
     """Rewrite a follow-up into a standalone question, so retrieval and the
     answer can find what it refers to. Falls back to the question as asked
     when there is no usable history or the rewrite fails."""
-    trimmed = _trim_history_for_condense(question, history, context_size)
+    trimmed = await sync_to_async(_trim_history_for_condense)(
+        question,
+        history,
+        context_size,
+    )
     if not trimmed:
         return question
 
     try:
-        # Slow LLM round trip with no ORM access; see #12976.
-        with db_connection_released():
-            response = llm.complete(_build_condense_prompt(question, trimmed))
+        # Awaited so that a disconnect cancels the LLM request
+        response = await llm.acomplete(_build_condense_prompt(question, trimmed))
     except Exception as e:
         logger.warning("Failed to rewrite chat follow-up question: %s", e)
         return question
@@ -221,22 +224,35 @@ async def _stream_chat_with_documents(
     output_language: str | None = None,
     history: Sequence[ChatHistoryMessage] = (),
 ) -> AsyncIterator[str]:
+    client: AIClient | None = None
+    if history:
+        client = await sync_to_async(_prepare_rewrite)(documents)
+        if client is None:
+            yield CHAT_NO_CONTENT_MESSAGE
+            return
+        query_str = await _condense_question(
+            client.llm,
+            query_str,
+            history,
+            client.settings.llm_context_size,
+        )
+
     prepared = await sync_to_async(_prepare_chat)(
         query_str,
         documents,
         unrestricted=unrestricted,
         output_language=output_language,
-        history=history,
+        client=client,
     )
     if prepared is None:
         yield CHAT_NO_CONTENT_MESSAGE
         return
 
-    logger.debug("Document chat query: %s", prepared.question)
+    logger.debug("Document chat query: %s", query_str)
     try:
         first_chunk, chunks, provider_stream = await _start_answer(
             prepared.synthesizer,
-            prepared.question,
+            query_str,
             prepared.top_nodes,
         )
     except Exception as e:
@@ -250,7 +266,7 @@ async def _stream_chat_with_documents(
         )
         first_chunk, chunks, provider_stream = await _start_answer(
             prepared.fallback_synthesizer,
-            prepared.question,
+            query_str,
             prepared.top_nodes,
         )
 
@@ -268,8 +284,6 @@ async def _stream_chat_with_documents(
 
 
 class _PreparedChat(NamedTuple):
-    # The question as asked, or its standalone rewrite for a follow-up
-    question: str
     synthesizer: "BaseSynthesizer"
     # Packs the retrieved chunks by the embedding chunk size, as chat did before
     # it filled the context window. Used when the server rejects the larger prompt.
@@ -319,16 +333,26 @@ def _build_synthesizer(
     )
 
 
+def _prepare_rewrite(documents: QuerySet[Document]) -> AIClient | None:
+    """The blocking setup for rewriting a follow-up question. Returns None when
+    there are no documents to ask about, so no LLM request is spent on it."""
+    if not documents.exists():
+        return None
+    client = AIClient()
+    # Don't pin the pooled DB connection for the LLM round trip. See #12976.
+    connections.close_all()
+    return client
+
+
 def _prepare_chat(
     query_str: str,
     documents: QuerySet[Document],
     *,
     unrestricted: bool,
     output_language: str | None,
-    history: Sequence[ChatHistoryMessage],
+    client: AIClient | None = None,
 ) -> _PreparedChat | None:
-    """Everything before the answer streams, all of it blocking: rewriting a
-    follow-up question against the chat history, ORM queries,
+    """Everything before the answer streams, all of it blocking: ORM queries,
     the index read lock and its thread-bound sqlite connection, the query
     embedding, and building the LLM client. Returns None when there is no
     content to answer from.
@@ -339,16 +363,6 @@ def _prepare_chat(
     from llama_index.core.retrievers import VectorIndexRetriever
 
     config = AIConfig()
-    client: AIClient | None = None
-    if history:
-        client = AIClient()
-        query_str = _condense_question(
-            client.llm,
-            query_str,
-            history,
-            config.llm_context_size,
-        )
-
     permitted_ids: set[int] | None = None
     if unrestricted:
         # Exclude trashed ids (usually few) rather than send every permitted
@@ -413,10 +427,4 @@ def _prepare_chat(
     # connection back now rather than pin it for the whole stream. See #12976.
     connections.close_all()
 
-    return _PreparedChat(
-        query_str,
-        synthesizer,
-        fallback_synthesizer,
-        top_nodes,
-        references,
-    )
+    return _PreparedChat(synthesizer, fallback_synthesizer, top_nodes, references)
