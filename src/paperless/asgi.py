@@ -1,5 +1,8 @@
 import os
+from typing import TYPE_CHECKING
+from typing import cast
 
+from django.conf import settings
 from django.core.asgi import get_asgi_application
 
 # Fetch Django ASGI application early to ensure AppRegistry is populated
@@ -15,12 +18,29 @@ from channels.routing import URLRouter  # noqa: E402
 
 from paperless.urls import websocket_urlpatterns  # noqa: E402
 
-application = ProtocolTypeRouter(
+if TYPE_CHECKING:
+    from starlette.types import ASGIApp
+
+paperless_app = ProtocolTypeRouter(
     {
         "http": django_asgi_app,
         "websocket": AuthMiddlewareStack(URLRouter(websocket_urlpatterns)),
     },
 )
+
+
+def create_application() -> "ASGIApp":
+    # Channels and Django use narrower ASGI scope types than Starlette.
+    default = cast("ASGIApp", paperless_app)
+    if settings.MCP_ENABLED:
+        from paperless.mcp import mcp_router
+
+        return mcp_router(default, cast("ASGIApp", django_asgi_app))
+
+    return default
+
+
+application = create_application()
 
 import logging  # noqa: E402
 
