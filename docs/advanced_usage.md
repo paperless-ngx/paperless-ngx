@@ -1122,7 +1122,7 @@ regular credentials and then choose "My Profile" from the user dropdown in the a
 will see options to connect social account(s). If enabled, signup options will be available
 on the login page.
 
-As an example, to set up login via Github, the following environment variables would need to be
+As an example, to set up login via GitHub, the following environment variables would need to be
 set:
 
 ```conf
