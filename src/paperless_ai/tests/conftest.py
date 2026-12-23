@@ -1,9 +1,17 @@
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
 import pytest_mock
 from llama_index.core.base.embeddings.base import BaseEmbedding
 from pytest_django.fixtures import Settings
+
+
+@pytest.fixture(autouse=True)
+def keep_db_connection(mocker: pytest_mock.MockerFixture) -> None:
+    # Closing the connection would roll back the test's transaction on PostgreSQL
+    mocker.patch("paperless_ai.chat.db_connection_released", nullcontext)
+    mocker.patch("paperless_ai.chat.connections")
 
 
 @pytest.fixture

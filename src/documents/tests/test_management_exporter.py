@@ -442,8 +442,7 @@ class TestExportImport(
         THEN:
             - The template and its zones are restored
         """
-        shutil.rmtree(Path(self.dirs.media_dir) / "documents")
-        install_document_samples(Path(self.dirs.media_dir) / "documents")
+        self._install_sample_files()
 
         template = OcrTemplateFactory(
             name="Invoice",
@@ -1597,7 +1596,7 @@ class TestExportDerivedFileNameCollisions:
             )
             DocumentFactory(
                 pk=pk,
-                title="Bestellbestätigung " * 15,
+                title="ä" * 128,
                 created=date(2026, 10, 15),
                 filename=f"{pk:07}.pdf",
                 archive_filename=f"{pk:07}.pdf",
