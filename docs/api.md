@@ -60,6 +60,70 @@ The REST api provides five different forms of authentication.
     [here](advanced_usage.md#openid-connect-and-social-authentication) for more
     information on social accounts.
 
+## Model Context Protocol (MCP) {#mcp}
+
+The optional MCP server lets a client search and read documents using the
+same permissions as the REST API. It works without Paperless AI.
+
+1. Set `PAPERLESS_MCP_ENABLED=true` and set `PAPERLESS_URL` to your instance's
+   origin, for example `https://paperless.example.com`. Restart the web server.
+2. Create an [API token](#authorization) for a user with permission to view
+   the documents you want to share.
+3. Connect your client using Streamable HTTP at
+   `https://paperless.example.com/mcp/`. Include any configured path prefix
+   before `/mcp/`. Send either `Authorization: Bearer <token>` or
+   `Authorization: Token <token>`. OAuth sign-in is not supported.
+
+!!! warning
+
+    The two MCP tools are read-only, but the token retains all of the user's
+    REST API permissions. Use a dedicated account with limited access and
+    connect only to clients you trust. Document text may be sent to the
+    client's model provider. Use HTTPS for remote connections.
+
+For the local client examples below, set `PAPERLESS_API_TOKEN` in the
+client's environment to the token value alone. Replace the example URL
+with your own.
+
+### Codex
+
+Add the following to [Codex's configuration](https://developers.openai.com/codex/config-reference/)
+in `~/.codex/config.toml` and restart Codex.
+
+```toml
+[mcp_servers.paperless]
+url = "https://paperless.example.com/mcp/"
+bearer_token_env_var = "PAPERLESS_API_TOKEN"
+```
+
+### Claude Code
+
+Register the server with [Claude Code](https://code.claude.com/docs/en/mcp).
+In a POSIX shell, the single quotes keep the token reference in the
+configuration so Claude Code can expand it at runtime.
+
+```sh
+claude mcp add --transport http paperless https://paperless.example.com/mcp/ \
+  --header 'Authorization: Bearer ${PAPERLESS_API_TOKEN}'
+```
+
+### Claude Desktop and web
+
+Add a [custom connector](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
+with the MCP URL. Under **Request headers**, add `Authorization` with the
+value `Bearer <token>`, replacing `<token>` with your API token. Remote
+connectors run from Anthropic's cloud, so a server reachable only from
+your local network requires a supported tunnel.
+
+### Using the tools
+
+Try asking your client to find invoices and summarize the newest match.
+
+- `search_documents(query, page=1)` accepts a [full-text query](usage.md#basic-usage_searching)
+  and returns the match count and up to ten results per page.
+- `get_document(document_id)` returns metadata and extracted text for a
+  document ID from the search results.
+
 ## Searching for documents
 
 Full text searching is available on the `/api/documents/` endpoint. The

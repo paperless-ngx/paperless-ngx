@@ -655,6 +655,15 @@ you're running two instances of paperless on the same host.
 
     Defaults to `false`.
 
+#### [`PAPERLESS_MCP_ENABLED=<bool>`](#PAPERLESS_MCP_ENABLED) {#PAPERLESS_MCP_ENABLED}
+
+: Enables the [MCP server](api.md#mcp) at `/mcp/` for read-only document search
+and retrieval. For remote access, configure `PAPERLESS_URL` or list the exact
+hostname in `PAPERLESS_ALLOWED_HOSTS`. The MCP server always accepts loopback
+hosts and ignores the wildcard `*`.
+
+    Defaults to `false`.
+
 #### [`PAPERLESS_ENABLE_HTTP_REMOTE_USER=<bool>`](#PAPERLESS_ENABLE_HTTP_REMOTE_USER) {#PAPERLESS_ENABLE_HTTP_REMOTE_USER}
 
 : Allows authentication via HTTP_REMOTE_USER which is used by some SSO
