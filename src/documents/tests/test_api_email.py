@@ -2,25 +2,28 @@ import json
 import shutil
 from unittest import mock
 
-from django.contrib.auth.models import Permission
-from django.contrib.auth.models import User
 from django.core import mail
 from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from documents.models import Document
-from documents.tests.utils import DirectoriesMixin
 from documents.tests.utils import SampleDirMixin
+from paperless_testing.dirs import DirectoriesMixin
+from paperless_testing.factories import UserFactory
+from paperless_testing.permissions import grant_global
+from paperless_testing.samples import MULTI_PAGE_DIGITAL_PDF
+from paperless_testing.samples import SIMPLE_DIGITAL_PDF
+from paperless_testing.samples import WITH_FORM_PDF
 
 
 class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
     ENDPOINT = "/api/documents/email/"
 
-    def setUp(self):
+    def setUp(self) -> None:
         super().setUp()
 
-        self.user = User.objects.create_superuser(username="temp_admin")
+        self.user = UserFactory(username="temp_admin", superuser=True)
         self.client.force_authenticate(user=self.user)
 
         self.doc1 = Document.objects.create(
@@ -42,15 +45,15 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
 
         # Copy sample files to document paths (using different files to distinguish versions)
         shutil.copy(
-            self.SAMPLE_DIR / "documents" / "originals" / "0000001.pdf",
+            SIMPLE_DIGITAL_PDF,
             self.doc1.archive_path,
         )
         shutil.copy(
-            self.SAMPLE_DIR / "documents" / "originals" / "0000002.pdf",
+            MULTI_PAGE_DIGITAL_PDF,
             self.doc1.source_path,
         )
         shutil.copy(
-            self.SAMPLE_DIR / "documents" / "originals" / "0000003.pdf",
+            WITH_FORM_PDF,
             self.doc2.source_path,
         )
 
@@ -58,7 +61,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         EMAIL_ENABLED=True,
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     )
-    def test_email_success(self):
+    def test_email_success(self) -> None:
         """
         GIVEN:
             - Multiple existing documents (doc1 with archive, doc2 without)
@@ -75,7 +78,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
                 {
                     "documents": [self.doc1.pk, self.doc2.pk],
                     "addresses": "hello@paperless-ngx.com,test@example.com",
-                    "subject": "Bulk email test",
+                    "subject": "Bulk email\n test",
                     "message": "Here are your documents",
                 },
             ),
@@ -113,7 +116,35 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         EMAIL_ENABLED=True,
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     )
-    def test_email_use_original_version(self):
+    def test_email_archive_of_eml_document(self) -> None:
+        self.doc1.mime_type = "message/rfc822"
+        self.doc1.filename = "test1.eml"
+        self.doc1.save()
+        shutil.copy(self.SAMPLE_DIR / "eml_with_umlaut.eml", self.doc1.source_path)
+
+        response = self.client.post(
+            self.ENDPOINT,
+            {
+                "documents": [self.doc1.pk],
+                "addresses": "test@example.com",
+                "subject": "Test",
+                "message": "Test message",
+                "use_archive_version": True,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        filename, content, mime_type = mail.outbox[0].attachments[0]
+        self.assertEqual(mime_type, "application/pdf")
+        self.assertEqual(filename, f"{self.doc1!s}.pdf")
+        self.assertEqual(content, self.doc1.archive_path.read_bytes())
+
+    @override_settings(
+        EMAIL_ENABLED=True,
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
+    def test_email_use_original_version(self) -> None:
         """
         GIVEN:
             - Documents with archive versions
@@ -145,7 +176,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         original_size = self.doc1.source_path.stat().st_size
         self.assertEqual(len(attachment[1]), original_size)
 
-    def test_email_missing_required_fields(self):
+    def test_email_missing_required_fields(self) -> None:
         """
         GIVEN:
             - Request with missing required fields
@@ -210,7 +241,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_email_empty_document_list(self):
+    def test_email_empty_document_list(self) -> None:
         """
         GIVEN:
             - Request with empty document list
@@ -233,7 +264,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_email_invalid_document_id(self):
+    def test_email_invalid_document_id(self) -> None:
         """
         GIVEN:
             - Request with non-existent document ID
@@ -256,7 +287,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_email_invalid_email_address(self):
+    def test_email_invalid_email_address(self) -> None:
         """
         GIVEN:
             - Request with invalid email address
@@ -294,7 +325,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_email_insufficient_permissions(self):
+    def test_email_insufficient_permissions(self) -> None:
         """
         GIVEN:
             - User without permissions to view document
@@ -303,8 +334,8 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         THEN:
             - Forbidden response is returned
         """
-        user1 = User.objects.create_user(username="test1")
-        user1.user_permissions.add(*Permission.objects.filter(codename="view_document"))
+        user1 = UserFactory(username="test1")
+        grant_global(user1, "view_document")
 
         doc_owned = Document.objects.create(
             title="owned_doc",
@@ -329,7 +360,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_email_only_requires_view_permission(self):
+    def test_email_only_requires_view_permission(self) -> None:
         """
         GIVEN:
             - User having only view documents permission
@@ -338,8 +369,8 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         THEN:
             - Request succeeds
         """
-        user1 = User.objects.create_user(username="test1")
-        user1.user_permissions.add(*Permission.objects.filter(codename="view_document"))
+        user1 = UserFactory(username="test1")
+        grant_global(user1, "view_document")
 
         self.client.force_authenticate(user1)
 
@@ -361,7 +392,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         EMAIL_ENABLED=True,
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     )
-    def test_email_duplicate_filenames(self):
+    def test_email_duplicate_filenames(self) -> None:
         """
         GIVEN:
             - Multiple documents with the same title
@@ -377,7 +408,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
             checksum="3",
             filename="test3.pdf",
         )
-        shutil.copy(self.SAMPLE_DIR / "simple.pdf", doc3.source_path)
+        shutil.copy(self.SIMPLE_PDF, doc3.source_path)
 
         doc4 = Document.objects.create(
             title="test1",
@@ -386,7 +417,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
             checksum="4",
             filename="test4.pdf",
         )
-        shutil.copy(self.SAMPLE_DIR / "simple.pdf", doc4.source_path)
+        shutil.copy(self.SIMPLE_PDF, doc4.source_path)
 
         response = self.client.post(
             self.ENDPOINT,
@@ -414,7 +445,7 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
         "django.core.mail.message.EmailMessage.send",
         side_effect=Exception("Email error"),
     )
-    def test_email_send_error(self, mocked_send):
+    def test_email_send_error(self, mocked_send) -> None:
         """
         GIVEN:
             - Existing documents

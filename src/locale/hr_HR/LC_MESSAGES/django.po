@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-12 17:41+0000\n"
-"PO-Revision-Date: 2025-12-12 17:44\n"
+"POT-Creation-Date: 2026-12-21 06:30+0000\n"
+"PO-Revision-Date: 2026-12-21 06:32\n"
 "Last-Translator: \n"
 "Language-Team: Croatian\n"
 "Language: hr_HR\n"
@@ -21,1250 +21,1908 @@ msgstr ""
 msgid "Documents"
 msgstr "Dokumenti"
 
-#: documents/filters.py:395
+#: documents/filters.py:349
+msgid "Expected a date or a relative date such as \"today\" or \"in 30 days\"."
+msgstr "Očekuje se datum ili relativni datum poput \"danas\" ili \"za 30 dana\"."
+
+#: documents/filters.py:527
 msgid "Value must be valid JSON."
-msgstr ""
+msgstr "Vrijednost mora biti važeći JSON."
 
-#: documents/filters.py:414
+#: documents/filters.py:548
 msgid "Invalid custom field query expression"
-msgstr ""
+msgstr "Nevažeći izraz upita prilagođenog polja"
 
-#: documents/filters.py:424
+#: documents/filters.py:558
 msgid "Invalid expression list. Must be nonempty."
-msgstr ""
+msgstr "Nevažeći popis izraza. Ne smije biti prazno."
 
-#: documents/filters.py:445
+#: documents/filters.py:579
 msgid "Invalid logical operator {op!r}"
-msgstr ""
+msgstr "Nevažeći logički operator {op!r}"
 
-#: documents/filters.py:459
+#: documents/filters.py:593
 msgid "Maximum number of query conditions exceeded."
-msgstr ""
+msgstr "Previše uvjeta u upitu."
 
-#: documents/filters.py:524
+#: documents/filters.py:660
 msgid "{name!r} is not a valid custom field."
-msgstr ""
+msgstr "{name!r} nije važeće prilagođeno polje."
 
-#: documents/filters.py:561
+#: documents/filters.py:697
 msgid "{data_type} does not support query expr {expr!r}."
-msgstr ""
+msgstr "{data_type} ne podržava upit izraz {expr!r}."
 
-#: documents/filters.py:669 documents/models.py:135
+#: documents/filters.py:819 documents/models.py:192
 msgid "Maximum nesting depth exceeded."
-msgstr ""
+msgstr "Premašena je najveća razina ugniježđivanja."
 
-#: documents/filters.py:854
+#: documents/filters.py:1196
 msgid "Custom field not found"
-msgstr ""
+msgstr "Prilagođeno polje nije pronađeno"
 
-#: documents/models.py:38 documents/models.py:768
+#: documents/models.py:44 documents/models.py:1216 documents/models.py:1264
 msgid "owner"
 msgstr "vlasnik"
 
-#: documents/models.py:55 documents/models.py:983
+#: documents/models.py:61 documents/models.py:1562 documents/models.py:2424
 msgid "None"
 msgstr "Ništa"
 
-#: documents/models.py:56 documents/models.py:984
+#: documents/models.py:62 documents/models.py:1563
 msgid "Any word"
 msgstr "Bilo koja riječ"
 
-#: documents/models.py:57 documents/models.py:985
+#: documents/models.py:63 documents/models.py:1564
 msgid "All words"
 msgstr "Sve riječi"
 
-#: documents/models.py:58 documents/models.py:986
+#: documents/models.py:64 documents/models.py:1565
 msgid "Exact match"
 msgstr "Točno podudaranje"
 
-#: documents/models.py:59 documents/models.py:987
+#: documents/models.py:65 documents/models.py:1566
 msgid "Regular expression"
 msgstr "Uobičajeni izraz"
 
-#: documents/models.py:60 documents/models.py:988
+#: documents/models.py:66 documents/models.py:1567
 msgid "Fuzzy word"
-msgstr ""
+msgstr "Nejasna riječ"
 
-#: documents/models.py:61
+#: documents/models.py:67
 msgid "Automatic"
-msgstr ""
+msgstr "Automatski"
 
-#: documents/models.py:64 documents/models.py:456 documents/models.py:1526
-#: paperless_mail/models.py:23 paperless_mail/models.py:143
+#: documents/models.py:70 documents/models.py:737 documents/models.py:2189
+#: documents/models.py:2252 paperless_mail/models.py:23
+#: paperless_mail/models.py:143
 msgid "name"
 msgstr "ime"
 
-#: documents/models.py:66 documents/models.py:1052
+#: documents/models.py:72 documents/models.py:1632 documents/models.py:2254
 msgid "match"
 msgstr "podudarati"
 
-#: documents/models.py:69 documents/models.py:1055
+#: documents/models.py:75 documents/models.py:1635 documents/models.py:2258
 msgid "matching algorithm"
 msgstr "algoritam podudaranja"
 
-#: documents/models.py:74 documents/models.py:1060
+#: documents/models.py:80 documents/models.py:1640 documents/models.py:2263
 msgid "is insensitive"
 msgstr "ne razlikuje velika i mala slova"
 
-#: documents/models.py:97 documents/models.py:170
+#: documents/models.py:103 documents/models.py:230
 msgid "correspondent"
-msgstr "dopisnik"
+msgstr "dobavljač"
 
-#: documents/models.py:98
+#: documents/models.py:104
 msgid "correspondents"
-msgstr "dopisnici"
+msgstr "dobavljači"
 
-#: documents/models.py:102
+#: documents/models.py:115
+msgid "Parent"
+msgstr "Nadređeni"
+
+#: documents/models.py:118
 msgid "color"
 msgstr "boja"
 
-#: documents/models.py:107
+#: documents/models.py:123
 msgid "is inbox tag"
-msgstr "oznaka ulazne pošte (inbox)"
+msgstr "oznaka ulazne pošte"
 
-#: documents/models.py:110
+#: documents/models.py:126
 msgid "Marks this tag as an inbox tag: All newly consumed documents will be tagged with inbox tags."
-msgstr "Označava ovu oznaku kao oznaku ulazne pošte (inbox): Svi novopotrošeni dokumenti bit će označeni oznakama ulazne pošte (inbox)."
+msgstr "Označava ovu oznaku kao oznaku ulazne pošte: Svi novo potrošeni dokumenti bit će označeni oznakama ulazne pošte."
 
-#: documents/models.py:116
+#: documents/models.py:132
 msgid "tag"
 msgstr "oznaka"
 
-#: documents/models.py:117 documents/models.py:208
+#: documents/models.py:133 documents/models.py:277
 msgid "tags"
 msgstr "oznake"
 
-#: documents/models.py:123
+#: documents/models.py:185
 msgid "Cannot set itself as parent."
-msgstr ""
+msgstr "Ne može se postaviti kao roditelj."
 
-#: documents/models.py:125
+#: documents/models.py:189
 msgid "Cannot set parent to a descendant."
-msgstr ""
+msgstr "Nije moguće postaviti roditelja na potomka."
 
-#: documents/models.py:142 documents/models.py:190
+#: documents/models.py:199 documents/models.py:250
 msgid "document type"
 msgstr "vrsta dokumenta"
 
-#: documents/models.py:143
+#: documents/models.py:200
 msgid "document types"
 msgstr "vrste dokumenta"
 
-#: documents/models.py:148
+#: documents/models.py:205
 msgid "path"
 msgstr "putanja"
 
-#: documents/models.py:152 documents/models.py:179
+#: documents/models.py:209 documents/models.py:239
 msgid "storage path"
 msgstr "putanja pohrane"
 
-#: documents/models.py:153
+#: documents/models.py:210
 msgid "storage paths"
 msgstr "putanje pohrane"
 
-#: documents/models.py:160
-msgid "Unencrypted"
-msgstr "Nekriptirano"
-
-#: documents/models.py:161
-msgid "Encrypted with GNU Privacy Guard"
-msgstr "Enkriptirano s GNU Privacy Guard"
-
-#: documents/models.py:182
+#: documents/models.py:242
 msgid "title"
 msgstr "naslov"
 
-#: documents/models.py:194 documents/models.py:682
+#: documents/models.py:254 documents/models.py:1042
 msgid "content"
 msgstr "sadržaj"
 
-#: documents/models.py:197
+#: documents/models.py:257
 msgid "The raw, text-only data of the document. This field is primarily used for searching."
 msgstr "Neobrađeni tekstualni podaci dokumenta. Ovo se polje koristi prvenstveno za pretraživanje."
 
-#: documents/models.py:202
+#: documents/models.py:271
 msgid "mime type"
-msgstr "vrste mime"
+msgstr "tip datoteke"
 
-#: documents/models.py:212
+#: documents/models.py:281
 msgid "checksum"
 msgstr "kontrolni zbroj"
 
-#: documents/models.py:216
+#: documents/models.py:285
 msgid "The checksum of the original document."
 msgstr "Kontrolni zbroj originalnog dokumenta."
 
-#: documents/models.py:220
+#: documents/models.py:289
 msgid "archive checksum"
 msgstr "arhivski kontrolni zbroj"
 
-#: documents/models.py:225
+#: documents/models.py:295
 msgid "The checksum of the archived document."
 msgstr "Kontrolni zbroj arhiviranog dokumenta."
 
-#: documents/models.py:229
+#: documents/models.py:299
 msgid "page count"
-msgstr ""
+msgstr "broj stranica"
 
-#: documents/models.py:236
+#: documents/models.py:306
 msgid "The number of pages of the document."
-msgstr ""
+msgstr "Broj stranica dokumenta."
 
-#: documents/models.py:241 documents/models.py:688 documents/models.py:726
-#: documents/models.py:798 documents/models.py:857
+#: documents/models.py:311 documents/models.py:1055 documents/models.py:1174
+#: documents/models.py:1236 documents/models.py:1364 documents/models.py:1423
+#: documents/models.py:2301
 msgid "created"
 msgstr "stvoreno"
 
-#: documents/models.py:247
+#: documents/models.py:317
 msgid "modified"
 msgstr "modificiran"
 
-#: documents/models.py:254
-msgid "storage type"
-msgstr "vrsta pohrane"
-
-#: documents/models.py:262
+#: documents/models.py:324
 msgid "added"
 msgstr "dodano"
 
-#: documents/models.py:269
+#: documents/models.py:331
 msgid "filename"
 msgstr "naziv datoteke"
 
-#: documents/models.py:275
+#: documents/models.py:337
 msgid "Current filename in storage"
 msgstr "Trenutni naziv pohranjene datoteke"
 
-#: documents/models.py:279
+#: documents/models.py:341
 msgid "archive filename"
 msgstr "naziv arhivirane datoteke"
 
-#: documents/models.py:285
+#: documents/models.py:347
 msgid "Current archive filename in storage"
 msgstr "Trenutni naziv arhivirane pohranjene datoteke"
 
-#: documents/models.py:289
+#: documents/models.py:351
 msgid "original filename"
 msgstr "izvorno ime datoteke"
 
-#: documents/models.py:295
+#: documents/models.py:357
 msgid "The original name of the file when it was uploaded"
 msgstr "Izvorno ime datoteke prilikom prijenosa"
 
-#: documents/models.py:302
+#: documents/models.py:364
 msgid "archive serial number"
 msgstr "arhivirani serijski broj"
 
-#: documents/models.py:312
+#: documents/models.py:374
 msgid "The position of this document in your physical document archive."
 msgstr "Položaj ovog dokumenta u vašoj fizičkoj arhivi dokumenata."
 
-#: documents/models.py:318 documents/models.py:699 documents/models.py:753
-#: documents/models.py:1569
+#: documents/models.py:384
+msgid "root document for this version"
+msgstr "korijenski dokument za ovu verziju"
+
+#: documents/models.py:388
+msgid "version index"
+msgstr "indeks verzije"
+
+#: documents/models.py:392
+msgid "Index of this version within the root document."
+msgstr "Indeks ove verzije unutar korijenskog dokumenta."
+
+#: documents/models.py:396
+msgid "version label"
+msgstr "oznaka verzije"
+
+#: documents/models.py:400
+msgid "Optional short label for a document version."
+msgstr "Opcionalna kratka oznaka za verziju dokumenta."
+
+#: documents/models.py:405 documents/models.py:1066 documents/models.py:1097
+#: documents/models.py:1201 documents/models.py:2232
 msgid "document"
 msgstr "dokument"
 
-#: documents/models.py:319
+#: documents/models.py:406 documents/models.py:1307
 msgid "documents"
 msgstr "dokumenti"
 
-#: documents/models.py:437
-msgid "Table"
-msgstr ""
-
-#: documents/models.py:438
-msgid "Small Cards"
-msgstr ""
-
-#: documents/models.py:439
-msgid "Large Cards"
-msgstr ""
-
-#: documents/models.py:442
-msgid "Title"
-msgstr ""
-
-#: documents/models.py:443 documents/models.py:1004
-msgid "Created"
-msgstr ""
-
-#: documents/models.py:444 documents/models.py:1003
-msgid "Added"
-msgstr ""
-
-#: documents/models.py:445
-msgid "Tags"
-msgstr ""
-
-#: documents/models.py:446
-msgid "Correspondent"
-msgstr ""
-
-#: documents/models.py:447
-msgid "Document Type"
-msgstr ""
-
-#: documents/models.py:448
-msgid "Storage Path"
-msgstr ""
-
-#: documents/models.py:449
-msgid "Note"
-msgstr ""
-
-#: documents/models.py:450
-msgid "Owner"
-msgstr ""
-
-#: documents/models.py:451
-msgid "Shared"
-msgstr ""
-
-#: documents/models.py:452
-msgid "ASN"
-msgstr ""
-
-#: documents/models.py:453
-msgid "Pages"
-msgstr ""
-
-#: documents/models.py:459
-msgid "show on dashboard"
-msgstr "prikaži na nadzornoj ploči"
-
-#: documents/models.py:462
-msgid "show in sidebar"
-msgstr "prikaži u bočnoj traci"
-
-#: documents/models.py:466
-msgid "sort field"
-msgstr "sortiraj polje"
-
-#: documents/models.py:471
-msgid "sort reverse"
-msgstr "obrnuto sortiranje"
-
-#: documents/models.py:474
-msgid "View page size"
-msgstr ""
-
-#: documents/models.py:482
-msgid "View display mode"
-msgstr ""
-
-#: documents/models.py:489
-msgid "Document display fields"
-msgstr ""
-
-#: documents/models.py:496 documents/models.py:559
-msgid "saved view"
-msgstr "spremljen prikaz"
-
-#: documents/models.py:497
-msgid "saved views"
-msgstr "spremljeni prikazi"
-
-#: documents/models.py:505
-msgid "title contains"
-msgstr "naslov sadrži"
-
-#: documents/models.py:506
-msgid "content contains"
-msgstr "sadržaj sadrži"
-
-#: documents/models.py:507
-msgid "ASN is"
-msgstr "ASN je"
-
-#: documents/models.py:508
-msgid "correspondent is"
-msgstr "dopisnik je"
-
-#: documents/models.py:509
-msgid "document type is"
-msgstr "vrsta dokumenta je"
-
-#: documents/models.py:510
-msgid "is in inbox"
-msgstr "nalazi se u ulaznoj pošti"
-
-#: documents/models.py:511
-msgid "has tag"
-msgstr "ima oznaku"
-
-#: documents/models.py:512
-msgid "has any tag"
-msgstr "ima bilo kakvu oznaku"
-
-#: documents/models.py:513
-msgid "created before"
-msgstr "stvoreni prije"
-
-#: documents/models.py:514
-msgid "created after"
-msgstr "stvoreno poslije"
-
-#: documents/models.py:515
-msgid "created year is"
-msgstr "godina stvaranja je"
-
-#: documents/models.py:516
-msgid "created month is"
-msgstr "mjesec stvaranja je"
-
-#: documents/models.py:517
-msgid "created day is"
-msgstr "dan stvaranja je"
-
-#: documents/models.py:518
-msgid "added before"
-msgstr "dodano prije"
-
-#: documents/models.py:519
-msgid "added after"
-msgstr "dodano poslije"
-
-#: documents/models.py:520
-msgid "modified before"
-msgstr "modificirano prije"
-
-#: documents/models.py:521
-msgid "modified after"
-msgstr "modificirano poslije"
-
-#: documents/models.py:522
-msgid "does not have tag"
-msgstr "ne posjeduje oznaku"
-
-#: documents/models.py:523
-msgid "does not have ASN"
-msgstr "ne posjeduje ASN"
-
-#: documents/models.py:524
-msgid "title or content contains"
-msgstr "naziv ili sadržaj sadrži"
-
-#: documents/models.py:525
-msgid "fulltext query"
-msgstr "upit za cijeli tekst"
-
-#: documents/models.py:526
-msgid "more like this"
-msgstr ""
-
-#: documents/models.py:527
-msgid "has tags in"
-msgstr "sadrži oznake"
-
-#: documents/models.py:528
-msgid "ASN greater than"
-msgstr "ASN veći od"
-
-#: documents/models.py:529
-msgid "ASN less than"
-msgstr "ASN manji od"
-
-#: documents/models.py:530
-msgid "storage path is"
-msgstr "putanja za pohranu je"
-
-#: documents/models.py:531
-msgid "has correspondent in"
-msgstr ""
-
-#: documents/models.py:532
-msgid "does not have correspondent in"
-msgstr ""
-
-#: documents/models.py:533
-msgid "has document type in"
-msgstr "ima tip dokumenta u"
-
-#: documents/models.py:534
-msgid "does not have document type in"
-msgstr "nema tip dokumenta u"
-
-#: documents/models.py:535
-msgid "has storage path in"
-msgstr ""
-
-#: documents/models.py:536
-msgid "does not have storage path in"
-msgstr ""
-
-#: documents/models.py:537
-msgid "owner is"
-msgstr ""
-
-#: documents/models.py:538
-msgid "has owner in"
-msgstr "ima vlasnika u"
-
-#: documents/models.py:539
-msgid "does not have owner"
-msgstr ""
-
-#: documents/models.py:540
-msgid "does not have owner in"
-msgstr ""
-
-#: documents/models.py:541
-msgid "has custom field value"
-msgstr ""
-
-#: documents/models.py:542
-msgid "is shared by me"
-msgstr ""
-
-#: documents/models.py:543
-msgid "has custom fields"
-msgstr ""
-
-#: documents/models.py:544
-msgid "has custom field in"
-msgstr ""
-
-#: documents/models.py:545
-msgid "does not have custom field in"
-msgstr ""
-
-#: documents/models.py:546
-msgid "does not have custom field"
-msgstr ""
-
-#: documents/models.py:547
-msgid "custom fields query"
-msgstr ""
-
-#: documents/models.py:548
-msgid "created to"
-msgstr ""
-
-#: documents/models.py:549
-msgid "created from"
-msgstr ""
-
-#: documents/models.py:550
-msgid "added to"
-msgstr ""
-
-#: documents/models.py:551
-msgid "added from"
-msgstr ""
-
-#: documents/models.py:552
-msgid "mime type is"
-msgstr ""
-
-#: documents/models.py:562
-msgid "rule type"
-msgstr "vrsta pravila"
-
-#: documents/models.py:564
-msgid "value"
-msgstr "vrijednost"
-
-#: documents/models.py:567
-msgid "filter rule"
-msgstr "pravilo filtera"
-
-#: documents/models.py:568
-msgid "filter rules"
-msgstr "pravila filtera"
-
-#: documents/models.py:592
-msgid "Auto Task"
-msgstr ""
-
-#: documents/models.py:593
-msgid "Scheduled Task"
-msgstr ""
-
-#: documents/models.py:594
-msgid "Manual Task"
-msgstr ""
-
-#: documents/models.py:597
-msgid "Consume File"
-msgstr ""
-
-#: documents/models.py:598
-msgid "Train Classifier"
-msgstr ""
-
-#: documents/models.py:599
-msgid "Check Sanity"
-msgstr ""
-
-#: documents/models.py:600
-msgid "Index Optimize"
-msgstr ""
-
-#: documents/models.py:605
-msgid "Task ID"
-msgstr "Zadatak ID"
-
-#: documents/models.py:606
-msgid "Celery ID for the Task that was run"
-msgstr "Celery ID zadatka koji je pokrenut"
-
-#: documents/models.py:611
-msgid "Acknowledged"
-msgstr "Potvrđeno"
-
-#: documents/models.py:612
-msgid "If the task is acknowledged via the frontend or API"
-msgstr "Ako je zadatak potvrđen putem korisničkog sučelja ili API"
-
-#: documents/models.py:618
-msgid "Task Filename"
-msgstr "Naziv datoteke zadatka"
-
-#: documents/models.py:619
-msgid "Name of the file which the Task was run for"
-msgstr "Name of the file which the Task was run for"
-
-#: documents/models.py:626
-msgid "Task Name"
-msgstr "Ime Zadatka"
-
-#: documents/models.py:627
-msgid "Name of the task that was run"
-msgstr ""
-
-#: documents/models.py:634
-msgid "Task State"
-msgstr "Stanje zadatka"
-
-#: documents/models.py:635
-msgid "Current state of the task being run"
-msgstr "Trenutno stanje izvršavanja zadatka"
-
-#: documents/models.py:641
-msgid "Created DateTime"
-msgstr "Datum i vrijeme stvaranja"
-
-#: documents/models.py:642
-msgid "Datetime field when the task result was created in UTC"
-msgstr "Polje datuma i vremena kada je rezultat zadatka stvoren u UTC"
-
-#: documents/models.py:648
-msgid "Started DateTime"
-msgstr "Početak - DateTime"
-
-#: documents/models.py:649
-msgid "Datetime field when the task was started in UTC"
-msgstr "Polje datuma i vremena kada je zadatak započeo u UTC"
-
-#: documents/models.py:655
-msgid "Completed DateTime"
-msgstr "Završeno datum i vrijeme"
-
-#: documents/models.py:656
-msgid "Datetime field when the task was completed in UTC"
-msgstr "Polje datuma i vremena kada je zadatak završio u UTC"
-
-#: documents/models.py:662
-msgid "Result Data"
-msgstr "Podaci o rezultatima"
-
-#: documents/models.py:664
-msgid "The data returned by the task"
-msgstr "Podaci zaprimljeni od zadatka"
-
-#: documents/models.py:672
-msgid "Task Type"
-msgstr ""
-
-#: documents/models.py:673
-msgid "The type of task that was run"
-msgstr ""
-
-#: documents/models.py:684
-msgid "Note for the document"
-msgstr ""
-
-#: documents/models.py:708
-msgid "user"
-msgstr "korisnik"
-
-#: documents/models.py:713
-msgid "note"
-msgstr "bilješka"
-
-#: documents/models.py:714
-msgid "notes"
-msgstr "bilješka"
-
-#: documents/models.py:722
+#: documents/models.py:656 documents/models.py:1170
 msgid "Archive"
 msgstr "Arhiva"
 
-#: documents/models.py:723
+#: documents/models.py:657
+msgid "Bank"
+msgstr "Banka"
+
+#: documents/models.py:658
+msgid "Basket"
+msgstr "Košarica"
+
+#: documents/models.py:659
+msgid "Bell"
+msgstr "Zvonce"
+
+#: documents/models.py:660
+msgid "Bookmark"
+msgstr "Oznaka"
+
+#: documents/models.py:661
+msgid "Boxes"
+msgstr "Kutije"
+
+#: documents/models.py:662
+msgid "Briefcase"
+msgstr "Mapa s dokumentima"
+
+#: documents/models.py:663
+msgid "Building"
+msgstr "Zgrada"
+
+#: documents/models.py:664
+msgid "Calculator"
+msgstr "Kalkulator"
+
+#: documents/models.py:665
+msgid "Calendar"
+msgstr "Kalendar"
+
+#: documents/models.py:666
+msgid "Camera"
+msgstr "Kamera"
+
+#: documents/models.py:667
+msgid "Checklist"
+msgstr "Spisak"
+
+#: documents/models.py:668
+msgid "Cash"
+msgstr "Gotovina"
+
+#: documents/models.py:669
+msgid "Chat"
+msgstr "Razgovor"
+
+#: documents/models.py:670
+msgid "Check"
+msgstr "Provjeri"
+
+#: documents/models.py:671
+msgid "Clipboard"
+msgstr "Međuspremnik"
+
+#: documents/models.py:672
+msgid "Clock"
+msgstr "Sat"
+
+#: documents/models.py:673
+msgid "Credit card"
+msgstr "Kreditna kartica"
+
+#: documents/models.py:674
+msgid "Download"
+msgstr "Preuzmi"
+
+#: documents/models.py:675
+msgid "Envelope"
+msgstr "Omotnica"
+
+#: documents/models.py:676
+msgid "Warning"
+msgstr "Upozorenje"
+
+#: documents/models.py:677
+msgid "File"
+msgstr "Datoteka"
+
+#: documents/models.py:678
+msgid "Checked file"
+msgstr "Provjerena datoteka"
+
+#: documents/models.py:679
+msgid "Locked file"
+msgstr "Zaključana datoteka"
+
+#: documents/models.py:680
+msgid "Medical file"
+msgstr "Medicinski karton"
+
+#: documents/models.py:681
+msgid "Person file"
+msgstr "Osobni karton"
+
+#: documents/models.py:684
+msgid "Spreadsheet"
+msgstr "Proračunska tablica"
+
+#: documents/models.py:686
+msgid "Text file"
+msgstr "Tekstualna datoteka"
+
+#: documents/models.py:687
+msgid "Files"
+msgstr "Datoteke"
+
+#: documents/models.py:688
+msgid "Folder"
+msgstr "Mapa"
+
+#: documents/models.py:689 paperless_mail/admin.py:58
+msgid "Filter"
+msgstr "Filter"
+
+#: documents/models.py:690
+msgid "Gear"
+msgstr "Oprema"
+
+#: documents/models.py:691
+msgid "Globe"
+msgstr "Globus"
+
+#: documents/models.py:692
+msgid "Hash"
+msgstr "Hash"
+
+#: documents/models.py:693
+msgid "Heart"
+msgstr "Srce"
+
+#: documents/models.py:694
+msgid "House"
+msgstr "Kuća"
+
+#: documents/models.py:695
+msgid "Inbox"
+msgstr "Ulazna pošta"
+
+#: documents/models.py:696
+msgid "Journals"
+msgstr "Dnevnici"
+
+#: documents/models.py:697
+msgid "Task list"
+msgstr "Popis zadataka"
+
+#: documents/models.py:698
+msgid "Newspaper"
+msgstr "Časopis"
+
+#: documents/models.py:699
+msgid "Attachment"
+msgstr "Privitak"
+
+#: documents/models.py:700
+msgid "People"
+msgstr "Osobe"
+
+#: documents/models.py:701
+msgid "Person"
+msgstr "Osoba"
+
+#: documents/models.py:702
+msgid "Printer"
+msgstr "Pisač"
+
+#: documents/models.py:703
+msgid "Receipt"
+msgstr "Račun"
+
+#: documents/models.py:704
+msgid "Safe"
+msgstr "Sef"
+
+#: documents/models.py:705
+msgid "Search"
+msgstr "Pretraži"
+
+#: documents/models.py:706
+msgid "Send"
+msgstr "Pošalji"
+
+#: documents/models.py:707
+msgid "Shop"
+msgstr "Trgovina"
+
+#: documents/models.py:708
+msgid "Stack"
+msgstr "Složiti"
+
+#: documents/models.py:709
+msgid "Stars"
+msgstr "Zvijezde"
+
+#: documents/models.py:710
+msgid "Tag"
+msgstr "Oznake"
+
+#: documents/models.py:711 documents/models.py:726 documents/models.py:1910
+msgid "Tags"
+msgstr "Oznake"
+
+#: documents/models.py:712
+msgid "Telephone"
+msgstr "Telefon"
+
+#: documents/models.py:713
+msgid "Truck"
+msgstr "Kamion"
+
+#: documents/models.py:714
+msgid "Barcode"
+msgstr "Bar kod"
+
+#: documents/models.py:715
+msgid "Wallet"
+msgstr "Novčanik"
+
+#: documents/models.py:718
+msgid "Table"
+msgstr "Tabela"
+
+#: documents/models.py:719
+msgid "Small Cards"
+msgstr "Male kartice"
+
+#: documents/models.py:720
+msgid "Large Cards"
+msgstr "Velike kartice"
+
+#: documents/models.py:723 documents/models.py:1909 documents/models.py:2351
+msgid "Title"
+msgstr "Naslov"
+
+#: documents/models.py:724 documents/models.py:954 documents/models.py:1584
+msgid "Created"
+msgstr "Kreirano"
+
+#: documents/models.py:725 documents/models.py:1583
+msgid "Added"
+msgstr "Dodano"
+
+#: documents/models.py:727 documents/models.py:1911
+msgid "Correspondent"
+msgstr "Dobavljači"
+
+#: documents/models.py:728
+msgid "Document Type"
+msgstr "Vrste dokumenata"
+
+#: documents/models.py:729
+msgid "Storage Path"
+msgstr "Putanja pohrane"
+
+#: documents/models.py:730
+msgid "Note"
+msgstr "Bilješka"
+
+#: documents/models.py:731
+msgid "Owner"
+msgstr "Vlasnik"
+
+#: documents/models.py:732
+msgid "Shared"
+msgstr "Dijeljeno"
+
+#: documents/models.py:733
+msgid "ASN"
+msgstr "ASN"
+
+#: documents/models.py:734
+msgid "Pages"
+msgstr "Stranice"
+
+#: documents/models.py:740
+msgid "icon"
+msgstr "ikona"
+
+#: documents/models.py:747
+msgid "sort field"
+msgstr "sortiraj polje"
+
+#: documents/models.py:752
+msgid "sort reverse"
+msgstr "obrnuto sortiranje"
+
+#: documents/models.py:755
+msgid "View page size"
+msgstr "Vidi veličinu stranice"
+
+#: documents/models.py:763
+msgid "View display mode"
+msgstr "Način prikaza"
+
+#: documents/models.py:770
+msgid "Document display fields"
+msgstr "Polja za prikaz dokumenta"
+
+#: documents/models.py:777 documents/models.py:843
+msgid "saved view"
+msgstr "spremljen prikaz"
+
+#: documents/models.py:778
+msgid "saved views"
+msgstr "spremljeni prikazi"
+
+#: documents/models.py:786
+msgid "title contains"
+msgstr "naslov sadrži"
+
+#: documents/models.py:787
+msgid "content contains"
+msgstr "sadržaj sadrži"
+
+#: documents/models.py:788
+msgid "ASN is"
+msgstr "ASN je"
+
+#: documents/models.py:789
+msgid "correspondent is"
+msgstr "dopisnik je"
+
+#: documents/models.py:790
+msgid "document type is"
+msgstr "vrsta dokumenta je"
+
+#: documents/models.py:791
+msgid "is in inbox"
+msgstr "nalazi se u ulaznoj pošti"
+
+#: documents/models.py:792
+msgid "has tag"
+msgstr "ima oznaku"
+
+#: documents/models.py:793
+msgid "has any tag"
+msgstr "ima bilo kakvu oznaku"
+
+#: documents/models.py:794
+msgid "created before"
+msgstr "stvoreni prije"
+
+#: documents/models.py:795
+msgid "created after"
+msgstr "stvoreno poslije"
+
+#: documents/models.py:796
+msgid "created year is"
+msgstr "godina stvaranja je"
+
+#: documents/models.py:797
+msgid "created month is"
+msgstr "mjesec stvaranja je"
+
+#: documents/models.py:798
+msgid "created day is"
+msgstr "dan stvaranja je"
+
+#: documents/models.py:799
+msgid "added before"
+msgstr "dodano prije"
+
+#: documents/models.py:800
+msgid "added after"
+msgstr "dodano poslije"
+
+#: documents/models.py:801
+msgid "modified before"
+msgstr "modificirano prije"
+
+#: documents/models.py:802
+msgid "modified after"
+msgstr "modificirano poslije"
+
+#: documents/models.py:803
+msgid "does not have tag"
+msgstr "ne posjeduje oznaku"
+
+#: documents/models.py:804
+msgid "does not have ASN"
+msgstr "ne posjeduje ASN"
+
+#: documents/models.py:805
+msgid "title or content contains"
+msgstr "naziv ili sadržaj sadrži"
+
+#: documents/models.py:806
+msgid "fulltext query"
+msgstr "upit za cijeli tekst"
+
+#: documents/models.py:807
+msgid "more like this"
+msgstr "više ovakvih"
+
+#: documents/models.py:808
+msgid "has tags in"
+msgstr "sadrži oznake"
+
+#: documents/models.py:809
+msgid "ASN greater than"
+msgstr "ASN veći od"
+
+#: documents/models.py:810
+msgid "ASN less than"
+msgstr "ASN manji od"
+
+#: documents/models.py:811
+msgid "storage path is"
+msgstr "putanja za pohranu je"
+
+#: documents/models.py:812
+msgid "has correspondent in"
+msgstr "ima dopisnika u"
+
+#: documents/models.py:813
+msgid "does not have correspondent in"
+msgstr "nema dopisnika u"
+
+#: documents/models.py:814
+msgid "has document type in"
+msgstr "ima vrsta dokumenta u"
+
+#: documents/models.py:815
+msgid "does not have document type in"
+msgstr "nema vrsta dokumenta u"
+
+#: documents/models.py:816
+msgid "has storage path in"
+msgstr "ima putanja pohrane u"
+
+#: documents/models.py:817
+msgid "does not have storage path in"
+msgstr "nema putanja pohrane u"
+
+#: documents/models.py:818
+msgid "owner is"
+msgstr "vlasnik je"
+
+#: documents/models.py:819
+msgid "has owner in"
+msgstr "ima vlasnika u"
+
+#: documents/models.py:820
+msgid "does not have owner"
+msgstr "nema vlasnika"
+
+#: documents/models.py:821
+msgid "does not have owner in"
+msgstr "nema vlasnika u"
+
+#: documents/models.py:822
+msgid "has custom field value"
+msgstr "ima prilagođenu vrijednost polja"
+
+#: documents/models.py:823
+msgid "is shared by me"
+msgstr "dijelim ja"
+
+#: documents/models.py:824
+msgid "has custom fields"
+msgstr "ima prilagođena polja"
+
+#: documents/models.py:825
+msgid "has custom field in"
+msgstr "ima prilagođeno polje u"
+
+#: documents/models.py:826
+msgid "does not have custom field in"
+msgstr "nema prilagođeno polje u"
+
+#: documents/models.py:827
+msgid "does not have custom field"
+msgstr "nema prilagođeno polje"
+
+#: documents/models.py:828
+msgid "custom fields query"
+msgstr "upit prilagođenih polja"
+
+#: documents/models.py:829
+msgid "created to"
+msgstr "stvoren"
+
+#: documents/models.py:830
+msgid "created from"
+msgstr "stvoren iz"
+
+#: documents/models.py:831
+msgid "added to"
+msgstr "dodan"
+
+#: documents/models.py:832
+msgid "added from"
+msgstr "dodan iz"
+
+#: documents/models.py:833
+msgid "mime type is"
+msgstr "tip mime je"
+
+#: documents/models.py:834
+msgid "simple title search"
+msgstr "jednostavna pretraga naslova"
+
+#: documents/models.py:835
+msgid "simple text search"
+msgstr "jednostavna pretraga teksta"
+
+#: documents/models.py:836
+msgid "has duplicates"
+msgstr "postoje duplikati"
+
+#: documents/models.py:846
+msgid "rule type"
+msgstr "vrsta pravila"
+
+#: documents/models.py:848 documents/models.py:1105
+msgid "value"
+msgstr "vrijednost"
+
+#: documents/models.py:851
+msgid "filter rule"
+msgstr "pravilo filtriranja"
+
+#: documents/models.py:852
+msgid "filter rules"
+msgstr "pravila filtriranja"
+
+#: documents/models.py:882 documents/models.py:1230
+msgid "Pending"
+msgstr "Na čekanju"
+
+#: documents/models.py:883 documents/models.py:961
+msgid "Started"
+msgstr "Pokrenuto"
+
+#: documents/models.py:884
+msgid "Success"
+msgstr "Uspjeh"
+
+#: documents/models.py:885
+msgid "Failure"
+msgstr "Neuspjeh"
+
+#: documents/models.py:886
+msgid "Revoked"
+msgstr "Opozvano"
+
+#: documents/models.py:889
+msgid "Consume File"
+msgstr "Obradi dokument"
+
+#: documents/models.py:890
+msgid "Train Classifier"
+msgstr "Treniraj klasifikator"
+
+#: documents/models.py:891
+msgid "Sanity Check"
+msgstr "Provjera integriteta"
+
+#: documents/models.py:892
+msgid "Index Optimize"
+msgstr "Optimiziraj index"
+
+#: documents/models.py:893 documents/models.py:1579
+msgid "Mail Fetch"
+msgstr "Dohvati e-mailove"
+
+#: documents/models.py:894
+msgid "LLM Index"
+msgstr "LLM indeks"
+
+#: documents/models.py:895
+msgid "Empty Trash"
+msgstr "Isprazni smeće"
+
+#: documents/models.py:896
+msgid "Check Workflows"
+msgstr "Provjeri tijekove rada"
+
+#: documents/models.py:897
+msgid "Bulk Update"
+msgstr "Skupno ažuriranje"
+
+#: documents/models.py:898
+msgid "Reprocess Document"
+msgstr "Ponovna obrada dokumenta"
+
+#: documents/models.py:899
+msgid "Build Share Link"
+msgstr "Izradi link za dijeljenje"
+
+#: documents/models.py:900
+msgid "Bulk Delete"
+msgstr "Skupno brisanje"
+
+#: documents/models.py:901
+msgid "Apply AI Suggestions"
+msgstr "Upotrijebi prijedloge umjetne inteligencije"
+
+#: documents/models.py:910 documents/models.py:1573
+msgid "Scheduled"
+msgstr "Zakazan"
+
+#: documents/models.py:911 documents/models.py:1580
+msgid "Web UI"
+msgstr "WEB UI"
+
+#: documents/models.py:912
+msgid "API Upload"
+msgstr "API prijenos"
+
+#: documents/models.py:913
+msgid "Folder Consume"
+msgstr "Uvoz iz mape"
+
+#: documents/models.py:914
+msgid "Email Consume"
+msgstr "Uvoz iz e-pošte"
+
+#: documents/models.py:915
+msgid "System"
+msgstr "Sustav"
+
+#: documents/models.py:916 documents/models.py:1574
+msgid "Manual"
+msgstr "Ručno"
+
+#: documents/models.py:922
+msgid "Task ID"
+msgstr "Zadatak ID"
+
+#: documents/models.py:923
+msgid "Celery task ID"
+msgstr "Celery zadatak ID"
+
+#: documents/models.py:929
+msgid "Task Type"
+msgstr "Vrsta zadatka"
+
+#: documents/models.py:930
+msgid "The kind of work being performed"
+msgstr "Vrsta posla koji se obavlja"
+
+#: documents/models.py:937
+msgid "Trigger Source"
+msgstr "Izvor okidača"
+
+#: documents/models.py:938
+msgid "What initiated this task"
+msgstr "Što je pokrenulo ovaj zadatak"
+
+#: documents/models.py:947
+msgid "Status"
+msgstr "Status"
+
+#: documents/models.py:967
+msgid "Completed"
+msgstr "Završeno"
+
+#: documents/models.py:975
+msgid "Duration (seconds)"
+msgstr "Trajanje (sekunde)"
+
+#: documents/models.py:976
+msgid "Elapsed time from start to completion"
+msgstr "Proteklo vrijeme od početka do završetka"
+
+#: documents/models.py:982
+msgid "Wait Time (seconds)"
+msgstr "Vrijeme čekanja (sekunde)"
+
+#: documents/models.py:983
+msgid "Time from task creation to worker pickup"
+msgstr "Vrijeme od kreiranja zadatka do preuzimanja"
+
+#: documents/models.py:990
+msgid "Input Data"
+msgstr "Ulazni podaci"
+
+#: documents/models.py:991
+msgid "Structured input parameters for the task"
+msgstr "Strukturirani ulazni parametri za zadatak"
+
+#: documents/models.py:997
+msgid "Result Data"
+msgstr "Podaci o rezultatima"
+
+#: documents/models.py:998
+msgid "Structured result data from task execution"
+msgstr "Strukturirani podaci rezultata izvršavanja zadatka"
+
+#: documents/models.py:1004
+msgid "Acknowledged"
+msgstr "Potvrđeno"
+
+#: documents/models.py:1009
+msgid "Task"
+msgstr "Zadatak"
+
+#: documents/models.py:1010
+msgid "Tasks"
+msgstr "Zadaci"
+
+#: documents/models.py:1038
+msgid "Plain"
+msgstr "Običan tekst"
+
+#: documents/models.py:1039
+msgid "Markdown"
+msgstr "Markdown"
+
+#: documents/models.py:1044
+msgid "Note for the document"
+msgstr "Napomena za dokument"
+
+#: documents/models.py:1051 documents/models.py:1157
+msgid "format"
+msgstr "format"
+
+#: documents/models.py:1075
+msgid "user"
+msgstr "korisnik"
+
+#: documents/models.py:1080
+msgid "note"
+msgstr "bilješka"
+
+#: documents/models.py:1081
+msgid "notes"
+msgstr "bilješka"
+
+#: documents/models.py:1101 documents/models.py:2377
+msgid "page"
+msgstr "stranica"
+
+#: documents/models.py:1102
+msgid "Page of the original file, starting at 1"
+msgstr "Stranica izvorne datoteke, počevši od 1"
+
+#: documents/models.py:1161
+msgid "document barcode"
+msgstr "barkod dokumenta"
+
+#: documents/models.py:1162
+msgid "document barcodes"
+msgstr "barkodovi dokumenata"
+
+#: documents/models.py:1171
 msgid "Original"
 msgstr "Izvornik"
 
-#: documents/models.py:734 paperless_mail/models.py:75
+#: documents/models.py:1182 documents/models.py:1244
+#: paperless_mail/models.py:75
 msgid "expiration"
 msgstr "istječe"
 
-#: documents/models.py:741
+#: documents/models.py:1189 documents/models.py:1251
 msgid "slug"
-msgstr ""
+msgstr "jedinstveni tekstualni identifikator"
 
-#: documents/models.py:773
+#: documents/models.py:1221
 msgid "share link"
 msgstr "dijeli vezu"
 
-#: documents/models.py:774
+#: documents/models.py:1222
 msgid "share links"
-msgstr ""
+msgstr "dijeljene veze"
 
-#: documents/models.py:786
+#: documents/models.py:1231
+msgid "Processing"
+msgstr "Obrada"
+
+#: documents/models.py:1232
+msgid "Ready"
+msgstr "Spreman"
+
+#: documents/models.py:1233
+msgid "Failed"
+msgstr "Neuspješno"
+
+#: documents/models.py:1280
+msgid "size (bytes)"
+msgstr "veličina (bajti)"
+
+#: documents/models.py:1286
+msgid "last error"
+msgstr "posljednja greška"
+
+#: documents/models.py:1293
+msgid "file path"
+msgstr "putanja datoteke"
+
+#: documents/models.py:1299
+msgid "built at"
+msgstr "izrađeno u"
+
+#: documents/models.py:1312
+msgid "share link bundle"
+msgstr "paket linka za dijeljenje"
+
+#: documents/models.py:1313
+msgid "share link bundles"
+msgstr "paketi linkova za dijeljenje"
+
+#: documents/models.py:1316
+#, python-format
+msgid "Share link bundle %(slug)s"
+msgstr "Paket linka za dijeljenje %(slug)s"
+
+#: documents/models.py:1352
 msgid "String"
-msgstr ""
+msgstr "Karakterni niz"
 
-#: documents/models.py:787
+#: documents/models.py:1353
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
-#: documents/models.py:788
+#: documents/models.py:1354
 msgid "Date"
 msgstr "Datum"
 
-#: documents/models.py:789
+#: documents/models.py:1355
 msgid "Boolean"
-msgstr ""
+msgstr "Boolean"
 
-#: documents/models.py:790
+#: documents/models.py:1356
 msgid "Integer"
-msgstr ""
+msgstr "Cijeli broj"
 
-#: documents/models.py:791
+#: documents/models.py:1357
 msgid "Float"
 msgstr "Plutajući"
 
-#: documents/models.py:792
+#: documents/models.py:1358
 msgid "Monetary"
-msgstr ""
+msgstr "Monetarni"
 
-#: documents/models.py:793
+#: documents/models.py:1359
 msgid "Document Link"
 msgstr "Poveznica dokumenta"
 
-#: documents/models.py:794
+#: documents/models.py:1360
 msgid "Select"
-msgstr ""
+msgstr "Odabir"
 
-#: documents/models.py:795
+#: documents/models.py:1361
 msgid "Long Text"
-msgstr ""
+msgstr "Dugi tekst"
 
-#: documents/models.py:807
+#: documents/models.py:1373
 msgid "data type"
 msgstr "vrsta dokumenta"
 
-#: documents/models.py:814
+#: documents/models.py:1380
 msgid "extra data"
-msgstr ""
+msgstr "dodatni podatci"
 
-#: documents/models.py:818
+#: documents/models.py:1384
 msgid "Extra data for the custom field, such as select options"
-msgstr ""
+msgstr "Dodatni podaci za prilagođeno polje, kao što su opcije odabira"
 
-#: documents/models.py:824
+#: documents/models.py:1390 documents/models.py:2370
 msgid "custom field"
-msgstr ""
+msgstr "prilagođeno polje"
 
-#: documents/models.py:825
+#: documents/models.py:1391
 msgid "custom fields"
-msgstr ""
-
-#: documents/models.py:925
-msgid "custom field instance"
-msgstr ""
-
-#: documents/models.py:926
-msgid "custom field instances"
-msgstr ""
-
-#: documents/models.py:991
-msgid "Consumption Started"
-msgstr ""
-
-#: documents/models.py:992
-msgid "Document Added"
-msgstr ""
-
-#: documents/models.py:993
-msgid "Document Updated"
-msgstr ""
-
-#: documents/models.py:994
-msgid "Scheduled"
-msgstr ""
-
-#: documents/models.py:997
-msgid "Consume Folder"
-msgstr ""
-
-#: documents/models.py:998
-msgid "Api Upload"
-msgstr ""
-
-#: documents/models.py:999
-msgid "Mail Fetch"
-msgstr ""
-
-#: documents/models.py:1000
-msgid "Web UI"
-msgstr ""
-
-#: documents/models.py:1005
-msgid "Modified"
-msgstr ""
-
-#: documents/models.py:1006
-msgid "Custom Field"
-msgstr ""
-
-#: documents/models.py:1009
-msgid "Workflow Trigger Type"
-msgstr ""
-
-#: documents/models.py:1021
-msgid "filter path"
-msgstr ""
-
-#: documents/models.py:1026
-msgid "Only consume documents with a path that matches this if specified. Wildcards specified as * are allowed. Case insensitive."
-msgstr ""
-
-#: documents/models.py:1033
-msgid "filter filename"
-msgstr ""
-
-#: documents/models.py:1038 paperless_mail/models.py:200
-msgid "Only consume documents which entirely match this filename if specified. Wildcards such as *.pdf or *invoice* are allowed. Case insensitive."
-msgstr "Konzumirajte samo dokumente koji u potpunosti odgovaraju ovom nazivu datoteke ako je navedeno. Dopušteni su zamjenski znakovi kao što su *.pdf ili *faktura*. Neosjetljivo je na mala i mala slova."
-
-#: documents/models.py:1049
-msgid "filter documents from this mail rule"
-msgstr ""
-
-#: documents/models.py:1065
-msgid "has these tag(s)"
-msgstr ""
-
-#: documents/models.py:1072
-msgid "has all of these tag(s)"
-msgstr ""
-
-#: documents/models.py:1079
-msgid "does not have these tag(s)"
-msgstr ""
-
-#: documents/models.py:1087
-msgid "has this document type"
-msgstr ""
-
-#: documents/models.py:1094
-msgid "does not have these document type(s)"
-msgstr ""
-
-#: documents/models.py:1102
-msgid "has this correspondent"
-msgstr ""
-
-#: documents/models.py:1109
-msgid "does not have these correspondent(s)"
-msgstr ""
-
-#: documents/models.py:1117
-msgid "has this storage path"
-msgstr ""
-
-#: documents/models.py:1124
-msgid "does not have these storage path(s)"
-msgstr ""
-
-#: documents/models.py:1128
-msgid "filter custom field query"
-msgstr ""
-
-#: documents/models.py:1131
-msgid "JSON-encoded custom field query expression."
-msgstr ""
-
-#: documents/models.py:1135
-msgid "schedule offset days"
-msgstr ""
-
-#: documents/models.py:1138
-msgid "The number of days to offset the schedule trigger by."
-msgstr ""
-
-#: documents/models.py:1143
-msgid "schedule is recurring"
-msgstr ""
-
-#: documents/models.py:1146
-msgid "If the schedule should be recurring."
-msgstr ""
-
-#: documents/models.py:1151
-msgid "schedule recurring delay in days"
-msgstr ""
-
-#: documents/models.py:1155
-msgid "The number of days between recurring schedule triggers."
-msgstr ""
-
-#: documents/models.py:1160
-msgid "schedule date field"
-msgstr ""
-
-#: documents/models.py:1165
-msgid "The field to check for a schedule trigger."
-msgstr ""
-
-#: documents/models.py:1174
-msgid "schedule date custom field"
-msgstr ""
-
-#: documents/models.py:1178
-msgid "workflow trigger"
-msgstr ""
-
-#: documents/models.py:1179
-msgid "workflow triggers"
-msgstr ""
-
-#: documents/models.py:1187
-msgid "email subject"
-msgstr ""
-
-#: documents/models.py:1191
-msgid "The subject of the email, can include some placeholders, see documentation."
-msgstr ""
-
-#: documents/models.py:1197
-msgid "email body"
-msgstr ""
-
-#: documents/models.py:1200
-msgid "The body (message) of the email, can include some placeholders, see documentation."
-msgstr ""
-
-#: documents/models.py:1206
-msgid "emails to"
-msgstr ""
-
-#: documents/models.py:1209
-msgid "The destination email addresses, comma separated."
-msgstr ""
-
-#: documents/models.py:1215
-msgid "include document in email"
-msgstr ""
-
-#: documents/models.py:1226
-msgid "webhook url"
-msgstr ""
-
-#: documents/models.py:1229
-msgid "The destination URL for the notification."
-msgstr ""
-
-#: documents/models.py:1234
-msgid "use parameters"
-msgstr ""
-
-#: documents/models.py:1239
-msgid "send as JSON"
-msgstr ""
-
-#: documents/models.py:1243
-msgid "webhook parameters"
-msgstr ""
-
-#: documents/models.py:1246
-msgid "The parameters to send with the webhook URL if body not used."
-msgstr ""
-
-#: documents/models.py:1250
-msgid "webhook body"
-msgstr ""
-
-#: documents/models.py:1253
-msgid "The body to send with the webhook URL if parameters not used."
-msgstr ""
-
-#: documents/models.py:1257
-msgid "webhook headers"
-msgstr ""
-
-#: documents/models.py:1260
-msgid "The headers to send with the webhook URL."
-msgstr ""
-
-#: documents/models.py:1265
-msgid "include document in webhook"
-msgstr ""
-
-#: documents/models.py:1276
-msgid "Assignment"
-msgstr ""
-
-#: documents/models.py:1280
-msgid "Removal"
-msgstr ""
-
-#: documents/models.py:1284 documents/templates/account/password_reset.html:15
-msgid "Email"
-msgstr ""
-
-#: documents/models.py:1288
-msgid "Webhook"
-msgstr ""
-
-#: documents/models.py:1292
-msgid "Workflow Action Type"
-msgstr ""
-
-#: documents/models.py:1298
-msgid "assign title"
-msgstr ""
-
-#: documents/models.py:1302
-msgid "Assign a document title, must  be a Jinja2 template, see documentation."
-msgstr ""
-
-#: documents/models.py:1310 paperless_mail/models.py:274
-msgid "assign this tag"
-msgstr "dodijeli oznaku"
-
-#: documents/models.py:1319 paperless_mail/models.py:282
-msgid "assign this document type"
-msgstr "dodijeliti ovu vrstu dokumenta"
-
-#: documents/models.py:1328 paperless_mail/models.py:296
-msgid "assign this correspondent"
-msgstr "dodijelite ovom dopisniku"
-
-#: documents/models.py:1337
-msgid "assign this storage path"
-msgstr ""
-
-#: documents/models.py:1346
-msgid "assign this owner"
-msgstr ""
-
-#: documents/models.py:1353
-msgid "grant view permissions to these users"
-msgstr ""
-
-#: documents/models.py:1360
-msgid "grant view permissions to these groups"
-msgstr ""
-
-#: documents/models.py:1367
-msgid "grant change permissions to these users"
-msgstr ""
-
-#: documents/models.py:1374
-msgid "grant change permissions to these groups"
-msgstr ""
-
-#: documents/models.py:1381
-msgid "assign these custom fields"
-msgstr "dodijeliti ova prilagođena polja"
-
-#: documents/models.py:1385
-msgid "custom field values"
-msgstr ""
-
-#: documents/models.py:1389
-msgid "Optional values to assign to the custom fields."
-msgstr ""
-
-#: documents/models.py:1398
-msgid "remove these tag(s)"
-msgstr ""
-
-#: documents/models.py:1403
-msgid "remove all tags"
-msgstr ""
-
-#: documents/models.py:1410
-msgid "remove these document type(s)"
-msgstr ""
-
-#: documents/models.py:1415
-msgid "remove all document types"
-msgstr ""
-
-#: documents/models.py:1422
-msgid "remove these correspondent(s)"
-msgstr ""
-
-#: documents/models.py:1427
-msgid "remove all correspondents"
-msgstr ""
-
-#: documents/models.py:1434
-msgid "remove these storage path(s)"
-msgstr ""
-
-#: documents/models.py:1439
-msgid "remove all storage paths"
-msgstr ""
-
-#: documents/models.py:1446
-msgid "remove these owner(s)"
-msgstr ""
-
-#: documents/models.py:1451
-msgid "remove all owners"
-msgstr ""
-
-#: documents/models.py:1458
-msgid "remove view permissions for these users"
-msgstr ""
-
-#: documents/models.py:1465
-msgid "remove view permissions for these groups"
-msgstr ""
-
-#: documents/models.py:1472
-msgid "remove change permissions for these users"
-msgstr ""
-
-#: documents/models.py:1479
-msgid "remove change permissions for these groups"
-msgstr ""
-
-#: documents/models.py:1484
-msgid "remove all permissions"
-msgstr ""
+msgstr "prilagođena polja"
 
 #: documents/models.py:1491
-msgid "remove these custom fields"
-msgstr ""
+msgid "custom field instance"
+msgstr "instanca prilagođenog polja"
 
-#: documents/models.py:1496
-msgid "remove all custom fields"
-msgstr ""
+#: documents/models.py:1492
+msgid "custom field instances"
+msgstr "instance prilagođenog polja"
 
-#: documents/models.py:1505
-msgid "email"
-msgstr ""
+#: documents/models.py:1570
+msgid "Consumption Started"
+msgstr "Obrada dokumenta započeta"
 
-#: documents/models.py:1514
-msgid "webhook"
-msgstr ""
+#: documents/models.py:1571
+msgid "Document Added"
+msgstr "Dokument dodan"
 
-#: documents/models.py:1518
-msgid "workflow action"
-msgstr ""
+#: documents/models.py:1572
+msgid "Document Updated"
+msgstr "Dokument ažuriran"
 
-#: documents/models.py:1519
-msgid "workflow actions"
-msgstr ""
+#: documents/models.py:1577
+msgid "Consume Folder"
+msgstr "Folder za obradu dokumenata"
 
-#: documents/models.py:1528 paperless_mail/models.py:145
+#: documents/models.py:1578
+msgid "Api Upload"
+msgstr "API upload"
+
+#: documents/models.py:1585
+msgid "Modified"
+msgstr "Modifikovano"
+
+#: documents/models.py:1586
+msgid "Custom Field"
+msgstr "Prilagođeno polje"
+
+#: documents/models.py:1589
+msgid "Workflow Trigger Type"
+msgstr "Vrsta okidača za tijek rada"
+
+#: documents/models.py:1601
+msgid "filter path"
+msgstr "filter putanje"
+
+#: documents/models.py:1606
+msgid "Only consume documents with a path that matches this if specified. Wildcards specified as * are allowed. Case insensitive."
+msgstr "Obradi samo dokumente sa putanjom pohrane koja odgovara ovoj ako je navedena. Dopušteni su zamjenski znakovi navedeni kao *. Neosjetljivo na velika i mala slova."
+
+#: documents/models.py:1613
+msgid "filter filename"
+msgstr "filtriraj naziv datoteke"
+
+#: documents/models.py:1618 paperless_mail/models.py:200
+msgid "Only consume documents which entirely match this filename if specified. Wildcards such as *.pdf or *invoice* are allowed. Case insensitive."
+msgstr "Obradite samo dokumente koji u potpunosti odgovaraju ovom nazivu datoteke ako je navedeno. Dopušteni su zamjenski znakovi kao što su *.pdf ili *faktura*. Neosjetljivo je na mala i mala slova."
+
+#: documents/models.py:1629
+msgid "filter documents from this mail rule"
+msgstr "filtrirajte dokumente iz ovog pravila pošte"
+
+#: documents/models.py:1645
+msgid "has these tag(s)"
+msgstr "ima ovu oznaku(e)"
+
+#: documents/models.py:1652
+msgid "has all of these tag(s)"
+msgstr "ima sve ove oznake"
+
+#: documents/models.py:1659
+msgid "does not have these tag(s)"
+msgstr "nema ove oznake"
+
+#: documents/models.py:1667
+msgid "has this document type"
+msgstr "ima ovu vrstu dokumenta"
+
+#: documents/models.py:1674
+msgid "has one of these document types"
+msgstr "ima jedan od ovih vrsta dokumenata"
+
+#: documents/models.py:1681
+msgid "does not have these document type(s)"
+msgstr "nema ovu vrstu dokumenta"
+
+#: documents/models.py:1689
+msgid "has this correspondent"
+msgstr "ima ovog dopisnika"
+
+#: documents/models.py:1696
+msgid "does not have these correspondent(s)"
+msgstr "nema ovog dopisnika"
+
+#: documents/models.py:1703
+msgid "has one of these correspondents"
+msgstr "ima jednog od ovih dopisnika"
+
+#: documents/models.py:1711
+msgid "has this storage path"
+msgstr "ima ovu putanju pohrane"
+
+#: documents/models.py:1718
+msgid "has one of these storage paths"
+msgstr "ima jednu od ovih putanja"
+
+#: documents/models.py:1725
+msgid "does not have these storage path(s)"
+msgstr "nema ovu putanju pohrane"
+
+#: documents/models.py:1729
+msgid "filter custom field query"
+msgstr "Filtrirajte upit prilagođenog polja"
+
+#: documents/models.py:1732
+msgid "JSON-encoded custom field query expression."
+msgstr "JSON-kodirani izraz za filtriranje prilagođenog polja."
+
+#: documents/models.py:1736
+msgid "schedule offset days"
+msgstr "pomak rasporeda u danima"
+
+#: documents/models.py:1739
+msgid "The number of days to offset the schedule trigger by."
+msgstr "Broj dana za koji treba pomaknuti okidač rasporeda."
+
+#: documents/models.py:1744
+msgid "schedule is recurring"
+msgstr "raspored se ponavlja"
+
+#: documents/models.py:1747
+msgid "If the schedule should be recurring."
+msgstr "Da li se raspored treba ponavljati."
+
+#: documents/models.py:1752
+msgid "schedule recurring delay in days"
+msgstr "odgoda ponavljanja rasporeda u danima"
+
+#: documents/models.py:1756
+msgid "The number of days between recurring schedule triggers."
+msgstr "Broj dana izmežu ponavljajućih okidača rasporeda."
+
+#: documents/models.py:1761
+msgid "schedule date field"
+msgstr "polje datuma rasporeda"
+
+#: documents/models.py:1766
+msgid "The field to check for a schedule trigger."
+msgstr "Polje za provjeru okidača rasporeda."
+
+#: documents/models.py:1775
+msgid "schedule date custom field"
+msgstr "datum zakazivanja prilagođeno polje"
+
+#: documents/models.py:1779
+msgid "workflow trigger"
+msgstr "okidač tijeka rada"
+
+#: documents/models.py:1780
+msgid "workflow triggers"
+msgstr "okidači tijeka rada"
+
+#: documents/models.py:1788
+msgid "email subject"
+msgstr "predmet e-pošte"
+
+#: documents/models.py:1792
+msgid "The subject of the email, can include some placeholders, see documentation."
+msgstr "Predmet e-pošte može sadržavati placeholder izraze, pogledajte dokumentaciju."
+
+#: documents/models.py:1798
+msgid "email body"
+msgstr "sadržaj e-pošte"
+
+#: documents/models.py:1801
+msgid "The body (message) of the email, can include some placeholders, see documentation."
+msgstr "Sadržaj  (poruka) e-pošte može uključivati placeholder izraze, pogledajte dokumentaciju."
+
+#: documents/models.py:1807
+msgid "emails to"
+msgstr "primatelj"
+
+#: documents/models.py:1810
+msgid "The destination email addresses, comma separated."
+msgstr "Adrese e-pošte odredišta, odvojene zarezom."
+
+#: documents/models.py:1816
+msgid "include document in email"
+msgstr "uključi dokument u e-poštu"
+
+#: documents/models.py:1827
+msgid "webhook url"
+msgstr "webhook url"
+
+#: documents/models.py:1830
+msgid "The destination URL for the notification."
+msgstr "Odredišni URL za obavijest."
+
+#: documents/models.py:1835
+msgid "use parameters"
+msgstr "koristi parametre"
+
+#: documents/models.py:1840
+msgid "send as JSON"
+msgstr "pošalji kao JSON"
+
+#: documents/models.py:1844
+msgid "webhook parameters"
+msgstr "webhook parametri"
+
+#: documents/models.py:1847
+msgid "The parameters to send with the webhook URL if body not used."
+msgstr "Parametri za slanje s URL-om web-dojavnika ako se tijelo ne koristi."
+
+#: documents/models.py:1851
+msgid "webhook body"
+msgstr "webhook body"
+
+#: documents/models.py:1854
+msgid "The body to send with the webhook URL if parameters not used."
+msgstr "Tijelo za slanje s URL-om web-hooka ako se parametri ne koriste."
+
+#: documents/models.py:1858
+msgid "webhook headers"
+msgstr "zaglavlja webhooka"
+
+#: documents/models.py:1861
+msgid "The headers to send with the webhook URL."
+msgstr "Zaglavlja za slanje s URL-om web-hooka"
+
+#: documents/models.py:1866
+msgid "include document in webhook"
+msgstr "uključi dokument u web-hook"
+
+#: documents/models.py:1877
+msgid "Assignment"
+msgstr "Zadatak"
+
+#: documents/models.py:1881
+msgid "Removal"
+msgstr "Uklanjanje"
+
+#: documents/models.py:1885 documents/templates/account/password_reset.html:15
+msgid "Email"
+msgstr "Email"
+
+#: documents/models.py:1889
+msgid "Webhook"
+msgstr "Webhook"
+
+#: documents/models.py:1893
+msgid "Password removal"
+msgstr "Uklanjanje lozinke"
+
+#: documents/models.py:1897
+msgid "Move to trash"
+msgstr "Premjesti u smeće"
+
+#: documents/models.py:1901
+msgid "Remote OCR"
+msgstr "Udaljeni OCR"
+
+#: documents/models.py:1905
+msgid "Apply AI suggestions"
+msgstr "Upotrijebi prijedloge umjetne inteligencije"
+
+#: documents/models.py:1912
+msgid "Document type"
+msgstr "Vrsta dokumenta"
+
+#: documents/models.py:1913
+msgid "Storage path"
+msgstr "Putanja pohrane"
+
+#: documents/models.py:1914
+msgid "Created date"
+msgstr "Datum kreiranja"
+
+#: documents/models.py:1917
+msgid "Workflow Action Type"
+msgstr "Vrsta radnje Tijeka rada"
+
+#: documents/models.py:1922 documents/models.py:2191 documents/models.py:2464
+#: paperless_mail/models.py:145
 msgid "order"
 msgstr "redoslijed"
 
-#: documents/models.py:1534
+#: documents/models.py:1925
+msgid "assign title"
+msgstr "dodijeli naslov"
+
+#: documents/models.py:1929
+msgid "Assign a document title, must  be a Jinja2 template, see documentation."
+msgstr "Dodijelite naslov dokumentu, mora biti predložak Jinja2, pogledajte dokumentaciju."
+
+#: documents/models.py:1937 paperless_mail/models.py:274
+msgid "assign this tag"
+msgstr "dodijeli oznaku"
+
+#: documents/models.py:1946 paperless_mail/models.py:282
+msgid "assign this document type"
+msgstr "dodijeliti ovu vrstu dokumenta"
+
+#: documents/models.py:1955 paperless_mail/models.py:296
+msgid "assign this correspondent"
+msgstr "dodijelite ovom dopisniku"
+
+#: documents/models.py:1964
+msgid "assign this storage path"
+msgstr "dodijelite ovaj putanja pohrane"
+
+#: documents/models.py:1973
+msgid "assign this owner"
+msgstr "dodijelite ovog vlasnika"
+
+#: documents/models.py:1980
+msgid "grant view permissions to these users"
+msgstr "dodijeli ovlasti pregleda ovim korisnicima"
+
+#: documents/models.py:1987
+msgid "grant view permissions to these groups"
+msgstr "dodijeli ovlasti pregleda ovim grupama"
+
+#: documents/models.py:1994
+msgid "grant change permissions to these users"
+msgstr "dodijelite ovlasti za promjenu ovim korisnicima"
+
+#: documents/models.py:2001
+msgid "grant change permissions to these groups"
+msgstr "dodijelite ovlasti za promjenu ovim grupama"
+
+#: documents/models.py:2008
+msgid "assign these custom fields"
+msgstr "dodijeliti ova prilagođena polja"
+
+#: documents/models.py:2012
+msgid "custom field values"
+msgstr "vrijednosti prilagođenih polja"
+
+#: documents/models.py:2016
+msgid "Optional values to assign to the custom fields."
+msgstr "Neobavezne vrijednosti za dodjelu prilagođenim poljima."
+
+#: documents/models.py:2025
+msgid "remove these tag(s)"
+msgstr "ukloni ovu oznaku(e)"
+
+#: documents/models.py:2030
+msgid "remove all tags"
+msgstr "ukloni sve oznake"
+
+#: documents/models.py:2037
+msgid "remove these document type(s)"
+msgstr "ukloni ove vrste dokumenata"
+
+#: documents/models.py:2042
+msgid "remove all document types"
+msgstr "uklonite sve vrste dokumenata"
+
+#: documents/models.py:2049
+msgid "remove these correspondent(s)"
+msgstr "ukloni ovog dopisnika"
+
+#: documents/models.py:2054
+msgid "remove all correspondents"
+msgstr "ukloni sve dopisnike"
+
+#: documents/models.py:2061
+msgid "remove these storage path(s)"
+msgstr "ukloni ove putanje pohrane"
+
+#: documents/models.py:2066
+msgid "remove all storage paths"
+msgstr "ukloni sve putanje pohrane"
+
+#: documents/models.py:2073
+msgid "remove these owner(s)"
+msgstr "ukloni ove vlasnike"
+
+#: documents/models.py:2078
+msgid "remove all owners"
+msgstr "ukloni sve vlasnike"
+
+#: documents/models.py:2085
+msgid "remove view permissions for these users"
+msgstr "ukloni ovlasti pregleda za ove korisnike"
+
+#: documents/models.py:2092
+msgid "remove view permissions for these groups"
+msgstr "ukloni ovlasti pregleda za ove korisničke grupe"
+
+#: documents/models.py:2099
+msgid "remove change permissions for these users"
+msgstr "ukloni ovlasti izmjena za ove korisnike"
+
+#: documents/models.py:2106
+msgid "remove change permissions for these groups"
+msgstr "ukloni ovlasti izmjena za ove korisničke grupe"
+
+#: documents/models.py:2111
+msgid "remove all permissions"
+msgstr "ukloni sve ovlasti"
+
+#: documents/models.py:2118
+msgid "remove these custom fields"
+msgstr "ukloni ova prilagođena polja"
+
+#: documents/models.py:2123
+msgid "remove all custom fields"
+msgstr "ukloni sva prilagođena polja"
+
+#: documents/models.py:2132
+msgid "email"
+msgstr "email"
+
+#: documents/models.py:2141
+msgid "webhook"
+msgstr "webhook"
+
+#: documents/models.py:2145
+msgid "passwords"
+msgstr "lozinke"
+
+#: documents/models.py:2149
+msgid "Passwords to try when removing PDF protection. Separate with commas or new lines."
+msgstr "Lozinke za pokušaj uklanjanja PDF zaštite. Odvojite zarezima ili novim redovima."
+
+#: documents/models.py:2154
+msgid "AI suggestion fields"
+msgstr "Polja za prijedloge umjetne inteligencije"
+
+#: documents/models.py:2158
+msgid "Which of the AI-suggested fields to apply to the document."
+msgstr "Koji se AI prijedlozi primjenjuju na dokument."
+
+#: documents/models.py:2163
+msgid "create missing objects"
+msgstr "kreira nedostajuće objekte"
+
+#: documents/models.py:2166
+msgid "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."
+msgstr "Automatski izradi nedostajuće oznake, pošiljatelje, vrste dokumenata i putanje."
+
+#: documents/models.py:2172
+msgid "overwrite existing values"
+msgstr "prepiši postojeće vrijednosti"
+
+#: documents/models.py:2175
+msgid "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."
+msgstr "Primijeni predloženo i na već popunjena polja. Oznake se uvijek nadodaju, bez brisanja postojećih."
+
+#: documents/models.py:2181
+msgid "workflow action"
+msgstr "radnja tijeka rada"
+
+#: documents/models.py:2182
+msgid "workflow actions"
+msgstr "radnje tijeka rada"
+
+#: documents/models.py:2197
 msgid "triggers"
-msgstr ""
+msgstr "okidači"
 
-#: documents/models.py:1541
+#: documents/models.py:2204
 msgid "actions"
-msgstr ""
+msgstr "radnje"
 
-#: documents/models.py:1544 paperless_mail/models.py:154
+#: documents/models.py:2207 documents/models.py:2287
+#: paperless_mail/models.py:154
 msgid "enabled"
-msgstr ""
+msgstr "omogućeno"
 
-#: documents/models.py:1555
+#: documents/models.py:2218
 msgid "workflow"
-msgstr ""
+msgstr "tijek rada"
 
-#: documents/models.py:1559
+#: documents/models.py:2222
 msgid "workflow trigger type"
-msgstr ""
+msgstr "vrste okidača tijekova rada"
 
-#: documents/models.py:1573
+#: documents/models.py:2236
 msgid "date run"
-msgstr ""
+msgstr "datum pokretanja"
 
-#: documents/models.py:1579
+#: documents/models.py:2242
 msgid "workflow run"
-msgstr ""
+msgstr "pokretanje tijeka rada"
 
-#: documents/models.py:1580
+#: documents/models.py:2243
 msgid "workflow runs"
-msgstr ""
+msgstr "tijek rada pokrenut"
 
-#: documents/serialisers.py:640
+#: documents/models.py:2266
+msgid "source width"
+msgstr "izvorna širina"
+
+#: documents/models.py:2268
+msgid "Width of the image the zones were drawn on (px)"
+msgstr "Širina slike na kojoj su zone nacrtane (px)"
+
+#: documents/models.py:2272
+msgid "source height"
+msgstr "izvorna visina"
+
+#: documents/models.py:2274
+msgid "Height of the image the zones were drawn on (px)"
+msgstr "Visina slike na kojoj su zone nacrtane (px)"
+
+#: documents/models.py:2283
+msgid "sample document"
+msgstr "ogledni dokument"
+
+#: documents/models.py:2284
+msgid "Document used for previewing zones in the editor"
+msgstr "Dokument koji se koristi za pregled zona u uređivaču"
+
+#: documents/models.py:2290
+msgid "combine formats"
+msgstr "kombinirati formate"
+
+#: documents/models.py:2294
+msgid "Per-target format strings for combining several zones into one field, keyed by target (custom field id, or 'title'/'asn'/'created'). Tokens like {Zone Name} are replaced with that zone's value."
+msgstr "Formatni izrazi po odredištu za spajanje više zona u jedno polje, označeni odredištem (ID prilagođenog polja ili 'title'/'asn'/'created'). Oznake poput {Zone Name} zamjenjuju se vrijednošću te zone."
+
+#: documents/models.py:2308
+msgid "updated"
+msgstr "ažurirano"
+
+#: documents/models.py:2314
+msgid "OCR template"
+msgstr "OCR predložak"
+
+#: documents/models.py:2315
+msgid "OCR templates"
+msgstr "OCR predlošci"
+
+#: documents/models.py:2340
+msgid "template"
+msgstr "predložak"
+
+#: documents/models.py:2344
+msgid "zone name"
+msgstr "naziv zone"
+
+#: documents/models.py:2346
+msgid "Descriptive name for this zone (e.g. 'Invoice Number')"
+msgstr "Opisni naziv ove zone (npr. 'Broj računa')"
+
+#: documents/models.py:2350
+msgid "Custom field"
+msgstr "Prilagođeno polje"
+
+#: documents/models.py:2352
+msgid "Archive serial number"
+msgstr "Arhivirani serijski broj"
+
+#: documents/models.py:2353
+msgid "Date created"
+msgstr "Datum nastanka"
+
+#: documents/models.py:2356
+msgid "target"
+msgstr "odredište"
+
+#: documents/models.py:2361
+msgid "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)"
+msgstr "Gdje se zapisuje izdvojena vrijednost: prilagođeno polje ili ugrađeno polje dokumenta (naslov, ASN, datum nastanka)"
+
+#: documents/models.py:2373
+msgid "Target custom field (only used when target is 'custom_field')"
+msgstr "Odredišno prilagođeno polje (koristi se samo kada je odredište 'custom_field')"
+
+#: documents/models.py:2380
+msgid "Page (1 = first, -1 = last; blank = first page)"
+msgstr "Stranica (1 = prva, -1 = zadnja; prazno = prva stranica)"
+
+#: documents/models.py:2383
+msgid "x"
+msgstr "x"
+
+#: documents/models.py:2383
+msgid "Left edge (px)"
+msgstr "Lijevi rub (px)"
+
+#: documents/models.py:2384
+msgid "y"
+msgstr "y"
+
+#: documents/models.py:2384
+msgid "Top edge (px)"
+msgstr "Gornji rub (px)"
+
+#: documents/models.py:2386
+msgid "width"
+msgstr "širina"
+
+#: documents/models.py:2388
+msgid "Zone width (px)"
+msgstr "Širina zone (px)"
+
+#: documents/models.py:2391
+msgid "height"
+msgstr "visina"
+
+#: documents/models.py:2393
+msgid "Zone height (px)"
+msgstr "Visina zone (px)"
+
+#: documents/models.py:2398
+msgid "zone source width"
+msgstr "izvorna širina zone"
+
+#: documents/models.py:2402
+msgid "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."
+msgstr "Širina slike stranice na kojoj je ova zona nacrtana (px). Ako nije postavljeno, koristi se source_width predloška."
+
+#: documents/models.py:2407
+msgid "zone source height"
+msgstr "izvorna visina zone"
+
+#: documents/models.py:2411
+msgid "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."
+msgstr "Visina slike stranice na kojoj je ova zona nacrtana (px). Ako nije postavljeno, koristi se source_height predloška."
+
+#: documents/models.py:2417
+msgid "OCR language"
+msgstr "OCR jezik"
+
+#: documents/models.py:2420
+msgid "Tesseract language code(s), e.g. 'deu+eng'"
+msgstr "Kod(ovi) jezika za Tesseract, npr. 'deu+eng'"
+
+#: documents/models.py:2425
+msgid "Strip whitespace"
+msgstr "Ukloni razmake"
+
+#: documents/models.py:2426
+msgid "Uppercase"
+msgstr "Velika slova"
+
+#: documents/models.py:2427
+msgid "Lowercase"
+msgstr "Mala slova"
+
+#: documents/models.py:2428
+msgid "Numeric only"
+msgstr "Samo brojke"
+
+#: documents/models.py:2431
+msgid "Remove leading/trailing punctuation"
+msgstr "Ukloni interpunkciju na početku/kraju"
+
+#: documents/models.py:2433
+msgid "Parse date"
+msgstr "Raščlani datum"
+
+#: documents/models.py:2434
+msgid "Read QR/barcode"
+msgstr "Očitaj QR/barkod"
+
+#: documents/models.py:2437
+msgid "transform"
+msgstr "transformacija"
+
+#: documents/models.py:2444
+msgid "date format"
+msgstr "format datuma"
+
+#: documents/models.py:2449
+msgid "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."
+msgstr "Python strptime format za transformaciju 'Raščlani datum' (npr. %d.%m.%Y). Prazno = automatsko prepoznavanje."
+
+#: documents/models.py:2455
+msgid "validation regex"
+msgstr "regularni izraz za provjeru"
+
+#: documents/models.py:2460
+msgid "Optional regex pattern. Extracted text is only accepted if it fully matches."
+msgstr "Neobavezni regularni izraz. Izdvojeni tekst prihvaća se samo ako mu u potpunosti odgovara."
+
+#: documents/models.py:2468
+msgid "OCR template zone"
+msgstr "zona OCR predloška"
+
+#: documents/models.py:2469
+msgid "OCR template zones"
+msgstr "zone OCR predloška"
+
+#: documents/serialisers.py:509 documents/serialisers.py:833
+#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
+#: documents/views.py:2869 paperless_mail/serialisers.py:146
+msgid "Insufficient permissions."
+msgstr "Nedovoljne ovlasti."
+
+#: documents/serialisers.py:665
 msgid "Invalid color."
 msgstr "Nevažeća boja."
 
-#: documents/serialisers.py:1826
+#: documents/serialisers.py:2440
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Vrsta datoteke %(type)s nije podržana"
 
-#: documents/serialisers.py:1870
+#: documents/serialisers.py:2484
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
-msgstr ""
+msgstr "ID prilagođenog polja mora biti cijeli broj: %(id)s"
 
-#: documents/serialisers.py:1877
+#: documents/serialisers.py:2491
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
-msgstr ""
+msgstr "Prilagođeno polje s ID-om %(id)s ne postoji"
 
-#: documents/serialisers.py:1894 documents/serialisers.py:1904
+#: documents/serialisers.py:2508 documents/serialisers.py:2518
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
-msgstr ""
+msgstr "Prilagođena polja moraju biti popis cijelih brojeva ili ID-ova objekata koji preslikavaju vrijednosti."
 
-#: documents/serialisers.py:1899
+#: documents/serialisers.py:2513
 msgid "Some custom fields don't exist or were specified twice."
-msgstr ""
+msgstr "Neka prilagođena polja ne postoje ili su navedena dvaput."
 
-#: documents/serialisers.py:2014
+#: documents/serialisers.py:2660
 msgid "Invalid variable detected."
 msgstr "Otkrivena je nevaljana vrsta datoteke."
 
+#: documents/serialisers.py:3029
+msgid "Duplicate document identifiers are not allowed."
+msgstr "Duplicirani identifikatori dokumenata nisu dopušteni."
+
+#: documents/serialisers.py:3059 documents/views.py:5058
+#, python-format
+msgid "Documents not found: %(ids)s"
+msgstr "Dokumenti nisu pronađeni: %(ids)s"
+
 #: documents/templates/account/account_inactive.html:5
 msgid "Paperless-ngx account inactive"
-msgstr ""
+msgstr "Paperless-ngx račun nije aktivan"
 
 #: documents/templates/account/account_inactive.html:9
 msgid "Account inactive."
-msgstr ""
+msgstr "Račun neaktivan."
 
 #: documents/templates/account/account_inactive.html:14
 msgid "This account is inactive."
-msgstr ""
+msgstr "Ovaj račun je neaktivan."
 
 #: documents/templates/account/account_inactive.html:16
 msgid "Return to login"
-msgstr ""
+msgstr "Povratak na prijavu"
 
 #: documents/templates/account/email/base_message.txt:1
 #, python-format
 msgid "Hello from %(site_name)s!"
-msgstr ""
+msgstr "Pozdrav od %(site_name)s!"
 
 #: documents/templates/account/email/base_message.txt:5
 #, python-format
 msgid "Thank you for using %(site_name)s!\n"
 "%(site_domain)s"
-msgstr ""
+msgstr "Hvala što koristite %(site_name)s!\n"
+"%(site_domain)s"
 
 #: documents/templates/account/login.html:5
 msgid "Paperless-ngx sign in"
@@ -1275,13 +1933,18 @@ msgid "Please sign in."
 msgstr "Molimo prijavite se."
 
 #: documents/templates/account/login.html:12
-#, python-format
-msgid "Don't have an account yet? <a href=\"%(signup_url)s\">Sign up</a>"
-msgstr ""
+msgid "Don't have an account yet?"
+msgstr "Još nemate račun?"
+
+#: documents/templates/account/login.html:12
+#: documents/templates/account/signup.html:43
+#: documents/templates/socialaccount/signup.html:29
+msgid "Sign up"
+msgstr "Prijavite se"
 
 #: documents/templates/account/login.html:25
 #: documents/templates/account/signup.html:22
-#: documents/templates/socialaccount/signup.html:13
+#: documents/templates/socialaccount/signup.html:15
 msgid "Username"
 msgstr "Korisničko ime"
 
@@ -1291,58 +1954,59 @@ msgid "Password"
 msgstr "Lozinka"
 
 #: documents/templates/account/login.html:36
+#: documents/templates/account/signup.html:11
 #: documents/templates/mfa/authenticate.html:23
 msgid "Sign in"
 msgstr "Prijava"
 
 #: documents/templates/account/login.html:40
 msgid "Forgot your password?"
-msgstr ""
+msgstr "Zaboravili ste lozinku?"
 
 #: documents/templates/account/login.html:51
 #: documents/templates/account/signup.html:57
 msgid "or sign in via"
-msgstr ""
+msgstr "ili se prijavite putem"
 
 #: documents/templates/account/password_reset.html:5
 msgid "Paperless-ngx reset password request"
-msgstr ""
+msgstr "Paperless-ngx zahtjev za ponovno postavljanje lozinke"
 
 #: documents/templates/account/password_reset.html:9
 msgid "Enter your email address below, and we'll email instructions for setting a new one."
-msgstr ""
+msgstr "Unesite svoju adresu e-pošte u nastavku, a mi ćemo vam poslati upute za postavljanje nove."
 
 #: documents/templates/account/password_reset.html:12
 msgid "An error occurred. Please try again."
-msgstr ""
+msgstr "Došlo je do pogreške. Molimo pokušajte ponovo."
 
 #: documents/templates/account/password_reset.html:21
 msgid "Send me instructions!"
-msgstr ""
+msgstr "Pošalji mi upute!"
 
 #: documents/templates/account/password_reset_done.html:5
 msgid "Paperless-ngx reset password sent"
-msgstr ""
+msgstr "Poslano resetiranje lozinke za  Paperless-ngx"
 
 #: documents/templates/account/password_reset_done.html:9
 msgid "Check your inbox."
-msgstr ""
+msgstr "Provjerite svoju pristiglu poštu."
 
 #: documents/templates/account/password_reset_done.html:13
 msgid "We've emailed you instructions for setting your password. You should receive the email shortly!"
-msgstr ""
+msgstr "E-poštom smo vam poslali upute za postavljanje lozinke. Uskoro biste trebali primiti e-poruku!"
 
 #: documents/templates/account/password_reset_from_key.html:5
 msgid "Paperless-ngx reset password confirmation"
-msgstr ""
+msgstr "Paperless-ngx poništavanje lozinke"
 
 #: documents/templates/account/password_reset_from_key.html:9
 msgid "Set a new password."
-msgstr ""
+msgstr "Postavite novu lozinku."
 
 #: documents/templates/account/password_reset_from_key.html:15
 msgid "request a new password reset"
-msgstr ""
+msgstr "zatražite ponovno postavljanje lozinke"
 
 #: documents/templates/account/password_reset_from_key.html:17
 msgid "New Password"
@@ -1354,47 +2018,44 @@ msgstr "Potvrdi lozinku"
 
 #: documents/templates/account/password_reset_from_key.html:28
 msgid "Change my password"
-msgstr ""
+msgstr "Promijeni moju lozinku"
 
 #: documents/templates/account/password_reset_from_key_done.html:5
 msgid "Paperless-ngx reset password complete"
-msgstr ""
+msgstr "Dovršeno ponovno postavljanje lozinke za Paperless-ngx"
 
 #: documents/templates/account/password_reset_from_key_done.html:9
 msgid "Password reset complete."
-msgstr ""
+msgstr "Ponovno postavljanje lozinke dovršeno."
 
 #: documents/templates/account/password_reset_from_key_done.html:14
-#, python-format
-msgid "Your new password has been set. You can now <a href=\"%(login_url)s\">log in</a>"
-msgstr ""
+msgid "Your new password has been set. You can now"
+msgstr "Vaša nova lozinka je postavljena. Sada možete"
+
+#: documents/templates/account/password_reset_from_key_done.html:14
+msgid "log in"
+msgstr "prijaviti se"
 
 #: documents/templates/account/signup.html:5
 msgid "Paperless-ngx sign up"
-msgstr ""
+msgstr "Prijava za Paperless-ngx"
 
 #: documents/templates/account/signup.html:11
-#, python-format
-msgid "Already have an account? <a href=\"%(login_url)s\">Sign in</a>"
-msgstr ""
+msgid "Already have an account?"
+msgstr "Već imate račun?"
 
 #: documents/templates/account/signup.html:19
 msgid "Note: This is the first user account for this installation and will be granted superuser privileges."
-msgstr ""
+msgstr "Napomena: Ovo je prvi korisnički račun za ovu instalaciju i bit će mu dodijeljene privilegije superkorisnika."
 
 #: documents/templates/account/signup.html:23
-#: documents/templates/socialaccount/signup.html:14
+#: documents/templates/socialaccount/signup.html:16
 msgid "Email (optional)"
-msgstr ""
+msgstr "E-pošta (nije obavezno)"
 
 #: documents/templates/account/signup.html:25
 msgid "Password (again)"
-msgstr ""
-
-#: documents/templates/account/signup.html:43
-#: documents/templates/socialaccount/signup.html:27
-msgid "Sign up"
-msgstr ""
+msgstr "Lozinka (ponovite)"
 
 #: documents/templates/index.html:61
 msgid "Paperless-ngx is loading..."
@@ -1410,78 +2071,123 @@ msgstr "Poveznica na dokumente."
 
 #: documents/templates/mfa/authenticate.html:7
 msgid "Paperless-ngx Two-Factor Authentication"
-msgstr ""
+msgstr "Paperless-ngx dvofaktorska autentifikacija"
 
 #: documents/templates/mfa/authenticate.html:12
 msgid "Your account is protected by two-factor authentication. Please enter an authenticator code:"
-msgstr ""
+msgstr "Vaš račun zaštićen je dvofaktorskom autentifikacijom. Unesite autentifikacijski token:"
 
 #: documents/templates/mfa/authenticate.html:17
 msgid "Code"
-msgstr ""
+msgstr "Token"
 
 #: documents/templates/mfa/authenticate.html:24
 msgid "Cancel"
-msgstr ""
+msgstr "Otkaži"
 
 #: documents/templates/paperless-ngx/base.html:58
 msgid "Share link was not found."
-msgstr ""
+msgstr "Veza za dijeljenje nije pronađena."
 
 #: documents/templates/paperless-ngx/base.html:62
 msgid "Share link has expired."
-msgstr ""
+msgstr "Veza za dijeljenje je istekla."
 
 #: documents/templates/socialaccount/authentication_error.html:5
 #: documents/templates/socialaccount/login.html:5
 msgid "Paperless-ngx social account sign in"
-msgstr ""
+msgstr "Paperless-ngx prijava na račun društvene mreže"
 
 #: documents/templates/socialaccount/authentication_error.html:10
-#, python-format
-msgid "An error occurred while attempting to login via your social network account. Back to the <a href=\"%(login_url)s\">login page</a>"
-msgstr ""
+msgid "An error occurred while attempting to login via your social network account. Back to the"
+msgstr "Došlo je do greške pri prijavi putem računa na društvenoj mreži. Natrag na"
 
-#: documents/templates/socialaccount/login.html:10
+#: documents/templates/socialaccount/authentication_error.html:10
+msgid "login page"
+msgstr "stranicu za prijavu"
+
+#: documents/templates/socialaccount/login.html:11
 #, python-format
 msgid "You are about to connect a new third-party account from %(provider)s."
-msgstr ""
+msgstr "Upravo ćete spojiti novi račun treće strane od %(provider)s."
 
-#: documents/templates/socialaccount/login.html:13
+#: documents/templates/socialaccount/login.html:15
 msgid "Continue"
-msgstr ""
+msgstr "Nastavi"
 
 #: documents/templates/socialaccount/signup.html:5
 msgid "Paperless-ngx social account sign up"
-msgstr ""
-
-#: documents/templates/socialaccount/signup.html:10
-#, python-format
-msgid "You are about to use your %(provider_name)s account to login."
-msgstr ""
+msgstr "Paperless-ngx prijava na društveni račun"
 
 #: documents/templates/socialaccount/signup.html:11
+#, python-format
+msgid "You are about to use your %(provider_name)s account to login."
+msgstr "Upravo ćete koristiti svoj račun %(provider_name)s za prijavu."
+
+#: documents/templates/socialaccount/signup.html:13
 msgid "As a final step, please complete the following form:"
+msgstr "Kao posljednji korak ispunite sljedeći obrazac:"
+
+#: documents/validators.py:27
+#, python-format
+msgid "Unable to parse URI %(value)s, missing scheme"
+msgstr "Nije moguće raščlaniti URI %(value)s, nedostaje shema"
+
+#: documents/validators.py:32
+#, python-format
+msgid "Unable to parse URI %(value)s, missing net location or path"
+msgstr "Nije moguće raščlaniti URI %(value)s, nedostaje mrežna lokacija ili putanja"
+
+#: documents/validators.py:39
+#, python-format
+msgid "URI scheme '%(scheme)s' is not allowed. Allowed schemes: %(allowed)s"
+msgstr "URI shema '%(scheme)s' nije dopuštena. Dopuštene sheme: %(allowed)s"
+
+#: documents/validators.py:52
+#, python-format
+msgid "Unable to parse URI %(value)s"
+msgstr "Nije moguće raščlaniti URI %(value)s"
+
+#: documents/views.py:331
+msgid "Specify only one of text, title_search, query, or more_like_id."
+msgstr "Navedite samo jedno od: text, title_search, query ili more_like_id."
+
+#: documents/views.py:369 documents/views.py:2866
+msgid "Invalid more_like_id"
+msgstr "Nevažeći more_like_id"
+
+#: documents/views.py:1701
+msgid "Invalid AI configuration."
+msgstr "Nevažeća AI konfiguracija."
+
+#: documents/views.py:1712
+msgid "AI backend request timed out."
+msgstr "Zahtjev prema AI pozadinskom sustavu je istekao."
+
+#: documents/views.py:1724
+msgid "AI backend rejected the request. Check logs for details."
+msgstr "AI pozadinski sustav je odbio zahtjev. Provjerite zapise (logs) za više detalja."
+
+#: documents/views.py:5074
+#, python-format
+msgid "Insufficient permissions to share document %(id)s."
+msgstr "Nedovoljne ovlasti za dijeljenje dokumenta %(id)s."
+
+#: documents/views.py:5123
+msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/validators.py:24
-#, python-brace-format
-msgid "Unable to parse URI {value}, missing scheme"
-msgstr ""
+#: documents/views.py:5127
+msgid "Bundle is already being processed."
+msgstr "Paket se već obrađuje."
 
-#: documents/validators.py:29
-#, python-brace-format
-msgid "Unable to parse URI {value}, missing net location or path"
-msgstr ""
+#: documents/views.py:5193
+msgid "The share link bundle is still being prepared. Please try again later."
+msgstr "Paket linka za dijeljenje se još priprema. Pokušajte ponovo kasnije."
 
-#: documents/validators.py:36
-msgid "URI scheme '{parts.scheme}' is not allowed. Allowed schemes: {', '.join(allowed_schemes)}"
-msgstr ""
-
-#: documents/validators.py:45
-#, python-brace-format
-msgid "Unable to parse URI {value}"
-msgstr ""
+#: documents/views.py:5207
+msgid "The share link bundle is unavailable."
+msgstr "Paket linka za dijeljenje nije dostupan."
 
 #: paperless/apps.py:11
 msgid "Paperless"
@@ -1489,337 +2195,441 @@ msgstr "Paperless"
 
 #: paperless/models.py:26
 msgid "pdf"
-msgstr ""
+msgstr "pdf"
 
 #: paperless/models.py:27
 msgid "pdfa"
-msgstr ""
+msgstr "pdfa"
 
 #: paperless/models.py:28
 msgid "pdfa-1"
-msgstr ""
+msgstr "pdfa-1"
 
 #: paperless/models.py:29
 msgid "pdfa-2"
-msgstr ""
+msgstr "pdfa-2"
 
 #: paperless/models.py:30
 msgid "pdfa-3"
-msgstr ""
+msgstr "pdfa-3"
 
-#: paperless/models.py:39
-msgid "skip"
-msgstr ""
+#: paperless/models.py:39 paperless/models.py:50
+msgid "auto"
+msgstr "automatski"
 
 #: paperless/models.py:40
-msgid "redo"
-msgstr ""
+msgid "force"
+msgstr "prinudno"
 
 #: paperless/models.py:41
-msgid "force"
-msgstr ""
+msgid "redo"
+msgstr "ponoviti"
 
 #: paperless/models.py:42
-msgid "skip_noarchive"
-msgstr ""
-
-#: paperless/models.py:50
-msgid "never"
-msgstr ""
+msgid "off"
+msgstr "isključeno"
 
 #: paperless/models.py:51
-msgid "with_text"
-msgstr ""
+msgid "always"
+msgstr "uvijek"
 
 #: paperless/models.py:52
-msgid "always"
-msgstr ""
+msgid "never"
+msgstr "nikada"
 
 #: paperless/models.py:60
 msgid "clean"
-msgstr ""
+msgstr "očisti"
 
 #: paperless/models.py:61
 msgid "clean-final"
-msgstr ""
+msgstr "očisti_finalno"
 
 #: paperless/models.py:62
 msgid "none"
-msgstr ""
+msgstr "nijedno"
 
 #: paperless/models.py:70
 msgid "LeaveColorUnchanged"
-msgstr ""
+msgstr "OstaviBojeNepromijenjene"
 
 #: paperless/models.py:71
 msgid "RGB"
-msgstr ""
+msgstr "RGB"
 
 #: paperless/models.py:72
 msgid "UseDeviceIndependentColor"
-msgstr ""
+msgstr "Koristite boju neovisnu o uređaju"
 
 #: paperless/models.py:73
 msgid "Gray"
-msgstr ""
+msgstr "Siva"
 
 #: paperless/models.py:74
 msgid "CMYK"
-msgstr ""
+msgstr "CMYK"
 
-#: paperless/models.py:83
+#: paperless/models.py:82
+msgid "Azure AI Document Intelligence"
+msgstr "Azure AI usluga za inteligentnu obradu dokumenata"
+
+#: paperless/models.py:90
+msgid "All supported documents"
+msgstr "Podržani dokumenti"
+
+#: paperless/models.py:91
+msgid "Only when a workflow enables it"
+msgstr "Samo uz odobrenje radnog tijeka"
+
+#: paperless/models.py:95 paperless/models.py:105
+msgid "OpenAI-compatible"
+msgstr "Kompatibilno s OpenAI"
+
+#: paperless/models.py:96
+msgid "Huggingface"
+msgstr "Huggingface"
+
+#: paperless/models.py:97 paperless/models.py:106
+msgid "Ollama"
+msgstr "Ollama"
+
+#: paperless/models.py:115
 msgid "Sets the output PDF type"
-msgstr ""
+msgstr "Postavlja vrstu izlaznog PDF-a"
 
-#: paperless/models.py:95
+#: paperless/models.py:127
 msgid "Do OCR from page 1 to this value"
-msgstr ""
+msgstr "Izvršite OCR od stranice 1 do ove vrijednosti"
 
-#: paperless/models.py:101
+#: paperless/models.py:133
 msgid "Do OCR using these languages"
-msgstr ""
+msgstr "OCR pomoću ovih jezika"
 
-#: paperless/models.py:108
+#: paperless/models.py:140
 msgid "Sets the OCR mode"
-msgstr ""
+msgstr "Postavlja način OCR"
 
-#: paperless/models.py:116
-msgid "Controls the generation of an archive file"
-msgstr ""
+#: paperless/models.py:148
+msgid "Controls archive file generation"
+msgstr "Kontrolira generiranje arhivske datoteke"
 
-#: paperless/models.py:124
+#: paperless/models.py:156
 msgid "Sets image DPI fallback value"
-msgstr ""
+msgstr "Postavlja zadanu vrijednost DPI slike"
 
-#: paperless/models.py:131
+#: paperless/models.py:163
 msgid "Controls the unpaper cleaning"
-msgstr ""
+msgstr "Kontrolira čišćenje nepapira"
 
-#: paperless/models.py:138
+#: paperless/models.py:170
 msgid "Enables deskew"
-msgstr ""
+msgstr "Omogućuje iskrivljenje"
 
-#: paperless/models.py:141
+#: paperless/models.py:173
 msgid "Enables page rotation"
-msgstr ""
+msgstr "Omogućuje rotaciju stranice"
 
-#: paperless/models.py:146
+#: paperless/models.py:178
 msgid "Sets the threshold for rotation of pages"
-msgstr ""
+msgstr "Postavlja prag za rotaciju stranica"
 
-#: paperless/models.py:152
+#: paperless/models.py:184
 msgid "Sets the maximum image size for decompression"
-msgstr ""
+msgstr "Postavlja maksimalnu veličinu slike za dekompresiju"
 
-#: paperless/models.py:158
+#: paperless/models.py:190
 msgid "Sets the Ghostscript color conversion strategy"
-msgstr ""
+msgstr "Postavlja strategiju pretvorbe boja za Ghostscript"
 
-#: paperless/models.py:166
+#: paperless/models.py:198
 msgid "Adds additional user arguments for OCRMyPDF"
-msgstr ""
+msgstr "Dodaje dodatne korisničke argumente za OCRMyPDF"
 
-#: paperless/models.py:175
+#: paperless/models.py:207
 msgid "Application title"
-msgstr ""
+msgstr "Naslov aplikacije"
 
-#: paperless/models.py:182
+#: paperless/models.py:214
 msgid "Application logo"
-msgstr ""
-
-#: paperless/models.py:197
-msgid "Enables barcode scanning"
-msgstr ""
-
-#: paperless/models.py:203
-msgid "Enables barcode TIFF support"
-msgstr ""
-
-#: paperless/models.py:209
-msgid "Sets the barcode string"
-msgstr ""
-
-#: paperless/models.py:217
-msgid "Retains split pages"
-msgstr ""
-
-#: paperless/models.py:223
-msgid "Enables ASN barcode"
-msgstr ""
+msgstr "Logo aplikacije"
 
 #: paperless/models.py:229
+msgid "Enables barcode scanning"
+msgstr "Omogućuje skeniranje crtičnog koda"
+
+#: paperless/models.py:235
+msgid "Enables barcode TIFF support"
+msgstr "Omogućuje podršku za TIFF crtični koda"
+
+#: paperless/models.py:241
+msgid "Sets the barcode string"
+msgstr "Postavlja niz crtičnog koda"
+
+#: paperless/models.py:249
+msgid "Retains split pages"
+msgstr "Zadržava podijeljene stranice"
+
+#: paperless/models.py:255
+msgid "Enables ASN barcode"
+msgstr "Omogućuje ASN crtični kod"
+
+#: paperless/models.py:261
 msgid "Sets the ASN barcode prefix"
-msgstr ""
-
-#: paperless/models.py:237
-msgid "Sets the barcode upscale factor"
-msgstr ""
-
-#: paperless/models.py:244
-msgid "Sets the barcode DPI"
-msgstr ""
-
-#: paperless/models.py:251
-msgid "Sets the maximum pages for barcode"
-msgstr ""
-
-#: paperless/models.py:258
-msgid "Enables tag barcode"
-msgstr ""
-
-#: paperless/models.py:264
-msgid "Sets the tag barcode mapping"
-msgstr ""
+msgstr "Postavlja prefiks ASN crtičnog koda"
 
 #: paperless/models.py:269
-msgid "paperless application settings"
-msgstr ""
+msgid "Sets the barcode upscale factor"
+msgstr "Postavlja faktor povećanja vrijednosti crtičnog koda"
 
-#: paperless/settings.py:773
+#: paperless/models.py:276
+msgid "Sets the barcode DPI"
+msgstr "Postavlja DPI crtičnog koda"
+
+#: paperless/models.py:283
+msgid "Sets the maximum pages for barcode"
+msgstr "Postavlja maksimalan broj stranica za crtični kod"
+
+#: paperless/models.py:290
+msgid "Enables tag barcode"
+msgstr "Omogućuje crtični kod oznake"
+
+#: paperless/models.py:296
+msgid "Sets the tag barcode mapping"
+msgstr "Postavlja preslikavanje crtičnog koda oznake"
+
+#: paperless/models.py:302
+msgid "Enables splitting on tag barcodes"
+msgstr "Omogućuje dijeljenje na barcodovima oznaka"
+
+#: paperless/models.py:308
+msgid "Stores the values of detected barcodes"
+msgstr "Pohranjuje vrijednosti prepoznatih barkodova"
+
+#: paperless/models.py:318
+msgid "Sets the remote OCR engine"
+msgstr "Postavlja udaljeni OCR sustav"
+
+#: paperless/models.py:327
+msgid "Sets the remote OCR API key"
+msgstr "Postavlja API ključ udaljenog OCR sustava"
+
+#: paperless/models.py:335
+msgid "Sets the remote OCR endpoint"
+msgstr "Udaljeni OCR endpoint"
+
+#: paperless/models.py:343
+msgid "Sets which documents are sent to the remote OCR engine"
+msgstr "Odabir dokumenata za udaljeni OCR"
+
+#: paperless/models.py:355
+msgid "Enables AI features"
+msgstr "Omogućuje AI funkcije"
+
+#: paperless/models.py:360
+msgid "Sets the LLM embedding backend"
+msgstr "Postavlja LLM embedding pozadinu"
+
+#: paperless/models.py:368
+msgid "Sets the LLM embedding model"
+msgstr "Postavlja LLM embedding model"
+
+#: paperless/models.py:375
+msgid "Sets the LLM embedding API key"
+msgstr "API ključ za LLM embeddings"
+
+#: paperless/models.py:382
+msgid "Sets the LLM embedding endpoint, optional"
+msgstr "Postavlja LLM embedding krajnju točku, opcionalno"
+
+#: paperless/models.py:389
+msgid "Sets the LLM embedding chunk size"
+msgstr "Postavlja veličinu LLM embedding bloka"
+
+#: paperless/models.py:395
+msgid "Sets the LLM context size"
+msgstr "Postavlja veličinu LLM konteksta"
+
+#: paperless/models.py:401
+msgid "Sets the LLM backend"
+msgstr "Postavlja LLM pozadinu"
+
+#: paperless/models.py:409
+msgid "Sets the LLM model"
+msgstr "Postavlja LLM model"
+
+#: paperless/models.py:416
+msgid "Sets the LLM API key"
+msgstr "Postavlja LLM API ključ"
+
+#: paperless/models.py:423
+msgid "Sets the LLM endpoint, optional"
+msgstr "Postavlja LLM krajnju točku, opcionalno"
+
+#: paperless/models.py:430
+msgid "Sets the LLM output language"
+msgstr "Postavlja LLM izlazni jezik"
+
+#: paperless/models.py:437
+msgid "Sets the LLM timeout in seconds"
+msgstr "LLM timeout (u sekundama)"
+
+#: paperless/models.py:443
+msgid "paperless application settings"
+msgstr "postavke paperless aplikacije"
+
+#: paperless/settings/__init__.py:596
 msgid "English (US)"
 msgstr "Engleski (US)"
 
-#: paperless/settings.py:774
+#: paperless/settings/__init__.py:597
 msgid "Arabic"
 msgstr "Arapski"
 
-#: paperless/settings.py:775
+#: paperless/settings/__init__.py:598
 msgid "Afrikaans"
-msgstr ""
+msgstr "afrički"
 
-#: paperless/settings.py:776
+#: paperless/settings/__init__.py:599
 msgid "Belarusian"
 msgstr "Bjeloruski"
 
-#: paperless/settings.py:777
+#: paperless/settings/__init__.py:600
 msgid "Bulgarian"
-msgstr ""
+msgstr "bugarski"
 
-#: paperless/settings.py:778
+#: paperless/settings/__init__.py:601
 msgid "Catalan"
-msgstr ""
+msgstr "katalonski"
 
-#: paperless/settings.py:779
+#: paperless/settings/__init__.py:602
 msgid "Czech"
 msgstr "Češki"
 
-#: paperless/settings.py:780
+#: paperless/settings/__init__.py:603
 msgid "Danish"
 msgstr "Danski"
 
-#: paperless/settings.py:781
+#: paperless/settings/__init__.py:604
 msgid "German"
 msgstr "Njemački"
 
-#: paperless/settings.py:782
+#: paperless/settings/__init__.py:605
 msgid "Greek"
-msgstr ""
+msgstr "grčki"
 
-#: paperless/settings.py:783
+#: paperless/settings/__init__.py:606
 msgid "English (GB)"
 msgstr "Engleski (GB)"
 
-#: paperless/settings.py:784
+#: paperless/settings/__init__.py:607
 msgid "Spanish"
 msgstr "Španjolski"
 
-#: paperless/settings.py:785
+#: paperless/settings/__init__.py:608
 msgid "Persian"
-msgstr ""
+msgstr "perzijski"
 
-#: paperless/settings.py:786
+#: paperless/settings/__init__.py:609
 msgid "Finnish"
-msgstr ""
+msgstr "finski"
 
-#: paperless/settings.py:787
+#: paperless/settings/__init__.py:610
 msgid "French"
 msgstr "Francuski"
 
-#: paperless/settings.py:788
-msgid "Hungarian"
-msgstr ""
+#: paperless/settings/__init__.py:611
+msgid "Croatian"
+msgstr "Hrvatski"
 
-#: paperless/settings.py:789
+#: paperless/settings/__init__.py:612
+msgid "Hungarian"
+msgstr "mađarski"
+
+#: paperless/settings/__init__.py:613
+msgid "Indonesian"
+msgstr "Iidonezijski"
+
+#: paperless/settings/__init__.py:614
 msgid "Italian"
 msgstr "Talijanski"
 
-#: paperless/settings.py:790
+#: paperless/settings/__init__.py:615
 msgid "Japanese"
-msgstr ""
+msgstr "japanski"
 
-#: paperless/settings.py:791
+#: paperless/settings/__init__.py:616
 msgid "Korean"
-msgstr ""
+msgstr "koreanski"
 
-#: paperless/settings.py:792
+#: paperless/settings/__init__.py:617
 msgid "Luxembourgish"
 msgstr "Luksemburški"
 
-#: paperless/settings.py:793
+#: paperless/settings/__init__.py:618
 msgid "Norwegian"
-msgstr ""
+msgstr "norveški"
 
-#: paperless/settings.py:794
+#: paperless/settings/__init__.py:619
 msgid "Dutch"
 msgstr "Nizozemski"
 
-#: paperless/settings.py:795
+#: paperless/settings/__init__.py:620
 msgid "Polish"
 msgstr "Poljski"
 
-#: paperless/settings.py:796
+#: paperless/settings/__init__.py:621
 msgid "Portuguese (Brazil)"
 msgstr "Portugalski (Brazil)"
 
-#: paperless/settings.py:797
+#: paperless/settings/__init__.py:622
 msgid "Portuguese"
 msgstr "Portugalski"
 
-#: paperless/settings.py:798
+#: paperless/settings/__init__.py:623
 msgid "Romanian"
 msgstr "Rumunjski"
 
-#: paperless/settings.py:799
+#: paperless/settings/__init__.py:624
 msgid "Russian"
 msgstr "Ruski"
 
-#: paperless/settings.py:800
+#: paperless/settings/__init__.py:625
 msgid "Slovak"
-msgstr ""
+msgstr "slovački"
 
-#: paperless/settings.py:801
+#: paperless/settings/__init__.py:626
 msgid "Slovenian"
 msgstr "Slovenski"
 
-#: paperless/settings.py:802
+#: paperless/settings/__init__.py:627
 msgid "Serbian"
 msgstr "Srpski"
 
-#: paperless/settings.py:803
+#: paperless/settings/__init__.py:628
 msgid "Swedish"
 msgstr "Švedski"
 
-#: paperless/settings.py:804
+#: paperless/settings/__init__.py:629
 msgid "Turkish"
 msgstr "Turski"
 
-#: paperless/settings.py:805
+#: paperless/settings/__init__.py:630
 msgid "Ukrainian"
-msgstr ""
+msgstr "ukrajinski"
 
-#: paperless/settings.py:806
+#: paperless/settings/__init__.py:631
 msgid "Vietnamese"
-msgstr ""
+msgstr "vijetnamski"
 
-#: paperless/settings.py:807
+#: paperless/settings/__init__.py:632
 msgid "Chinese Simplified"
 msgstr "Pojednostavljeni kineski"
 
-#: paperless/settings.py:808
+#: paperless/settings/__init__.py:633
 msgid "Chinese Traditional"
-msgstr ""
+msgstr "Kineski tradicionalni"
 
-#: paperless/urls.py:370
+#: paperless/urls.py:455
 msgid "Paperless-ngx administration"
 msgstr "Paperless-ngx administracija"
 
@@ -1830,10 +2640,6 @@ msgstr "Autentifikacija"
 #: paperless_mail/admin.py:42
 msgid "Advanced settings"
 msgstr "Napredne postavke"
-
-#: paperless_mail/admin.py:58
-msgid "Filter"
-msgstr "Filter"
 
 #: paperless_mail/admin.py:61
 msgid "Paperless will only process mails that match ALL of the filters given below."
@@ -1855,7 +2661,7 @@ msgstr "Metapodaci"
 msgid "Assign metadata to documents consumed from this rule automatically. If you do not assign tags, types or correspondents here, paperless will still process all matching rules that you have defined."
 msgstr "Automatski dodijelite metapodatke dokumentima koji se koriste iz ovog pravila. Ako ne dodijelite oznaku, vrstu ili dopisnika, Paperless-ngx će i dalje obraditi sva pravila podudaranja koja ste definirali."
 
-#: paperless_mail/apps.py:11
+#: paperless_mail/apps.py:8
 msgid "Paperless mail"
 msgstr "Paperless-ngx e-pošta"
 
@@ -1881,15 +2687,15 @@ msgstr "Koristi STARTTLS"
 
 #: paperless_mail/models.py:19
 msgid "IMAP"
-msgstr ""
+msgstr "IMAP"
 
 #: paperless_mail/models.py:20
 msgid "Gmail OAuth"
-msgstr ""
+msgstr "Gmail OAuth"
 
 #: paperless_mail/models.py:21
 msgid "Outlook OAuth"
-msgstr ""
+msgstr "Outlook OAuth"
 
 #: paperless_mail/models.py:25
 msgid "IMAP server"
@@ -1917,7 +2723,7 @@ msgstr "lozinka"
 
 #: paperless_mail/models.py:47
 msgid "Is token authentication"
-msgstr ""
+msgstr "je token autentifikacije"
 
 #: paperless_mail/models.py:50
 msgid "character set"
@@ -1929,19 +2735,19 @@ msgstr "Skup znakova koji se koristi pri komunikaciji s poslužiteljem e-pošte,
 
 #: paperless_mail/models.py:60
 msgid "account type"
-msgstr ""
+msgstr "vrsta naloga"
 
 #: paperless_mail/models.py:66
 msgid "refresh token"
-msgstr ""
+msgstr "osvježi token"
 
 #: paperless_mail/models.py:70
 msgid "The refresh token to use for token authentication e.g. with oauth2."
-msgstr ""
+msgstr "Token za osvježavanje koji se koristi za autentifikaciju tokena, npr. s oauth2."
 
 #: paperless_mail/models.py:79
 msgid "The expiration date of the refresh token. "
-msgstr ""
+msgstr "Datum isteka tokena za osvježavanje."
 
 #: paperless_mail/models.py:89
 msgid "mail rule"
@@ -1969,23 +2775,23 @@ msgstr "Obradite sve datoteke, uključujući \"umetnute\" privitke."
 
 #: paperless_mail/models.py:119
 msgid "System default"
-msgstr ""
+msgstr "Zadana vrijednost sustava"
 
 #: paperless_mail/models.py:120
 msgid "Text, then HTML"
-msgstr ""
+msgstr "Tekst, zatim HTML"
 
 #: paperless_mail/models.py:121
 msgid "HTML, then text"
-msgstr ""
+msgstr "HTML, zatim tekst"
 
 #: paperless_mail/models.py:122
 msgid "HTML only"
-msgstr ""
+msgstr "samo HTML"
 
 #: paperless_mail/models.py:123
 msgid "Text only"
-msgstr ""
+msgstr "samo tekst"
 
 #: paperless_mail/models.py:126
 msgid "Delete"
@@ -2017,7 +2823,7 @@ msgstr "Koristi naziv datoteke priloga kao naziv"
 
 #: paperless_mail/models.py:135
 msgid "Do not assign title from rule"
-msgstr ""
+msgstr "Nemojte dodjeljivati ​​naslov iz pravila"
 
 #: paperless_mail/models.py:138
 msgid "Do not assign a correspondent"
@@ -2039,7 +2845,7 @@ msgstr "Koristi dopisnika odabranog u nastavku"
 msgid "account"
 msgstr "korisnički račun"
 
-#: paperless_mail/models.py:157 paperless_mail/models.py:318
+#: paperless_mail/models.py:157 paperless_mail/models.py:326
 msgid "folder"
 msgstr "mapa"
 
@@ -2065,15 +2871,15 @@ msgstr "filtriraj po sadržaju"
 
 #: paperless_mail/models.py:195
 msgid "filter attachment filename inclusive"
-msgstr ""
+msgstr "naziv datoteke privitka filtera - uključujuće"
 
 #: paperless_mail/models.py:207
 msgid "filter attachment filename exclusive"
-msgstr ""
+msgstr "naziv datoteke privitka filtera - isključujuće"
 
 #: paperless_mail/models.py:212
 msgid "Do not consume documents which entirely match this filename if specified. Wildcards such as *.pdf or *invoice* are allowed. Case insensitive."
-msgstr ""
+msgstr "Nemoj obrađivati dokumente koji u potpunosti odgovaraju ovom nazivu datoteke, ako je navedeno. Dopušteni su zamjenski znakovi kao što su *.pdf ili *faktura*. Neosjetljivo na velika i mala slova."
 
 #: paperless_mail/models.py:219
 msgid "maximum age"
@@ -2097,7 +2903,7 @@ msgstr "opseg integracije"
 
 #: paperless_mail/models.py:241
 msgid "pdf layout"
-msgstr ""
+msgstr "pdf izgled"
 
 #: paperless_mail/models.py:247
 msgid "action"
@@ -2121,29 +2927,41 @@ msgstr "dodijeli dopisnika od"
 
 #: paperless_mail/models.py:300
 msgid "Assign the rule owner to documents"
-msgstr ""
+msgstr "Dodijelite vlasnika pravila dokumentima"
 
-#: paperless_mail/models.py:326
+#: paperless_mail/models.py:305
+msgid "Stop processing further rules"
+msgstr "Zaustavi obradu daljnjih pravila"
+
+#: paperless_mail/models.py:308
+msgid "If True, no further rules will be processed after this one if any document is queued."
+msgstr "Ako je True, neće se obrađivati daljnja pravila nakon ovog ako je neki dokument u redu čekanja."
+
+#: paperless_mail/models.py:334
 msgid "uid"
 msgstr "uid"
 
-#: paperless_mail/models.py:334
+#: paperless_mail/models.py:342
+msgid "uid validity"
+msgstr "ispravnost uid identifikatora"
+
+#: paperless_mail/models.py:350
 msgid "subject"
 msgstr "predmet"
 
-#: paperless_mail/models.py:342
+#: paperless_mail/models.py:358
 msgid "received"
 msgstr "primljeno"
 
-#: paperless_mail/models.py:349
+#: paperless_mail/models.py:365
 msgid "processed"
-msgstr "obrađeno"
+msgstr "Obrađeno"
 
-#: paperless_mail/models.py:355
+#: paperless_mail/models.py:371
 msgid "status"
 msgstr "stanje"
 
-#: paperless_mail/models.py:363
+#: paperless_mail/models.py:379
 msgid "error"
 msgstr "greška"
 

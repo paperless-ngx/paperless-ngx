@@ -98,6 +98,25 @@ export const commonAbstractPaperlessServiceTests = (endpoint, ServiceClass) => {
       req.flush([])
     })
 
+    test('should skip ids missing from the cached list in getCachedMany', () => {
+      let result
+      subscription = service
+        .getCachedMany([1, 2, 3])
+        .subscribe((objects) => (result = objects))
+      const req = httpTestingController.expectOne(
+        `${environment.apiBaseUrl}${endpoint}/?page=1&page_size=100000`
+      )
+      req.flush({
+        count: 2,
+        all: [1, 3],
+        results: [
+          { id: 1, name: 'One' },
+          { id: 3, name: 'Three' },
+        ],
+      })
+      expect(result.map((o) => o.id)).toEqual([1, 3])
+    })
+
     test('should call appropriate api endpoint for get a few objects', () => {
       subscription = service.getFew([1, 2, 3]).subscribe()
       const req = httpTestingController.expectOne(

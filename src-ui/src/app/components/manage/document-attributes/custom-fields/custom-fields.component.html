@@ -1,0 +1,80 @@
+<div class="card border table-responsive mb-3">
+  <table class="table table-striped management-table align-middle shadow-sm mb-0">
+    <thead>
+      <tr>
+        <th scope="col" class="fw-normal ps-3" pngxSortable="name" [currentSortField]="sort().column" [currentSortReverse]="sort().reverse" (sort)="reload($event)">
+          <button type="button" class="border-0 bg-transparent text-reset p-0" i18n>Name</button>
+        </th>
+        <th scope="col" class="fw-normal" pngxSortable="data_type" [currentSortField]="sort().column" [currentSortReverse]="sort().reverse" (sort)="reload($event)">
+          <button type="button" class="border-0 bg-transparent text-reset p-0" i18n>Data Type</button>
+        </th>
+        <th scope="col" class="fw-normal" i18n>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (field of fields(); track field.id) {
+        <tr class="fade" [class.show]="show()">
+          <td class="ps-3">
+            <button class="btn btn-link p-0 border-0 text-start" type="button" (click)="editField(field)" [disabled]="!permissionsService.currentUserCan(PermissionAction.Change, PermissionType.CustomField)">{{field.name}}</button>
+          </td>
+          <td>{{getDataType(field)}}</td>
+          <td>
+            <div class="btn-toolbar gap-2">
+              <div class="btn-group d-block d-sm-none">
+                <div ngbDropdown container="body" class="d-inline-block">
+                  <button type="button" class="btn btn-link" id="actionsMenuMobile{{field.id}}" (click)="$event.stopPropagation()" ngbDropdownToggle aria-label="Actions" i18n-aria-label>
+                    <pngx-bs-icon name="three-dots-vertical"></pngx-bs-icon>
+                  </button>
+                  <div ngbDropdownMenu aria-labelledby="actionsMenuMobile{{field.id}}">
+                    <button (click)="editField(field)" *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.CustomField }" ngbDropdownItem i18n>Edit</button>
+                    <button class="text-danger" (click)="deleteField(field)" *pngxIfPermissions="{ action: PermissionAction.Delete, type: PermissionType.CustomField }" ngbDropdownItem i18n>Delete</button>
+                    @if (field.document_count > 0) {
+                      <a
+                        *pngxIfPermissions="{ action: PermissionAction.View, type: PermissionType.Document }"
+                        ngbDropdownItem
+                        [routerLink]="getDocumentFilterUrl(field)"
+                        i18n
+                        >Filter Documents ({{ field.document_count }})</a
+                      >
+                    }
+                  </div>
+                </div>
+              </div>
+              <div class="btn-group d-none d-sm-inline-block">
+                <button *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.CustomField }" class="btn btn-sm btn-outline-secondary" type="button" (click)="editField(field)">
+                  <pngx-bs-icon width="1em" height="1em" name="pencil" class="me-1"></pngx-bs-icon><ng-container i18n>Edit</ng-container>
+                </button>
+                <button *pngxIfPermissions="{ action: PermissionAction.Delete, type: PermissionType.CustomField }" class="btn btn-sm btn-outline-danger" type="button" (click)="deleteField(field)">
+                  <pngx-bs-icon width="1em" height="1em" name="trash" class="me-1"></pngx-bs-icon><ng-container i18n>Delete</ng-container>
+                </button>
+              </div>
+              @if (field.document_count > 0) {
+                <div class="btn-group d-none d-sm-inline-block">
+                  <a
+                    class="btn btn-sm btn-outline-secondary"
+                    *pngxIfPermissions="{ action: PermissionAction.View, type: PermissionType.Document }"
+                    [routerLink]="getDocumentFilterUrl(field)"
+                  >
+                    <pngx-bs-icon width="1em" height="1em" name="filter" class="me-1"></pngx-bs-icon><ng-container i18n>Documents</ng-container
+                    ><span class="badge bg-light text-secondary ms-2">{{ field.document_count }}</span>
+                  </a>
+                </div>
+              }
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td class="ps-3" colspan="3">
+            @if (loading()) {
+              <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+              <ng-container i18n>Loading...</ng-container>
+            } @else {
+              <ng-container i18n>No fields defined.</ng-container>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

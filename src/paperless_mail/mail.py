@@ -1,9 +1,13 @@
 import datetime
+import imaplib
 import itertools
 import logging
+import os
+import socket
 import ssl
 import tempfile
 import traceback
+import unicodedata
 from datetime import date
 from datetime import timedelta
 from fnmatch import fnmatch
@@ -17,6 +21,7 @@ from celery import shared_task
 from celery.canvas import Signature
 from django.conf import settings
 from django.db import DatabaseError
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.timezone import is_naive
 from django.utils.timezone import make_aware
@@ -31,14 +36,19 @@ from imap_tools import MailMessageFlags
 from imap_tools import errors
 from imap_tools.mailbox import MailBoxStartTls
 from imap_tools.query import LogicOperator
+from imap_tools.utils import check_command_status
 
 from documents.data_models import ConsumableDocument
 from documents.data_models import DocumentMetadataOverrides
 from documents.data_models import DocumentSource
 from documents.loggers import LoggingMixin
 from documents.models import Correspondent
+from documents.models import PaperlessTask
 from documents.parsers import is_mime_type_supported
 from documents.tasks import consume_file
+from documents.utils import remove_nul_characters
+from paperless.network import is_public_ip
+from paperless.network import resolve_hostname_ips
 from paperless_mail.models import MailAccount
 from paperless_mail.models import MailRule
 from paperless_mail.models import ProcessedMail
@@ -67,6 +77,14 @@ APPLE_MAIL_TAG_COLORS = {
     "violet": ["$MailFlagBit0", "$MailFlagBit2"],
     "grey": ["$MailFlagBit1", "$MailFlagBit2"],
 }
+
+MAIL_FETCH_BATCH_SIZE = 500
+
+# SQLite's default SQLITE_MAX_VARIABLE_NUMBER has been 32766 since 3.32.0
+# (2020), but older/custom builds and other backends may allow fewer, so
+# stay comfortably under that ceiling for `uid__in` queries against
+# ProcessedMail.
+PROCESSED_UID_QUERY_BATCH_SIZE = 10_000
 
 
 class MailError(Exception):
@@ -107,7 +125,7 @@ class DeleteMailAction(BaseMailAction):
     A mail action that deletes mails after processing.
     """
 
-    def post_consume(self, M: MailBox, message_uid: str, parameter: str):
+    def post_consume(self, M: MailBox, message_uid: str, parameter: str) -> None:
         M.delete(message_uid)
 
 
@@ -119,7 +137,7 @@ class MarkReadMailAction(BaseMailAction):
     def get_criteria(self):
         return {"seen": False}
 
-    def post_consume(self, M: MailBox, message_uid: str, parameter: str):
+    def post_consume(self, M: MailBox, message_uid: str, parameter: str) -> None:
         M.flag(message_uid, [MailMessageFlags.SEEN], value=True)
 
 
@@ -128,7 +146,7 @@ class MoveMailAction(BaseMailAction):
     A mail action that moves mails to a different folder after processing.
     """
 
-    def post_consume(self, M, message_uid, parameter):
+    def post_consume(self, M, message_uid, parameter) -> None:
         M.move(message_uid, parameter)
 
 
@@ -140,7 +158,7 @@ class FlagMailAction(BaseMailAction):
     def get_criteria(self):
         return {"flagged": False}
 
-    def post_consume(self, M: MailBox, message_uid: str, parameter: str):
+    def post_consume(self, M: MailBox, message_uid: str, parameter: str) -> None:
         M.flag(message_uid, [MailMessageFlags.FLAGGED], value=True)
 
 
@@ -149,13 +167,13 @@ class TagMailAction(BaseMailAction):
     A mail action that tags mails after processing.
     """
 
-    def __init__(self, parameter: str, *, supports_gmail_labels: bool):
+    def __init__(self, parameter: str, *, supports_gmail_labels: bool) -> None:
         # The custom tag should look like "apple:<color>"
         if "apple:" in parameter.lower():
             _, self.color = parameter.split(":")
-            self.color = self.color.strip()
+            self.color = self.color.strip().lower()
 
-            if self.color.lower() not in APPLE_MAIL_TAG_COLORS:
+            if self.color not in APPLE_MAIL_TAG_COLORS:
                 raise MailError("Not a valid AppleMail tag color.")
 
             self.keyword = None
@@ -177,7 +195,7 @@ class TagMailAction(BaseMailAction):
         else:  # pragma: no cover
             raise ValueError("This should never happen.")
 
-    def post_consume(self, M: MailBox, message_uid: str, parameter: str):
+    def post_consume(self, M: MailBox, message_uid: str, parameter: str) -> None:
         if self.supports_gmail_labels:
             M.client.uid("STORE", message_uid, "+X-GM-LABELS", self.keyword)
 
@@ -205,7 +223,7 @@ class TagMailAction(BaseMailAction):
             raise MailError("No keyword specified.")
 
 
-def mailbox_login(mailbox: MailBox, account: MailAccount):
+def mailbox_login(mailbox: MailBox, account: MailAccount) -> None:
     logger = logging.getLogger("paperless_mail")
 
     try:
@@ -236,12 +254,13 @@ def mailbox_login(mailbox: MailBox, account: MailAccount):
 
 @shared_task
 def apply_mail_action(
-    result: list[str],
+    result: list,
     rule_id: int,
     message_uid: str,
     message_subject: str,
     message_date: datetime.datetime,
-):
+    uid_validity: str | None = None,
+) -> None:
     """
     This shared task applies the mail action of a particular mail rule to the
     given mail. Creates a ProcessedMail object, so that the mail won't be
@@ -282,7 +301,8 @@ def apply_mail_action(
             rule=rule,
             folder=rule.folder,
             uid=message_uid,
-            subject=message_subject,
+            uid_validity=uid_validity,
+            subject=message_subject[:256],
             received=message_date,
             status="SUCCESS",
         )
@@ -293,7 +313,8 @@ def apply_mail_action(
             rule=rule,
             folder=rule.folder,
             uid=message_uid,
-            subject=message_subject,
+            uid_validity=uid_validity,
+            subject=message_subject[:256],
             received=message_date,
             status="FAILED",
             error=traceback.format_exc(),
@@ -310,21 +331,30 @@ def error_callback(
     message_uid: str,
     message_subject: str,
     message_date: datetime.datetime,
-):
+    uid_validity: str | None = None,
+) -> None:
     """
     A shared task that is called whenever something goes wrong during
     consumption of a file. See queue_consumption_tasks.
+
+    With CELERY_TASK_ALLOW_ERROR_CB_ON_CHORD_HEADER enabled this runs once per
+    failed header task, not once per chord, so it must be idempotent.
     """
     rule = MailRule.objects.get(pk=rule_id)
+    received = make_aware(message_date) if is_naive(message_date) else message_date
 
-    ProcessedMail.objects.create(
+    ProcessedMail.objects.get_or_create(
         rule=rule,
         folder=rule.folder,
         uid=message_uid,
-        subject=message_subject,
-        received=make_aware(message_date) if is_naive(message_date) else message_date,
-        status="FAILED",
-        error=traceback.format_exc(),
+        uid_validity=uid_validity,
+        defaults={
+            "owner": rule.owner,
+            "subject": message_subject[:256],
+            "received": received,
+            "status": "FAILED",
+            "error": traceback.format_exc(),
+        },
     )
 
 
@@ -333,7 +363,8 @@ def queue_consumption_tasks(
     consume_tasks: list[Signature],
     rule: MailRule,
     message: MailMessage,
-):
+    uid_validity: str | None,
+) -> None:
     """
     Queue a list of consumption tasks (Signatures for the consume_file shared
     task) with celery.
@@ -344,6 +375,7 @@ def queue_consumption_tasks(
         message_uid=message.uid,
         message_subject=message.subject,
         message_date=message.date,
+        uid_validity=uid_validity,
     )
     chord(header=consume_tasks, body=mail_action_task).on_error(
         error_callback.s(
@@ -351,6 +383,7 @@ def queue_consumption_tasks(
             message_uid=message.uid,
             message_subject=message.subject,
             message_date=message.date,
+            uid_validity=uid_validity,
         ),
     ).delay()
 
@@ -408,20 +441,120 @@ def make_criterias(rule: MailRule, *, supports_gmail_labels: bool):
         return AND(rule_query, **criterias)
 
 
+class PinnedIMAP4(imaplib.IMAP4):
+    """
+    IMAP4 client which connects to addresses that have already been resolved.
+    ``self.host`` keeps the original hostname for TLS SNI and cert verification
+
+    Without pinned addresses, and with the ssl_context of the matching imaplib
+    class, this behaves exactly like imaplib.IMAP4 / imaplib.IMAP4_SSL.
+    """
+
+    def __init__(self, host, port, pinned_ips, ssl_context=None, timeout=None) -> None:
+        self._pinned_ips = pinned_ips
+        self.ssl_context = ssl_context
+        super().__init__(host, port, timeout=timeout)
+
+    def _connect_pinned(self, timeout):
+        last_error: OSError | None = None
+        for ip_str in self._pinned_ips:
+            try:
+                address = (ip_str, self.port)
+                if timeout is not None:
+                    return socket.create_connection(address, timeout)
+                return socket.create_connection(address)
+            except OSError as e:
+                last_error = e
+        raise last_error or OSError(f"Could not connect to {self.host}")
+
+    def _create_socket(self, timeout):
+        if self._pinned_ips:
+            sock = self._connect_pinned(timeout)
+        else:
+            sock = super()._create_socket(timeout)
+        if self.ssl_context is None:
+            return sock
+        return self.ssl_context.wrap_socket(sock, server_hostname=self.host)
+
+
+class PinnedClientMixin:
+    """Builds the imaplib client against the pre-resolved addresses, if any."""
+
+    def __init__(self, *args, pinned_ips: list[str] | None, **kwargs) -> None:
+        self._pinned_ips = pinned_ips
+        super().__init__(*args, **kwargs)
+
+    def _pinned_client(self, ssl_context=None) -> imaplib.IMAP4:
+        return PinnedIMAP4(
+            self._host,
+            self._port,
+            self._pinned_ips,
+            ssl_context=ssl_context,
+            timeout=self._timeout,
+        )
+
+
+class PinnedMailBox(PinnedClientMixin, MailBox):
+    def _get_mailbox_client(self) -> imaplib.IMAP4:
+        return self._pinned_client(self._ssl_context)
+
+
+class PinnedMailBoxUnencrypted(PinnedClientMixin, MailBoxUnencrypted):
+    def _get_mailbox_client(self) -> imaplib.IMAP4:
+        return self._pinned_client()
+
+
+class PinnedMailBoxStartTls(PinnedClientMixin, MailBoxStartTls):
+    def _get_mailbox_client(self) -> imaplib.IMAP4:
+        if self._port == 993:
+            raise ValueError(
+                "Port 993 requires IMAP4_SSL. Use MailBox class for SSL/TLS connection.",
+            )
+        client = self._pinned_client()
+        check_command_status(
+            client.starttls(self._ssl_context),
+            errors.MailboxStarttlsError,
+        )
+        return client
+
+
 def get_mailbox(server, port, security) -> MailBox:
     """
     Returns the correct MailBox instance for the given configuration.
     """
+    pinned_ips: list[str] | None = None
+    if not settings.EMAIL_ALLOW_INTERNAL_HOSTS:
+        try:
+            pinned_ips = resolve_hostname_ips(server)
+        except ValueError as e:
+            raise MailError(str(e)) from e
+
+        for ip_str in pinned_ips:
+            if not is_public_ip(ip_str):
+                raise MailError(
+                    f"Connection blocked: {server} resolves to a non-public address",
+                )
+
     ssl_context = ssl.create_default_context()
     if settings.EMAIL_CERTIFICATE_FILE is not None:  # pragma: no cover
         ssl_context.load_verify_locations(cafile=settings.EMAIL_CERTIFICATE_FILE)
 
     if security == MailAccount.ImapSecurity.NONE:
-        mailbox = MailBoxUnencrypted(server, port)
+        mailbox = PinnedMailBoxUnencrypted(server, port, pinned_ips=pinned_ips)
     elif security == MailAccount.ImapSecurity.STARTTLS:
-        mailbox = MailBoxStartTls(server, port, ssl_context=ssl_context)
+        mailbox = PinnedMailBoxStartTls(
+            server,
+            port,
+            ssl_context=ssl_context,
+            pinned_ips=pinned_ips,
+        )
     elif security == MailAccount.ImapSecurity.SSL:
-        mailbox = MailBox(server, port, ssl_context=ssl_context)
+        mailbox = PinnedMailBox(
+            server,
+            port,
+            ssl_context=ssl_context,
+            pinned_ips=pinned_ips,
+        )
     else:
         raise NotImplementedError("Unknown IMAP security")  # pragma: no cover
     return mailbox
@@ -449,13 +582,14 @@ class MailAccountHandler(LoggingMixin):
         super().__init__()
         self.renew_logging_group()
         self._init_preprocessors()
+        self._current_uid_validity: str | None = None
 
-    def _init_preprocessors(self):
+    def _init_preprocessors(self) -> None:
         self._message_preprocessors: list[MailMessagePreprocessor] = []
         for preprocessor_type in self._message_preprocessor_types:
             self._init_preprocessor(preprocessor_type)
 
-    def _init_preprocessor(self, preprocessor_type):
+    def _init_preprocessor(self, preprocessor_type) -> None:
         if preprocessor_type.able_to_run():
             try:
                 self._message_preprocessors.append(preprocessor_type())
@@ -472,6 +606,7 @@ class MailAccountHandler(LoggingMixin):
                 name=name,
                 defaults={
                     "match": name,
+                    "matching_algorithm": Correspondent.MATCH_LITERAL,
                 },
             )[0]
         except DatabaseError as e:
@@ -485,10 +620,10 @@ class MailAccountHandler(LoggingMixin):
         rule: MailRule,
     ) -> str | None:
         if rule.assign_title_from == MailRule.TitleSource.FROM_SUBJECT:
-            return message.subject
+            return unicodedata.normalize("NFC", message.subject)
 
         elif rule.assign_title_from == MailRule.TitleSource.FROM_FILENAME:
-            return Path(att.filename).stem
+            return unicodedata.normalize("NFC", Path(att.filename).stem)
 
         elif rule.assign_title_from == MailRule.TitleSource.NONE:
             return None
@@ -497,6 +632,21 @@ class MailAccountHandler(LoggingMixin):
             raise NotImplementedError(
                 "Unknown title selector.",
             )  # pragma: no cover
+
+    def _get_uid_validity(self, M: MailBox, folder: str) -> str | None:
+        try:
+            uid_validity = M.folder.status(folder, ["UIDVALIDITY"]).get("UIDVALIDITY")
+            if uid_validity is not None:
+                return str(uid_validity)
+        except errors.MailboxFolderStatusError as e:
+            self.log.warning(
+                f"Server does not support retrieving UIDVALIDITY for folder {folder}: {e}",
+            )
+        except Exception as e:
+            self.log.warning(
+                f"Unable to retrieve UIDVALIDITY for folder {folder}: {e}",
+            )
+        return None
 
     def _get_correspondent(
         self,
@@ -536,6 +686,7 @@ class MailAccountHandler(LoggingMixin):
         self.log.debug(f"Processing mail account {account}")
 
         total_processed_files = 0
+        consumed_messages: set[tuple[str, str | None]] = set()
         try:
             with get_mailbox(
                 account.imap_server,
@@ -574,7 +725,13 @@ class MailAccountHandler(LoggingMixin):
                             M,
                             rule,
                             supports_gmail_labels=supports_gmail_labels,
+                            consumed_messages=consumed_messages,
                         )
+                        if total_processed_files > 0 and rule.stop_processing:
+                            self.log.debug(
+                                f"Rule {rule}: Stopping processing rules due to stop_processing flag",
+                            )
+                            break
                     except Exception as e:
                         self.log.exception(
                             f"Rule {rule}: Error while processing rule: {e}",
@@ -600,7 +757,8 @@ class MailAccountHandler(LoggingMixin):
         rule: MailRule,
         *,
         supports_gmail_labels: bool,
-    ):
+        consumed_messages: set[tuple[str, str | None]],
+    ) -> int:
         folders = [rule.folder]
         # In case of MOVE, make sure also the destination exists
         if rule.action == MailRule.MailAction.MOVE:
@@ -627,6 +785,8 @@ class MailAccountHandler(LoggingMixin):
                 f"does not exist in account {rule.account}",
             ) from err
 
+        self._current_uid_validity = self._get_uid_validity(M, rule.folder)
+
         criterias = make_criterias(rule, supports_gmail_labels=supports_gmail_labels)
 
         self.log.debug(
@@ -634,11 +794,44 @@ class MailAccountHandler(LoggingMixin):
         )
 
         try:
+            all_uids = set(
+                M.uids(criteria=criterias, charset=rule.account.character_set),
+            )
+        except Exception as err:
+            raise MailError(
+                f"Rule {rule}: Error while searching folder {rule.folder}",
+            ) from err
+
+        all_uids_list = list(all_uids)
+        processed_uids: set[str] = set()
+        for i in range(0, len(all_uids_list), PROCESSED_UID_QUERY_BATCH_SIZE):
+            uid_chunk = all_uids_list[i : i + PROCESSED_UID_QUERY_BATCH_SIZE]
+            processed_uids_qs = ProcessedMail.objects.filter(
+                rule=rule,
+                folder=rule.folder,
+                uid__in=uid_chunk,
+            )
+            if self._current_uid_validity is not None:
+                processed_uids_qs = processed_uids_qs.filter(
+                    Q(uid_validity=self._current_uid_validity)
+                    | Q(uid_validity__isnull=True),
+                )
+            processed_uids.update(processed_uids_qs.values_list("uid", flat=True))
+
+        new_uids = all_uids - processed_uids
+
+        if not new_uids:
+            self.log.debug(
+                f"Rule {rule}: No new mail matching criteria {criterias}",
+            )
+            return 0
+
+        sorted_new_uids = sorted(new_uids, key=int)
+        try:
             messages = M.fetch(
-                criteria=criterias,
+                uid_list=sorted_new_uids,
                 mark_seen=False,
-                charset=rule.account.character_set,
-                bulk=True,
+                bulk=MAIL_FETCH_BATCH_SIZE,
             )
         except Exception as err:
             raise MailError(
@@ -647,16 +840,47 @@ class MailAccountHandler(LoggingMixin):
 
         mails_processed = 0
         total_processed_files = 0
+        rule_seen_messages: set[tuple[str, str | None]] = set()
 
         for message in messages:
             if TYPE_CHECKING:
                 assert isinstance(message, MailMessage)
 
-            if ProcessedMail.objects.filter(
+            if message.uid is None:
+                # imap-tools can yield an empty item without a UID when the
+                # server sends an unsolicited FETCH response during a bulk fetch
+                # See https://github.com/ikvk/imap_tools/issues/283
+                self.log.debug(
+                    f"Rule {rule}: Skipping fetched item without a UID in folder "
+                    f"{rule.folder}.",
+                )
+                continue
+
+            message_key = (rule.folder, message.uid)
+            if message_key in rule_seen_messages:
+                self.log.debug(
+                    f"Skipping duplicate fetched mail '{message.uid}' subject '{message.subject}' from '{message.from_}'.",
+                )
+                continue
+            rule_seen_messages.add(message_key)
+
+            if message_key in consumed_messages:
+                self.log.debug(
+                    f"Skipping mail '{message.uid}' subject '{message.subject}' from '{message.from_}', already queued by a previous rule in this run.",
+                )
+                continue
+
+            already_processed = ProcessedMail.objects.filter(
                 rule=rule,
                 uid=message.uid,
                 folder=rule.folder,
-            ).exists():
+            )
+            if self._current_uid_validity is not None:
+                already_processed = already_processed.filter(
+                    Q(uid_validity=self._current_uid_validity)
+                    | Q(uid_validity__isnull=True),
+                )
+            if already_processed.exists():
                 self.log.debug(
                     f"Skipping mail '{message.uid}' subject '{message.subject}' from '{message.from_}', already processed.",
                 )
@@ -664,6 +888,8 @@ class MailAccountHandler(LoggingMixin):
 
             try:
                 processed_files = self._handle_message(message, rule)
+                if processed_files > 0:
+                    consumed_messages.add(message_key)
 
                 total_processed_files += processed_files
                 mails_processed += 1
@@ -678,8 +904,7 @@ class MailAccountHandler(LoggingMixin):
 
     def _handle_message(self, message, rule: MailRule) -> int:
         message = self._preprocess_message(message)
-
-        processed_elements = 0
+        message.subject = remove_nul_characters(message.subject)
 
         # Skip Message handling when only attachments are to be processed but
         # message doesn't have any.
@@ -687,7 +912,8 @@ class MailAccountHandler(LoggingMixin):
             not message.attachments
             and rule.consumption_scope == MailRule.ConsumptionScope.ATTACHMENTS_ONLY
         ):
-            return processed_elements
+            self._record_processed_without_consumption(message, rule)
+            return 0
 
         self.log.debug(
             f"Rule {rule}: "
@@ -698,29 +924,67 @@ class MailAccountHandler(LoggingMixin):
         tag_ids: list[int] = [tag.id for tag in rule.assign_tags.all()]
         doc_type = rule.assign_document_type
 
+        consume_tasks: list[Signature] = []
+
         if (
             rule.consumption_scope == MailRule.ConsumptionScope.EML_ONLY
             or rule.consumption_scope == MailRule.ConsumptionScope.EVERYTHING
         ):
-            processed_elements += self._process_eml(
-                message,
-                rule,
-                tag_ids,
-                doc_type,
+            consume_tasks.append(
+                self._build_eml_task(
+                    message,
+                    rule,
+                    tag_ids,
+                    doc_type,
+                ),
             )
 
         if (
             rule.consumption_scope == MailRule.ConsumptionScope.ATTACHMENTS_ONLY
             or rule.consumption_scope == MailRule.ConsumptionScope.EVERYTHING
         ):
-            processed_elements += self._process_attachments(
-                message,
-                rule,
-                tag_ids,
-                doc_type,
+            consume_tasks.extend(
+                self._build_attachment_tasks(
+                    message,
+                    rule,
+                    tag_ids,
+                    doc_type,
+                ),
             )
 
-        return processed_elements
+        # One chord per message, so the mail action and the ProcessedMail row
+        # are written once, after every part of the message has been consumed
+        if consume_tasks:
+            queue_consumption_tasks(
+                consume_tasks=consume_tasks,
+                rule=rule,
+                message=message,
+                uid_validity=self._current_uid_validity,
+            )
+        else:
+            self._record_processed_without_consumption(message, rule)
+
+        return len(consume_tasks)
+
+    def _record_processed_without_consumption(
+        self,
+        message: MailMessage,
+        rule: MailRule,
+    ) -> None:
+        ProcessedMail.objects.get_or_create(
+            rule=rule,
+            uid=message.uid,
+            folder=rule.folder,
+            uid_validity=self._current_uid_validity,
+            defaults={
+                "owner": rule.owner,
+                "subject": message.subject[:256],
+                "received": make_aware(message.date)
+                if is_naive(message.date)
+                else message.date,
+                "status": "PROCESSED_WO_CONSUMPTION",
+            },
+        )
 
     def filename_inclusion_matches(
         self,
@@ -759,16 +1023,14 @@ class MailAccountHandler(LoggingMixin):
                     return True
         return False
 
-    def _process_attachments(
+    def _build_attachment_tasks(
         self,
         message: MailMessage,
         rule: MailRule,
         tag_ids,
         doc_type,
-    ):
-        processed_attachments = 0
-
-        consume_tasks = []
+    ) -> list[Signature]:
+        consume_tasks: list[Signature] = []
 
         for att in message.attachments:
             if (
@@ -830,7 +1092,9 @@ class MailAccountHandler(LoggingMixin):
                     ),
                 )
 
-                attachment_name = pathvalidate.sanitize_filename(att.filename)
+                attachment_name = pathvalidate.sanitize_filename(
+                    unicodedata.normalize("NFC", att.filename),
+                )
                 if attachment_name:
                     temp_filename = temp_dir / attachment_name
                 else:  # pragma: no cover
@@ -846,7 +1110,7 @@ class MailAccountHandler(LoggingMixin):
                 )
                 doc_overrides = DocumentMetadataOverrides(
                     title=title,
-                    filename=pathvalidate.sanitize_filename(att.filename),
+                    filename=attachment_name,
                     correspondent_id=correspondent.id if correspondent else None,
                     document_type_id=doc_type.id if doc_type else None,
                     tag_ids=tag_ids,
@@ -858,13 +1122,15 @@ class MailAccountHandler(LoggingMixin):
                 )
 
                 consume_task = consume_file.s(
-                    input_doc,
-                    doc_overrides,
+                    input_doc=input_doc,
+                    overrides=doc_overrides,
+                ).set(
+                    headers={
+                        "trigger_source": PaperlessTask.TriggerSource.EMAIL_CONSUME,
+                    },
                 )
 
                 consume_tasks.append(consume_task)
-
-                processed_attachments += 1
             else:
                 self.log.debug(
                     f"Rule {rule}: "
@@ -873,46 +1139,22 @@ class MailAccountHandler(LoggingMixin):
                     f"by paperless",
                 )
 
-        if len(consume_tasks) > 0:
-            queue_consumption_tasks(
-                consume_tasks=consume_tasks,
-                rule=rule,
-                message=message,
-            )
-        else:
-            # No files to consume, just mark as processed if it wasn't by .eml processing
-            if not ProcessedMail.objects.filter(
-                rule=rule,
-                uid=message.uid,
-                folder=rule.folder,
-            ).exists():
-                ProcessedMail.objects.create(
-                    rule=rule,
-                    folder=rule.folder,
-                    uid=message.uid,
-                    subject=message.subject,
-                    received=make_aware(message.date)
-                    if is_naive(message.date)
-                    else message.date,
-                    status="PROCESSED_WO_CONSUMPTION",
-                )
+        return consume_tasks
 
-        return processed_attachments
-
-    def _process_eml(
+    def _build_eml_task(
         self,
         message: MailMessage,
         rule: MailRule,
         tag_ids,
         doc_type,
-    ):
+    ) -> Signature:
         settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-        _, temp_filename = tempfile.mkstemp(
+        fd, temp_filename = tempfile.mkstemp(
             prefix="paperless-mail-",
             dir=settings.SCRATCH_DIR,
             suffix=".eml",
         )
-        with Path(temp_filename).open("wb") as f:
+        with os.fdopen(fd, "wb") as f:
             # Move "From"-header to beginning of file
             # TODO: This ugly workaround is needed because the parser is
             #   chosen only by the mime_type detected via magic
@@ -931,7 +1173,13 @@ class MailAccountHandler(LoggingMixin):
                 new_headers += message.obj._headers
                 message.obj._headers = new_headers
 
-            f.write(message.obj.as_bytes())
+            # RFC 5322 requires CRLF; the default compat32 policy writes bare LF,
+            # which Outlook misreads as literal "=" in quoted-printable soft breaks
+            f.write(
+                message.obj.as_bytes(
+                    policy=message.obj.policy.clone(linesep="\r\n"),
+                ),
+            )
 
         correspondent = self._get_correspondent(message, rule)
 
@@ -948,23 +1196,16 @@ class MailAccountHandler(LoggingMixin):
         )
         doc_overrides = DocumentMetadataOverrides(
             title=message.subject,
-            filename=pathvalidate.sanitize_filename(f"{message.subject}.eml"),
+            filename=pathvalidate.sanitize_filename(
+                unicodedata.normalize("NFC", f"{message.subject}.eml"),
+            ),
             correspondent_id=correspondent.id if correspondent else None,
             document_type_id=doc_type.id if doc_type else None,
             tag_ids=tag_ids,
             owner_id=rule.owner.id if rule.owner else None,
         )
 
-        consume_task = consume_file.s(
-            input_doc,
-            doc_overrides,
-        )
-
-        queue_consumption_tasks(
-            consume_tasks=[consume_task],
-            rule=rule,
-            message=message,
-        )
-
-        processed_elements = 1
-        return processed_elements
+        return consume_file.s(
+            input_doc=input_doc,
+            overrides=doc_overrides,
+        ).set(headers={"trigger_source": PaperlessTask.TriggerSource.EMAIL_CONSUME})

@@ -203,9 +203,34 @@ describe('OpenDocumentsService', () => {
     const localStorageDocs = JSON.parse(
       sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS)
     )
-    expect(localStorageDocs).toContainEqual(documents[0])
-    expect(localStorageDocs).toContainEqual(documents[1])
-    expect(localStorageDocs).toContainEqual(documents[2])
+    const { content, ...withoutContent } = documents[0]
+    expect(localStorageDocs).toContainEqual(withoutContent)
+    expect(localStorageDocs.map((doc) => doc.id)).toEqual([
+      documents[2].id,
+      documents[1].id,
+      documents[0].id,
+    ])
+  })
+
+  it('should only save content to sessionStorage when it was edited', () => {
+    const doc = { ...documents[0], content: 'a'.repeat(1000000) }
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation()
+    subscriptions.push(openDocumentsService.openDocument(doc).subscribe())
+    expect(consoleSpy).not.toHaveBeenCalled()
+    expect(
+      JSON.parse(sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS))[0]
+        .content
+    ).toBeUndefined()
+    expect(openDocumentsService.getOpenDocument(doc.id).content).toEqual(
+      doc.content
+    )
+
+    openDocumentsService.getOpenDocument(doc.id).content = 'edited'
+    openDocumentsService.setDirty(doc, true, { content: 'edited' })
+    expect(
+      JSON.parse(sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS))[0]
+        .content
+    ).toEqual('edited')
   })
 
   it('should refresh documents', () => {
@@ -221,7 +246,26 @@ describe('OpenDocumentsService', () => {
     expect(openDocumentsService.getOpenDocuments()).toHaveLength(1)
   })
 
-  it('should handle error on refresh documents', () => {
+  it('should refresh documents in place and keep unsaved edits', () => {
+    const openDoc = { ...documents[0] }
+    subscriptions.push(openDocumentsService.openDocument(openDoc).subscribe())
+    openDoc.title = 'Unsaved title'
+    openDocumentsService.setDirty(openDoc, true, { title: openDoc.title })
+
+    openDocumentsService.refreshDocument(openDoc.id)
+    httpTestingController
+      .expectOne(
+        `${environment.apiBaseUrl}documents/${openDoc.id}/?full_perms=true`
+      )
+      .flush({ ...documents[0], tags: [4] })
+
+    const refreshed = openDocumentsService.getOpenDocument(openDoc.id)
+    expect(refreshed).toBe(openDoc)
+    expect(refreshed.title).toEqual('Unsaved title')
+    expect(refreshed.tags).toEqual([4])
+  })
+
+  it('keeps documents open after a network error during refresh', () => {
     subscriptions.push(
       openDocumentsService.openDocument(documents[1]).subscribe()
     )
@@ -231,14 +275,72 @@ describe('OpenDocumentsService', () => {
     )
     expect(req.request.method).toEqual('GET')
     req.error(new ErrorEvent('timeout'))
+    expect(openDocumentsService.getOpenDocument(documents[1].id)).toBe(
+      documents[1]
+    )
+  })
+
+  it.each([500, 403])(
+    'keeps documents open after HTTP %s during refresh',
+    (status) => {
+      const doc = { ...documents[0] }
+      openDocumentsService.openDocument(doc).subscribe()
+      openDocumentsService.refreshDocument(doc.id)
+      httpTestingController
+        .expectOne(
+          `${environment.apiBaseUrl}documents/${doc.id}/?full_perms=true`
+        )
+        .flush({}, { status, statusText: 'Error' })
+      expect(openDocumentsService.getOpenDocument(doc.id)).toBe(doc)
+    }
+  )
+
+  it('preserves unsaved edits when a refreshed document no longer exists', () => {
+    const doc = { ...documents[0], title: 'Unsaved title' }
+    openDocumentsService.openDocument(doc).subscribe()
+    openDocumentsService.setDirty(doc, true, { title: doc.title })
+    openDocumentsService.refreshDocument(doc.id)
+    httpTestingController
+      .expectOne(
+        `${environment.apiBaseUrl}documents/${doc.id}/?full_perms=true`
+      )
+      .flush({}, { status: 404, statusText: 'Not Found' })
+    expect(openDocumentsService.getOpenDocument(doc.id)).toBe(doc)
+    expect(openDocumentsService.isDirty(doc)).toBe(true)
+    expect(
+      JSON.parse(sessionStorage.getItem(OPEN_DOCUMENT_SERVICE.DOCUMENTS))[0]
+        .title
+    ).toBe('Unsaved title')
+  })
+
+  it('removes only the missing document when tab positions change during refresh', () => {
+    const first = { ...documents[0] }
+    const second = { ...documents[1] }
+    openDocumentsService.openDocument(first).subscribe()
+    openDocumentsService.openDocument(second).subscribe()
+    openDocumentsService.refreshDocument(first.id)
+    openDocumentsService.refreshDocument(second.id)
+    const firstRequest = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/${first.id}/?full_perms=true`
+    )
+    const secondRequest = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/${second.id}/?full_perms=true`
+    )
+    openDocumentsService.closeDocument(second).subscribe()
+    firstRequest.flush({}, { status: 404, statusText: 'Not Found' })
     expect(openDocumentsService.getOpenDocuments()).toHaveLength(0)
+    openDocumentsService.openDocument(first).subscribe()
+    secondRequest.flush({}, { status: 404, statusText: 'Not Found' })
+    expect(openDocumentsService.getOpenDocuments()).toEqual([first])
   })
 
   it('should log error on sessionStorage save', () => {
     const doc = { ...documents[0] }
-    doc.content = 'a'.repeat(1000000)
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation()
-    openDocumentsService.openDocument(doc)
+    subscriptions.push(openDocumentsService.openDocument(doc).subscribe())
+    const content = 'a'.repeat(1000000)
+    openDocumentsService.getOpenDocument(doc.id).content = content
+    openDocumentsService.setDirty(doc, true, { content })
     expect(consoleSpy).toHaveBeenCalled()
   })
 

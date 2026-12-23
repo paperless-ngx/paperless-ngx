@@ -7,10 +7,8 @@ import {
   NgbModal,
   NgbModalModule,
   NgbModalRef,
-  NgbPaginationModule,
   NgbPopoverModule,
 } from '@ng-bootstrap/ng-bootstrap'
-import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
 import { of, throwError } from 'rxjs'
 import { Workflow } from 'src/app/data/workflow'
 import { WorkflowActionType } from 'src/app/data/workflow-action'
@@ -82,12 +80,10 @@ describe('WorkflowsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        NgbPaginationModule,
         FormsModule,
         ReactiveFormsModule,
         NgbModalModule,
         NgbPopoverModule,
-        NgxBootstrapIconsModule.pick(allIcons),
         WorkflowsComponent,
         IfPermissionsDirective,
         PageHeaderComponent,
@@ -124,11 +120,26 @@ describe('WorkflowsComponent', () => {
     jest.advanceTimersByTime(100)
   })
 
+  it('renders rows in a striped table and spans all columns when empty', () => {
+    const table: HTMLTableElement = fixture.nativeElement.querySelector(
+      'table.table-striped'
+    )
+    const rows = table.tBodies[0].rows
+    expect(rows).toHaveLength(workflows.length)
+    expect(rows[0].cells[0].textContent).toContain(workflows[0].name)
+
+    component.workflows.set([])
+    fixture.detectChanges()
+    expect(rows).toHaveLength(1)
+    expect(rows[0].cells[0].colSpan).toBe(table.tHead.rows[0].cells.length)
+    expect(rows[0].textContent).toContain('No workflows defined.')
+  })
+
   it('should support create, show notification on error / success', () => {
     let modal: NgbModalRef
     modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))
     const toastErrorSpy = jest.spyOn(toastService, 'showError')
-    const toastInfoSpy = jest.spyOn(toastService, 'showInfo')
+    const toastInfoSpy = jest.spyOn(toastService, 'showSuccess')
     const reloadSpy = jest.spyOn(component, 'reload')
 
     const createButton = fixture.debugElement.queryAll(By.css('button'))[1]
@@ -152,7 +163,7 @@ describe('WorkflowsComponent', () => {
     let modal: NgbModalRef
     modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))
     const toastErrorSpy = jest.spyOn(toastService, 'showError')
-    const toastInfoSpy = jest.spyOn(toastService, 'showInfo')
+    const toastInfoSpy = jest.spyOn(toastService, 'showSuccess')
     const reloadSpy = jest.spyOn(component, 'reload')
 
     const editButton = fixture.debugElement.queryAll(By.css('button'))[2]
@@ -183,7 +194,7 @@ describe('WorkflowsComponent', () => {
     expect(modal).not.toBeUndefined()
     const editDialog = modal.componentInstance as WorkflowEditDialogComponent
     expect(editDialog.object.name).toEqual(workflows[0].name + ' (copy)')
-    expect(editDialog.dialogMode).toEqual(EditDialogMode.CREATE)
+    expect(editDialog.dialogMode()).toEqual(EditDialogMode.CREATE)
   })
 
   it('should null ids on copy', () => {
@@ -268,7 +279,7 @@ describe('WorkflowsComponent', () => {
       By.css('input[type="checkbox"]')
     )
     const toastErrorSpy = jest.spyOn(toastService, 'showError')
-    const toastInfoSpy = jest.spyOn(toastService, 'showInfo')
+    const toastInfoSpy = jest.spyOn(toastService, 'showSuccess')
     // fail first
     patchSpy.mockReturnValueOnce(
       throwError(() => new Error('Error getting config'))

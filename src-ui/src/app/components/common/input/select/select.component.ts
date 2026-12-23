@@ -4,6 +4,7 @@ import {
   forwardRef,
   Input,
   Output,
+  ViewChild,
 } from '@angular/core'
 import {
   FormsModule,
@@ -11,8 +12,9 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms'
 import { RouterModule } from '@angular/router'
-import { NgSelectModule } from '@ng-select/ng-select'
-import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select'
+import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
+import { matchesSearchText } from 'src/app/utils/text-search'
 import { AbstractInputComponent } from '../abstract-input'
 
 @Component({
@@ -31,10 +33,10 @@ import { AbstractInputComponent } from '../abstract-input'
     FormsModule,
     ReactiveFormsModule,
     RouterModule,
-    NgxBootstrapIconsModule,
+    BootstrapIconComponent,
   ],
 })
-export class SelectComponent extends AbstractInputComponent<number> {
+export class SelectComponent extends AbstractInputComponent<number | string> {
   constructor() {
     super()
     this.addItemRef = this.addItem.bind(this)
@@ -100,6 +102,12 @@ export class SelectComponent extends AbstractInputComponent<number> {
   bindLabel: string = 'name'
 
   @Input()
+  iconField: string
+
+  public searchFn = (term: string, item: any): boolean =>
+    matchesSearchText(item?.[this.bindLabel], term)
+
+  @Input()
   showFilter: boolean = false
 
   @Input()
@@ -116,6 +124,9 @@ export class SelectComponent extends AbstractInputComponent<number> {
 
   @Output()
   filterDocuments = new EventEmitter<any[]>()
+
+  @ViewChild(NgSelectComponent)
+  ngSelectComponent: NgSelectComponent
 
   public addItemRef: (name) => void
 
@@ -143,11 +154,13 @@ export class SelectComponent extends AbstractInputComponent<number> {
     if (name) this.createNew.next(name)
     else this.createNew.next(this._lastSearchTerm)
     this.clearLastSearchTerm()
+    this.ngSelectComponent?.close()
   }
 
   clickNew() {
     this.createNew.next(this._lastSearchTerm)
     this.clearLastSearchTerm()
+    this.ngSelectComponent?.close()
   }
 
   clearLastSearchTerm() {

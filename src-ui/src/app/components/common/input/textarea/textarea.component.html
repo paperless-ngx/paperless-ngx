@@ -6,7 +6,7 @@
       }
       @if (removable) {
         <button type="button" class="btn btn-sm btn-danger position-absolute left-0" (click)="removed.emit(this)">
-          <i-bs name="x"></i-bs>&nbsp;<ng-container i18n>Remove</ng-container>
+          <pngx-bs-icon name="x" class="me-1"></pngx-bs-icon><ng-container i18n>Remove</ng-container>
           </button>
         }
       </div>
@@ -17,7 +17,9 @@
           [class.is-invalid]="error"
           [class.font-monospace]="monospace"
           [(ngModel)]="value"
-          (change)="onChange(value)"
+          [ngModelOptions]="{standalone: true}"
+          (ngModelChange)="onChange($event)"
+          (blur)="onTouched()"
           [disabled]="disabled"
           [placeholder]="placeholder"
           rows="4">

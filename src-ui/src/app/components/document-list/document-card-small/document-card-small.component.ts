@@ -1,28 +1,28 @@
-import { AsyncPipe } from '@angular/common'
+import { TagPartition } from 'src/app/utils/tag-display'
+import { HiddenTagsBadgeComponent } from 'src/app/components/common/hidden-tags-badge/hidden-tags-badge.component'
+import { AsyncPipe, NgOptimizedImage } from '@angular/common'
 import {
   AfterViewInit,
   Component,
   EventEmitter,
-  Input,
   Output,
   ViewChild,
   inject,
+  input,
 } from '@angular/core'
 import { RouterModule } from '@angular/router'
 import {
   NgbProgressbarModule,
   NgbTooltipModule,
 } from '@ng-bootstrap/ng-bootstrap'
-import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
-import { of } from 'rxjs'
-import { delay } from 'rxjs/operators'
+import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import {
   DEFAULT_DISPLAY_FIELDS,
   DisplayField,
   Document,
 } from 'src/app/data/document'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
-import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
+import { DisplayTagsPipe } from 'src/app/pipes/display-tags.pipe'
 import { CorrespondentNamePipe } from 'src/app/pipes/correspondent-name.pipe'
 import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
 import { DocumentTitlePipe } from 'src/app/pipes/document-title.pipe'
@@ -48,16 +48,18 @@ import { LoadingComponentWithPermissions } from '../../loading-component/loading
     TagComponent,
     CustomFieldDisplayComponent,
     AsyncPipe,
+    DisplayTagsPipe,
+    HiddenTagsBadgeComponent,
+    NgOptimizedImage,
     UsernamePipe,
     CorrespondentNamePipe,
     DocumentTypeNamePipe,
     StoragePathNamePipe,
-    IfPermissionsDirective,
     CustomDatePipe,
     RouterModule,
     NgbTooltipModule,
     NgbProgressbarModule,
-    NgxBootstrapIconsModule,
+    BootstrapIconComponent,
   ],
 })
 export class DocumentCardSmallComponent
@@ -66,20 +68,20 @@ export class DocumentCardSmallComponent
 {
   private documentService = inject(DocumentService)
   settingsService = inject(SettingsService)
+  readonly selected = input(false)
+  readonly priority = input(false)
+  readonly document = input<Document>(undefined)
+  readonly displayFields = input<string[]>(
+    DEFAULT_DISPLAY_FIELDS.map((f) => f.id)
+  )
 
   DisplayField = DisplayField
-
-  @Input()
-  selected = false
 
   @Output()
   toggleSelected = new EventEmitter()
 
-  @Input()
-  document: Document
-
-  @Input()
-  displayFields: string[] = DEFAULT_DISPLAY_FIELDS.map((f) => f.id)
+  @Output()
+  clickOpen = new EventEmitter<void>()
 
   @Output()
   dblClickDocument = new EventEmitter()
@@ -96,16 +98,26 @@ export class DocumentCardSmallComponent
   @Output()
   clickStoragePath = new EventEmitter<number>()
 
-  moreTags: number = null
+  private get tagLimit(): number {
+    return this.document()?.notes.length > 0 ? 6 : 7
+  }
+
+  /**
+   * The hidden tags badge only fills a slot the visible tags leave free.
+   */
+  showHiddenTags(tags: TagPartition): boolean {
+    return tags?.hidden.length > 0 && tags.visible.length < this.tagLimit
+  }
+
+  getMoreTags(tagIDs: number[]): number {
+    const limit = this.tagLimit
+    return tagIDs?.length > limit ? tagIDs.length - (limit - 1) : null
+  }
 
   @ViewChild('popupPreview') popupPreview: PreviewPopupComponent
 
   ngAfterViewInit(): void {
-    of(true)
-      .pipe(delay(50))
-      .subscribe(() => {
-        this.show = true
-      })
+    this.show.set(true)
   }
 
   getIsThumbInverted() {
@@ -113,21 +125,16 @@ export class DocumentCardSmallComponent
   }
 
   getThumbUrl() {
-    return this.documentService.getThumbUrl(this.document.id)
+    return this.documentService.getThumbUrl(this.document().id)
   }
 
   getDownloadUrl() {
-    return this.documentService.getDownloadUrl(this.document.id)
+    return this.documentService.getDownloadUrl(this.document().id)
   }
 
-  get tagIDs() {
-    const limit = this.document.notes.length > 0 ? 6 : 7
-    if (this.document.tags.length > limit) {
-      this.moreTags = this.document.tags.length - (limit - 1)
-      return this.document.tags.slice(0, limit - 1)
-    } else {
-      return this.document.tags
-    }
+  getTagIDs(tagIDs: number[]): number[] {
+    const limit = this.tagLimit
+    return tagIDs?.length > limit ? tagIDs.slice(0, limit - 1) : tagIDs
   }
 
   mouseLeaveCard() {

@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
-import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
+import { DocumentService } from 'src/app/services/rest/document.service'
 import { PDFEditorComponent } from './pdf-editor.component'
 
 describe('PDFEditorComponent', () => {
@@ -11,7 +11,7 @@ describe('PDFEditorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PDFEditorComponent, NgxBootstrapIconsModule.pick(allIcons)],
+      imports: [PDFEditorComponent],
       providers: [
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
@@ -138,5 +138,26 @@ describe('PDFEditorComponent', () => {
     expect(component.pages[0].page).toBe(1)
     expect(component.pages[1].page).toBe(2)
     expect(component.pages[2].page).toBe(3)
+  })
+
+  it('should include selected version in preview source when provided', () => {
+    const documentService = TestBed.inject(DocumentService)
+    const previewSpy = jest
+      .spyOn(documentService, 'getPreviewUrl')
+      .mockReturnValue('preview-version')
+    component.documentID.set(3)
+    component.versionID.set(10)
+
+    expect(component.pdfSrc).toBe('preview-version')
+    expect(previewSpy).toHaveBeenCalledWith(3, false, 10)
+  })
+
+  it('should disable confirm while running', () => {
+    component.pages = [{ page: 1, rotate: 0, splitAfter: false }]
+    component.buttonsEnabled.set(false)
+    fixture.detectChanges()
+    const confirmButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.modal-footer button:last-child')
+    expect(confirmButton.disabled).toBe(true)
   })
 })

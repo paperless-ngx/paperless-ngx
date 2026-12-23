@@ -27,15 +27,63 @@ from watchfiles import watch
 from documents.data_models import ConsumableDocument
 from documents.data_models import DocumentMetadataOverrides
 from documents.data_models import DocumentSource
+from documents.models import PaperlessTask
 from documents.models import Tag
 from documents.parsers import get_supported_file_extensions
 from documents.tasks import consume_file
+from documents.utils import compute_checksum
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 
 logger = logging.getLogger("paperless.management.consumer")
+
+
+@dataclass(frozen=True, slots=True)
+class QueuedFile:
+    """
+    Fingerprint of a file handed to Celery.
+
+    A polling watcher reports a file deleted and replaced between two polls as
+    a modification, so the path alone can't tell a stray event on the queued
+    file (GH #13511) from a new file reusing its name (GH #14965).
+    """
+
+    size: int
+    mtime_ns: int
+    checksum: str
+
+    @classmethod
+    def capture(cls, path: Path) -> QueuedFile | None:
+        """Fingerprint the file at path, or None if it can't be read."""
+        try:
+            stat = path.stat()
+            checksum = compute_checksum(path)
+        except OSError as e:
+            logger.warning(f"Not consuming {path}: {e}")
+            return None
+        return cls(size=stat.st_size, mtime_ns=stat.st_mtime_ns, checksum=checksum)
+
+    def matches(self, path: Path) -> bool:
+        """
+        True if path still holds the queued file.
+
+        The content is only read if the size is the same but the mtime moved.
+        A file which exists but can't be read is assumed unchanged.
+        """
+        try:
+            stat = path.stat()
+            if stat.st_size != self.size:
+                return False
+            if stat.st_mtime_ns == self.mtime_ns:
+                return True
+            return compute_checksum(path) == self.checksum
+        except FileNotFoundError:
+            return False
+        except OSError as e:
+            logger.debug(f"Could not read queued file {path}: {e}")
+            return True
 
 
 @dataclass
@@ -155,6 +203,15 @@ class FileStabilityTracker:
                     logger.debug(f"File disappeared during stability check: {path}")
                 continue
 
+            # Stable, but empty: some scanners create a zero byte placeholder
+            # and only write the page some time later. Consuming it now can
+            # only fail  so drop it and let the writer's next event
+            # (or the periodic rescan) bring it back once it has content
+            if not tracked.last_size:
+                to_remove.append(path)
+                logger.debug("Ignoring stable but empty file: %s", path)
+                continue
+
             # File is stable, we can return it
             to_yield.append(path)
             logger.info(f"File is stable: {path}")
@@ -167,6 +224,10 @@ class FileStabilityTracker:
         for path in to_yield:
             self._tracked.pop(path, None)
             yield path
+
+    def is_tracking(self, path: Path) -> bool:
+        """Check whether a path is currently being tracked for stability."""
+        return path.resolve() in self._tracked
 
     def has_pending_files(self) -> bool:
         """Check if there are files waiting for stability check."""
@@ -309,7 +370,7 @@ def _consume_file(
     consumption_dir: Path,
     *,
     subdirs_as_tags: bool,
-) -> None:
+) -> bool:
     """
     Queue a file for consumption.
 
@@ -317,15 +378,20 @@ def _consume_file(
         filepath: Path to the file to consume.
         consumption_dir: Base consumption directory.
         subdirs_as_tags: Whether to create tags from subdirectory names.
+
+    Returns:
+        True if the file was successfully handed to Celery, False otherwise.
+        Callers must not record the file as queued on failure, or the rescan
+        will never retry it.
     """
     # Verify file still exists and is accessible
     try:
         if not filepath.is_file():
             logger.debug(f"Not consuming {filepath}: not a file or doesn't exist")
-            return
+            return False
     except OSError as e:
         logger.warning(f"Not consuming {filepath}: {e}")
-        return
+        return False
 
     # Get tags from path if configured
     tag_ids: list[int] | None = None
@@ -338,15 +404,21 @@ def _consume_file(
     # Queue for consumption
     try:
         logger.info(f"Adding {filepath} to the task queue")
-        consume_file.delay(
-            ConsumableDocument(
-                source=DocumentSource.ConsumeFolder,
-                original_file=filepath,
-            ),
-            DocumentMetadataOverrides(tag_ids=tag_ids),
+        consume_file.apply_async(
+            kwargs={
+                "input_doc": ConsumableDocument(
+                    source=DocumentSource.ConsumeFolder,
+                    original_file=filepath,
+                ),
+                "overrides": DocumentMetadataOverrides(tag_ids=tag_ids),
+            },
+            headers={"trigger_source": PaperlessTask.TriggerSource.FOLDER_CONSUME},
         )
     except Exception:
         logger.exception(f"Error while queuing document {filepath}")
+        return False
+
+    return True
 
 
 class Command(BaseCommand):
@@ -365,6 +437,16 @@ class Command(BaseCommand):
 
     # Testing timeout in seconds
     testing_timeout_s: Final[float] = 0.5
+
+    # How often to perform a full-glob rescan of the consume directory as a
+    # safety net. Each watchfiles watcher is torn down and recreated on every
+    # batch to reconfigure its timeout, and a fresh watcher silently adopts the
+    # current directory contents as its baseline. A file that appears between
+    # one batch and the next watcher's baseline is therefore never reported and
+    # would sit in the consume directory forever. This periodic rescan re-injects
+    # such files into the stability tracker (see GH issue #13011). Not currently
+    # user-configurable; instances may override for testing.
+    rescan_interval_s: float = 300.0
 
     def add_arguments(self, parser) -> None:
         parser.add_argument(
@@ -421,7 +503,7 @@ class Command(BaseCommand):
         )
 
         # Process existing files
-        self._process_existing_files(
+        queued = self._process_existing_files(
             directory=directory,
             recursive=recursive,
             subdirs_as_tags=subdirs_as_tags,
@@ -441,6 +523,7 @@ class Command(BaseCommand):
             polling_interval=polling_interval,
             stability_delay=stability_delay,
             is_testing=is_testing,
+            queued=queued,
         )
 
         logger.debug("Consumer exiting")
@@ -452,11 +535,17 @@ class Command(BaseCommand):
         recursive: bool,
         subdirs_as_tags: bool,
         consumer_filter: ConsumerFilter,
-    ) -> None:
-        """Process any existing files in the consumption directory."""
+    ) -> dict[Path, QueuedFile]:
+        """
+        Process any existing files in the consumption directory.
+
+        Returns the queued files by resolved path, so the watch loop does not
+        queue them again while they are still on disk.
+        """
         logger.info(f"Processing existing files in {directory}")
 
         glob_pattern = "**/*" if recursive else "*"
+        queued: dict[Path, QueuedFile] = {}
 
         for filepath in directory.glob(glob_pattern):
             # Use filter to check if file should be processed
@@ -466,11 +555,52 @@ class Command(BaseCommand):
             if not consumer_filter(Change.added, str(filepath)):
                 continue
 
-            _consume_file(
+            fingerprint = QueuedFile.capture(filepath)
+            if fingerprint is not None and _consume_file(
                 filepath=filepath,
                 consumption_dir=directory,
                 subdirs_as_tags=subdirs_as_tags,
-            )
+            ):
+                queued[filepath.resolve()] = fingerprint
+
+        return queued
+
+    def _rescan_existing_files(
+        self,
+        *,
+        directory: Path,
+        recursive: bool,
+        consumer_filter: ConsumerFilter,
+        tracker: FileStabilityTracker,
+        queued: dict[Path, QueuedFile],
+    ) -> None:
+        """
+        Re-inject on-disk files the watcher never reported into the tracker.
+
+        Acts as a safety net for files stranded by the watcher-recreation gap
+        (see ``rescan_interval_s``). Files already being tracked or already
+        queued and awaiting consumption are skipped. Queued paths which are gone
+        or now hold a different file are pruned first.
+        """
+        for path, fingerprint in list(queued.items()):
+            if not fingerprint.matches(path):
+                del queued[path]
+
+        glob_pattern = "**/*" if recursive else "*"
+
+        for filepath in directory.glob(glob_pattern):
+            if not filepath.is_file():
+                continue
+
+            if not consumer_filter(Change.added, str(filepath)):
+                continue
+
+            resolved = filepath.resolve()
+            if tracker.is_tracking(resolved) or resolved in queued:
+                continue
+
+            logger.debug(f"Rescan found untracked file: {resolved}")
+            tracker.track(resolved, Change.added)
 
     def _watch_directory(
         self,
@@ -482,10 +612,23 @@ class Command(BaseCommand):
         polling_interval: float,
         stability_delay: float,
         is_testing: bool,
+        queued: dict[Path, QueuedFile] | None = None,
     ) -> None:
         """Watch directory for changes and process stable files."""
         use_polling = polling_interval > 0
         poll_delay_ms = int(polling_interval * 1000) if use_polling else 0
+
+        # Queued files, by resolved path, awaiting consumption.
+        # Seeded from the startup scan so the first rescan does not re-queue
+        # files whose consume tasks have not yet removed them from disk.
+        queued = {} if queued is None else queued
+
+        # Full-glob safety net cadence (0 disables)
+        rescan_interval_s = self.rescan_interval_s
+        rescan_timeout_ms = (
+            int(rescan_interval_s * 1000) if rescan_interval_s > 0 else 0
+        )
+        last_rescan = monotonic()
 
         if use_polling:
             logger.info(
@@ -501,9 +644,38 @@ class Command(BaseCommand):
         stability_timeout_ms = int(stability_delay * 1000)
         testing_timeout_ms = int(self.testing_timeout_s * 1000)
 
-        # Start with no timeout (wait indefinitely for first event)
-        # unless in testing mode
-        timeout_ms = testing_timeout_ms if is_testing else 0
+        def cap_for_rescan(ms: int) -> int:
+            """
+            Ensure the watch loop wakes often enough to run the rescan.
+
+            ``watch()`` blocks for up to ``rust_timeout``, so the rescan can
+            only run that often. A timeout of 0 means "wait indefinitely",
+            which would never wake to rescan; cap it at the rescan interval.
+            """
+            if rescan_timeout_ms <= 0:
+                return ms
+            if ms <= 0:
+                return rescan_timeout_ms
+            return min(ms, rescan_timeout_ms)
+
+        # Calculate appropriate timeout for watch loop
+        # In polling mode, rust_timeout must be significantly longer than poll_delay_ms
+        # to ensure poll cycles can complete before timing out
+        if is_testing:
+            if use_polling:
+                # For polling: timeout must be at least 3x the poll interval to allow
+                # multiple poll cycles. This prevents timeouts from interfering with
+                # the polling mechanism.
+                min_polling_timeout_ms = poll_delay_ms * 3
+                timeout_ms = max(min_polling_timeout_ms, testing_timeout_ms)
+            else:
+                # For native watching, use short timeout to check stop flag
+                timeout_ms = testing_timeout_ms
+        else:
+            # Not testing, wait indefinitely for first event
+            timeout_ms = 0
+
+        timeout_ms = cap_for_rescan(timeout_ms)
 
         self.stop_flag.clear()
 
@@ -522,32 +694,76 @@ class Command(BaseCommand):
                     # Process each change
                     for change_type, path in changes:
                         path = Path(path).resolve()
+                        if change_type == Change.deleted:
+                            # Consumed (or otherwise removed); a later file
+                            # reusing this name must not be skipped as
+                            # already-queued.
+                            queued.pop(path, None)
                         if not path.is_file():
                             continue
+                        fingerprint = queued.get(path)
+                        if fingerprint is not None:
+                            if fingerprint.matches(path):
+                                # A stray event (NAS, AV scan, etc.) on a
+                                # queued file (GH #13511)
+                                logger.debug(
+                                    f"Ignoring event for queued file: {path}",
+                                )
+                                continue
+                            # A new file reusing a queued name (GH #14965)
+                            logger.debug(f"Queued file replaced: {path}")
+                            del queued[path]
                         logger.debug(f"Event: {change_type.name} for {path}")
                         tracker.track(path, change_type)
 
                     # Check for stable files
                     for stable_path in tracker.get_stable_files():
-                        _consume_file(
+                        # Only remember files that were actually queued, so the
+                        # rescan does not re-queue them while the consume task
+                        # has yet to remove them from disk, but does retry a
+                        # failed publish instead of stranding it
+                        fingerprint = QueuedFile.capture(stable_path)
+                        if fingerprint is not None and _consume_file(
                             filepath=stable_path,
                             consumption_dir=directory,
                             subdirs_as_tags=subdirs_as_tags,
-                        )
+                        ):
+                            queued[stable_path] = fingerprint
 
                     # Exit watch loop to reconfigure timeout
                     break
+
+                # Periodic full-glob safety net for files the watcher missed
+                if rescan_timeout_ms > 0 and (
+                    monotonic() - last_rescan >= rescan_interval_s
+                ):
+                    self._rescan_existing_files(
+                        directory=directory,
+                        recursive=recursive,
+                        consumer_filter=consumer_filter,
+                        tracker=tracker,
+                        queued=queued,
+                    )
+                    last_rescan = monotonic()
 
                 # Determine next timeout
                 if tracker.has_pending_files():
                     # Check pending files at stability interval
                     timeout_ms = stability_timeout_ms
                 elif is_testing:
-                    # In testing, use short timeout to check stop flag
-                    timeout_ms = testing_timeout_ms
+                    # In testing, use appropriate timeout based on watch mode
+                    if use_polling:
+                        # For polling: ensure timeout allows polls to complete
+                        min_polling_timeout_ms = poll_delay_ms * 3
+                        timeout_ms = max(min_polling_timeout_ms, testing_timeout_ms)
+                    else:
+                        # For native watching, use short timeout to check stop flag
+                        timeout_ms = testing_timeout_ms
                 else:  # pragma: nocover
                     # No pending files, wait indefinitely
                     timeout_ms = 0
+
+                timeout_ms = cap_for_rescan(timeout_ms)
 
             except KeyboardInterrupt:  # pragma: nocover
                 logger.info("Received interrupt, stopping consumer")

@@ -5,7 +5,6 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms'
 import { By } from '@angular/platform-browser'
-import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
 import { PasswordComponent } from './password.component'
 
 describe('PasswordComponent', () => {
@@ -16,12 +15,7 @@ describe('PasswordComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [],
-      imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        NgxBootstrapIconsModule.pick(allIcons),
-        PasswordComponent,
-      ],
+      imports: [FormsModule, ReactiveFormsModule, PasswordComponent],
     }).compileComponents()
 
     fixture = TestBed.createComponent(PasswordComponent)
@@ -38,6 +32,10 @@ describe('PasswordComponent', () => {
     // input.dispatchEvent(new Event('change'))
     // fixture.detectChanges()
     // expect(component.value).toEqual('foo')
+  })
+
+  it('should not offer itself to browser autofill by default', () => {
+    expect(input.getAttribute('autocomplete')).toEqual('off')
   })
 
   it('should support toggling field visibility', () => {
