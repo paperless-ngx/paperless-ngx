@@ -478,6 +478,14 @@
               hint="Suggestions for fields that are not selected are discarded."
               i18n-hint
             ></pngx-input-select>
+            <pngx-input-textarea
+              i18n-title
+              title="Additional instructions"
+              formControlName="ai_additional_instructions"
+              [error]="error?.actions?.[i]?.ai_additional_instructions"
+              hint="Applies only to this action and takes precedence over conflicting global instructions."
+              i18n-hint
+            ></pngx-input-textarea>
           </div>
         </div>
         <div class="row">

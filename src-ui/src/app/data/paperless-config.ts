@@ -39,6 +39,7 @@ export enum ColorConvertConfig {
 
 export enum ConfigOptionType {
   String = 'string',
+  TextArea = 'textarea',
   Number = 'number',
   Select = 'select',
   Boolean = 'boolean',
@@ -419,6 +420,14 @@ export const PaperlessConfigOptions: ConfigOption[] = [
     category: ConfigCategory.AI,
   },
   {
+    key: 'llm_additional_instructions',
+    title: $localize`Additional instructions for AI suggestions`,
+    type: ConfigOptionType.TextArea,
+    config_key: 'PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS',
+    category: ConfigCategory.AI,
+    note: $localize`Applies to manual and workflow suggestions. For example, “Keep titles short and omit dates.”`,
+  },
+  {
     key: 'llm_output_language',
     title: $localize`LLM Output Language`,
     type: ConfigOptionType.String,
@@ -482,5 +491,6 @@ export interface PaperlessConfig extends ObjectWithId {
   llm_api_key: string
   llm_endpoint: string
   llm_output_language: string
+  llm_additional_instructions: string
   llm_request_timeout: number
 }
