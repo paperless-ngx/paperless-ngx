@@ -76,10 +76,10 @@ same permissions as the REST API. It works without Paperless AI.
 
 !!! warning
 
-    The two MCP tools are read-only, but the token retains all of the user's
-    REST API permissions. Use a dedicated account with limited access and
-    connect only to clients you trust. Document text may be sent to the
-    client's model provider. Use HTTPS for remote connections.
+    All current MCP tools are read-only, but the token retains all of the user's
+    REST API permissions. Consider using a dedicated account with limited access
+    and connect only to clients you trust. Document text may be sent to the
+    client's model provider.
 
 For the local client examples below, set `PAPERLESS_API_TOKEN` in the
 client's environment to the token value alone. Replace the example URL
@@ -117,12 +117,41 @@ your local network requires a supported tunnel.
 
 ### Using the tools
 
-Try asking your client to find invoices and summarize the newest match.
+Try asking “What are my newest untagged documents?” or “Find my
+electricity bills from 2025 and link to each document.”
 
-- `search_documents(query, page=1)` accepts a [full-text query](usage.md#basic-usage_searching)
-  and returns the match count and up to ten results per page.
-- `get_document(document_id)` returns metadata and extracted text for a
-  document ID from the search results.
+`search_documents` lists documents when called without arguments. Combine
+the following filters to narrow the results.
+
+| Argument                                | Behavior                                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `query`                                 | Run a [full-text search](usage.md#basic-usage_searching) with match highlights.                            |
+| `correspondent`, `document_type`, `tag` | Match a complete name, ignoring case.                                                                      |
+| `created_after`, `created_before`       | Filter by document date in `YYYY-MM-DD` format. Both dates are inclusive.                                  |
+| `inbox`, `untagged`                     | Set either to `true` or `false` to include or exclude matching documents.                                  |
+| `ordering`                              | Sort by `created`, `added` or `title`. Prefix with `-` for descending order. Omit for full-text relevance. |
+| `more_like_id`                          | Find documents similar to a document ID, ranked by relevance. Omit `query` and `ordering`.                 |
+
+Results include links to Paperless, archive serial numbers and metadata
+names the user can view. For example, `search_documents(inbox=true,
+ordering="-added")` lists the most recently added inbox documents first.
+
+Use `get_document(document_id)` to read a result's extracted text and
+custom field values. To read long documents in parts, pass a zero-based
+character `offset` and a character `limit`. For example,
+`get_document(document_id=42, offset=1000, limit=500)` returns up to 500
+characters starting at character 1001. `content_length` gives the full
+text length.
+
+Use `list_tags`, `list_correspondents`, `list_document_types`,
+`list_custom_fields` and `list_storage_paths` to discover IDs and names.
+Each requires the corresponding view permission and accepts an optional
+`name` substring, ignoring case. Custom fields include their type and
+available select options.
+
+Search and list tools accept `page` (starting at 1) and `page_size`
+(1–50). The defaults are 10 documents or 25 metadata items per page.
+Check `count` for the total and `has_more` before requesting the next page.
 
 ## Searching for documents
 
