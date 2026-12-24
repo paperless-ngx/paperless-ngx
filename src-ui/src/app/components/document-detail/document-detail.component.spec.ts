@@ -23,6 +23,7 @@ import {
   NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap'
 import { DeviceDetectorService } from 'ngx-device-detector'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs'
 import { routes } from 'src/app/app-routing.module'
 import { Correspondent } from 'src/app/data/correspondent'
@@ -41,8 +42,8 @@ import {
   FILTER_HAS_TAGS_ALL,
   FILTER_STORAGE_PATH,
 } from 'src/app/data/filter-rule-type'
-import { StoragePath } from 'src/app/data/storage-path'
 import { PaperlessTaskStatus } from 'src/app/data/paperless-task'
+import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { SETTINGS_KEYS, SuggestionSource } from 'src/app/data/ui-settings'
 import { PermissionsGuard } from 'src/app/guards/permissions.guard'
@@ -60,8 +61,8 @@ import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
-import { ToastService } from 'src/app/services/toast.service'
 import { TaskNotificationService } from 'src/app/services/task-notification.service'
+import { ToastService } from 'src/app/services/toast.service'
 import { TrashService } from 'src/app/services/trash.service'
 import { WebsocketStatusService } from 'src/app/services/websocket-status.service'
 import { environment } from 'src/environments/environment'
@@ -1371,6 +1372,93 @@ describe('DocumentDetailComponent', () => {
     fixture.detectChanges()
     expect(component.isRTL).toBeTruthy()
     expect(fixture.debugElement.queryAll(By.css('textarea.rtl'))).not.toBeNull()
+  })
+
+  it.each([
+    { mime_type: 'application/pdf', __selectedVersionId: undefined },
+    {
+      mime_type: 'image/jpeg',
+      archived_file_name: 'scan.pdf',
+      __selectedVersionId: 10,
+    },
+  ])(
+    'loads an open PDF before details arrive and keeps the loaded preview ($mime_type)',
+    async (file) => {
+      const cached = { ...doc, ...file, versions: docVersions }
+      const details = new Subject<Document>()
+      jest
+        .spyOn(activatedRoute, 'paramMap', 'get')
+        .mockReturnValue(
+          of(convertToParamMap({ id: doc.id, section: 'details' }))
+        )
+      jest
+        .spyOn(openDocumentsService, 'getOpenDocument')
+        .mockReturnValue(cached)
+      jest
+        .spyOn(documentService, 'get')
+        .mockReturnValueOnce(details)
+        .mockReturnValue(of(cached))
+      const load = jest.spyOn(pdfjs, 'getDocument').mockClear()
+      fixture.detectChanges()
+      await fixture.whenStable()
+
+      expect(component.document()).toBeUndefined()
+      expect(load).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: documentService.getPreviewUrl(
+            doc.id,
+            false,
+            file.__selectedVersionId
+          ),
+        })
+      )
+      expect(component.previewLoaded()).toBe(true)
+
+      details.next({ ...cached })
+      fixture.detectChanges()
+      expect(component.documentDetailsLoaded()).toBe(true)
+      expect(component.previewLoaded()).toBe(true)
+      expect(load).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it('does not use the previous PDF to preview an unopened document', () => {
+    initNormally()
+    component.document.update((doc) => ({
+      ...doc,
+      mime_type: 'application/pdf',
+    }))
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('pngx-pdf-viewer'))).not.toBeNull()
+
+    jest.spyOn(documentService, 'get').mockReturnValue(new Subject<Document>())
+    component['loadDocument'](42)
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('pngx-pdf-viewer'))).toBeNull()
+  })
+
+  it('cancels an early PDF preview when switching to an unopened document', () => {
+    const params = new BehaviorSubject(
+      convertToParamMap({ id: doc.id, section: 'details' })
+    )
+    jest.spyOn(activatedRoute, 'paramMap', 'get').mockReturnValue(params)
+    jest
+      .spyOn(openDocumentsService, 'getOpenDocument')
+      .mockReturnValueOnce({
+        ...doc,
+        mime_type: 'application/pdf',
+      })
+      .mockReturnValue(null)
+    jest.spyOn(documentService, 'get').mockReturnValue(new Subject<Document>())
+    const load = jest.spyOn(pdfjs, 'getDocument').mockClear()
+    fixture.detectChanges()
+    expect(load).toHaveBeenCalledTimes(1)
+    const task = load.mock.results[0].value
+    params.next(convertToParamMap({ id: 42, section: 'details' }))
+    fixture.detectChanges()
+    expect(task.destroyed).toBe(true)
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(fixture.debugElement.query(By.css('pngx-pdf-viewer'))).toBeNull()
   })
 
   it('should display built-in pdf viewer if not disabled', async () => {

@@ -296,6 +296,7 @@ export class DocumentDetailComponent
   readonly pdfPassword = signal<string>(undefined)
   readonly thumbUrl = signal<string>(undefined)
   readonly previewText = signal<string>(undefined)
+  private readonly initialPreviewType = signal(ContentRenderType.Unknown)
   readonly previewLoaded = signal(false)
   readonly pdfPreviewFailed = signal(false)
   readonly tiffURL = signal<string>(undefined)
@@ -402,14 +403,17 @@ export class DocumentDetailComponent
   }
 
   get archiveContentRenderType(): ContentRenderType {
-    const hasArchiveVersion =
-      this.metadata()?.has_archive_version ??
-      !!this.document()?.archived_file_name
-    return hasArchiveVersion
-      ? this.getRenderType('application/pdf')
-      : this.getRenderType(
-          this.metadata()?.original_mime_type || this.document()?.mime_type
-        )
+    if (!this.documentDetailsLoaded()) return this.initialPreviewType()
+    return this.getPreviewType(this.document(), this.metadata())
+  }
+
+  private getPreviewType(
+    doc: Document,
+    metadata?: DocumentMetadata
+  ): ContentRenderType {
+    const hasArchive = metadata?.has_archive_version ?? !!doc.archived_file_name
+    if (hasArchive) return ContentRenderType.PDF
+    return this.getRenderType(metadata?.original_mime_type || doc.mime_type)
   }
 
   get originalContentRenderType(): ContentRenderType {
@@ -591,13 +595,13 @@ export class DocumentDetailComponent
     this.pendingIncomingUpdate = null
     this.selectedVersionId.set(documentId)
     this.lastLocalSaveModified = null
-    this.previewUrl.set(
-      this.documentsService.getPreviewUrl(this.selectedVersionId())
-    )
-    this.updatePdfSource()
-    this.thumbUrl.set(
-      this.documentsService.getThumbUrl(this.selectedVersionId())
-    )
+    this.metadata.set(undefined)
+    this.previewLoaded.set(false)
+    this.requiresPassword = false
+    this.initialPreviewType.set(ContentRenderType.Unknown)
+    this.setPreviewUrls(documentId)
+    if (!forceRemote) this.startOpenDocumentPreview(documentId)
+
     this.documentsService
       .get(documentId)
       .pipe(
@@ -631,6 +635,7 @@ export class DocumentDetailComponent
       .subscribe({
         next: (doc) => {
           if (!doc) {
+            this.initialPreviewType.set(ContentRenderType.Unknown)
             if (redirectedToRoot) {
               return
             }
@@ -991,8 +996,6 @@ export class DocumentDetailComponent
     const selectedVersion =
       versions.find((v) => v.id === doc.__selectedVersionId) ?? versions[0]
     this.selectedVersionId.set(selectedVersion?.id ?? doc.id)
-    this.previewLoaded.set(false)
-    this.requiresPassword = false
     this.updateFormForCustomFields()
     this.loadMetadataForSelectedVersion()
     if (
@@ -1024,6 +1027,34 @@ export class DocumentDetailComponent
     }
   }
 
+  /**
+   * Start the process of opening the document preview (sooner) for the given
+   * document ID, only if the content type is PDF.
+   */
+  private startOpenDocumentPreview(documentId: number) {
+    const openDocument = this.openDocumentService.getOpenDocument(documentId)
+    if (!openDocument) return
+    if (this.getPreviewType(openDocument) !== ContentRenderType.PDF) return
+
+    if (openDocument.__selectedVersionId) {
+      this.setPreviewUrls(documentId, openDocument.__selectedVersionId)
+    }
+    this.initialPreviewType.set(ContentRenderType.PDF)
+  }
+
+  private setPreviewUrls(documentId: number, versionId?: number) {
+    const url = this.documentsService.getPreviewUrl(
+      documentId,
+      false,
+      versionId
+    )
+    if (url === this.previewUrl()) return
+    this.previewLoaded.set(false)
+    this.previewUrl.set(url)
+    this.updatePdfSource()
+    this.thumbUrl.set(this.documentsService.getThumbUrl(documentId, versionId))
+  }
+
   // Update file preview and download target to a specific version (by document id)
   selectVersion(versionId: number, keepContentEdits: boolean = false) {
     this.versionChangeNotifier.next()
@@ -1031,21 +1062,7 @@ export class DocumentDetailComponent
     // remember so the version can be restored when returning to the document
     this.document().__selectedVersionId = versionId
     this.openDocumentService.save()
-    this.previewLoaded.set(false)
-    this.previewUrl.set(
-      this.documentsService.getPreviewUrl(
-        this.documentId(),
-        false,
-        this.selectedVersionId()
-      )
-    )
-    this.updatePdfSource()
-    this.thumbUrl.set(
-      this.documentsService.getThumbUrl(
-        this.documentId(),
-        this.selectedVersionId()
-      )
-    )
+    this.setPreviewUrls(this.documentId(), versionId)
     this.loadMetadataForSelectedVersion()
     this.documentsService
       .get(this.documentId(), this.selectedVersionId(), 'content')

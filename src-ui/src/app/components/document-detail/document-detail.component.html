@@ -497,8 +497,9 @@
       </div>
     </div>
   </div>
-  @if (document()) {
-    @switch (archiveContentRenderType) {
+  @let renderType = archiveContentRenderType;
+  @if (renderType !== ContentRenderType.Unknown) {
+    @switch (renderType) {
       @case (ContentRenderType.PDF) {
         @if (!useNativePdfViewer) {
           <div class="preview-sticky pdf-viewer-container" tabindex="-1">
