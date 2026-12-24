@@ -83,7 +83,11 @@ NESTED_SUGGESTIONS = {
 
 @pytest.mark.django_db
 @patch("paperless_ai.client.AIClient.run_llm_query")
-@override_settings(LLM_BACKEND="ollama", LLM_MODEL="some_model")
+@override_settings(
+    LLM_BACKEND="ollama",
+    LLM_MODEL="some_model",
+    LLM_ADDITIONAL_INSTRUCTIONS="Keep titles short.",
+)
 def test_get_ai_document_classification_success(mock_run_llm_query, mock_document):
     """
     GIVEN:
@@ -123,6 +127,8 @@ def test_get_ai_document_classification_success(mock_run_llm_query, mock_documen
     classification_prompt = mock_run_llm_query.call_args_list[0].args[0]
     localization_prompt = mock_run_llm_query.call_args_list[1].args[0]
     assert "Write suggested titles" not in classification_prompt
+    assert "Keep titles short." in classification_prompt
+    assert "Keep titles short." not in localization_prompt
     assert "Rewrite only the" in localization_prompt
     assert "Do not translate correspondents or dates" in localization_prompt
 
@@ -329,11 +335,13 @@ def test_classification_fits_rendered_prompt_and_keeps_both_ends(
         config,
         candidates,
         ["Closest match", "Less similar " * 2000],
+        workflow_instructions="Keep titles short.",
     )
     assert len(get_tokenizer()(prompt)) <= classification_prompt_budget(config)
     assert "Invoice ABC" in prompt
     assert "[... omitted ...]" in prompt
     assert "合計 999" in prompt
+    assert "Keep titles short." in prompt
     assert "Closest match" in prompt
     assert "Less similar" not in prompt
     assert "Bills" in prompt
