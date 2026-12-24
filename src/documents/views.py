@@ -164,6 +164,7 @@ from documents.models import Document
 from documents.models import DocumentType
 from documents.models import Note
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.models import PaperlessTask
 from documents.models import SavedView
@@ -179,6 +180,7 @@ from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
 from documents.parsers import rasterize_pdf_page
 from documents.permissions import AcknowledgeTasksPermissions
+from documents.permissions import EditOcrTemplatesPermissions
 from documents.permissions import PaperlessAdminPermissions
 from documents.permissions import PaperlessNotePermissions
 from documents.permissions import PaperlessObjectPermissions
@@ -222,6 +224,8 @@ from documents.serialisers import NoteCreateSerializer
 from documents.serialisers import NotesSerializer
 from documents.serialisers import OcrErrorSerializer
 from documents.serialisers import OcrTemplateSerializer
+from documents.serialisers import OcrTemplateTargetTestResultSerializer
+from documents.serialisers import OcrTemplateTargetTestSerializer
 from documents.serialisers import OcrTemplateTestResultSerializer
 from documents.serialisers import OcrTemplateTestSerializer
 from documents.serialisers import PostDocumentSerializer
@@ -6021,7 +6025,7 @@ def serve_logo(request: HttpRequest, filename: str | None = None) -> FileRespons
 
 
 class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTemplate]):
-    """CRUD for OCR templates with zone definitions."""
+    """CRUD for OCR templates with zone and target definitions."""
 
     model = OcrTemplate
 
@@ -6029,7 +6033,8 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
         OcrTemplate.objects.select_related("owner")
         .prefetch_related(
             "zones",
-            "zones__custom_field",
+            "targets",
+            "targets__custom_field",
         )
         .order_by("name")
     )
@@ -6063,6 +6068,8 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
                 ViewOcrTemplatesPermissions(),
                 ViewDocumentsPermissions(),
             ]
+        if self.action == "test_target":
+            return [IsAuthenticated(), EditOcrTemplatesPermissions()]
         return super().get_permissions()
 
     @extend_schema(
@@ -6167,6 +6174,7 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
         """Extract an ad-hoc zone without changing the document."""
         from documents.zone_ocr import extract_zone_preview
         from documents.zone_ocr import resolve_zone_source
+        from documents.zone_ocr import type_zone_value
 
         serializer = OcrTemplateTestSerializer(
             data=request.data,
@@ -6195,6 +6203,8 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
             is_image=source.is_image,
         )
 
+        typed_value = type_zone_value(result.value, zone) if result.value else None
+
         regex_match = None
         if zone.validation_regex and result.value is not None:
             regex_match = (
@@ -6205,7 +6215,54 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
             {
                 "raw_text": result.raw_text,
                 "value": result.value,
+                "typed_value": None if typed_value is None else str(typed_value),
                 "regex": zone.validation_regex,
                 "regex_match": regex_match,
+            },
+        )
+
+    @extend_schema(
+        request=OcrTemplateTargetTestSerializer,
+        responses={(200, "application/json"): OcrTemplateTargetTestResultSerializer},
+    )
+    @action(detail=False, methods=["post"], url_path="test-target")
+    def test_target(self, request: Request) -> HttpResponse:
+        """Preview what a target would write for the given zone values."""
+        from documents.zone_ocr import ZoneOcrReason
+        from documents.zone_ocr import ZoneReading
+        from documents.zone_ocr import evaluate_target
+        from documents.zone_ocr import read_zone_text
+
+        serializer = OcrTemplateTargetTestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        readings = []
+        for data in sorted(
+            serializer.validated_data["zones"],
+            key=lambda zone: zone.get("order", 0),
+        ):
+            text = data.pop("value")
+            failed = data.pop("failed")
+            zone = OcrTemplateZone(**data)
+            if failed:
+                # Any reason but NO_VALUE marks the zone as failed
+                reading = ZoneReading(zone=zone, reason=ZoneOcrReason.TRANSFORM_FAILED)
+            elif not text:
+                reading = ZoneReading(zone=zone, reason=ZoneOcrReason.NO_VALUE)
+            else:
+                reading = read_zone_text(text, zone)
+            readings.append(reading)
+
+        result = evaluate_target(
+            OcrTemplateTarget(**serializer.validated_data["target"]),
+            readings,
+        )
+
+        return Response(
+            {
+                "rendered": result.rendered,
+                "value": None if result.update is None else str(result.update.value),
+                "reason": result.reason,
+                "error": result.error,
             },
         )

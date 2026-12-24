@@ -36,7 +36,7 @@ from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import DocumentBarcode
 from documents.models import DocumentType
-from documents.models import OcrTemplateZone
+from documents.models import OcrTemplateTarget
 from documents.models import StoragePath
 from documents.models import Tag
 from documents.models import WorkflowTrigger
@@ -702,7 +702,7 @@ class ConsumerPlugin(
 
                         # Before the consumption finished signal, so DOCUMENT_ADDED
                         # workflows and the other handlers of that signal see the
-                        # zone values.
+                        # target values.
                         self._apply_zone_ocr(document, zone_plans)
 
                         # If we get here, it was successful. Proceed with post-consume
@@ -1029,10 +1029,10 @@ class ConsumerPlugin(
         page_count: int | None,
     ) -> list[TemplatePlan]:
         """
-        Select the OCR templates matching the parsed text and compute their zone
-        values, without writing anything. Zones are read from the archive, the
+        Select the OCR templates matching the parsed text and compute their field
+        updates, without writing anything. Zones are read from the archive, the
         file the template editor draws on, or from the working copy of a PDF or
-        image without one. Any error is logged and yields no zone values.
+        image without one. Any error is logged and yields no target values.
         """
         try:
             if self.input_doc.root_document_id is not None:
@@ -1068,15 +1068,15 @@ class ConsumerPlugin(
             )
         except Exception:
             self.log.exception(
-                f"Zone OCR failed for {self.filename}, continuing without zone values",
+                f"Zone OCR failed for {self.filename}, continuing without its values",
             )
             return []
 
     def _apply_zone_ocr(self, document: Document, plans: list[TemplatePlan]) -> None:
         """
-        Write the planned zone values to the stored document, or to the root of a
+        Write the planned target values to the stored document, or to the root of a
         new version. For a new document, a value supplied explicitly in the
-        metadata overrides is kept rather than replaced by a zone. Only templates
+        metadata overrides is kept rather than replaced by a target. Only templates
         whose owner can edit the stored document, with the owner and permissions
         it was saved with, are written.
         """
@@ -1112,27 +1112,27 @@ class ConsumerPlugin(
             return
         for result in results:
             self.log.debug(
-                f"Zone OCR: template '{result.template}' zone '{result.zone}' "
-                f"for {result.custom_field}: "
+                f"Zone OCR: template '{result.template}' target "
+                f"'{result.target}': "
                 f"{result.reason if result.reason is not None else 'written'}",
             )
 
     def _explicit_zone_targets(self) -> frozenset[FieldKey]:
-        """The zone targets given a value by the metadata overrides.
+        """The fields given a value by the metadata overrides.
 
         A custom field listed without a value is not a supplied value.
         """
         targets = set()
         if self.metadata.title is not None:
-            targets.add(field_key(OcrTemplateZone.TargetType.TITLE, None))
+            targets.add(field_key(OcrTemplateTarget.TargetType.TITLE, None))
         if self.metadata.asn is not None:
-            targets.add(field_key(OcrTemplateZone.TargetType.ASN, None))
+            targets.add(field_key(OcrTemplateTarget.TargetType.ASN, None))
         if self.metadata.created is not None:
-            targets.add(field_key(OcrTemplateZone.TargetType.CREATED, None))
+            targets.add(field_key(OcrTemplateTarget.TargetType.CREATED, None))
         for field_id, value in (self.metadata.custom_fields or {}).items():
             if value is not None:
                 targets.add(
-                    field_key(OcrTemplateZone.TargetType.CUSTOM_FIELD, int(field_id)),
+                    field_key(OcrTemplateTarget.TargetType.CUSTOM_FIELD, int(field_id)),
                 )
         return frozenset(targets)
 

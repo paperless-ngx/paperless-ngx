@@ -2286,17 +2286,6 @@ class OcrTemplate(ModelWithOwner):
 
     enabled = models.BooleanField(_("enabled"), default=True)
 
-    combine_formats = models.JSONField(
-        _("combine formats"),
-        default=dict,
-        blank=True,
-        help_text=_(
-            "Per-target format strings for combining several zones into one "
-            "field, keyed by target (custom field id, or 'title'/'asn'/'created'). "
-            "Tokens like {Zone Name} are replaced with that zone's value.",
-        ),
-    )
-
     created = models.DateTimeField(
         _("created"),
         default=timezone.now,
@@ -2331,7 +2320,7 @@ class OcrTemplate(ModelWithOwner):
 
 
 class OcrTemplateZone(models.Model):
-    """A page region and the field its extracted value is written to."""
+    """A page region whose extracted value target templates can use."""
 
     template = models.ForeignKey(
         OcrTemplate,
@@ -2344,33 +2333,6 @@ class OcrTemplateZone(models.Model):
         _("zone name"),
         max_length=128,
         help_text=_("Descriptive name for this zone (e.g. 'Invoice Number')"),
-    )
-
-    class TargetType(models.TextChoices):
-        CUSTOM_FIELD = ("custom_field", _("Custom field"))
-        TITLE = ("title", _("Title"))
-        ASN = ("asn", _("Archive serial number"))
-        CREATED = ("created", _("Date created"))
-
-    target = models.CharField(
-        _("target"),
-        max_length=20,
-        choices=TargetType.choices,
-        default=TargetType.CUSTOM_FIELD,
-        help_text=_(
-            "Where the extracted value is written: a custom field, or a "
-            "built-in document field (title, ASN, created date)",
-        ),
-    )
-
-    custom_field = models.ForeignKey(
-        "documents.CustomField",
-        on_delete=models.SET_NULL,
-        related_name="ocr_zones",
-        verbose_name=_("custom field"),
-        null=True,
-        blank=True,
-        help_text=_("Target custom field (only used when target is 'custom_field')"),
     )
 
     page = models.IntegerField(
@@ -2461,12 +2423,91 @@ class OcrTemplateZone(models.Model):
         ),
     )
 
+    class ValueType(models.TextChoices):
+        TEXT = ("text", _("Text"))
+        DATE = ("date", _("Date"))
+        NUMBER = ("number", _("Number"))
+        MONEY = ("money", _("Money"))
+        BOOLEAN = ("boolean", _("Boolean"))
+
+    value_type = models.CharField(
+        _("value type"),
+        max_length=20,
+        choices=ValueType.choices,
+        default=ValueType.TEXT,
+        help_text=_("How the extracted text is read before targets use it"),
+    )
+
     order = models.PositiveIntegerField(_("order"), default=0)
 
     class Meta:
-        ordering = ("template", "order")
+        ordering = ("template", "order", "pk")
         verbose_name = _("OCR template zone")
         verbose_name_plural = _("OCR template zones")
 
     def __str__(self) -> str:  # pragma: no cover
         return f"{self.template.name} -> {self.name}"
+
+
+class OcrTemplateTarget(models.Model):
+    """A document field and the Jinja template which produces its value."""
+
+    template = models.ForeignKey(
+        OcrTemplate,
+        on_delete=models.CASCADE,
+        related_name="targets",
+        verbose_name=_("template"),
+    )
+
+    class TargetType(models.TextChoices):
+        CUSTOM_FIELD = ("custom_field", _("Custom field"))
+        TITLE = ("title", _("Title"))
+        ASN = ("asn", _("Archive serial number"))
+        CREATED = ("created", _("Date created"))
+
+    target = models.CharField(
+        _("target"),
+        max_length=20,
+        choices=TargetType.choices,
+        default=TargetType.CUSTOM_FIELD,
+        help_text=_(
+            "Where the rendered value is written: a custom field, or a "
+            "built-in document field (title, ASN, created date)",
+        ),
+    )
+
+    custom_field = models.ForeignKey(
+        "documents.CustomField",
+        on_delete=models.CASCADE,
+        related_name="ocr_targets",
+        verbose_name=_("custom field"),
+        null=True,
+        blank=True,
+        help_text=_("Target custom field (only used when target is 'custom_field')"),
+    )
+
+    template_text = models.TextField(
+        _("template text"),
+        help_text=_("Jinja template which renders the value from the zones"),
+    )
+
+    order = models.PositiveIntegerField(_("order"), default=0)
+
+    class Meta:
+        ordering = ("template", "order", "pk")
+        verbose_name = _("OCR template target")
+        verbose_name_plural = _("OCR template targets")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["template", "custom_field"],
+                name="%(app_label)s_%(class)s_unique_custom_field",
+            ),
+            models.UniqueConstraint(
+                fields=["template", "target"],
+                condition=~models.Q(target="custom_field"),
+                name="%(app_label)s_%(class)s_unique_builtin",
+            ),
+        ]
+
+    def __str__(self) -> str:  # pragma: no cover
+        return f"{self.template.name} -> {self.target}"

@@ -37,7 +37,7 @@ from documents.models import DocumentBarcode
 from documents.models import DocumentType
 from documents.models import Note
 from documents.models import OcrTemplate
-from documents.models import OcrTemplateZone
+from documents.models import OcrTemplateTarget
 from documents.models import ShareLink
 from documents.models import ShareLinkBundle
 from documents.models import StoragePath
@@ -61,6 +61,7 @@ from paperless_testing.dirs import paperless_environment
 from paperless_testing.factories import DocumentBarcodeFactory
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
+from paperless_testing.factories import OcrTemplateTargetFactory
 from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.permissions import grant_object
 from paperless_testing.samples import install_document_samples
@@ -423,13 +424,13 @@ class TestExportImport(
     def test_exporter_includes_ocr_templates(self) -> None:
         """
         GIVEN:
-            - An OCR template with a sample document and zones targeting a
+            - An OCR template with a sample document, a zone, and targets for a
               custom field and a built-in field
         WHEN:
             - The data is exported, the templates are deleted, and the export is
               imported again
         THEN:
-            - The template and its zones are restored
+            - The template, its zone and its targets are restored
         """
         shutil.rmtree(Path(self.dirs.media_dir) / "documents")
         install_document_samples(Path(self.dirs.media_dir) / "documents")
@@ -438,21 +439,27 @@ class TestExportImport(
             name="Invoice",
             owner=self.user,
             sample_document=self.d1,
-            combine_formats={str(self.cf1.pk): "{Number}"},
         )
-        cf_zone = OcrTemplateZoneFactory(
+        zone = OcrTemplateZoneFactory(template=template, name="Number")
+        cf_target = OcrTemplateTargetFactory(
             template=template,
-            name="Number",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
+            target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
             custom_field=self.cf1,
+            template_text="{{ zones['Number'] }}",
+            order=0,
         )
-        title_zone = OcrTemplateZoneFactory(template=template, name="Title")
+        title_target = OcrTemplateTargetFactory(
+            template=template,
+            template_text="Invoice {{ zones['Number'] }}",
+            order=1,
+        )
 
         manifest = self._do_export()
 
         exported_models = [record["model"] for record in manifest]
         self.assertEqual(exported_models.count("documents.ocrtemplate"), 1)
-        self.assertEqual(exported_models.count("documents.ocrtemplatezone"), 2)
+        self.assertEqual(exported_models.count("documents.ocrtemplatezone"), 1)
+        self.assertEqual(exported_models.count("documents.ocrtemplatetarget"), 2)
 
         with paperless_environment():
             OcrTemplate.objects.all().delete()
@@ -466,8 +473,32 @@ class TestExportImport(
 
             imported = OcrTemplate.objects.get(pk=template.pk)
             self.assertEqual(
-                list(imported.zones.order_by("pk").values_list("pk", flat=True)),
-                [cf_zone.pk, title_zone.pk],
+                list(imported.zones.values_list("pk", flat=True)),
+                [zone.pk],
+            )
+            self.assertEqual(
+                list(
+                    imported.targets.values_list(
+                        "pk",
+                        "target",
+                        "custom_field_id",
+                        "template_text",
+                    ),
+                ),
+                [
+                    (
+                        cf_target.pk,
+                        OcrTemplateTarget.TargetType.CUSTOM_FIELD,
+                        self.cf1.pk,
+                        "{{ zones['Number'] }}",
+                    ),
+                    (
+                        title_target.pk,
+                        OcrTemplateTarget.TargetType.TITLE,
+                        None,
+                        "Invoice {{ zones['Number'] }}",
+                    ),
+                ],
             )
 
     def test_update_export_changed_time(self) -> None:

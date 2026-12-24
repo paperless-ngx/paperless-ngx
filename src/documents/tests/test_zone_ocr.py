@@ -22,6 +22,7 @@ from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import MatchingModel
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
@@ -31,7 +32,6 @@ from documents.zone_ocr import ZoneExtraction
 from documents.zone_ocr import ZoneOcrReason
 from documents.zone_ocr import ZoneSourceFile
 from documents.zone_ocr import _apply_transform
-from documents.zone_ocr import _combine_field_value
 from documents.zone_ocr import _convert_value
 from documents.zone_ocr import _crop_zone
 from documents.zone_ocr import _date_rules
@@ -42,7 +42,7 @@ from documents.zone_ocr import _parse_date
 from documents.zone_ocr import _parse_monetary
 from documents.zone_ocr import _parse_number
 from documents.zone_ocr import _plan_template
-from documents.zone_ocr import _prepare_field_update
+from documents.zone_ocr import _prepare_target_update
 from documents.zone_ocr import _render_pages
 from documents.zone_ocr import _resolve_page_idx
 from documents.zone_ocr import _zone_language
@@ -50,12 +50,14 @@ from documents.zone_ocr import apply_zone_plans
 from documents.zone_ocr import extract_zone_preview
 from documents.zone_ocr import get_templates_for_content
 from documents.zone_ocr import get_templates_for_document
+from documents.zone_ocr import plan_zone_extraction
 from documents.zone_ocr import resolve_zone_source
 from documents.zone_ocr import run_zone_extraction
 from documents.zone_ocr import zone_results_written
 from paperless_testing.factories import CustomFieldFactory
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
+from paperless_testing.factories import OcrTemplateTargetFactory
 from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.permissions import grant_global
@@ -70,7 +72,8 @@ if TYPE_CHECKING:
     from pytest_django.fixtures import SettingsWrapper
     from pytest_mock import MockerFixture
 
-    from documents.zone_ocr import ZoneOcrResult
+    from documents.zone_ocr import TargetOcrResult
+    from documents.zone_ocr import TemplatePlan
     from paperless_testing.dirs import PaperlessDirs
 
 
@@ -87,21 +90,48 @@ def make_template(name: str, **kwargs: Any) -> OcrTemplate:
     return OcrTemplateFactory(name=name, **kwargs)
 
 
-def make_zone(
-    template: OcrTemplate,
-    name: str,
-    target: str = OcrTemplateZone.TargetType.TITLE,
-    **kwargs: Any,
-) -> OcrTemplateZone:
+def make_zone(template: OcrTemplate, name: str, **kwargs: Any) -> OcrTemplateZone:
     """Build a 20x10 zone at the origin of the template."""
     return OcrTemplateZoneFactory(
         template=template,
         name=name,
-        target=target,
         width=20,
         height=10,
         **kwargs,
     )
+
+
+def make_target(
+    template: OcrTemplate,
+    target: str,
+    template_text: str,
+    **kwargs: Any,
+) -> OcrTemplateTarget:
+    """Build a target writing the rendered template text to a field."""
+    return OcrTemplateTargetFactory(
+        template=template,
+        target=target,
+        template_text=template_text,
+        **kwargs,
+    )
+
+
+def make_filled_target(
+    template: OcrTemplate,
+    zone_name: str,
+    target: str = OcrTemplateTarget.TargetType.TITLE,
+    custom_field: CustomField | None = None,
+    **zone_kwargs: Any,
+) -> OcrTemplateZone:
+    """Build a zone and a target holding only its value, as migrated from 3.6.x."""
+    zone = make_zone(template, zone_name, **zone_kwargs)
+    make_target(
+        template,
+        target,
+        f'{{{{ zones["{zone_name}"] }}}}',
+        custom_field=custom_field,
+    )
+    return zone
 
 
 def ocr_outputs(*values: str) -> list[subprocess.CompletedProcess[str]]:
@@ -112,15 +142,31 @@ def ocr_outputs(*values: str) -> list[subprocess.CompletedProcess[str]]:
     ]
 
 
+def plan_template(
+    document: Document,
+    page_images: dict[int, Path],
+    template: OcrTemplate,
+    tmp_path: Path,
+) -> TemplatePlan:
+    """Plan one template over rendered pages."""
+    return _plan_template(
+        document.page_count,
+        page_images,
+        template,
+        list(template.zones.all()),
+        list(template.targets.all()),
+        tmp_path,
+    )
+
+
 def plan_and_apply_template(
     document: Document,
     page_images: dict[int, Path],
     template: OcrTemplate,
-    zones: list[OcrTemplateZone],
     tmp_path: Path,
-) -> list[ZoneOcrResult]:
+) -> list[TargetOcrResult]:
     """Plan one template over rendered pages and apply it to the root document."""
-    plan = _plan_template(document.page_count, page_images, template, zones, tmp_path)
+    plan = plan_template(document, page_images, template, tmp_path)
     return apply_zone_plans(get_root_document(document), [plan], label="test")
 
 
@@ -605,14 +651,19 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Two title zones and a combine format that joins them
+            - Two zones and a title target that combines them
         WHEN:
             - The template is processed
         THEN:
             - The combined value is written to the title with a single save
         """
-        zones = [make_zone(template, "First"), make_zone(template, "Second")]
-        template.combine_formats = {"title": "{Second} / {First}"}
+        make_zone(template, "First")
+        make_zone(template, "Second")
+        make_target(
+            template,
+            "title",
+            '{{ combine("{Second} / {First}", ["First", "Second"]) }}',
+        )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout="one", stderr=""),
             subprocess.CompletedProcess(args=[], returncode=0, stdout="two", stderr=""),
@@ -623,7 +674,6 @@ class TestSavedZoneExtraction:
             document,
             {0: page},
             template,
-            zones,
             paperless_dirs.scratch_dir,
         )
 
@@ -641,19 +691,23 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Zones for the title, ASN, created date and a boolean custom field
+            - Targets for the title, ASN, created date and a boolean custom field
         WHEN:
             - The template is processed
         THEN:
             - Each raw value is converted to its field type and saved
         """
         field = CustomFieldFactory(name="Paid", data_type="boolean")
-        zones = [
-            make_zone(template, "Title"),
-            make_zone(template, "ASN", "asn"),
-            make_zone(template, "Created", "created"),
-            make_zone(template, "Paid", "custom_field", custom_field=field),
-        ]
+        make_filled_target(template, "Title")
+        make_filled_target(template, "ASN", "asn")
+        make_filled_target(template, "Created", "created", value_type="date")
+        make_filled_target(
+            template,
+            "Paid",
+            "custom_field",
+            custom_field=field,
+            value_type="boolean",
+        )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
             for value in ["New title", "ASN 42", "2026-04-13", "no"]
@@ -663,7 +717,6 @@ class TestSavedZoneExtraction:
             document,
             {0: page},
             template,
-            zones,
             paperless_dirs.scratch_dir,
         )
 
@@ -684,8 +737,8 @@ class TestSavedZoneExtraction:
         """
         GIVEN:
             - A document with an existing custom field value
-            - Zones whose ASN, created date and custom field values are invalid
-              or unassigned
+            - Targets whose ASN, created date and custom field values are
+              invalid, and a zone no target uses
         WHEN:
             - The template is processed
         THEN:
@@ -697,13 +750,17 @@ class TestSavedZoneExtraction:
             field=field,
             value_int=12,
         )
-        zones = [
-            make_zone(template, "Title"),
-            make_zone(template, "ASN", "asn"),
-            make_zone(template, "Created", "created"),
-            make_zone(template, "Number", "custom_field", custom_field=field),
-            make_zone(template, "Unassigned", "custom_field"),
-        ]
+        make_filled_target(template, "Title")
+        make_filled_target(template, "ASN", "asn")
+        make_filled_target(template, "Created", "created", value_type="date")
+        make_filled_target(
+            template,
+            "Number",
+            "custom_field",
+            custom_field=field,
+            value_type="number",
+        )
+        make_zone(template, "Unused")
         original_created = document.created
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
@@ -720,7 +777,6 @@ class TestSavedZoneExtraction:
             document,
             {0: page},
             template,
-            zones,
             paperless_dirs.scratch_dir,
         )
 
@@ -741,7 +797,7 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - A title zone and a custom field zone
+            - A title target and a custom field target
             - A document save that raises after writing
         WHEN:
             - The template is processed
@@ -750,10 +806,14 @@ class TestSavedZoneExtraction:
               the in-memory document is restored
         """
         field = CustomFieldFactory(name="Number", data_type="integer")
-        zones = [
-            make_zone(template, "Title"),
-            make_zone(template, "Number", "custom_field", custom_field=field),
-        ]
+        make_filled_target(template, "Title")
+        make_filled_target(
+            template,
+            "Number",
+            "custom_field",
+            custom_field=field,
+            value_type="number",
+        )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(
                 args=[],
@@ -775,7 +835,6 @@ class TestSavedZoneExtraction:
             document,
             {0: page},
             template,
-            zones,
             paperless_dirs.scratch_dir,
         )
 
@@ -803,11 +862,11 @@ class TestSavedZoneExtraction:
         THEN:
             - The title comes from the first template that produced a value
         """
-        make_zone(template, "First", validation_regex="accepted")
+        make_filled_target(template, "First", validation_regex="accepted")
         second = make_template("Second")
-        make_zone(second, "Second")
+        make_filled_target(second, "Second")
         third = make_template("Third")
-        make_zone(third, "Third")
+        make_filled_target(third, "Third")
         templates = list(OcrTemplate.objects.order_by("pk"))
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
@@ -834,7 +893,7 @@ class TestSavedZoneExtraction:
         THEN:
             - The root document's modified time is later than before the run
         """
-        make_zone(template, "Title")
+        make_filled_target(template, "Title")
         mock_zone_ocr_run.return_value = subprocess.CompletedProcess(
             [],
             0,
@@ -862,7 +921,7 @@ class TestSavedZoneExtraction:
         THEN:
             - Nothing is written and modified is unchanged
         """
-        make_zone(template, "Title")
+        make_filled_target(template, "Title")
         mock_zone_ocr_run.return_value = subprocess.CompletedProcess(
             [],
             0,
@@ -892,7 +951,7 @@ class TestSavedZoneExtraction:
             - The only on-commit callback is the deferred file move; reindexing
               and other finishing is left to the caller
         """
-        make_zone(template, "Title")
+        make_filled_target(template, "Title")
         mock_zone_ocr_run.return_value = subprocess.CompletedProcess(
             [],
             0,
@@ -928,8 +987,9 @@ class TestSavedZoneExtraction:
         document.mime_type = "application/pdf"
         make_zone(template, "First", page=1)
         make_zone(template, "Last", page=-1)
+        make_target(template, "title", '{{ combine("", ["First", "Last"]) }}')
         second = make_template("Second")
-        make_zone(second, "Last again", page=2)
+        make_filled_target(second, "Last again", page=2)
         document.source_path.write_bytes(b"%PDF-1.4")
         rendered = []
 
@@ -955,7 +1015,6 @@ class TestSavedZoneExtraction:
         assert [call.kwargs["page"] for call in mock_rasterize.call_args_list] == [1, 2]
         assert [result.reason for result in results] == [
             None,
-            None,
             ZoneOcrReason.SUPERSEDED,
         ]
         assert not any(path.exists() for path in rendered)
@@ -976,7 +1035,7 @@ class TestSavedZoneExtraction:
         THEN:
             - The zone is cropped using the zone's dimensions
         """
-        zone = make_zone(
+        make_filled_target(
             template,
             "Title",
             zone_source_width=200,
@@ -997,7 +1056,6 @@ class TestSavedZoneExtraction:
             document,
             {0: page},
             template,
-            [zone],
             paperless_dirs.scratch_dir,
         )
 
@@ -1017,21 +1075,20 @@ class TestSavedZoneExtraction:
         WHEN:
             - The template is processed
         THEN:
-            - The result is an invalid value and the title is not cleared
+            - The result has no value and the title is not cleared
         """
-        zone = make_zone(template, "Title")
-        template.combine_formats = {"title": "{Unknown}"}
+        make_zone(template, "Title")
+        make_target(template, "title", '{{ combine("{Unknown}", ["Title"]) }}')
         mock_zone_ocr_run.return_value.stdout = "extracted"
 
         results = plan_and_apply_template(
             document,
             {0: page},
             template,
-            [zone],
             paperless_dirs.scratch_dir,
         )
 
-        assert results[0].reason == ZoneOcrReason.INVALID_VALUE
+        assert results[0].reason == ZoneOcrReason.NO_VALUE
         assert results[0].value is None
         assert document.title == "Original"
 
@@ -1045,39 +1102,39 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Zones that are empty, rejected by regex, invalid or unassigned
+            - Zones that are empty or rejected by regex
+            - Targets that use them, get an invalid value or have no custom field
         WHEN:
             - The template is processed
         THEN:
-            - Each result carries its skip reason and no value, and the title
+            - Each reading and result carries its skip reason and no value, and the title
               is unchanged
         """
-        zones = [
-            make_zone(template, "Empty"),
-            make_zone(template, "Rejected", validation_regex="accepted"),
-            make_zone(template, "Invalid", "asn"),
-            make_zone(template, "Unassigned", "custom_field"),
-        ]
+        make_zone(template, "Empty")
+        make_zone(template, "Rejected", validation_regex="accepted")
+        make_target(template, "title", '{{ combine("", ["Empty", "Rejected"]) }}')
+        make_filled_target(template, "Invalid", "asn")
+        make_filled_target(template, "Unassigned", "custom_field")
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
             for value in ["", "rejected", "abc", "orphan"]
         ]
 
-        results = plan_and_apply_template(
-            document,
-            {0: page},
-            template,
-            zones,
-            paperless_dirs.scratch_dir,
-        )
+        plan = plan_template(document, {0: page}, template, paperless_dirs.scratch_dir)
+        results = apply_zone_plans(document, [plan], label="test")
 
-        assert [result.reason for result in results] == [
+        assert [reading.reason for reading in plan.readings] == [
             ZoneOcrReason.NO_VALUE,
             ZoneOcrReason.REGEX_MISMATCH,
-            ZoneOcrReason.INVALID_VALUE,
-            ZoneOcrReason.UNASSIGNED,
+            None,
+            None,
         ]
-        assert [result.value for result in results] == [None] * 4
+        assert [(result.target, result.reason) for result in results] == [
+            ("Title", ZoneOcrReason.INCOMPLETE),
+            ("ASN", ZoneOcrReason.INVALID_VALUE),
+            ("(no field)", ZoneOcrReason.UNASSIGNED),
+        ]
+        assert [result.value for result in results] == [None] * 3
         assert document.title == "Original"
 
     def test_failed_template_reports_rollback_and_next_template_still_runs(
@@ -1101,10 +1158,10 @@ class TestSavedZoneExtraction:
         """
         mocker.patch("documents.zone_ocr._asn_in_use", return_value=False)
         DocumentFactory(archive_serial_number=42)
-        make_zone(template, "Title")
-        make_zone(template, "Conflict", "asn")
+        make_filled_target(template, "Title")
+        make_filled_target(template, "Conflict", "asn")
         second = make_template("Second")
-        make_zone(second, "Second")
+        make_filled_target(second, "Second")
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
             for value in ["Rolled back", "42", "Applied"]
@@ -1139,9 +1196,9 @@ class TestSavedZoneExtraction:
             - The first template is reported as failed and the second template
               is still applied
         """
-        make_zone(template, "Bogus", transform="bogus")
+        make_filled_target(template, "Bogus", transform="bogus")
         second = make_template("Second")
-        make_zone(second, "Second")
+        make_filled_target(second, "Second")
         mock_zone_ocr_run.side_effect = ocr_outputs("Ignored", "Applied")
 
         results = run_zone_extraction(document, templates=[template, second])
@@ -1164,17 +1221,17 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Two matching templates whose title zones both read a value
+            - Two matching templates whose title targets both have a value
         WHEN:
             - Zone extraction runs
         THEN:
             - The first template by name sets the title, the second template's
-              zone is reported as superseded with a warning, and the run still
+              target is reported as superseded with a warning, and the run still
               counts as having written
         """
-        make_zone(template, "First title")
+        make_filled_target(template, "First title")
         second = make_template("Second")
-        make_zone(second, "Second title")
+        make_filled_target(second, "Second title")
         mock_zone_ocr_run.side_effect = ocr_outputs("From first", "From second")
 
         with caplog.at_level(logging.WARNING, logger="paperless.zone_ocr"):
@@ -1208,7 +1265,7 @@ class TestSavedZoneExtraction:
         THEN:
             - The title is written and no warning is logged
         """
-        make_zone(template, "Title")
+        make_filled_target(template, "Title")
         mock_zone_ocr_run.side_effect = ocr_outputs("Only")
 
         with caplog.at_level(logging.WARNING, logger="paperless.zone_ocr"):
@@ -1226,7 +1283,7 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Two matching templates with ASN zones, where the first template's
+            - Two matching templates with ASN targets, where the first template's
               ASN is the ASN of another document
         WHEN:
             - Zone extraction runs
@@ -1235,9 +1292,9 @@ class TestSavedZoneExtraction:
               second template's ASN is written
         """
         DocumentFactory(archive_serial_number=42)
-        make_zone(template, "First ASN", "asn")
+        make_filled_target(template, "First ASN", "asn")
         second = make_template("Second")
-        make_zone(second, "Second ASN", "asn")
+        make_filled_target(second, "Second ASN", "asn")
         mock_zone_ocr_run.side_effect = ocr_outputs("42", "43")
 
         results = run_zone_extraction(document, templates=[template, second])
@@ -1257,17 +1314,17 @@ class TestSavedZoneExtraction:
         """
         GIVEN:
             - A first template writing the title and a second template with a
-              title zone and an ASN zone
+              title target and an ASN target
         WHEN:
             - Zone extraction runs
         THEN:
-            - Only the second template's ASN is written, its title zone is
+            - Only the second template's ASN is written, its title target is
               reported as superseded
         """
-        make_zone(template, "First title")
+        make_filled_target(template, "First title")
         second = make_template("Second")
-        make_zone(second, "Second title")
-        make_zone(second, "Second ASN", "asn")
+        make_filled_target(second, "Second title")
+        make_filled_target(second, "Second ASN", "asn")
         mock_zone_ocr_run.side_effect = ocr_outputs(
             "From first",
             "From second",
@@ -1276,10 +1333,10 @@ class TestSavedZoneExtraction:
 
         results = run_zone_extraction(document, templates=[template, second])
 
-        assert [(r.zone, r.reason) for r in results] == [
-            ("First title", None),
-            ("Second title", ZoneOcrReason.SUPERSEDED),
-            ("Second ASN", None),
+        assert [(r.template, r.target, r.reason) for r in results] == [
+            ("Account", "Title", None),
+            ("Second", "Title", ZoneOcrReason.SUPERSEDED),
+            ("Second", "ASN", None),
         ]
         document.refresh_from_db()
         assert document.title == "From first"
@@ -1303,30 +1360,29 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - A template with a title zone and an ASN zone whose value is the
+            - A template with a title target and an ASN target whose value is the
               ASN of another document, active or in the trash
         WHEN:
             - The template is processed
         THEN:
-            - The ASN zone is reported as duplicate_asn and the ASN is not
+            - The ASN target is reported as duplicate_asn and the ASN is not
               written, while the title from the same template is written
         """
         other = DocumentFactory(archive_serial_number=42)
         if deleted:
             other.delete()
-        make_zone(template, "Title")
-        make_zone(template, "ASN", "asn")
+        make_filled_target(template, "Title")
+        make_filled_target(template, "ASN", "asn")
         mock_zone_ocr_run.side_effect = ocr_outputs("New title", "42")
 
         results = plan_and_apply_template(
             document,
             {0: page},
             template,
-            list(template.zones.all()),
             paperless_dirs.scratch_dir,
         )
 
-        assert [(result.zone, result.value, result.reason) for result in results] == [
+        assert [(result.target, result.value, result.reason) for result in results] == [
             ("Title", "New title", None),
             ("ASN", None, ZoneOcrReason.DUPLICATE_ASN),
         ]
@@ -1352,14 +1408,13 @@ class TestSavedZoneExtraction:
         """
         document.archive_serial_number = 42
         document.save()
-        make_zone(template, "ASN", "asn")
+        make_filled_target(template, "ASN", "asn")
         mock_zone_ocr_run.side_effect = ocr_outputs("42")
 
         results = plan_and_apply_template(
             document,
             {0: page},
             template,
-            list(template.zones.all()),
             paperless_dirs.scratch_dir,
         )
 
@@ -1385,7 +1440,7 @@ class TestSavedZoneExtraction:
             - The preview matches the transformed text for both, the valid value
               is saved, and the invalid value leaves the saved title unchanged
         """
-        zone = make_zone(
+        zone = make_filled_target(
             template,
             "Title",
             transform="uppercase",
@@ -1401,7 +1456,6 @@ class TestSavedZoneExtraction:
                 document,
                 {0: page},
                 template,
-                [zone],
                 paperless_dirs.scratch_dir,
             )
             document.refresh_from_db()
@@ -1447,37 +1501,36 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Three title zones combined as a date, where the first one fails
+            - Three zones combined as a date in the title, where the first one fails
         WHEN:
             - The template is processed
         THEN:
             - Nothing is written, the failing zone reports its own reason and
-              the accepted zones report incomplete
+              the target reports incomplete
         """
-        zones = [
-            make_zone(template, "Day", **failing_zone),
-            make_zone(template, "Month"),
-            make_zone(template, "Year"),
-        ]
-        template.combine_formats = {"title": "{Day}.{Month}.{Year}"}
+        make_zone(template, "Day", **failing_zone)
+        make_zone(template, "Month")
+        make_zone(template, "Year")
+        make_target(
+            template,
+            "title",
+            '{{ combine("{Day}.{Month}.{Year}", ["Day", "Month", "Year"]) }}',
+        )
         # A zone on a missing page is never read.
         texts = ["05", "2024"] if first_text is None else [first_text, "05", "2024"]
         mock_zone_ocr_run.side_effect = ocr_outputs(*texts)
 
-        results = plan_and_apply_template(
-            document,
-            {0: page},
-            template,
-            zones,
-            paperless_dirs.scratch_dir,
-        )
+        plan = plan_template(document, {0: page}, template, paperless_dirs.scratch_dir)
+        results = apply_zone_plans(document, [plan], label="test")
 
-        assert [result.reason for result in results] == [
+        assert [reading.reason for reading in plan.readings] == [
             expected_failure,
-            ZoneOcrReason.INCOMPLETE,
-            ZoneOcrReason.INCOMPLETE,
+            None,
+            None,
         ]
-        assert [result.value for result in results] == [None] * 3
+        assert [(result.value, result.reason) for result in results] == [
+            (None, ZoneOcrReason.INCOMPLETE),
+        ]
         document.refresh_from_db()
         assert document.title == "Original"
 
@@ -1491,144 +1544,32 @@ class TestSavedZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Two title zones combined with a separator, where the first reads
+            - Two zones combined with a separator in the title, where the first reads
               nothing
         WHEN:
             - The template is processed
         THEN:
             - The remaining value is still written and reported
         """
-        zones = [make_zone(template, "First"), make_zone(template, "Second")]
-        template.combine_formats = {"title": "{First} / {Second}"}
+        make_zone(template, "First")
+        make_zone(template, "Second")
+        make_target(
+            template,
+            "title",
+            '{{ combine("{First} / {Second}", ["First", "Second"]) }}',
+        )
         mock_zone_ocr_run.side_effect = ocr_outputs("", "two")
 
         results = plan_and_apply_template(
             document,
             {0: page},
             template,
-            zones,
             paperless_dirs.scratch_dir,
         )
 
-        assert [result.reason for result in results] == [ZoneOcrReason.NO_VALUE, None]
-        assert results[1].value == "two"
+        assert [(result.value, result.reason) for result in results] == [("two", None)]
         document.refresh_from_db()
         assert document.title == "two"
-
-
-class TestCombineFieldValue:
-    """Tests for combining zone values into one field value."""
-
-    @pytest.mark.parametrize(
-        ("fmt", "zones", "expected"),
-        [
-            pytest.param(
-                "",
-                [("Same", "one"), ("Same", None), ("Same", "two")],
-                "one two",
-                id="default-format-preserves-zone-order-and-duplicate-names",
-            ),
-            pytest.param(
-                "{ First } / {Second} / {Unknown}",
-                [("First", "one"), ("Second", None)],
-                "one",
-                id="format-preserves-existing-missing-token-cleanup",
-            ),
-            pytest.param(
-                "{Amount}",
-                [("Amount", "-12.50")],
-                "-12.50",
-                id="negative-amount-sign-kept",
-            ),
-            pytest.param(
-                "{Url}",
-                [("Url", "http://x.com/a//b")],
-                "http://x.com/a//b",
-                id="url-double-slash-kept-verbatim",
-            ),
-            pytest.param(
-                "{Value}",
-                [("Value", "wait...")],
-                "wait...",
-                id="trailing-ellipsis-in-value-kept",
-            ),
-            pytest.param(
-                "{A} / {B} / {C}",
-                [("A", "a"), ("B", None), ("C", "c")],
-                "a / c",
-                id="middle-empty-token-drops-one-separator",
-            ),
-            pytest.param(
-                "{A}{B}",
-                [("A", "a"), ("B", None)],
-                "a",
-                id="trailing-empty-token-after-a-value-has-nothing-to-drop",
-            ),
-            pytest.param(
-                "{A} / {B} / {C}",
-                [("A", None), ("B", "b"), ("C", "c")],
-                "b / c",
-                id="leading-empty-token-drops-leading-separator",
-            ),
-            pytest.param(
-                "{A} / {B} / {C}",
-                [("A", "a"), ("B", "b"), ("C", None)],
-                "a / b",
-                id="trailing-empty-token-drops-trailing-separator",
-            ),
-            pytest.param(
-                "Total: {A} / {B}",
-                [("A", None), ("B", "b")],
-                "Total: b",
-                id="leading-literal-kept-before-empty-first-token",
-            ),
-            pytest.param(
-                "- {A} {B}",
-                [("A", None), ("B", "b")],
-                "b",
-                id="leading-separator-dropped-before-empty-first-token",
-            ),
-            pytest.param(
-                "{Day}.{Month}.{Year}",
-                [("Day", "12"), ("Month", "05"), ("Year", "2024")],
-                "12.05.2024",
-                id="all-tokens-present",
-            ),
-            pytest.param(
-                "INV-{Number}",
-                [("Number", "123")],
-                "INV-123",
-                id="literal-prefix-kept-with-value",
-            ),
-            pytest.param(
-                "INV-{Number}",
-                [("Number", None)],
-                "",
-                id="literal-prefix-dropped-when-every-token-empty",
-            ),
-            pytest.param(
-                "{A} / {B}",
-                [("A", None), ("B", "  ")],
-                "",
-                id="every-token-empty",
-            ),
-        ],
-    )
-    def test_combine_field_value(
-        self,
-        fmt: str,
-        zones: list[tuple[str, str | None]],
-        expected: str,
-    ) -> None:
-        """
-        GIVEN:
-            - A combine format and a list of (zone name, extracted value) pairs
-        WHEN:
-            - The zone values are combined into a single field value
-        THEN:
-            - The combined string matches the expected result
-        """
-        assert _combine_field_value(fmt, zones) == expected
 
 
 @pytest.mark.django_db
@@ -1970,7 +1911,7 @@ class TestTemplateVisibility:
     ) -> None:
         """
         GIVEN:
-            - Owned, unowned and private templates each with a zone
+            - Owned, unowned and private templates each with a title target
             - A blank image as the document's file
         WHEN:
             - Zone extraction runs for the document
@@ -1978,12 +1919,7 @@ class TestTemplateVisibility:
             - Only the owned template reports results
         """
         for template in (mine, unowned, private):
-            OcrTemplateZoneFactory(
-                template=template,
-                name="Title",
-                width=20,
-                height=20,
-            )
+            make_filled_target(template, "Title")
         document.mime_type = "image/png"
         with Image.new("RGB", (100, 100), "white") as image:
             image.save(document.source_path, format="PNG")
@@ -2536,20 +2472,18 @@ class TestPrepareFieldUpdate:
     ) -> None:
         """
         GIVEN:
-            - A zone targeting the title and extracted text at or over 128 characters
+            - A title target and text extracted from a zone at or over 128 characters
         WHEN:
             - A field update is prepared for it
         THEN:
             - At most the first 128 characters are kept
             - A warning is logged only when the text was cut
         """
-        zone = OcrTemplateZoneFactory(
-            target=OcrTemplateZone.TargetType.TITLE,
-            name="Heading",
-        )
+        zone = OcrTemplateZoneFactory(name="Heading")
+        target = OcrTemplateTarget(target=OcrTemplateTarget.TargetType.TITLE)
 
         with caplog.at_level(logging.WARNING, logger="paperless.zone_ocr"):
-            update = _prepare_field_update(zone, "x" * length)
+            update = _prepare_target_update(target, "x" * length, zone)
 
         assert update is not None
         assert update.value == "x" * 128
@@ -2569,7 +2503,7 @@ class TestPrepareFieldUpdate:
     ) -> None:
         """
         GIVEN:
-            - A zone targeting an integer custom field with a given OCR language
+            - An integer custom field target and a zone with a given OCR language
         WHEN:
             - A field update is prepared for the text "1.234"
         THEN:
@@ -2577,13 +2511,13 @@ class TestPrepareFieldUpdate:
               and produces no update
         """
         field = CustomFieldFactory(data_type=CustomField.FieldDataType.INT)
-        zone = OcrTemplateZoneFactory(
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
+        zone = OcrTemplateZoneFactory(ocr_language=ocr_language)
+        target = OcrTemplateTarget(
+            target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
             custom_field=field,
-            ocr_language=ocr_language,
         )
 
-        update = _prepare_field_update(zone, "1.234")
+        update = _prepare_target_update(target, "1.234", zone)
 
         assert (update.value if update else None) == expected
 
@@ -2618,7 +2552,7 @@ class TestPrepareFieldUpdate:
     ) -> None:
         """
         GIVEN:
-            - A zone targeting a string or URL custom field
+            - A string or URL custom field target
         WHEN:
             - A field update is prepared for text within or beyond the field's
               limits
@@ -2627,20 +2561,21 @@ class TestPrepareFieldUpdate:
               update, never a truncated value
         """
         field = CustomFieldFactory(data_type=data_type)
-        zone = OcrTemplateZoneFactory(
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
+        zone = OcrTemplateZoneFactory()
+        target = OcrTemplateTarget(
+            target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
             custom_field=field,
         )
 
-        update = _prepare_field_update(zone, text)
+        update = _prepare_target_update(target, text, zone)
 
         assert (update.value if update else None) == expected
 
     @pytest.mark.parametrize(
-        "target",
+        "target_type",
         [
-            pytest.param(OcrTemplateZone.TargetType.CREATED, id="created"),
-            pytest.param(OcrTemplateZone.TargetType.CUSTOM_FIELD, id="date-field"),
+            pytest.param(OcrTemplateTarget.TargetType.CREATED, id="created"),
+            pytest.param(OcrTemplateTarget.TargetType.CUSTOM_FIELD, id="date-field"),
         ],
     )
     @pytest.mark.parametrize(
@@ -2658,7 +2593,7 @@ class TestPrepareFieldUpdate:
     )
     def test_date_targets_parse_alike(
         self,
-        target: str,
+        target_type: str,
         ocr_language: str,
         date_format: str,
         text: str,
@@ -2666,8 +2601,8 @@ class TestPrepareFieldUpdate:
     ) -> None:
         """
         GIVEN:
-            - A zone targeting the created date or a date custom field
-            - An OCR language and optionally a date format
+            - A target for the created date or a date custom field
+            - A zone with an OCR language and optionally a date format
         WHEN:
             - A field update is prepared for non-ISO date text
         THEN:
@@ -2676,17 +2611,16 @@ class TestPrepareFieldUpdate:
         """
         field = (
             CustomFieldFactory(data_type=CustomField.FieldDataType.DATE)
-            if target == OcrTemplateZone.TargetType.CUSTOM_FIELD
+            if target_type == OcrTemplateTarget.TargetType.CUSTOM_FIELD
             else None
         )
         zone = OcrTemplateZoneFactory(
-            target=target,
-            custom_field=field,
             ocr_language=ocr_language,
             date_format=date_format,
         )
+        target = OcrTemplateTarget(target=target_type, custom_field=field)
 
-        update = _prepare_field_update(zone, text)
+        update = _prepare_target_update(target, text, zone)
 
         assert (update.value if update else None) == expected
 
@@ -3585,12 +3519,12 @@ class TestRunZoneExtraction:
 
     @pytest.fixture
     def template_with_zone(self) -> Callable[..., OcrTemplate]:
-        """Build a template with one default zone, matching "test" by default."""
+        """Build a template with one title target, matching "test" by default."""
 
         def _make(name: str, **kwargs: Any) -> OcrTemplate:
             kwargs.setdefault("match", "test")
             template = OcrTemplateFactory(name=name, **kwargs)
-            OcrTemplateZoneFactory(template=template)
+            make_filled_target(template, "Title")
             return template
 
         return _make
@@ -3617,7 +3551,7 @@ class TestRunZoneExtraction:
         plan.assert_not_called()
         mock_zone_ocr_run.assert_not_called()
 
-    def test_skips_template_with_no_zones(
+    def test_template_without_zones_or_targets_returns_nothing(
         self,
         mock_zone_ocr_run: MagicMock,
         document: Document,
@@ -3625,7 +3559,7 @@ class TestRunZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - An enabled matching template with no zones
+            - An enabled matching template with no zones and no targets
         WHEN:
             - Zone extraction runs
         THEN:
@@ -3645,6 +3579,7 @@ class TestRunZoneExtraction:
 
     def test_last_page_zone_without_page_count_is_missing_page(
         self,
+        caplog: pytest.LogCaptureFixture,
         mock_zone_ocr_run: MagicMock,
         document: Document,
         source: Path,
@@ -3656,7 +3591,7 @@ class TestRunZoneExtraction:
         WHEN:
             - Zone extraction runs
         THEN:
-            - The zone is reported as missing_page, no text is read and the
+            - The zone is logged as missing_page, its target is incomplete, no text is read and the
               document is not changed
         """
         document.page_count = None
@@ -3664,13 +3599,15 @@ class TestRunZoneExtraction:
         document.save()
         document.source_path.write_bytes(b"not a pdf")
         template = OcrTemplateFactory(name="Matching", match="test")
-        zone = make_zone(template, "Last", page=-1)
+        make_filled_target(template, "Last", page=-1)
 
-        results = run_zone_extraction(document, templates=[template])
+        with caplog.at_level(logging.DEBUG, logger="paperless.zone_ocr"):
+            results = run_zone_extraction(document, templates=[template])
 
-        assert [(r.template, r.zone, r.reason) for r in results] == [
-            ("Matching", zone.name, ZoneOcrReason.MISSING_PAGE),
+        assert [(r.template, r.target, r.reason) for r in results] == [
+            ("Matching", "Title", ZoneOcrReason.INCOMPLETE),
         ]
+        assert "zone 'Last' failed: missing_page" in caplog.text
         mock_zone_ocr_run.assert_not_called()
         document.refresh_from_db()
         assert document.title == "Test"
@@ -3692,7 +3629,7 @@ class TestRunZoneExtraction:
         document.page_count = None
         document.save()
         template = OcrTemplateFactory(name="Matching", match="test")
-        make_zone(template, "Last", page=-1)
+        make_filled_target(template, "Last", page=-1)
 
         results = run_zone_extraction(document, templates=[template])
 
@@ -3702,6 +3639,7 @@ class TestRunZoneExtraction:
 
     def test_reports_missing_file_when_document_has_no_file(
         self,
+        caplog: pytest.LogCaptureFixture,
         mock_zone_ocr_run: MagicMock,
         template_with_zone: Callable[..., OcrTemplate],
         document: Document,
@@ -3712,16 +3650,17 @@ class TestRunZoneExtraction:
         WHEN:
             - Zone extraction runs
         THEN:
-            - Each zone is reported as missing_file and no text is read
+            - Each zone is logged as missing_file, its target is incomplete and no text is read
         """
-        template = template_with_zone("Matching", enabled=True)
-        zone = template.zones.get()
+        template_with_zone("Matching", enabled=True)
 
-        results = run_zone_extraction(document)
+        with caplog.at_level(logging.DEBUG, logger="paperless.zone_ocr"):
+            results = run_zone_extraction(document)
 
-        assert [(r.template, r.zone, r.reason) for r in results] == [
-            ("Matching", zone.name, ZoneOcrReason.MISSING_FILE),
+        assert [(r.template, r.target, r.reason) for r in results] == [
+            ("Matching", "Title", ZoneOcrReason.INCOMPLETE),
         ]
+        assert "zone 'Title' failed: missing_file" in caplog.text
         mock_zone_ocr_run.assert_not_called()
 
     def test_processes_every_enabled_template(
@@ -3732,7 +3671,7 @@ class TestRunZoneExtraction:
     ) -> None:
         """
         GIVEN:
-            - Several enabled matching templates, each with a zone
+            - Several enabled matching templates, each with a title target
         WHEN:
             - Zone extraction runs
         THEN:
@@ -3750,6 +3689,185 @@ class TestRunZoneExtraction:
             for index, name in enumerate(sorted(template_names))
         ]
 
+    def test_one_zone_fills_several_fields(
+        self,
+        mock_zone_ocr_run: MagicMock,
+        document: Document,
+        source: Path,
+    ) -> None:
+        """
+        GIVEN:
+            - A date zone used by a created target and by a title target
+        WHEN:
+            - Zone extraction runs
+        THEN:
+            - Both fields are written from a single OCR run of the zone
+        """
+        template = make_template("Statement")
+        make_zone(template, "Date", value_type="date", ocr_language="deu")
+        make_target(template, "created", '{{ zones["Date"] }}')
+        make_target(
+            template,
+            "title",
+            'Statement {{ zones["Date"]|datetime("%Y-%m") }}',
+        )
+        mock_zone_ocr_run.side_effect = ocr_outputs("13.04.2026")
+
+        results = run_zone_extraction(document, templates=[template])
+
+        assert [(r.target, r.value, r.reason) for r in results] == [
+            ("Created", date(2026, 4, 13), None),
+            ("Title", "Statement 2026-04", None),
+        ]
+        mock_zone_ocr_run.assert_called_once()
+        document.refresh_from_db()
+        assert document.created == date(2026, 4, 13)
+        assert document.title == "Statement 2026-04"
+
+    def test_static_target_without_zones(
+        self,
+        mocker: MockerFixture,
+        mock_zone_ocr_run: MagicMock,
+        document: Document,
+        source: Path,
+    ) -> None:
+        """
+        GIVEN:
+            - A template without zones and with a static title target
+        WHEN:
+            - Zone extraction runs
+        THEN:
+            - The title is written, nothing is rendered and no text is read
+        """
+        template = make_template("Static")
+        make_target(template, "title", "Monthly Statement")
+        render = mocker.patch("documents.zone_ocr._render_pages")
+
+        results = run_zone_extraction(document, templates=[template])
+
+        assert [r.reason for r in results] == [None]
+        render.assert_not_called()
+        mock_zone_ocr_run.assert_not_called()
+        document.refresh_from_db()
+        assert document.title == "Monthly Statement"
+
+    def test_static_target_without_a_file(self) -> None:
+        """
+        GIVEN:
+            - A template with one zone, a static title target and an ASN target
+              using the zone
+        WHEN:
+            - Extraction is planned without a file
+        THEN:
+            - The zone reports the missing file, the ASN target is incomplete
+              and the title is still updated
+        """
+        template = make_template("Static")
+        make_target(template, "title", "Monthly Statement")
+        make_filled_target(template, "Number", "asn")
+
+        [plan] = plan_zone_extraction(
+            None,
+            None,
+            [template],
+            label="test",
+            is_image=False,
+        )
+
+        assert [reading.reason for reading in plan.readings] == [
+            ZoneOcrReason.MISSING_FILE,
+        ]
+        assert [(r.target, r.value, r.reason) for r in plan.results] == [
+            ("Title", "Monthly Statement", None),
+            ("ASN", None, ZoneOcrReason.INCOMPLETE),
+        ]
+        assert [(p.key, p.update.value) for p in plan.updates] == [
+            ("title", "Monthly Statement"),
+        ]
+
+    def test_render_failure_is_logged_with_template_and_target(
+        self,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """
+        GIVEN:
+            - A named template with a custom field target which fails to render
+        WHEN:
+            - Extraction is planned
+        THEN:
+            - One warning names the template and the custom field
+        """
+        template = make_template("Invoices")
+        make_target(
+            template,
+            "custom_field",
+            "{{ 1 / 0 }}",
+            custom_field=CustomFieldFactory(name="Total"),
+        )
+
+        with caplog.at_level(logging.WARNING, logger="paperless.zone_ocr"):
+            plan_zone_extraction(None, None, [template], label="test", is_image=False)
+
+        (message,) = caplog.messages
+        assert "Invoices" in message
+        assert "Total" in message
+
+    def test_broken_target_does_not_block_others(
+        self,
+        document: Document,
+        source: Path,
+    ) -> None:
+        """
+        GIVEN:
+            - A template with an ASN target that uses an unknown zone and a
+              working title target
+        WHEN:
+            - Zone extraction runs
+        THEN:
+            - The ASN target is reported as failed and the title is written
+        """
+        template = make_template("Broken")
+        make_target(template, "asn", '{{ zones["Gone"] }}')
+        make_filled_target(template, "Title")
+
+        results = run_zone_extraction(document, templates=[template])
+
+        assert [(r.target, r.reason) for r in results] == [
+            ("ASN", ZoneOcrReason.TEMPLATE_FAILED),
+            ("Title", None),
+        ]
+        document.refresh_from_db()
+        assert document.title == "extracted"
+
+    def test_zone_text_that_does_not_parse_fails_the_zone(
+        self,
+        mock_zone_ocr_run: MagicMock,
+        source: Path,
+    ) -> None:
+        """
+        GIVEN:
+            - A number zone whose text holds no number
+        WHEN:
+            - Extraction is planned
+        THEN:
+            - The zone reading has no value and is reported as parse_failed
+        """
+        template = make_template("Number")
+        make_zone(template, "Amount", value_type="number")
+        mock_zone_ocr_run.side_effect = ocr_outputs("abc")
+
+        [plan] = plan_zone_extraction(
+            source,
+            1,
+            [template],
+            label="test",
+            is_image=True,
+        )
+
+        assert [(r.value, r.reason) for r in plan.readings] == [
+            (None, ZoneOcrReason.PARSE_FAILED),
+        ]
+
 
 @pytest.mark.django_db
 @pytest.mark.usefixtures("paperless_dirs")
@@ -3762,13 +3880,13 @@ class TestRealZoneOcr:
         OcrTemplateZoneFactory(
             template=template,
             name="Title",
-            target=OcrTemplateZone.TargetType.TITLE,
             x=0,
             y=0,
             width=100,
             height=100,
             page=1,
         )
+        make_target(template, "title", '{{ zones["Title"] }}')
         return template
 
     @pytest.mark.usefixtures("template")

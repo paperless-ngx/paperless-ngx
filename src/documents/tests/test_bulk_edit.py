@@ -26,8 +26,9 @@ from documents.models import Tag
 from documents.pdf_ops import PageSpec
 from documents.permissions import PermissionsSpec
 from documents.permissions import set_permissions_for_objects
+from documents.zone_ocr import FieldKey
+from documents.zone_ocr import TargetOcrResult
 from documents.zone_ocr import ZoneOcrReason
-from documents.zone_ocr import ZoneOcrResult
 from paperless_testing.dirs import DirectoriesMixin
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
@@ -1938,15 +1939,15 @@ class TestPDFActions(DirectoriesMixin, TestCase):
         self.assertIn("Error removing password from document", cm.output[0])
 
 
-def _written_result() -> ZoneOcrResult:
-    return ZoneOcrResult(template="t", zone="z", custom_field="", reason=None)
+def _written_result() -> TargetOcrResult:
+    return TargetOcrResult(template="t", target="Title", key=FieldKey("title"))
 
 
-def _unwritten_result() -> ZoneOcrResult:
-    return ZoneOcrResult(
+def _unwritten_result() -> TargetOcrResult:
+    return TargetOcrResult(
         template="t",
-        zone="z",
-        custom_field="",
+        target="Title",
+        key=FieldKey("title"),
         reason=ZoneOcrReason.NO_VALUE,
     )
 

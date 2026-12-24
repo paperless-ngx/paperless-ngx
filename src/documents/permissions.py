@@ -714,6 +714,19 @@ class ViewOcrTemplatesPermissions(GlobalPermissionsByMethod):
     }
 
 
+class EditOcrTemplatesPermissions(BasePermission):
+    """
+    Requires the global permission to add or change OCR templates, for the
+    target preview. Unlike the zone preview, viewing is not enough: it renders
+    caller-supplied templates in the web process, without resource limits.
+    """
+
+    def has_permission(self, request: Any, view: Any) -> bool:
+        return request.user.has_perm(
+            "documents.add_ocrtemplate",
+        ) or request.user.has_perm("documents.change_ocrtemplate")
+
+
 class TrashPermissions(GlobalPermissionsByMethod):
     """Check the global document permission for each trash operation."""
 

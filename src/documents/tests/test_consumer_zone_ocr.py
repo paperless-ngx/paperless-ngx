@@ -27,6 +27,7 @@ from documents.models import CustomField
 from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.models import Workflow
 from documents.models import WorkflowAction
@@ -34,6 +35,7 @@ from documents.models import WorkflowTrigger
 from paperless_testing.factories import CustomFieldFactory
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
+from paperless_testing.factories import OcrTemplateTargetFactory
 from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import TagFactory
 from paperless_testing.factories import UserFactory
@@ -223,7 +225,7 @@ def make_template(
     custom_field: CustomField | None = None,
     **kwargs: Any,
 ) -> OcrTemplate:
-    """A template matching CONTENT with one zone per named target."""
+    """A template matching CONTENT with one zone and target per name."""
     template = OcrTemplateFactory(
         name=name,
         match="Northwind",
@@ -231,21 +233,27 @@ def make_template(
         source_height=100,
         **kwargs,
     )
-    zone_targets = {
-        "Title": OcrTemplateZone.TargetType.TITLE,
-        "ASN": OcrTemplateZone.TargetType.ASN,
-        "Created": OcrTemplateZone.TargetType.CREATED,
-        "Code": OcrTemplateZone.TargetType.CUSTOM_FIELD,
+    target_types = {
+        "Title": OcrTemplateTarget.TargetType.TITLE,
+        "ASN": OcrTemplateTarget.TargetType.ASN,
+        "Created": OcrTemplateTarget.TargetType.CREATED,
+        "Code": OcrTemplateTarget.TargetType.CUSTOM_FIELD,
     }
     for order, zone_name in enumerate(targets):
         OcrTemplateZoneFactory(
             template=template,
             name=zone_name,
-            target=zone_targets[zone_name],
-            custom_field=custom_field if zone_name == "Code" else None,
+            value_type="date" if zone_name == "Created" else "text",
             y=order * 20,
             width=50,
             height=20,
+            order=order,
+        )
+        OcrTemplateTargetFactory(
+            template=template,
+            target=target_types[zone_name],
+            custom_field=custom_field if zone_name == "Code" else None,
+            template_text=f'{{{{ zones["{zone_name}"] }}}}',
             order=order,
         )
     return template
@@ -419,7 +427,7 @@ class TestConsumerZoneOcr:
     ) -> None:
         """
         GIVEN:
-            - A template with title, ASN, created and custom field zones
+            - A template with title, ASN, created and custom field targets
             - Metadata overrides giving one of those fields a value
         WHEN:
             - A matching document is consumed
@@ -461,6 +469,32 @@ class TestConsumerZoneOcr:
             "custom_field": custom_field_value(document, code_field),
         } == expected
 
+    def test_static_title_does_not_replace_an_explicit_title(
+        self,
+        consume: Callable[..., Document],
+    ) -> None:
+        """
+        GIVEN:
+            - A template with static title and ASN targets
+            - Metadata overrides giving the title
+        WHEN:
+            - A matching document is consumed
+        THEN:
+            - The supplied title is kept and the static ASN is written
+        """
+        template = make_template(targets=())
+        OcrTemplateTargetFactory(template=template, template_text="Statement")
+        OcrTemplateTargetFactory(
+            template=template,
+            target=OcrTemplateTarget.TargetType.ASN,
+            template_text="777",
+        )
+
+        document = consume(overrides=DocumentMetadataOverrides(title="Upload title"))
+
+        assert document.title == "Upload title"
+        assert document.archive_serial_number == 777
+
     @pytest.mark.usefixtures("mock_render")
     def test_custom_field_listed_without_a_value_is_filled(
         self,
@@ -469,7 +503,7 @@ class TestConsumerZoneOcr:
     ) -> None:
         """
         GIVEN:
-            - A template with a custom field zone
+            - A template with a custom field target
             - Metadata overrides listing that custom field without a value
         WHEN:
             - A matching document is consumed
@@ -494,13 +528,13 @@ class TestConsumerZoneOcr:
     ) -> None:
         """
         GIVEN:
-            - A template with title and custom field zones
+            - A template with title and custom field targets
             - The custom field deleted after the zone values are planned
         WHEN:
             - A matching document is consumed
         THEN:
             - The document is stored with the title
-            - The custom field zone is reported as unassigned
+            - The custom field target is reported as unassigned
         """
         make_template(targets=("Title", "Code"), custom_field=code_field)
         plan = consumer_module.plan_zone_extraction
@@ -520,7 +554,7 @@ class TestConsumerZoneOcr:
 
         assert document.title == "Zone title"
         assert not CustomFieldInstance.objects.filter(document=document).exists()
-        assert "zone 'Code' for Invoice code: unassigned" in caplog.text
+        assert "target 'Invoice code': unassigned" in caplog.text
 
     @pytest.mark.parametrize(
         ("with_owner", "expected_title", "expected_code"),

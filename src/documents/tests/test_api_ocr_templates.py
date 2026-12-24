@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import functools
 import subprocess
 from io import BytesIO
 from types import SimpleNamespace
@@ -21,6 +20,7 @@ from documents.models import CustomField
 from documents.models import Document
 from documents.models import MatchingModel
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.models import PaperlessTask
 from documents.parsers import ParseError
@@ -32,6 +32,7 @@ from documents.zone_ocr import plan_zone_extraction
 from paperless_testing.factories import CustomFieldFactory
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
+from paperless_testing.factories import OcrTemplateTargetFactory
 from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.permissions import grant_global
@@ -55,6 +56,7 @@ CONTENT = "Northwind Power & Light statement"
 ENDPOINT = "/api/ocr_templates/"
 RUN_ZONE_OCR_URL = "/api/documents/{pk}/run-zone-ocr/"
 PREVIEW_ZONE_URL = f"{ENDPOINT}test-zone/"
+PREVIEW_TARGET_URL = f"{ENDPOINT}test-target/"
 SKIPPED_NO_TEMPLATE = {"result": "skipped", "reason": "no_template"}
 TASK_ID = "zone-ocr-task"
 
@@ -74,10 +76,20 @@ def template_payload(**overrides: Any) -> dict[str, Any]:
     return data
 
 
-def zone_payload(custom_field_id: int | None, **overrides: Any) -> dict[str, Any]:
+def target_payload(template_text: str, **overrides: Any) -> dict[str, Any]:
+    return {"target": "title", "template_text": template_text, **overrides}
+
+
+def preview_target_payload(
+    template_text: str,
+    *zones: dict[str, Any],
+) -> dict[str, Any]:
+    return {"target": target_payload(template_text), "zones": list(zones)}
+
+
+def zone_payload(**overrides: Any) -> dict[str, Any]:
     data: dict[str, Any] = {
         "name": "Zone 1",
-        "custom_field": custom_field_id,
         "x": 100,
         "y": 100,
         "width": 200,
@@ -99,25 +111,11 @@ def text_field(db: None) -> CustomField:
 
 
 @pytest.fixture
-def date_field(db: None) -> CustomField:
-    return CustomFieldFactory(
-        name="Invoice Date",
-        data_type=CustomField.FieldDataType.DATE,
-    )
-
-
-@pytest.fixture
 def doclink_field(db: None) -> CustomField:
     return CustomFieldFactory(
         name="Related Docs",
         data_type=CustomField.FieldDataType.DOCUMENTLINK,
     )
-
-
-@pytest.fixture
-def text_zone_payload(text_field: CustomField) -> Callable[..., dict[str, Any]]:
-    """Zone payload builder whose custom field defaults to the text field."""
-    return functools.partial(zone_payload, text_field.pk)
 
 
 def write_blank_png(path: Path) -> None:
@@ -245,7 +243,7 @@ class TestZoneOcrIndexing:
         """
         GIVEN:
             - A document (optionally with an uploaded version) indexed for search
-            - An OCR template with a title zone and a custom field zone
+            - An OCR template filling the title and a custom field from its zones
         WHEN:
             - Zone OCR runs through ingestion, the single-document API (queued
               as a bulk operation and run inline) or the bulk task
@@ -287,11 +285,20 @@ class TestZoneOcrIndexing:
         OcrTemplateZoneFactory(
             template=template,
             name="Invoice code",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
-            custom_field=field,
             page=-1,
             y=50,
             width=50,
+            order=1,
+        )
+        OcrTemplateTargetFactory(
+            template=template,
+            template_text='{{ zones["Title"] }}',
+        )
+        OcrTemplateTargetFactory(
+            template=template,
+            target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
+            custom_field=field,
+            template_text='{{ zones["Invoice code"] }}',
             order=1,
         )
         mock_zone_ocr_run.side_effect = [
@@ -364,24 +371,36 @@ class TestOcrTemplateCreate:
     def test_creates_template(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
+        text_field: CustomField,
     ) -> None:
         """
         GIVEN:
-            - A string custom field exists for the zone
+            - A string custom field exists
         WHEN:
-            - API request to create an OCR template with one zone
+            - API request to create an OCR template with one zone and two
+              targets using it, posted in reverse order
         THEN:
-            - The template and zone are created
+            - The template, zone and targets are created
+            - The targets are returned in order, with their text unchanged
         """
         data = template_payload(
             zones=[
-                text_zone_payload(
+                zone_payload(
                     name="Invoice Number",
                     x=1500,
                     y=200,
                     width=800,
                     height=100,
+                    value_type="number",
+                ),
+            ],
+            targets=[
+                target_payload('Invoice {{ zones["Invoice Number"] }} ', order=1),
+                target_payload(
+                    '{{ zones["Invoice Number"] }}',
+                    target="custom_field",
+                    custom_field=text_field.pk,
+                    order=0,
                 ),
             ],
         )
@@ -394,6 +413,23 @@ class TestOcrTemplateCreate:
         assert result["matching_algorithm"] == MatchingModel.MATCH_ANY
         assert len(result["zones"]) == 1
         assert result["zones"][0]["name"] == "Invoice Number"
+        assert result["zones"][0]["value_type"] == "number"
+        ids = [target.pop("id") for target in result["targets"]]
+        assert ids == [target.pk for target in OcrTemplateTarget.objects.all()]
+        assert result["targets"] == [
+            {
+                "target": "custom_field",
+                "custom_field": text_field.pk,
+                "template_text": '{{ zones["Invoice Number"] }}',
+                "order": 0,
+            },
+            {
+                "target": "title",
+                "custom_field": None,
+                "template_text": 'Invoice {{ zones["Invoice Number"] }} ',
+                "order": 1,
+            },
+        ]
         assert OcrTemplate.objects.count() == 1
         assert OcrTemplateZone.objects.count() == 1
 
@@ -415,34 +451,9 @@ class TestOcrTemplateCreate:
         assert response.status_code == status.HTTP_201_CREATED
         assert OcrTemplate.objects.get().owner == admin_user
 
-    def test_custom_and_builtin_zones_can_have_no_custom_field(
-        self,
-        admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
-    ) -> None:
-        """
-        GIVEN:
-            - A payload with a custom zone and a title zone, neither with a
-              custom field
-        WHEN:
-            - API request to create the template
-        THEN:
-            - Both zones are created with no custom field
-        """
-        data = template_payload(
-            zones=[
-                text_zone_payload(custom_field=None),
-                text_zone_payload(name="Title", target="title", custom_field=None),
-            ],
-        )
-        response = admin_client.post(ENDPOINT, data, format="json")
-        assert response.status_code == status.HTTP_201_CREATED
-        assert [z["custom_field"] for z in response.json()["zones"]] == [None, None]
-
     def test_template_creation_rolls_back_when_a_zone_cannot_be_saved(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
         mocker: MockerFixture,
     ) -> None:
         """
@@ -455,7 +466,7 @@ class TestOcrTemplateCreate:
             - Neither the template nor the first zone is persisted
         """
         data = template_payload(
-            zones=[text_zone_payload(), text_zone_payload(name="Broken")],
+            zones=[zone_payload(), zone_payload(name="Broken")],
         )
         create = OcrTemplateZone.objects.create
 
@@ -876,7 +887,6 @@ class TestOcrTemplateValidation:
     def test_rejects_invalid_dimensions(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
         template_overrides: dict[str, Any],
         zone_overrides: dict[str, Any] | None,
     ) -> None:
@@ -889,7 +899,7 @@ class TestOcrTemplateValidation:
         THEN:
             - 400 error is returned
         """
-        zones = [] if zone_overrides is None else [text_zone_payload(**zone_overrides)]
+        zones = [] if zone_overrides is None else [zone_payload(**zone_overrides)]
         data = template_payload(zones=zones, **template_overrides)
         resp = admin_client.post(ENDPOINT, data, format="json")
         assert resp.status_code == status.HTTP_400_BAD_REQUEST
@@ -916,28 +926,9 @@ class TestOcrTemplateValidation:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert OcrTemplate.objects.count() == 0
 
-    def test_zone_unsupported_custom_field_type_rejected(
-        self,
-        admin_client: APIClient,
-        doclink_field: CustomField,
-    ) -> None:
-        """
-        GIVEN:
-            - A zone targeting a DOCUMENTLINK custom field, which can't be
-              populated via OCR
-        WHEN:
-            - Create is attempted
-        THEN:
-            - 400 error is returned
-        """
-        data = template_payload(zones=[zone_payload(doclink_field.pk)])
-        resp = admin_client.post(ENDPOINT, data, format="json")
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
-
     def test_zone_bounds_use_the_zones_own_source_dimensions(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
     ) -> None:
         """
         GIVEN:
@@ -953,7 +944,7 @@ class TestOcrTemplateValidation:
             source_width=500,
             source_height=500,
             zones=[
-                text_zone_payload(
+                zone_payload(
                     x=700,
                     y=600,
                     width=200,
@@ -973,7 +964,6 @@ class TestOcrTemplateValidation:
     def test_changing_source_dimensions_checks_existing_zones(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
     ) -> None:
         """
         GIVEN:
@@ -985,7 +975,7 @@ class TestOcrTemplateValidation:
         """
         response = admin_client.post(
             ENDPOINT,
-            template_payload(zones=[text_zone_payload()]),
+            template_payload(zones=[zone_payload()]),
             format="json",
         )
         url = detail_url(response.json()["id"])
@@ -1014,7 +1004,6 @@ class TestOcrTemplateValidation:
         self,
         admin_client: APIClient,
         admin_user: User,
-        text_zone_payload: Callable[..., dict[str, Any]],
         changes: dict[str, int],
         expected_status: int,
     ) -> None:
@@ -1034,7 +1023,7 @@ class TestOcrTemplateValidation:
         )
         response = admin_client.patch(
             detail_url(template.pk),
-            {"zones": [text_zone_payload(**changes)]},
+            {"zones": [zone_payload(**changes)]},
             format="json",
         )
         assert response.status_code == expected_status
@@ -1059,7 +1048,6 @@ class TestOcrTemplateValidation:
         zone = OcrTemplateZoneFactory(
             template=template,
             name="Original",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
             width=10,
             height=10,
         )
@@ -1080,7 +1068,6 @@ class TestOcrTemplateValidation:
     def test_invalid_page_numbers_are_rejected(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
         page: int | str,
     ) -> None:
         """
@@ -1093,51 +1080,10 @@ class TestOcrTemplateValidation:
         """
         response = admin_client.post(
             ENDPOINT,
-            template_payload(zones=[text_zone_payload(page=page)]),
+            template_payload(zones=[zone_payload(page=page)]),
             format="json",
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-
-    @pytest.mark.parametrize(
-        ("target", "use_field", "expected"),
-        [
-            pytest.param(
-                "title",
-                True,
-                status.HTTP_400_BAD_REQUEST,
-                id="title-with-field",
-            ),
-        ],
-    )
-    def test_only_custom_field_targets_set_a_custom_field(
-        self,
-        admin_client: APIClient,
-        text_field: CustomField,
-        target: str,
-        use_field: bool,  # noqa: FBT001
-        expected: int,
-    ) -> None:
-        """
-        GIVEN:
-            - A zone with a custom field or built-in target, with or without a
-              custom field
-        WHEN:
-            - Create is attempted
-        THEN:
-            - A custom field target is accepted with or without a field
-            - A built-in target is rejected when it sets a custom field
-        """
-        zone = zone_payload(text_field.pk if use_field else None, target=target)
-
-        response = admin_client.post(
-            ENDPOINT,
-            template_payload(zones=[zone]),
-            format="json",
-        )
-
-        assert response.status_code == expected
-        if expected == status.HTTP_400_BAD_REQUEST:
-            assert "custom_field" in response.json()["zones"]["0"]
 
     @pytest.mark.parametrize(
         ("ocr_language", "expected"),
@@ -1158,7 +1104,6 @@ class TestOcrTemplateValidation:
     def test_ocr_language_must_be_tesseract_codes(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
         ocr_language: str,
         expected: int,
     ) -> None:
@@ -1172,7 +1117,7 @@ class TestOcrTemplateValidation:
         """
         response = admin_client.post(
             ENDPOINT,
-            template_payload(zones=[text_zone_payload(ocr_language=ocr_language)]),
+            template_payload(zones=[zone_payload(ocr_language=ocr_language)]),
             format="json",
         )
 
@@ -1203,7 +1148,6 @@ class TestOcrTemplateValidation:
     def test_date_format_must_read_a_full_date(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
         date_format: str,
         expected: int,
     ) -> None:
@@ -1218,7 +1162,7 @@ class TestOcrTemplateValidation:
         """
         response = admin_client.post(
             ENDPOINT,
-            template_payload(zones=[text_zone_payload(date_format=date_format)]),
+            template_payload(zones=[zone_payload(date_format=date_format)]),
             format="json",
         )
 
@@ -1237,7 +1181,6 @@ class TestOcrTemplateValidation:
     def test_validation_regex_must_compile(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
         pattern: str,
         expected: int,
     ) -> None:
@@ -1252,7 +1195,7 @@ class TestOcrTemplateValidation:
         """
         response = admin_client.post(
             ENDPOINT,
-            template_payload(zones=[text_zone_payload(validation_regex=pattern)]),
+            template_payload(zones=[zone_payload(validation_regex=pattern)]),
             format="json",
         )
 
@@ -1280,36 +1223,9 @@ class TestOcrTemplateValidation:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         mock_preview.assert_not_called()
 
-    def test_combine_formats_accepts_string_values(
-        self,
-        admin_client: APIClient,
-    ) -> None:
-        """
-        GIVEN:
-            - combine_formats mapping a key to a string
-        WHEN:
-            - Create is attempted
-        THEN:
-            - The template is created and the mapping is returned unchanged
-        """
-        response = admin_client.post(
-            ENDPOINT,
-            template_payload(
-                zones=[
-                    zone_payload(None, name="A", target="title"),
-                    zone_payload(None, name="B", target="title"),
-                ],
-                combine_formats={"title": " {A} - {B} "},
-            ),
-            format="json",
-        )
-        assert response.status_code == status.HTTP_201_CREATED
-        assert response.json()["combine_formats"] == {"title": " {A} - {B} "}
-
     def test_zone_names_must_be_unique(
         self,
         admin_client: APIClient,
-        text_zone_payload: Callable[..., dict[str, Any]],
     ) -> None:
         """
         GIVEN:
@@ -1323,8 +1239,8 @@ class TestOcrTemplateValidation:
             ENDPOINT,
             template_payload(
                 zones=[
-                    text_zone_payload(name="Total"),
-                    text_zone_payload(name="Total"),
+                    zone_payload(name="Total"),
+                    zone_payload(name="Total"),
                 ],
             ),
             format="json",
@@ -1334,100 +1250,141 @@ class TestOcrTemplateValidation:
         assert "Total" in str(response.json()["zones"])
 
     @pytest.mark.parametrize(
-        ("keys", "expected"),
+        ("targets", "message"),
         [
-            pytest.param(["title"], status.HTTP_201_CREATED, id="title-zone"),
-            pytest.param(["field"], status.HTTP_201_CREATED, id="custom-field-zone"),
-            pytest.param(["asn"], status.HTTP_400_BAD_REQUEST, id="no-asn-zone"),
+            pytest.param(
+                [target_payload('{{ zones["A" }}')],
+                "Invalid template: line 1: unexpected",
+                id="syntax-error",
+            ),
+            pytest.param(
+                [target_payload('{{ zones["A"]|captialize }}')],  # codespell:ignore
+                "Invalid template: line 1: No filter named",
+                id="unknown-filter",
+            ),
+            pytest.param(
+                [target_payload('{{ zones["Missing"] }}')],
+                "unknown zones: Missing",
+                id="unknown-zone",
+            ),
+            pytest.param(
+                [target_payload("x", target="custom_field")],
+                "custom field is required",
+                id="custom-field-missing",
+            ),
+            pytest.param(
+                [target_payload("x", custom_field="Invoice Number")],
+                "Only custom field targets can set one",
+                id="title-with-custom-field",
+            ),
+            pytest.param(
+                [
+                    target_payload(
+                        "x",
+                        target="custom_field",
+                        custom_field="Related Docs",
+                    ),
+                ],
+                "is not supported for OCR",
+                id="document-link",
+            ),
+            pytest.param(
+                [target_payload("x"), target_payload("y")],
+                "One target per field",
+                id="two-titles",
+            ),
+            pytest.param(
+                [
+                    target_payload(
+                        text,
+                        target="custom_field",
+                        custom_field="Invoice Number",
+                    )
+                    for text in ("x", "y")
+                ],
+                "One target per field",
+                id="same-custom-field-twice",
+            ),
         ],
     )
-    def test_combine_format_keys_must_be_zone_targets(
+    def test_rejects_invalid_targets(
         self,
         admin_client: APIClient,
         text_field: CustomField,
-        keys: list[str],
-        expected: int,
+        doclink_field: CustomField,
+        targets: list[dict[str, Any]],
+        message: str,
     ) -> None:
         """
         GIVEN:
-            - A template with a title zone and a custom field zone, and a
-              combine format keyed by a target that may or may not be used
+            - Targets with an invalid template, an unknown zone, a missing,
+              misplaced or unsupported custom field (given by name), or two
+              targets for one field
         WHEN:
             - Create is attempted
         THEN:
-            - Keys of the zones' targets are accepted and others are rejected
-              on combine_formats
+            - 400 is returned with the reason under targets
         """
-        formats = {
-            (str(text_field.pk) if key == "field" else key): "{Title}" for key in keys
-        }
+        field_ids = {field.name: field.pk for field in (text_field, doclink_field)}
+        targets = [
+            {**target, "custom_field": field_ids.get(target.get("custom_field"))}
+            for target in targets
+        ]
 
         response = admin_client.post(
             ENDPOINT,
-            template_payload(
-                zones=[
-                    zone_payload(None, name="Title", target="title"),
-                    zone_payload(text_field.pk, name="Number"),
-                ],
-                combine_formats=formats,
-            ),
+            template_payload(zones=[zone_payload(name="A")], targets=targets),
             format="json",
         )
 
-        assert response.status_code == expected
-        if expected == status.HTTP_400_BAD_REQUEST:
-            assert "combine_formats" in response.json()
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert message in str(response.json()["targets"])
+        assert OcrTemplate.objects.count() == 0
 
-    def test_combine_formats_patch_checks_saved_zones(
+    def test_rejects_targets_using_zones_when_none_are_sent(
         self,
         admin_client: APIClient,
     ) -> None:
         """
         GIVEN:
-            - A saved template with only a title zone
+            - A payload without a zones key and a target using a zone
         WHEN:
-            - combine_formats is patched without zones, keyed by title and then
-              by asn
+            - Create is attempted
         THEN:
-            - The title key is accepted and the asn key is rejected
+            - 400 is returned naming the missing zone
         """
-        template = OcrTemplateFactory(match="Northwind")
-        OcrTemplateZoneFactory(template=template, target="title")
+        data = template_payload(targets=[target_payload('{{ zones["A"] }}')])
+        del data["zones"]
 
-        response = admin_client.patch(
-            detail_url(template.pk),
-            {"combine_formats": {"title": "{A}"}},
-            format="json",
-        )
-        assert response.status_code == status.HTTP_200_OK
+        response = admin_client.post(ENDPOINT, data, format="json")
 
-        response = admin_client.patch(
-            detail_url(template.pk),
-            {"combine_formats": {"asn": "{A}"}},
-            format="json",
-        )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "unknown zones: A" in str(response.json()["targets"])
+        assert OcrTemplate.objects.count() == 0
 
-    def test_combine_formats_create_without_zones_is_rejected(
+    def test_partial_target_replacement_requires_complete_targets(
         self,
         admin_client: APIClient,
     ) -> None:
         """
         GIVEN:
-            - No saved template and a create payload with no zones key
+            - A template with one target
         WHEN:
-            - Create is attempted with a combine format
+            - A PATCH replaces targets with one that has no template text
         THEN:
-            - The combine format has no zone targets to match and is rejected
-              on combine_formats
+            - The request is rejected and the original target is kept
         """
-        payload = template_payload(combine_formats={"title": "{A}"})
-        del payload["zones"]
+        target = OcrTemplateTargetFactory()
 
-        response = admin_client.post(ENDPOINT, payload, format="json")
+        response = admin_client.patch(
+            detail_url(target.template.pk),
+            {"targets": [{"target": "title"}]},
+            format="json",
+        )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "combine_formats" in response.json()
+        assert "template_text" in response.json()["targets"]["0"]
+        assert list(target.template.targets.all()) == [target]
 
 
 @pytest.mark.django_db
@@ -1438,8 +1395,6 @@ class TestOcrTemplateUpdate:
     def test_update_template_replaces_zones(
         self,
         admin_client: APIClient,
-        text_field: CustomField,
-        date_field: CustomField,
     ) -> None:
         """
         GIVEN:
@@ -1456,14 +1411,12 @@ class TestOcrTemplateUpdate:
         OcrTemplateZoneFactory(
             template=template,
             name="Old Zone",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
-            custom_field=text_field,
             height=100,
         )
 
         data = template_payload(
             name="New Name",
-            zones=[zone_payload(date_field.pk, name="New Zone")],
+            zones=[zone_payload(name="New Zone")],
         )
         resp = admin_client.put(detail_url(template.pk), data, format="json")
         assert resp.status_code == status.HTTP_200_OK
@@ -1477,7 +1430,6 @@ class TestOcrTemplateUpdate:
         self,
         admin_client: APIClient,
         admin_user: User,
-        text_zone_payload: Callable[..., dict[str, Any]],
         mocker: MockerFixture,
     ) -> None:
         """
@@ -1496,11 +1448,10 @@ class TestOcrTemplateUpdate:
         zone = OcrTemplateZoneFactory(
             template=template,
             name="Original zone",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
             width=10,
             height=10,
         )
-        data = template_payload(name="Changed", zones=[text_zone_payload()])
+        data = template_payload(name="Changed", zones=[zone_payload()])
         mocker.patch(
             "documents.serialisers.OcrTemplateZone.objects.create",
             side_effect=IntegrityError("Zone save failed"),
@@ -1531,7 +1482,6 @@ class TestOcrTemplateUpdate:
         OcrTemplateZoneFactory(
             template=template,
             name="Zone",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
             width=10,
             height=10,
         )
@@ -1546,7 +1496,6 @@ class TestOcrTemplateUpdate:
     def test_patch_preserves_zones(
         self,
         admin_client: APIClient,
-        text_field: CustomField,
     ) -> None:
         """
         GIVEN:
@@ -1563,8 +1512,6 @@ class TestOcrTemplateUpdate:
         OcrTemplateZoneFactory(
             template=template,
             name="Existing Zone",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
-            custom_field=text_field,
             height=100,
         )
 
@@ -1576,81 +1523,180 @@ class TestOcrTemplateUpdate:
         assert resp.status_code == status.HTTP_200_OK
         assert OcrTemplateZone.objects.count() == 1
 
+    def test_patch_without_targets_keeps_them(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        """
+        GIVEN:
+            - A template with one target
+        WHEN:
+            - PATCH without a targets field
+        THEN:
+            - The target is kept and returned
+        """
+        target = OcrTemplateTargetFactory()
+
+        response = admin_client.patch(
+            detail_url(target.template.pk),
+            {"name": "Updated Name"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [t["id"] for t in response.json()["targets"]] == [target.pk]
+
+    def test_patch_targets_replaces_them(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        """
+        GIVEN:
+            - A template with a zone and a title target
+        WHEN:
+            - PATCH with a different title target using the saved zone
+        THEN:
+            - The new target replaces the old one and the zone is kept
+        """
+        template = OcrTemplateFactory()
+        zone = OcrTemplateZoneFactory(template=template, name="Zone 1")
+        OcrTemplateTargetFactory(template=template, template_text="Old")
+        template_text = '{{ zones["Zone 1"] }}'
+
+        response = admin_client.patch(
+            detail_url(template.pk),
+            {"targets": [target_payload(template_text)]},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [t["template_text"] for t in response.json()["targets"]] == [
+            template_text,
+        ]
+        assert template.targets.get().template_text == template_text
+        assert list(template.zones.all()) == [zone]
+
+    def test_patching_targets_checks_saved_zones(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        """
+        GIVEN:
+            - A template with a zone and a title target
+        WHEN:
+            - PATCH of only the targets, using a zone the template does not have
+        THEN:
+            - 400 is returned naming the missing zone and the target is unchanged
+        """
+        template = OcrTemplateFactory()
+        OcrTemplateZoneFactory(template=template, name="Zone 1")
+        target = OcrTemplateTargetFactory(template=template, template_text="Old")
+
+        response = admin_client.patch(
+            detail_url(template.pk),
+            {"targets": [target_payload('{{ zones["Zone 2"] }}')]},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "unknown zones: Zone 2" in str(response.json()["targets"])
+        assert list(template.targets.values_list("pk", "template_text")) == [
+            (target.pk, "Old"),
+        ]
+
+    def test_patching_zones_checks_saved_targets(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        """
+        GIVEN:
+            - A template with a target using its zone
+        WHEN:
+            - PATCH of only the zones, renaming that zone
+        THEN:
+            - 400 is returned naming the missing zone and the zone is unchanged
+        """
+        template = OcrTemplateFactory()
+        zone = OcrTemplateZoneFactory(template=template, name="Zone 1")
+        OcrTemplateTargetFactory(
+            template=template,
+            template_text='{{ zones["Zone 1"] }}',
+        )
+
+        response = admin_client.patch(
+            detail_url(template.pk),
+            {"zones": [zone_payload(name="Zone 2")]},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "unknown zones: Zone 1" in str(response.json()["targets"])
+        assert list(template.zones.values_list("pk", "name")) == [(zone.pk, "Zone 1")]
+
+    def test_patching_zones_and_targets_together_can_rename(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        """
+        GIVEN:
+            - A template with a target using its zone
+        WHEN:
+            - PATCH of zones and targets, renaming the zone in both
+        THEN:
+            - Both are replaced
+        """
+        template = OcrTemplateFactory()
+        OcrTemplateZoneFactory(template=template, name="Zone 1")
+        OcrTemplateTargetFactory(
+            template=template,
+            template_text='{{ zones["Zone 1"] }}',
+        )
+
+        response = admin_client.patch(
+            detail_url(template.pk),
+            {
+                "zones": [zone_payload(name="Zone 2", x=0, y=0)],
+                "targets": [target_payload('{{ zones["Zone 2"] }}')],
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert template.zones.get().name == "Zone 2"
+        assert template.targets.get().template_text == '{{ zones["Zone 2"] }}'
+
 
 @pytest.mark.django_db
 @pytest.mark.usefixtures("paperless_dirs")
 class TestOcrTemplateDelete:
     """Deleting OCR templates through the API."""
 
-    def test_deleting_a_custom_field_keeps_its_zones(
+    def test_deleting_a_custom_field_removes_only_its_target(
         self,
         text_field: CustomField,
     ) -> None:
         """
         GIVEN:
-            - A template with a zone targeting a custom field
+            - A template with a zone, a target for a custom field and a title
+              target
         WHEN:
             - The custom field is deleted
         THEN:
-            - The zone is kept with no custom field assigned
+            - The zone and the title target remain, the field's target is gone
         """
         template = OcrTemplateFactory(name="Keeps Zones", match="Northwind")
-        zone = OcrTemplateZoneFactory(
+        zone = OcrTemplateZoneFactory(template=template, name="Zone")
+        OcrTemplateTargetFactory(
             template=template,
-            name="Zone",
-            target=OcrTemplateZone.TargetType.CUSTOM_FIELD,
+            target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
             custom_field=text_field,
-            height=100,
         )
+        title_target = OcrTemplateTargetFactory(template=template)
 
         text_field.delete()
 
-        zone.refresh_from_db()
-        assert zone.custom_field is None
-        assert OcrTemplate.objects.filter(pk=template.pk).exists()
-
-    @pytest.mark.parametrize(
-        ("formats", "expected"),
-        [
-            pytest.param(
-                {"{deleted}": "{A}", "{other}": "{B}", "title": "{C}"},
-                {"{other}": "{B}", "title": "{C}"},
-                id="removes-only-the-deleted-key",
-            ),
-            pytest.param(
-                {"{other}": "{B}", "title": "{C}"},
-                {"{other}": "{B}", "title": "{C}"},
-                id="without-the-key-is-unchanged",
-            ),
-        ],
-    )
-    def test_deleting_a_custom_field_drops_its_combine_format(
-        self,
-        formats: dict[str, str],
-        expected: dict[str, str],
-    ) -> None:
-        """
-        GIVEN:
-            - A template with combine formats for a custom field, another
-              custom field and the title target, or without the first key
-        WHEN:
-            - The first custom field is deleted
-        THEN:
-            - Only that custom field's key is removed from combine_formats
-        """
-        deleted = CustomFieldFactory()
-        other = CustomFieldFactory()
-        resolve = {"{deleted}": str(deleted.pk), "{other}": str(other.pk)}
-        template = OcrTemplateFactory(
-            combine_formats={resolve.get(key, key): v for key, v in formats.items()},
-        )
-
-        deleted.delete()
-
-        template.refresh_from_db()
-        assert template.combine_formats == {
-            resolve.get(key, key): v for key, v in expected.items()
-        }
+        assert list(template.zones.all()) == [zone]
+        assert list(template.targets.all()) == [title_target]
 
 
 @pytest.mark.django_db
@@ -1713,6 +1759,7 @@ class TestRunZoneOcr:
             match="Contoso",
             enabled=False,
         )
+        OcrTemplateZoneFactory(template=template)
 
         response = admin_client.post(
             RUN_ZONE_OCR_URL.format(pk=document.pk),
@@ -2344,6 +2391,7 @@ class TestZonePreview:
         assert response.json() == {
             "raw_text": " 123 ",
             "value": "123",
+            "typed_value": "123",
             "regex": r"\d+",
             "regex_match": True,
         }
@@ -2387,6 +2435,7 @@ class TestZonePreview:
             - The preview is requested
         THEN:
             - regex_match reflects the outcome
+            - The typed value is reported even when the regex does not match
         """
         mock_preview.return_value = ZoneExtraction(raw_text=value, value=value)
 
@@ -2398,6 +2447,45 @@ class TestZonePreview:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["regex_match"] == expected
+        assert response.json()["typed_value"] == value
+
+    @pytest.mark.parametrize(
+        ("value_type", "value", "typed_value"),
+        [
+            pytest.param("money", "1.234,56 EUR", "EUR1234.56", id="money"),
+            pytest.param("number", "abc", None, id="does-not-parse"),
+            pytest.param("text", None, None, id="no-value"),
+        ],
+    )
+    def test_returns_the_typed_value(
+        self,
+        preview_client: APIClient,
+        preview_document: Document,
+        mock_preview: MagicMock,
+        value_type: str,
+        value: str | None,
+        typed_value: str | None,
+    ) -> None:
+        """
+        GIVEN:
+            - A German zone with a value type, whose text parses, does not
+              parse or is missing
+        WHEN:
+            - The preview is requested
+        THEN:
+            - typed_value is the value as a target template renders it, or null
+        """
+        mock_preview.return_value = ZoneExtraction(raw_text=value, value=value)
+
+        response = preview_zone(
+            preview_client,
+            preview_document,
+            value_type=value_type,
+            ocr_language="deu",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["typed_value"] == typed_value
 
     @pytest.mark.parametrize(
         "zone",
@@ -2428,6 +2516,229 @@ class TestZonePreview:
             == status.HTTP_400_BAD_REQUEST
         )
         mock_preview.assert_not_called()
+
+
+@pytest.mark.django_db
+class TestOcrTemplateTargetPreview:
+    """Previewing a target template through the test-target endpoint."""
+
+    def test_previews_a_target(self, admin_client: APIClient) -> None:
+        """
+        GIVEN:
+            - A German date zone and a title template formatting it
+        WHEN:
+            - A target preview is requested
+        THEN:
+            - The rendered text and converted value are returned
+        """
+        response = admin_client.post(
+            PREVIEW_TARGET_URL,
+            preview_target_payload(
+                'Statement {{ zones["Date"]|datetime("%Y-%m") }}',
+                {
+                    "name": "Date",
+                    "value_type": "date",
+                    "ocr_language": "deu",
+                    "value": "13.04.2026",
+                },
+            ),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == {
+            "rendered": "Statement 2026-04",
+            "value": "Statement 2026-04",
+            "reason": None,
+            "error": None,
+        }
+
+    @pytest.mark.parametrize(
+        ("zone", "template_text", "reason"),
+        [
+            pytest.param(
+                {"value": ""},
+                '{{ zones["A"] }}',
+                "no_value",
+                id="empty-zone",
+            ),
+            pytest.param(
+                {"value": None, "failed": True},
+                '{{ zones["A"] }}',
+                "incomplete",
+                id="failed-zone",
+            ),
+            pytest.param(
+                {"value": "abc", "value_type": "number"},
+                '{{ zones["A"] }}',
+                "incomplete",
+                id="unparseable-zone",
+            ),
+            pytest.param(
+                {"value": "abc"},
+                '{{ zones["A"]|datetime("%Y") }}',
+                "template_failed",
+                id="render-error",
+            ),
+        ],
+    )
+    def test_reports_why_nothing_would_be_written(
+        self,
+        admin_client: APIClient,
+        zone: dict[str, Any],
+        template_text: str,
+        reason: str,
+    ) -> None:
+        """
+        GIVEN:
+            - A zone which is empty, failed or unparsable, or a template which
+              cannot render its value
+        WHEN:
+            - A target preview is requested
+        THEN:
+            - No value is returned, with the reason and, for a broken template,
+              the error
+        """
+        response = admin_client.post(
+            PREVIEW_TARGET_URL,
+            preview_target_payload(template_text, {"name": "A", **zone}),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        body = response.json()
+        assert body["value"] is None
+        assert body["reason"] == reason
+        assert bool(body["error"]) == (reason == "template_failed")
+
+    def test_zones_are_read_in_their_order(self, admin_client: APIClient) -> None:
+        """
+        GIVEN:
+            - A German zone and a later English zone, sent in reverse order
+        WHEN:
+            - An integer target combining them is previewed
+        THEN:
+            - The number is read with the format of the first zone by order
+        """
+        field = CustomFieldFactory(data_type=CustomField.FieldDataType.INT)
+
+        response = admin_client.post(
+            PREVIEW_TARGET_URL,
+            {
+                "target": target_payload(
+                    '{{ combine("", ["Deu", "Eng"]) }}',
+                    target="custom_field",
+                    custom_field=field.pk,
+                ),
+                "zones": [
+                    {
+                        "name": "Eng",
+                        "ocr_language": "eng",
+                        "order": 1,
+                        "value": "1.234",
+                    },
+                    {"name": "Deu", "ocr_language": "deu", "order": 0, "value": ""},
+                ],
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["value"] == "1234"
+
+    @pytest.mark.parametrize(
+        ("zones", "key", "message"),
+        [
+            pytest.param(
+                [],
+                "target",
+                "unknown zones: A",
+                id="unknown-zone",
+            ),
+            pytest.param(
+                [{"name": "A", "value": "1"}, {"name": "A", "value": "2"}],
+                "zones",
+                "Zone names must be unique: A",
+                id="duplicate-names",
+            ),
+        ],
+    )
+    def test_unknown_zone_is_rejected(
+        self,
+        admin_client: APIClient,
+        zones: list[dict[str, Any]],
+        key: str,
+        message: str,
+    ) -> None:
+        """
+        GIVEN:
+            - A template using a zone which is not sent, or two zones sharing
+              its name
+        WHEN:
+            - A target preview is requested
+        THEN:
+            - 400 is returned with the reason
+        """
+        response = admin_client.post(
+            PREVIEW_TARGET_URL,
+            preview_target_payload('{{ zones["A"] }}', *zones),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert message in str(response.json()[key])
+
+    @pytest.mark.parametrize(
+        ("permission", "expected"),
+        [
+            pytest.param("view_ocrtemplate", status.HTTP_403_FORBIDDEN, id="view"),
+            pytest.param("add_ocrtemplate", status.HTTP_200_OK, id="add"),
+            pytest.param("change_ocrtemplate", status.HTTP_200_OK, id="change"),
+        ],
+    )
+    def test_requires_add_or_change_permission(
+        self,
+        regular_user: User,
+        user_client: APIClient,
+        permission: str,
+        expected: int,
+    ) -> None:
+        """
+        GIVEN:
+            - A user with one global template permission
+        WHEN:
+            - A target preview is requested
+        THEN:
+            - Adding or changing templates is required, viewing is not enough
+        """
+        grant_global(regular_user, permission)
+
+        response = user_client.post(
+            PREVIEW_TARGET_URL,
+            preview_target_payload("Statement"),
+            format="json",
+        )
+
+        assert response.status_code == expected
+
+    def test_writes_nothing(self, admin_client: APIClient) -> None:
+        """
+        GIVEN:
+            - No templates
+        WHEN:
+            - A target preview using a zone is requested
+        THEN:
+            - No target or zone is saved
+        """
+        response = admin_client.post(
+            PREVIEW_TARGET_URL,
+            preview_target_payload('{{ zones["A"] }}', {"name": "A", "value": "1"}),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert not OcrTemplateTarget.objects.exists()
+        assert not OcrTemplateZone.objects.exists()
 
 
 @pytest.mark.django_db

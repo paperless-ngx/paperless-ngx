@@ -21,6 +21,7 @@ from documents.signals.handlers import task_postrun_handler
 from documents.signals.handlers import task_revoked_handler
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import OcrTemplateFactory
+from paperless_testing.factories import OcrTemplateZoneFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.permissions import grant_global
 
@@ -94,7 +95,7 @@ class TestRunZoneOcrBulkOperation:
             - Only the template id is queued, with a tracked task id returned
             - Extraction does not run in the request
         """
-        template = OcrTemplateFactory()
+        template = OcrTemplateZoneFactory().template
         enqueue = mocker.patch("documents.views.execute_bulk_operation.apply_async")
         extract = mocker.patch(
             "documents.bulk_edit.run_zone_extraction",
