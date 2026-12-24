@@ -1468,6 +1468,32 @@ describe('DocumentDetailComponent', () => {
     )
   })
 
+  it('offers a suggestion only while the attached field is empty', () => {
+    initNormally()
+    const control = component.customFieldFormFields.at(0).get('value')
+    const button = () =>
+      fixture.nativeElement.querySelector('pngx-custom-field-suggestion button')
+    component.suggestions.set({
+      custom_fields: { 0: { value: '0007', quote: 'Invoice 0007' } },
+    })
+    fixture.detectChanges()
+    expect(button()).toBeNull()
+    control.setValue('')
+    fixture.detectChanges()
+    expect(button().textContent).toContain('0007')
+    const patch = jest.spyOn(documentService, 'patch')
+    button().click()
+    fixture.detectChanges()
+    expect(control.value).toBe('0007')
+    expect(control.dirty).toBe(true)
+    expect(button()).toBeNull()
+    expect(patch).not.toHaveBeenCalled()
+    component.save(true)
+    expect(patch.mock.lastCall[0].custom_fields).toEqual([
+      { field: 0, value: '0007' },
+    ])
+  })
+
   it('should support add custom field, correctly send via post', () => {
     initNormally()
     const initialLength = doc.custom_fields.length

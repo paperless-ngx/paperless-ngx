@@ -50,6 +50,7 @@ import { Document, DocumentVersionInfo } from 'src/app/data/document'
 import { DocumentMetadata } from 'src/app/data/document-metadata'
 import { DocumentNote } from 'src/app/data/document-note'
 import {
+  CustomFieldSuggestion,
   DocumentSuggestions,
   mergeSuggestions,
 } from 'src/app/data/document-suggestions'
@@ -143,6 +144,7 @@ import { ShareLinksDialogComponent } from '../common/share-links-dialog/share-li
 import { SuggestionsDropdownComponent } from '../common/suggestions-dropdown/suggestions-dropdown.component'
 import { DocumentNotesComponent } from '../document-notes/document-notes.component'
 import { ComponentWithPermissions } from '../with-permissions/with-permissions.component'
+import { CustomFieldSuggestionComponent } from './custom-field-suggestion.component'
 import { DocumentBarcodesComponent } from './document-barcodes/document-barcodes.component'
 import { DocumentHistoryComponent } from './document-history/document-history.component'
 import { DocumentVersionDropdownComponent } from './document-version-dropdown/document-version-dropdown.component'
@@ -180,6 +182,7 @@ interface IncomingDocumentUpdate {
   imports: [
     PageHeaderComponent,
     CustomFieldsDropdownComponent,
+    CustomFieldSuggestionComponent,
     DocumentNotesComponent,
     DocumentHistoryComponent,
     CheckComponent,
@@ -2054,6 +2057,29 @@ export class DocumentDetailComponent
     instance: CustomFieldInstance
   ): CustomField {
     return this.customFields()?.find((f) => f.id === instance.field)
+  }
+
+  get attachedFieldSuggestions() {
+    const available = new Map<number, CustomFieldSuggestion>()
+    const suggestions = this.suggestions()?.custom_fields
+    if (!suggestions || !this.userCanEdit) return available
+    for (const group of this.customFieldFormFields.controls) {
+      const { field, value } = group.value
+      if (suggestions[field] && (value == null || value === '')) {
+        available.set(field, suggestions[field])
+      }
+    }
+    return available
+  }
+
+  acceptFieldSuggestion(fieldId: number) {
+    const suggestion = this.attachedFieldSuggestions.get(fieldId)
+    if (!suggestion) return
+    const control = this.customFieldFormFields.controls
+      .find((group) => group.value.field === fieldId)
+      .get('value')
+    control.markAsDirty()
+    control.setValue(suggestion.value)
   }
 
   public getCustomFieldError(index: number) {

@@ -114,6 +114,7 @@
 
     <form [formGroup]='documentForm' (ngSubmit)="save()" [attr.inert]="zoneOcrRunning() ? '' : null" [attr.aria-busy]="zoneOcrRunning()">
 
+      @let attachedSuggestions = attachedFieldSuggestions;
       <div class="btn-toolbar mb-1 pb-3 gap-2 row-gap-2 border-bottom">
         <div class="btn-group">
           <button type="button" class="btn btn-sm btn-outline-secondary" i18n-title title="Close" (click)="close()">
@@ -143,6 +144,7 @@
               [appliedStoragePath]="documentForm.value.storage_path"
               [appliedTitle]="documentForm.value.title"
               [appliedCreated]="documentForm.value.created"
+              [customFieldSuggestionCount]="attachedSuggestions.size"
               (getSuggestions)="getSuggestions($event)"
               (sourceChange)="suggestionSourceOverride.set($event)"
               (addTag)="createTag($event)"
@@ -272,6 +274,16 @@
                       (removed)="removeField(fieldInstance)"
                       [horizontal]="true"
                       [error]="getCustomFieldError(i)"></pngx-input-textarea>
+                    }
+                  }
+                  @if (attachedSuggestions.get(fieldInstance.field); as suggestion) {
+                    @if (getCustomFieldFromInstance(fieldInstance); as field) {
+                      <div class="row mt-n2 mb-3">
+                        <div class="col-md-9 offset-md-3">
+                          <pngx-custom-field-suggestion [field]="field" [suggestion]="suggestion"
+                            (accepted)="acceptFieldSuggestion(fieldInstance.field)" />
+                        </div>
+                      </div>
                     }
                   }
                   @if (getCustomFieldFromInstance(fieldInstance)?.description; as description) {

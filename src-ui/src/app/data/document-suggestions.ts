@@ -1,6 +1,11 @@
+export interface CustomFieldSuggestion {
+  value: string | number
+  quote: string
+}
+
 export interface DocumentSuggestions {
   title?: string
-  custom_fields?: Record<number, { value: string | number; quote: string }>
+  custom_fields?: Record<number, CustomFieldSuggestion>
 
   tags?: number[]
   suggested_tags?: string[]
