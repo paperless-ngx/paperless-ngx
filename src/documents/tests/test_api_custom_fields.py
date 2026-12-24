@@ -85,6 +85,7 @@ class TestCustomFieldsAPI(DirectoriesMixin, APITestCase):
                     {
                         "data_type": field_type,
                         "name": name,
+                        "description": "Shown when editing a document.",
                     },
                 ),
                 content_type="application/json",
@@ -95,6 +96,7 @@ class TestCustomFieldsAPI(DirectoriesMixin, APITestCase):
 
             self.assertEqual(data["name"], name)
             self.assertEqual(data["data_type"], field_type)
+            self.assertEqual(data["description"], "Shown when editing a document.")
 
         resp = self.client.post(
             self.ENDPOINT,

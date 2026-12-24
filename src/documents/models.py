@@ -1369,6 +1369,8 @@ class CustomField(models.Model):
 
     name = models.CharField(max_length=128)
 
+    description = models.TextField(_("description"), blank=True)
+
     data_type = models.CharField(
         _("data type"),
         max_length=50,

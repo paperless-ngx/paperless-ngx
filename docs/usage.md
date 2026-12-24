@@ -181,6 +181,9 @@ Custom fields let you attach data to documents which does not fit in the existin
 2. Add the field to a document using the "Custom Fields" menu on the document detail page, then enter a value.
 3. Fields can be removed by hovering over the field name revealing a "Remove" button.
 
+An optional **Description** appears below the field on the document detail page. For example,
+a description can explain whether an amount includes tax.
+
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 
 !!! note

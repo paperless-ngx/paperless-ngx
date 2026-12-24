@@ -733,6 +733,7 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
         fields = [
             "id",
             "name",
+            "description",
             "data_type",
             "extra_data",
             "document_count",

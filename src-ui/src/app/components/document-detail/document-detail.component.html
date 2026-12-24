@@ -274,6 +274,11 @@
                       [error]="getCustomFieldError(i)"></pngx-input-textarea>
                     }
                   }
+                  @if (getCustomFieldFromInstance(fieldInstance)?.description; as description) {
+                    <div class="row mt-n2 mb-3">
+                      <small class="col-md-9 offset-md-3 text-muted text-break">{{ description }}</small>
+                    </div>
+                  }
                 </div>
               }
             </div>
