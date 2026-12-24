@@ -71,7 +71,7 @@ results:
 - `/api/documents/?title_search=your%20search%20query`: Search title only
   using simple substring-style search.
 - `/api/documents/?query=your%20search%20query`: Search for a document
-  using a full text query. For details on the syntax, see [Basic Usage - Searching](usage.md#basic-usage_searching).
+  using a full text query. For details on the syntax, see [Searching](searching.md#basic-usage_searching).
 - `/api/documents/?more_like_id=1234`: Search for documents similar to
   the document with id 1234.
 
@@ -320,7 +320,7 @@ The following methods are supported:
   - No `parameters` required
 - `reprocess`
   - Optional `parameters`: `{ "remote_ocr": true }` to send the documents to the
-    remote OCR engine, see [Remote OCR](usage.md#remote-ocr). Defaults to false.
+    remote OCR engine, see [Remote OCR](advanced_usage.md#remote-ocr). Defaults to false.
 - `set_permissions`
   - Requires `parameters`:
     - `"set_permissions": PERMISSIONS_OBJ` (see format [above](#permissions)) and / or

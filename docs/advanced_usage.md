@@ -97,95 +97,28 @@ when using this feature:
   of these correspondents to ANY new document, if both are set to
   automatic matching.
 
-## AI features {#ai-features}
+## Remote OCR {#remote-ocr}
 
-Paperless-ngx includes a set of optional features backed by a large language model
-(LLM): AI-assisted suggestions, similar-document retrieval, and a document chat. They
-are **off by default** and never replace the built-in, non-LLM
-[matching and suggestions](#matching).
+!!! important
 
-!!! warning
+    This feature is disabled by default and will always remain strictly "opt-in".
 
-    Enabling these features sends document content (and metadata) to the LLM backend you
-    configure. If that backend is a remote/hosted provider, your documents leave your
-    server and may incur usage charges. Consider the privacy implications before enabling,
-    and prefer a local backend (Ollama, or a self-hosted OpenAI-compatible gateway) if that
-    matters to you.
+Paperless-ngx supports performing OCR on documents using remote services. At the moment, this is limited to
+[Microsoft's Azure "Document Intelligence" service](https://azure.microsoft.com/en-us/products/ai-services/ai-document-intelligence).
+This is of course a paid service (with a free tier) which requires an Azure account and subscription. Azure AI is not affiliated with
+Paperless-ngx in any way. When enabled, Paperless-ngx will automatically send appropriate documents to Azure for OCR processing, bypassing
+the local OCR engine. See the [configuration](configuration.md#PAPERLESS_REMOTE_OCR_ENGINE) options for more details. These
+settings can be supplied as environment variables or via **Application Configuration**.
 
-All AI settings can be supplied as `PAPERLESS_AI_*` environment variables (see
-[configuration](configuration.md#ai)) or set in the admin under
-**Settings → Application Configuration**; the database value takes precedence over the
-environment.
+Additionally, when using a commercial service with this feature, consider both potential costs as well as any associated file size
+or page limitations (e.g. with a free tier).
 
-### Enabling the AI features
+By default, every document of a supported file type is sent to the remote engine. To use it more selectively, set the
+[remote OCR mode](configuration.md#PAPERLESS_REMOTE_OCR_MODE) to `workflow_only`. Documents are then processed locally
+unless a [remote OCR workflow action](workflows.md#workflow-action-remote-ocr) enables it for them, so you can limit the remote
+engine to particular documents.
 
-At a minimum you need to enable AI and choose an LLM backend:
-
-- [`PAPERLESS_AI_ENABLED`](configuration.md#PAPERLESS_AI_ENABLED) — master switch.
-- [`PAPERLESS_AI_LLM_BACKEND`](configuration.md#PAPERLESS_AI_LLM_BACKEND) — `ollama`
-  (runs locally) or `openai-like` (OpenAI itself or any OpenAI-compatible API).
-- [`PAPERLESS_AI_LLM_MODEL`](configuration.md#PAPERLESS_AI_LLM_MODEL), and for
-  `openai-like` usually [`PAPERLESS_AI_LLM_API_KEY`](configuration.md#PAPERLESS_AI_LLM_API_KEY)
-  and/or [`PAPERLESS_AI_LLM_ENDPOINT`](configuration.md#PAPERLESS_AI_LLM_ENDPOINT). Ollama
-  requires `PAPERLESS_AI_LLM_ENDPOINT` pointing at your Ollama server.
-
-See the community-maintained wiki page on
-[choosing AI models](https://github.com/paperless-ngx/paperless-ngx/wiki/AI-Model-Recommendations)
-for suggested generation and embedding models.
-
-### AI-assisted suggestions
-
-With AI enabled, Paperless-ngx can suggest a title, tags, correspondent, document type,
-storage path and dates by sending the document to the LLM using "Suggest" button on the document
-detail page. You can choose which type of suggestions are requested by default under Settings >
-Documents, either ML (classifier-based) suggestions, AI suggestions, or both. When both are requested
-the results are combined.
-
-Suggestions are requested automatically when you open a document that carries an inbox tag
-unless "Automatically request suggestions for inbox documents" under Settings > Documents is disabled.
-
-Suggestion output language can be steered with [`PAPERLESS_AI_LLM_OUTPUT_LANGUAGE`](configuration.md#PAPERLESS_AI_LLM_OUTPUT_LANGUAGE)
-(otherwise it follows the user's UI language).
-
-### The LLM index (RAG) and similar documents
-
-Setting an embedding backend turns on the **LLM index**, a vector index of your documents
-that enables Retrieval-Augmented Generation (RAG). When enabled, suggestions are grounded
-in similar existing documents, and the document chat can retrieve relevant context.
-
-Enable it by setting
-[`PAPERLESS_AI_LLM_EMBEDDING_BACKEND`](configuration.md#PAPERLESS_AI_LLM_EMBEDDING_BACKEND)
-(`huggingface` for fully-local embeddings, or `ollama` / `openai-like`). By default, the main
-LLM API key and endpoint are used, but an optional embedding-specific[API key](configuration.md#PAPERLESS_AI_LLM_EMBEDDING_API_KEY)
-and [endpoint](configuration.md#PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT) can be configured.
-
-The index is only built when AI is enabled **and** an embedding backend is set.
-
-The index is updated automatically on a schedule controlled by
-[`PAPERLESS_LLM_INDEX_TASK_CRON`](configuration.md#PAPERLESS_LLM_INDEX_TASK_CRON) (daily by
-default), and can be rebuilt or compacted manually — see
-[Managing the LLM index](administration.md#llm-index).
-
-!!! note
-
-    Local embeddings via `huggingface` download the embedding model on first use into the
-    Paperless data directory. The first run therefore needs network access and some disk
-    space.
-
-### Document chat
-
-When the LLM index is enabled, the chat control in the top app toolbar answers questions
-about your documents. It operates over a single document or across multiple documents
-depending on the current view, and its answers include links to the source documents it
-drew from.
-
-### AI Security notes
-
-- Document content is passed to the LLM as **untrusted data**.
-- By default Paperless-ngx allows AI endpoints that resolve to private/loopback addresses
-  (for local backends). Set
-  [`PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS`](configuration.md#PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS)
-  to `false` to block them.
+Setting the mode to `workflow_only` also allows the **Reprocess** actions to selectively use remote OCR for individual documents.
 
 ## Hooking into the consumption process {#consume-hooks}
 
@@ -1018,7 +951,7 @@ enabled, it stores the content of every barcode with the document, e.g. payment 
 
 - Barcodes are listed on the **Metadata** tab with page, type and content, and can be copied.
 - The API returns them in the `barcodes` field of `/api/documents/{id}/metadata/`.
-- They can be [searched](usage.md#searching-barcodes), e.g. `barcodes:DE89370400440532013000`.
+- They can be [searched](searching.md#searching-barcodes), e.g. `barcodes:DE89370400440532013000`.
 - Only the first [`PAPERLESS_CONSUMER_BARCODE_MAX_PAGES`](configuration.md#PAPERLESS_CONSUMER_BARCODE_MAX_PAGES)
   pages are scanned. Reprocessing reads the barcodes of existing documents.
 - Each version keeps its own barcodes, and the newest version's are shown and searched.

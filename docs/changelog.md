@@ -9310,7 +9310,7 @@ primarily.
   - Paperless now has spelling corrections ("Did you mean") for
     miss-typed queries.
   - The documentation contains
-    [information about the query syntax](usage.md#basic-usage_searching).
+    [information about the query syntax](searching.md#basic-usage_searching).
 - Front end:
   - Clickable tags, correspondents and types allow quick filtering
     for related documents.

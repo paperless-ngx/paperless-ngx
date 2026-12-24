@@ -1,0 +1,25 @@
+// Sections that have moved to another page, by the page they used to be on. The
+// server never sees the "#section" part of a link, so old links have to be
+// forwarded from here.
+const moved = {
+	usage: {
+		advanced_usage: ['remote-ocr'],
+		development: ['architecture'],
+		email: ['incoming-mail', 'processed-mail', 'oauth-email-setup'],
+		permissions: ['permissions', 'default-permissions', 'users-and-groups', 'superusers', 'admin-status', 'global-permissions', 'object-permissions', 'password-reset', 'two-factor-authentication'],
+		'ocr-templates': ['ocr-templates', 'creating-a-template', 'zone-settings', 'combining-zones', 'when-templates-run', 'running-templates-manually'],
+		searching: ['basic-usage_searching', 'global-search', 'document-searches', 'combining-terms', 'searching-by-field', 'wildcards', 'searching-by-date', 'searching-custom-fields', 'searching-notes', 'searching-barcodes'],
+		workflows: ['workflows', 'workflow-triggers', 'workflow-trigger-types', 'workflow-trigger-filters', 'running-a-workflow-manually', 'workflow-actions', 'workflow-action-types', 'workflow-action-assignment', 'workflow-action-removal', 'workflow-action-email', 'workflow-action-webhook', 'workflow-action-move-to-trash', 'workflow-action-password-removal', 'workflow-action-remote-ocr', 'workflow-action-apply-ai-suggestions', 'workflow-placeholders', 'examples', 'workflow-permissions'],
+		ai: ['ai-features', 'ai-enhanced-suggestions', 'document-chat'],
+	},
+	advanced_usage: {
+		ai: ['ai-features', 'enabling-the-ai-features', 'ai-assisted-suggestions', 'the-llm-index-rag-and-similar-documents', 'document-chat', 'ai-security-notes'],
+	},
+}
+
+const [, base, from] = location.pathname.match(/^(.*\/)([^/]+?)(?:\.html|\/)?$/) ?? []
+const id = location.hash.slice(1)
+const page = Object.keys(moved[from] ?? {}).find((name) => moved[from][name].includes(id))
+if (page) {
+	location.replace(`${base}${page}/#${id}`)
+}

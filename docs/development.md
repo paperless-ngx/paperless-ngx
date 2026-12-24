@@ -108,6 +108,21 @@ first-time setup.
 
 8.  Continue with either back-end or front-end development – or both :-).
 
+## Architecture
+
+Paperless-ngx consists of the following components:
+
+- **The webserver:** This serves the API and the web UI.
+- **The consumer:** This watches your consumption folder and notifies the task processor
+  that a new file is ready for consumption.
+- **The task processor:** Paperless relies on [Celery](https://docs.celeryq.dev/en/stable/index.html) for doing
+  most of the heavy lifting: consuming documents and emails, and maintaining the search index and the
+  automatic matching algorithm. It processes multiple documents in parallel. Failed tasks and
+  their errors are shown under "Tasks" in the web UI.
+- **A message broker** (such as Valkey or Redis): This gets tasks from the webserver and the
+  consumer to the task processor.
+- **A database:** Paperless supports PostgreSQL, MariaDB and SQLite.
+
 ## Back end development
 
 The back end is a [Django](https://www.djangoproject.com/) application.

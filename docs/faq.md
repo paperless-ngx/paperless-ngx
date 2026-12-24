@@ -137,7 +137,7 @@ enable them and configure an LLM backend. The built-in tag/correspondent suggest
 local, non-LLM machine-learning model and do not send your data anywhere. If you enable the
 LLM features, document content is sent to whichever backend you configure — this can be a
 fully local backend (e.g. Ollama) or a remote provider. See
-[AI features](advanced_usage.md#ai-features) for details.
+[AI features](ai.md) for details.
 
 ## _Which message broker should I use_?
 

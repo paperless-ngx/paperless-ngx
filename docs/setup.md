@@ -32,14 +32,14 @@ for advanced users and contributors.
 
 !!! info
 
-    Because [superuser](usage.md#superusers) accounts have full access to all objects and documents, you may want to create a separate user account for daily use,
+    Because [superuser](permissions.md#superusers) accounts have full access to all objects and documents, you may want to create a separate user account for daily use,
     or "downgrade" your superuser account to a normal user account after setup.
 
 ## Installation Script {#docker_script}
 
 Paperless-ngx provides an interactive script for Docker Compose setups.
 It asks a few configuration questions, then creates the required files,
-pulls the image, starts the containers, and creates your [superuser](usage.md#superusers)
+pulls the image, starts the containers, and creates your [superuser](permissions.md#superusers)
 account. In short, it automates the [Docker Compose setup](#docker) described below.
 
 #### Prerequisites
@@ -132,7 +132,7 @@ credentials you provided during the installation script.
 Your Paperless-ngx instance should now be accessible at
 `http://127.0.0.1:8000` (or similar, depending on your configuration).
 When you first access the web interface, you will be prompted to create
-a [superuser](usage.md#superusers) account.
+a [superuser](permissions.md#superusers) account.
 
 #### Optional Advanced Compose Configurations {#advanced_compose data-toc-label="Advanced Compose Configurations"}
 
@@ -424,7 +424,7 @@ software has been patented until around 2017 and binary packages are not availab
 #### After installation
 
 Your Paperless-ngx instance should now be accessible at `http://localhost:8000` (or similar, depending on your configuration).
-When you first access the web interface you will be prompted to create a [superuser](usage.md#superusers) account.
+When you first access the web interface you will be prompted to create a [superuser](permissions.md#superusers) account.
 
 ## Build the Docker image yourself {#docker_build data-toc-label="Building the Docker image"}
 

@@ -550,7 +550,7 @@ task scheduler.
 
 ### Managing the LLM (AI) index {#llm-index}
 
-When the [AI features](advanced_usage.md#ai-features) are enabled with an embedding
+When the [AI features](ai.md) are enabled with an embedding
 backend, Paperless-ngx maintains a vector index of your documents used for
 Retrieval-Augmented Generation (RAG), similar-document retrieval, and document chat. The
 index is updated automatically on the schedule set by

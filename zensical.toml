@@ -16,7 +16,15 @@ repo_name = "paperless-ngx/paperless-ngx"
 nav = [
   "index.md",
   "setup.md",
-  "usage.md",
+  { Usage = [
+    "usage.md",
+    "searching.md",
+    "email.md",
+    "permissions.md",
+    "workflows.md",
+    "ai.md",
+    "ocr-templates.md",
+  ] },
   "configuration.md",
   { Administration = [
     "administration.md",
@@ -33,6 +41,7 @@ nav = [
 edit_uri = "blob/main/docs/"
 
 extra_css = ["assets/extra.css"]
+extra_javascript = ["assets/moved-sections.js"]
 
 [project.theme]
 
@@ -56,7 +65,6 @@ features = [
     "navigation.top",
     "navigation.tracking",
     "search.highlight",
-    "toc.integrate",
 ]
 
 # Palette toggle for automatic mode

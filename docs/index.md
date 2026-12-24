@@ -90,7 +90,7 @@ AI suggestions and chat use a local model with Ollama, or any OpenAI-compatible 
 
 Opt-in and disabled by default. With a local model, your documents are never sent to an outside provider.
 
-[AI features](advanced_usage.md#ai-features)
+[AI features](ai.md)
 
 </div>
 
