@@ -12,9 +12,9 @@ from paperless_ai.base_model import ClassificationSuggestions
 from paperless_ai.base_model import TaxonomyChoiceDict
 from paperless_ai.base_model import classification_suggestions_to_model
 from paperless_ai.client import AIClient
+from paperless_ai.client import classification_prompt_budget
 from paperless_ai.db import db_connection_released
 from paperless_ai.indexing import retrieve_similar_nodes
-from paperless_ai.indexing import truncate_content
 from paperless_ai.prompts.context import ClassificationPromptContext
 from paperless_ai.prompts.context import LocalizationPromptContext
 from paperless_ai.prompts.context import RagContextPromptContext
@@ -106,56 +106,80 @@ def get_llm_output_language(ai_config: AIConfig, user: User | None) -> str | Non
     return output_language
 
 
-def build_prompt_without_rag(
+def build_classification_prompt(
     document: Document,
     config: AIConfig,
     candidates: TaxonomyCandidates | None = None,
-) -> str:
+    context: list[str] | None = None,
+) -> tuple[str, TaxonomyCandidates]:
+    """Fit the rendered prompt in one window and allow only IDs shown to the model."""
+    from llama_index.core.utils import get_tokenizer
+
+    tokenize = get_tokenizer()
+    budget = classification_prompt_budget(config)
     filename = document.filename or ""
-    content = truncate_content(
-        (document.get_effective_content() or "")[:4000],
-        chunk_size=config.llm_embedding_chunk_size,
-        context_size=config.llm_context_size,
-    )
+    content = document.get_effective_content() or ""
+    candidates = candidates or empty_taxonomy_candidates()
+    taxonomy = format_taxonomy_for_prompt(candidates)
+    examples = list(context or [])
 
-    taxonomy_block = (
-        format_taxonomy_for_prompt(candidates) if candidates is not None else ""
-    )
-    has_candidates = candidates is not None and any(candidates.values())
+    def render(text: str) -> str:
+        prompt = render_prompt(
+            ClassificationPromptContext(
+                filename=filename,
+                content=text,
+                taxonomy_block=taxonomy,
+                has_candidates=bool(taxonomy),
+            ),
+        )
+        if not examples:
+            return prompt
+        return render_prompt(
+            RagContextPromptContext(
+                base_prompt=prompt,
+                context="\n\n".join(examples),
+            ),
+        )
 
-    return render_prompt(
-        ClassificationPromptContext(
-            filename=filename,
-            content=content,
-            taxonomy_block=taxonomy_block,
-            has_candidates=has_candidates,
-        ),
-    )
+    # Keep room for the target before adding examples. Drop whole excerpts
+    # in reverse similarity order, then omit candidate hints if necessary.
+    # Sample just the start to estimate up to 1,024 tokens of target text.
+    reserved = min(1024, len(tokenize(content[:4096])))
+    while examples and len(tokenize(render(""))) + reserved > budget:
+        examples.pop()
+    if taxonomy and len(tokenize(render(""))) + reserved > budget:
+        candidates = empty_taxonomy_candidates()
+        taxonomy = ""
 
+    # Bound work on large OCR results to eight characters per available
+    # token, then search for a length that fits the fully rendered prompt.
+    high = min(len(content), max(0, budget) * 8)
+    if high == len(content):
+        prompt = render(content)
+        if len(tokenize(prompt)) <= budget:
+            return prompt, candidates
 
-def build_prompt_with_rag(
-    document: Document,
-    config: AIConfig,
-    candidates: TaxonomyCandidates | None = None,
-    context: str = "",
-) -> str:
-    base_prompt = build_prompt_without_rag(
-        document,
-        config,
-        candidates=candidates,
-    )
-    truncated_context = truncate_content(
-        context,
-        chunk_size=config.llm_embedding_chunk_size,
-        context_size=config.llm_context_size,
-    )
-
-    return render_prompt(
-        RagContextPromptContext(
-            base_prompt=base_prompt,
-            context=truncated_context,
-        ),
-    )
+    low = 0
+    best = None
+    while low < high:
+        size = (low + high + 1) // 2
+        # Keep the heading and closing details (e.g. totals and signatures).
+        tail = size // 3
+        excerpt = (
+            content[: size - tail]
+            + "\n[... omitted ...]\n"
+            + content[len(content) - tail :]
+        )
+        prompt = render(excerpt)
+        if len(tokenize(prompt)) <= budget:
+            best = prompt
+            low = size
+        else:
+            high = size - 1
+    if best is None:
+        msg = "PAPERLESS_AI_LLM_CONTEXT_SIZE is too small for the classification prompt"
+        raise ValueError(msg)
+    return best, candidates
 
 
 def build_localization_prompt(
@@ -180,7 +204,7 @@ def get_taxonomy_context(
     document: Document,
     user: User | None = None,
     max_docs: int = 5,
-) -> tuple[TaxonomyCandidates, str]:
+) -> tuple[TaxonomyCandidates, list[str]]:
     """One retrieval feeds both taxonomy candidates and RAG text context. Uses
     vector similarity when an embedding backend is configured, otherwise
     falls back to Tantivy full-text "More Like This" similarity - see
@@ -255,9 +279,9 @@ def get_taxonomy_context(
             "continuing without taxonomy candidates or similar-document context.",
             document.pk,
         )
-        return empty_taxonomy_candidates(), ""
+        return empty_taxonomy_candidates(), []
 
-    return candidates, "\n\n".join(context_blocks)
+    return candidates, context_blocks
 
 
 def parse_ai_response(raw: dict) -> ClassificationSuggestions:
@@ -307,7 +331,7 @@ def get_ai_document_classification(
     ai_config = AIConfig()
 
     candidates, context = get_taxonomy_context(document, user)
-    prompt = build_prompt_with_rag(
+    prompt, candidates = build_classification_prompt(
         document,
         ai_config,
         candidates=candidates,

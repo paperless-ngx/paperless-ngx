@@ -606,37 +606,6 @@ def llm_index_remove_document(document: Document):
         store.delete(str(document.id))
 
 
-def truncate_content(
-    content: str,
-    *,
-    chunk_size: int | None = None,
-    context_size: int | None = None,
-) -> str:
-    from llama_index.core.prompts import PromptTemplate
-    from llama_index.core.text_splitter import TokenTextSplitter
-
-    if chunk_size is None or context_size is None:
-        config = AIConfig()
-        chunk_size = chunk_size or config.llm_embedding_chunk_size
-        context_size = context_size or config.llm_context_size
-    prompt_helper = get_rag_prompt_helper(
-        chunk_size=chunk_size,
-        context_size=context_size,
-    )
-    splitter = TokenTextSplitter(
-        separator=" ",
-        chunk_size=chunk_size,
-        chunk_overlap=get_rag_chunk_overlap(chunk_size),
-    )
-    content_chunks = splitter.split_text(content)
-    truncated_chunks = prompt_helper.truncate(
-        prompt=PromptTemplate(template="{content}"),
-        text_chunks=content_chunks,
-        padding=5,
-    )
-    return " ".join(truncated_chunks)
-
-
 def truncate_embedding_query(content: str, *, chunk_size: int) -> str:
     from llama_index.core.text_splitter import TokenTextSplitter
 

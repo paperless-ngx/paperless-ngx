@@ -281,7 +281,7 @@ def test_dates_bound_matches_what_the_prompt_asks_for():
     WHEN:
         - The emitted maxItems for dates is inspected
     THEN:
-        - It equals the 3 that build_prompt_without_rag asks the model for
+        - It equals the 3 that build_classification_prompt asks the model for
     """
     dates_schema = DocumentClassifierSchema.model_json_schema()["properties"]["dates"]
 

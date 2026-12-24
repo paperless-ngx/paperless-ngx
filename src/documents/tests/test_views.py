@@ -361,6 +361,7 @@ class TestViews(DirectoriesMixin, TestCase):
         )
 
 
+@override_settings(LLM_CONTEXT_SIZE=8192, LLM_MODEL=None, LLM_ENDPOINT=None)
 class TestAISuggestions(DirectoriesMixin, TestCase):
     def setUp(self) -> None:
         self.user = UserFactory(username="testuser", superuser=True)
@@ -417,11 +418,11 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         self.assertEqual(response.json()["tags"], [self.tag1.pk])
         mock_get_cache.assert_called_once_with(
             self.document.pk,
-            backend=f"mock_backend:user={self.user.pk}",
+            backend=f"mock_backend:context=8192:user={self.user.pk}",
         )
         mock_refresh_cache.assert_called_once_with(
             self.document.pk,
-            backend=f"mock_backend:user={self.user.pk}",
+            backend=f"mock_backend:context=8192:user={self.user.pk}",
         )
 
     @patch("documents.views.get_llm_suggestion_cache")
@@ -557,7 +558,7 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         self.assertEqual(
             get_llm_suggestion_cache(
                 self.document.pk,
-                backend=f"mock_backend:de-de:user={self.user.pk}",
+                backend=f"mock_backend:de-de:context=8192:user={self.user.pk}",
             ).suggestions["title"],
             "KI Title",
         )
@@ -596,7 +597,7 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         self.assertEqual(
             get_llm_suggestion_cache(
                 self.document.pk,
-                backend=f"mock_backend:fr-fr:user={self.user.pk}",
+                backend=f"mock_backend:fr-fr:context=8192:user={self.user.pk}",
             ).suggestions["title"],
             "Titre IA",
         )
@@ -608,12 +609,12 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         LLM_MODEL="model-a",
         LLM_ENDPOINT="http://endpoint-a",
     )
-    def test_ai_suggestions_cache_key_includes_model_and_endpoint(
+    def test_ai_suggestions_cache_key_includes_model_endpoint_and_context_size(
         self,
         mock_get_ai_classification,
     ) -> None:
-        """Cached suggestions are keyed by model and endpoint, so switching
-        either yields a cache miss instead of a stale hit."""
+        """Changing the context size invalidates suggestions for the same model
+        and endpoint."""
         mock_get_ai_classification.return_value = {
             "title": "Answer A",
             "tags": {"existing_ids": [], "new_names": []},
@@ -633,9 +634,18 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         self.assertIsNotNone(
             get_llm_suggestion_cache(
                 self.document.pk,
-                backend=(f"mock_backend:model-a:http://endpoint-a:user={self.user.pk}"),
+                backend=(
+                    f"mock_backend:model-a:http://endpoint-a:context=8192:user={self.user.pk}"
+                ),
             ),
         )
+
+        with override_settings(LLM_CONTEXT_SIZE=4096):
+            response = self.client.get(
+                f"/api/documents/{self.document.pk}/ai_suggestions/",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(mock_get_ai_classification.call_count, 2)
 
     @patch("paperless_ai.ai_classifier.get_ai_document_classification")
     @override_settings(
@@ -699,13 +709,13 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         self.assertIsNotNone(
             get_llm_suggestion_cache(
                 self.document.pk,
-                backend=f"mock_backend:user={second_user.pk}",
+                backend=f"mock_backend:context=8192:user={second_user.pk}",
             ),
         )
         self.assertIsNotNone(
             get_llm_suggestion_cache(
                 self.document.pk,
-                backend=f"mock_backend:user={self.user.pk}",
+                backend=f"mock_backend:context=8192:user={self.user.pk}",
             ),
         )
 
