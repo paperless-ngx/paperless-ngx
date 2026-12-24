@@ -25,12 +25,80 @@ physical documents into a searchable online archive so you can keep, well, _less
 <div class="home-hero-shot" markdown>
 ![The document list](assets/screenshots/documents-smallcards.png#only-light)
 ![The document list in dark mode](assets/screenshots/documents-smallcards-dark.png#only-dark)
-![The document list on a phone](assets/screenshots/mobile2.png){.home-phone}
+
+<div class="home-phone" markdown>
+![The document list on a phone](assets/screenshots/mobile2.png)
 </div>
 
 </div>
 
-## Features
+</div>
+
+<div class="home-ai" markdown>
+
+## Document management with smarts { .home-heading }
+
+<div class="home-showcase" markdown>
+<div markdown>
+
+### Suggestions
+
+Get suggested titles, dates, tags, correspondents, document types and storage paths, informed by similar documents you already have. Workflows can apply them automatically.
+
+</div>
+
+<div class="home-demo" markdown>
+![Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice](assets/screenshots/suggest-light.avif#only-light){.no-lightbox}
+![Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice](assets/screenshots/suggest-dark.avif#only-dark){.no-lightbox}
+</div>
+
+</div>
+
+<div class="home-showcase" markdown>
+<div markdown>
+
+### Document chat
+
+Ask questions about a single document or many at once. Answers include links to the source documents.
+
+</div>
+
+![Asking about recent electricity bills in the document chat](assets/screenshots/chat-light.webp#only-light){loading=lazy}
+![Asking about recent electricity bills in the document chat](assets/screenshots/chat-dark.webp#only-dark){loading=lazy}
+
+</div>
+
+<div class="grid home-smart" markdown>
+
+<div class="card" markdown>
+
+### :lucide-brain-circuit: Learns from your documents
+
+Paperless-ngx trains a neural network on the documents you have already filed, and uses it to assign tags, correspondents, document types and storage paths to new ones.
+
+Set a tag or correspondent to _Auto_ and there are no rules to write. It's built in, with no LLM involved, and runs entirely on your own server.
+
+[Automatic matching](advanced_usage.md#automatic-matching)
+
+</div>
+
+<div class="card" markdown>
+
+### :lucide-sparkles: Works with your choice of LLM
+
+AI suggestions and chat use a local model with Ollama, or any OpenAI-compatible API.
+
+Opt-in and disabled by default. With a local model, your documents are never sent to an outside provider.
+
+[AI features](advanced_usage.md#ai-features)
+
+</div>
+
+</div>
+
+</div>
+
+## Features { .home-heading }
 
 <div class="grid home-features" markdown>
 
@@ -47,9 +115,9 @@ Auto completion, highlighting and results sorted by relevance, plus searching fo
 </div>
 
 <div class="card" markdown>
-:lucide-tags: **Automatic matching**
+:lucide-text-cursor-input: **Custom fields**
 
-Uses machine learning to automatically add tags, correspondents and document types to your documents.
+Add your own fields of various data types to documents, then search and filter by them.
 </div>
 
 <div class="card" markdown>
@@ -83,9 +151,9 @@ Unaltered originals are stored alongside PDF/A versions designed for long-term s
 </div>
 
 <div class="card" markdown>
-:lucide-sparkles: **Optional AI features**
+:lucide-history: **Document versions**
 
-Document suggestions, chat and similar-document retrieval using a local or remote LLM. Opt-in and disabled by default.
+Keep multiple versions of a document's file under a single entry, sharing one set of metadata.
 </div>
 
 </div>
@@ -93,8 +161,6 @@ Document suggestions, chat and similar-document retrieval using a local or remot
 Paperless-ngx also includes:
 
 - Support for PDF documents, images, plain text files, Office documents (Word, Excel, PowerPoint, and LibreOffice equivalents)[^1] and more.
-- Custom fields of various data types.
-- Multiple versions of a document's file under a single entry, sharing one set of metadata.
 - Bulk editing of tags, correspondents, types and more.
 - Shareable public links with optional expiration.
 - Remote OCR with Azure AI (opt-in).
@@ -103,7 +169,7 @@ Paperless-ngx also includes:
 
 [^1]: Office document and email consumption support is optional and provided by Apache Tika (see [configuration](configuration.md#tika))
 
-## Screenshots
+## Screenshots { .home-heading }
 
 <div class="home-showcase" markdown>
 <div markdown>

@@ -30,7 +30,20 @@
 
 /* Home page */
 .home-hero {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
     text-align: center;
+}
+
+/* Full-width tint fading out behind the screenshot. The border-image outset
+   paints past the content column without causing horizontal scroll. */
+.home-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -4rem 0 calc(4rem + 12cqw);
+    border-image: linear-gradient(rgba(43, 138, 56, .2), transparent) fill 0 / 0 / 0 100vw;
 }
 
 .md-typeset .home-hero h1 {
@@ -42,8 +55,9 @@
 }
 
 .home-hero > p {
-    max-width: 32rem;
+    max-width: 42rem;
     margin-inline: auto;
+    text-wrap: balance;
     font-size: .9rem;
 }
 
@@ -56,18 +70,15 @@
     margin-top: 0;
 }
 
+/* Window and phone are cropped along a shared bottom edge, sized relative to the hero (cqw) */
 .home-hero-shot {
     position: relative;
-    margin: 2rem 0 4rem;
-}
-
-.home-hero-shot::before {
-    content: "";
-    position: absolute;
-    inset: -10% -5%;
-    background: radial-gradient(closest-side, var(--paperless-green-accent), transparent);
-    opacity: .25;
-    pointer-events: none;
+    container-type: inline-size;
+    aspect-ratio: 8 / 5;
+    min-height: 0;
+    margin: 2rem 0 3rem;
+    border-bottom: .05rem solid var(--md-default-fg-color--lightest);
+    clip-path: inset(-20% -10% 0);
 }
 
 .home-hero-shot p {
@@ -75,23 +86,100 @@
     margin: 0;
 }
 
-.md-typeset .home-hero-shot .home-phone {
+.home-phone {
     position: absolute;
-    right: 0;
-    bottom: -2rem;
-    width: 19%;
-    border: .2rem solid #222;
-    border-radius: 1rem;
-    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .4);
+    right: 5cqw;
+    bottom: -2cqw;
+    width: 20cqw;
+    padding-top: 2.6cqw;
+    overflow: hidden;
+    background: var(--paperless-green);
+    border: .5cqw solid #111;
+    border-radius: 3cqw;
+    box-shadow: 0 0 0 .1cqw #555, 0 1cqw 4cqw rgba(0, 0, 0, .5);
+}
+
+.home-phone::before {
+    content: "";
+    position: absolute;
+    top: .7cqw;
+    left: 50%;
+    width: 5.5cqw;
+    height: 1.5cqw;
+    background: #111;
+    border-radius: 1cqw;
+    transform: translateX(-50%);
+}
+
+.md-typeset .home-phone img {
+    display: block;
+    width: 100%;
+}
+
+[data-md-color-scheme="slate"] .home-phone img {
+    filter: brightness(.85);
+}
+
+/* Machine learning and AI */
+.home-ai {
+    padding: 1rem 0 2rem;
+}
+
+.md-typeset .home-heading {
+    text-wrap: balance;
+    font-size: 1.8rem;
+    text-align: center;
+}
+
+.md-typeset .home-demo p {
+    margin: 0;
+}
+
+.home-demo img {
+    width: 100%;
+    aspect-ratio: 1400 / 868;
+    vertical-align: top;
+}
+
+/* Swap the animation for its last frame */
+@media (prefers-reduced-motion: reduce) {
+    .home-demo img[src*="suggest-light"] {
+        content: url("screenshots/suggest-light.webp");
+    }
+
+    .home-demo img[src*="suggest-dark"] {
+        content: url("screenshots/suggest-dark.webp");
+    }
 }
 
 .md-typeset .home-features {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
 
+.md-typeset .home-smart {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.md-typeset .home-smart h3 {
+    margin-top: 0;
+}
+
+.home-smart h3 .twemoji,
 .home-features .card .twemoji {
-    margin-right: .25rem;
+    display: inline-grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    margin-right: .4rem;
+    border-radius: .4rem;
+    background-color: rgba(43, 138, 56, .15);
     color: var(--paperless-green-accent);
+    vertical-align: middle;
+}
+
+.home-smart h3 .twemoji svg,
+.home-features .card .twemoji svg {
+    width: 1rem;
 }
 
 .home-showcase {
@@ -99,6 +187,11 @@
     gap: 1rem 2rem;
     align-items: center;
     margin: 2rem 0;
+}
+
+.home-ai .home-showcase img {
+    border-radius: .5rem;
+    box-shadow: 0 .25rem 1rem rgba(0, 0, 0, .2);
 }
 
 .home-showcase p,
@@ -115,7 +208,7 @@
         grid-template-columns: 2.5fr 1fr;
     }
 
-    .home-showcase:nth-of-type(even) > div {
+    .home-showcase:nth-of-type(even) > div:first-child {
         order: 1;
     }
 }
