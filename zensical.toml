@@ -107,6 +107,7 @@ link = "https://matrix.to/#/#paperless:matrix.org"
 [project.markdown_extensions.md_in_html]
 [project.markdown_extensions.pymdownx.blocks.caption]
 [project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
 
 [project.markdown_extensions.pymdownx.highlight]
 anchor_linenums = true

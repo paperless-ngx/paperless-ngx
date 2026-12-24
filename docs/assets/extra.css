@@ -28,57 +28,96 @@
     --md-default-bg-color: hsla(var(--md-hue), 15%, 10%, 1);
 }
 
-@media (min-width: 768px) {
-    .grid-left {
-        width: 33%;
-        float: left;
-    }
-    .grid-right {
-        width: 62%;
-        margin-left: 4%;
-        float: left;
-    }
-
-    .grid-flipped-left {
-        width: 66%;
-        float: left;
-    }
-
-    .grid-flipped-right {
-        width: 29%;
-        margin-left: 4%;
-        float: left;
-    }
-
-    .grid-half-left {
-        width: 48%;
-        float: left;
-    }
-
-    .grid-half-right {
-        width: 48%;
-        margin-left: 4%;
-        float: left;
-    }
+/* Home page */
+.home-hero {
+    text-align: center;
 }
 
-.grid-left > p {
-    margin-bottom: 2rem;
+.md-typeset .home-hero h1 {
+    margin: 1rem 0 1.5rem;
 }
 
+.home-hero h1 img {
+    width: min(20rem, 80%);
+}
 
-.grid-right p {
+.home-hero > p {
+    max-width: 32rem;
+    margin-inline: auto;
+    font-size: .9rem;
+}
+
+.home-hero .md-button {
+    margin-inline: .25rem;
+}
+
+.md-typeset .home-hero .demo-sponsor {
+    justify-content: center;
+    margin-top: 0;
+}
+
+.home-hero-shot {
+    position: relative;
+    margin: 2rem 0 4rem;
+}
+
+.home-hero-shot::before {
+    content: "";
+    position: absolute;
+    inset: -10% -5%;
+    background: radial-gradient(closest-side, var(--paperless-green-accent), transparent);
+    opacity: .25;
+    pointer-events: none;
+}
+
+.home-hero-shot p {
+    position: relative;
     margin: 0;
 }
 
-.clear {
-    clear: both;
-    margin-bottom: 20px;
-    display: block;
+.md-typeset .home-hero-shot .home-phone {
+    position: absolute;
+    right: 0;
+    bottom: -2rem;
+    width: 19%;
+    border: .2rem solid #222;
+    border-radius: 1rem;
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .4);
 }
 
-.index-callout {
-    margin-right: .5rem;
+.md-typeset .home-features {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.home-features .card .twemoji {
+    margin-right: .25rem;
+    color: var(--paperless-green-accent);
+}
+
+.home-showcase {
+    display: grid;
+    gap: 1rem 2rem;
+    align-items: center;
+    margin: 2rem 0;
+}
+
+.home-showcase p,
+.md-typeset .home-showcase h3 {
+    margin-top: 0;
+}
+
+@media (min-width: 768px) {
+    .home-showcase {
+        grid-template-columns: 1fr 2.5fr;
+    }
+
+    .home-showcase:nth-of-type(even) {
+        grid-template-columns: 2.5fr 1fr;
+    }
+
+    .home-showcase:nth-of-type(even) > div {
+        order: 1;
+    }
 }
 
 /* make code in headers not bold */
