@@ -45,7 +45,7 @@ async def test_closing_after_a_chunk_closes_the_provider_stream() -> None:
         return_value=_PreparedChat(synthesizer, synthesizer, [], references),
     ):
         chunks = stream_chat_with_documents("Any info?", MagicMock())
-        assert await anext(chunks) == "first"
+        assert await anext(chunks) == 'event: content\ndata: "first"\n\n'
         await chunks.aclose()
 
     assert provider_closed

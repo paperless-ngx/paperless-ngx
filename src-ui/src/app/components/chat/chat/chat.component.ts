@@ -16,11 +16,11 @@ import { MarkdownPipe } from 'src/app/pipes/markdown.pipe'
 import {
   CHAT_HISTORY_MAX_MESSAGE_LENGTH,
   CHAT_HISTORY_MAX_MESSAGES,
+  ChatEventType,
   ChatHistoryMessage,
   ChatMessage,
   ChatReference,
   ChatService,
-  parseChatResponse,
 } from 'src/app/services/chat.service'
 import { pngxPopperOptions } from 'src/app/utils/popper-options'
 
@@ -179,29 +179,23 @@ export class ChatComponent implements OnInit {
       SLOW_RESPONSE_DELAY_MS
     )
 
-    let lastVisibleContent = ''
-
     this.streamSubscription = this.chatService
       .streamChat(this.documentId(), this.input(), history)
       .subscribe({
-        next: (chunk) => {
+        next: (event) => {
           this.clearSlowResponse()
-          const nextResponse = parseChatResponse(chunk)
-
-          if (nextResponse.content.length < lastVisibleContent.length) {
-            this.resetTypewriter(assistantMessage, nextResponse.content)
-            lastVisibleContent = nextResponse.content
-          } else if (nextResponse.content.length > lastVisibleContent.length) {
-            const visibleDelta = nextResponse.content.substring(
-              lastVisibleContent.length
-            )
-            lastVisibleContent = nextResponse.content
-            this.enqueueTypewriter(visibleDelta, assistantMessage)
+          if (event.type === ChatEventType.REFERENCES) {
+            assistantMessage.references = event.data
+            this.notifyMessagesChanged()
+          } else if (event.type === ChatEventType.ERROR) {
+            this.flushTypewriter(assistantMessage)
+            if (assistantMessage.content) assistantMessage.content += '\n\n'
+            assistantMessage.content += event.data
+            assistantMessage.isError = true
+            this.notifyMessagesChanged()
+          } else {
+            this.enqueueTypewriter(event.data, assistantMessage)
           }
-
-          assistantMessage.isError = nextResponse.isError
-          assistantMessage.references = nextResponse.references
-          this.notifyMessagesChanged()
         },
         error: () => {
           this.flushTypewriter(assistantMessage)
@@ -262,13 +256,6 @@ export class ChatComponent implements OnInit {
     clearTimeout(this.typewriterTimeout)
     this.typewriterBuffer = []
     this.typewriterActive = false
-  }
-
-  private resetTypewriter(message: ChatMessage, content: string): void {
-    this.cancelTypewriter()
-    message.content = content
-    this.notifyMessagesChanged()
-    this.scrollToBottom()
   }
 
   enqueueTypewriter(chunk: string, message: ChatMessage): void {

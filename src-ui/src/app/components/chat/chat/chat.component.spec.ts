@@ -8,7 +8,8 @@ import { Subject } from 'rxjs'
 import {
   CHAT_HISTORY_MAX_MESSAGE_LENGTH,
   CHAT_HISTORY_MAX_MESSAGES,
-  CHAT_METADATA_DELIMITER,
+  ChatEvent,
+  ChatEventType,
   ChatMessage,
   ChatService,
 } from 'src/app/services/chat.service'
@@ -20,7 +21,7 @@ describe('ChatComponent', () => {
   let chatService: ChatService
   let router: Router
   let routerEvents$: Subject<NavigationEnd>
-  let mockStream$: Subject<string>
+  let mockStream$: Subject<ChatEvent>
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -38,7 +39,7 @@ describe('ChatComponent', () => {
       .spyOn(router, 'events', 'get')
       .mockReturnValue(routerEvents$.asObservable())
     chatService = TestBed.inject(ChatService)
-    mockStream$ = new Subject<string>()
+    mockStream$ = new Subject<ChatEvent>()
     jest
       .spyOn(chatService, 'streamChat')
       .mockReturnValue(mockStream$.asObservable())
@@ -83,12 +84,12 @@ describe('ChatComponent', () => {
     expect(messagesEl.querySelector('.spinner-border')).not.toBeNull()
     expect(messagesEl.textContent).toContain('Thinking...')
 
-    mockStream$.next('Hi')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi' })
     expect(component.messages()[1].content).toBe('H')
     fixture.detectChanges()
     expect(messagesEl.querySelector('.spinner-border')).toBeNull()
     expect(messagesEl.querySelector('.chat-markdown.streaming')).not.toBeNull()
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: ' there' })
     // advance time to process the typewriter effect
     await jest.runAllTimersAsync()
     await fixture.whenStable()
@@ -109,13 +110,15 @@ describe('ChatComponent', () => {
     )
   })
 
-  it('should parse references from the metadata trailer without showing it', () => {
+  it('should keep references separate from the answer', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next(
-      `Hi there${CHAT_METADATA_DELIMITER}{"references":[{"id":42,"title":"Bread Recipe"}]}`
-    )
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
+    mockStream$.next({
+      type: ChatEventType.REFERENCES,
+      data: [{ id: 42, title: 'Bread Recipe' }],
+    })
     jest.advanceTimersByTime(1000)
 
     expect(component.messages()[1].content).toBe('Hi there')
@@ -128,9 +131,11 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next(
-      `Hi there${CHAT_METADATA_DELIMITER}{"references":[{"id":42,"title":"Bread Recipe"}]}`
-    )
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
+    mockStream$.next({
+      type: ChatEventType.REFERENCES,
+      data: [{ id: 42, title: 'Bread Recipe' }],
+    })
     fixture.detectChanges()
     expect(fixture.nativeElement.querySelector('.chat-references')).toBeNull()
 
@@ -141,27 +146,6 @@ describe('ChatComponent', () => {
     const link = fixture.nativeElement.querySelector('.chat-references a')
     expect(link.textContent).toContain('Bread Recipe')
     expect(link.getAttribute('href')).toContain('/documents/42')
-  })
-
-  it('should remove delimiter fragments that were already streamed', () => {
-    component.input.set('Hello')
-    component.sendMessage()
-
-    mockStream$.next(`Hi there${CHAT_METADATA_DELIMITER.slice(0, 8)}`)
-    jest.advanceTimersByTime(1000)
-    expect(component.messages()[1].content).toBe(
-      `Hi there${CHAT_METADATA_DELIMITER.slice(0, 8)}`
-    )
-
-    mockStream$.next(
-      `Hi there${CHAT_METADATA_DELIMITER}{"references":[{"id":42,"title":"Bread Recipe"}]}`
-    )
-    jest.advanceTimersByTime(1000)
-
-    expect(component.messages()[1].content).toBe('Hi there')
-    expect(component.messages()[1].references).toEqual([
-      { id: 42, title: 'Bread Recipe' },
-    ])
   })
 
   it('should send previous messages as history', () => {
@@ -303,7 +287,7 @@ describe('ChatComponent', () => {
     component.sendMessage()
     routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
 
-    mockStream$.next('Hi')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi' })
     await jest.runAllTimersAsync()
 
     expect(component.previousConversations()[0].messages[1].content).toBe('Hi')
@@ -377,14 +361,12 @@ describe('ChatComponent', () => {
   it('should display a failed answer but omit it from follow-up history', async () => {
     component.input.set('Hello')
     component.sendMessage()
-    mockStream$.next('Partial')
-    mockStream$.next(
-      `Partial answer failed${CHAT_METADATA_DELIMITER}{"error":true}`
-    )
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Partial' })
+    mockStream$.next({ type: ChatEventType.ERROR, data: 'Answer failed' })
     mockStream$.complete()
     await jest.runAllTimersAsync()
 
-    expect(component.messages()[1].content).toBe('Partial answer failed')
+    expect(component.messages()[1].content).toBe('Partial\n\nAnswer failed')
     expect(component.loading()).toBe(false)
     component.input.set('Try again')
     component.sendMessage()
@@ -399,7 +381,7 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next('Partial')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Partial' })
     mockStream$.error('Error')
     expect(component.messages()[1].content).toBe(
       'Partial\n\n⚠️ Error receiving response.'
@@ -412,7 +394,7 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
     mockStream$.complete()
     expect(component.messages()[1].isStreaming).toBe(true)
     expect(component.loading()).toBe(true)
@@ -428,7 +410,7 @@ describe('ChatComponent', () => {
     component.sendMessage()
 
     const answer = 'A'.repeat(660)
-    mockStream$.next(answer)
+    mockStream$.next({ type: ChatEventType.CONTENT, data: answer })
     mockStream$.complete()
 
     expect(component.messages()[1].content.length).toBeGreaterThan(0)
@@ -445,7 +427,7 @@ describe('ChatComponent', () => {
     component.sendMessage()
 
     const answer = 'A'.repeat(3000)
-    mockStream$.next(answer)
+    mockStream$.next({ type: ChatEventType.CONTENT, data: answer })
     mockStream$.complete()
 
     jest.advanceTimersByTime(800)
@@ -465,7 +447,7 @@ describe('ChatComponent', () => {
     for (let i = 0; i < 20; i++) {
       answer += 'A'.repeat(100)
       const visibleBefore = component.messages()[1].content.length
-      mockStream$.next(answer)
+      mockStream$.next({ type: ChatEventType.CONTENT, data: 'A'.repeat(100) })
       jest.advanceTimersByTime(10)
       expect(
         component.messages()[1].content.length - visibleBefore
@@ -490,7 +472,7 @@ describe('ChatComponent', () => {
     fixture.detectChanges()
     expect(messagesEl.textContent).toContain('Still thinking...')
 
-    mockStream$.next('Hi')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi' })
     expect(component.slowResponse()).toBe(false)
   })
 
@@ -503,7 +485,7 @@ describe('ChatComponent', () => {
     )
     expect(stopButton.getAttribute('aria-label')).toBe('Stop')
 
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
     jest.advanceTimersByTime(20)
     stopButton.click()
 
@@ -530,7 +512,7 @@ describe('ChatComponent', () => {
   it('should clear the conversation', () => {
     component.input.set('Hello')
     component.sendMessage()
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
     fixture.detectChanges()
 
     fixture.nativeElement.querySelector('button[title="Clear chat"]').click()

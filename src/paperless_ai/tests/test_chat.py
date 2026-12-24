@@ -21,7 +21,6 @@ from documents.models import Document
 from paperless_ai import chat
 from paperless_ai import indexing
 from paperless_ai.chat import CHAT_ERROR_MESSAGE
-from paperless_ai.chat import CHAT_METADATA_DELIMITER
 from paperless_ai.chat import CONDENSE_ASSISTANT_MESSAGE_LENGTH
 from paperless_ai.chat import _build_chat_prompt
 from paperless_ai.chat import _build_refine_prompt
@@ -58,19 +57,21 @@ def patch_embed_nodes():
         yield mock_embed_nodes
 
 
+NO_CONTENT_EVENT = """event: content\ndata: "Sorry, I couldn't find any content to answer your question."\n\n"""
+
+
 def assert_chat_output(
     output: list[str],
     *,
     expected_chunks: list[str],
     expected_references: list[dict[str, int | str]],
 ) -> None:
-    assert output[:-1] == expected_chunks
-
-    trailer = output[-1]
-    assert trailer.startswith(CHAT_METADATA_DELIMITER)
-    assert json.loads(trailer.removeprefix(CHAT_METADATA_DELIMITER)) == {
-        "references": expected_references,
-    }
+    assert output[:-1] == [
+        f"event: content\ndata: {json.dumps(chunk)}\n\n" for chunk in expected_chunks
+    ]
+    assert output[-1].startswith("event: references\ndata: ")
+    assert output[-1].endswith("\n\n")
+    assert json.loads(output[-1].split("data: ", 1)[1]) == expected_references
 
 
 def collect(chunks: AsyncIterator[str]) -> list[str]:
@@ -203,9 +204,10 @@ def test_stream_chat_with_one_document_retrieval(
             ),
         ]
 
+        chunks = ["chunk1", "line\r\n\nevent: references\ndata: []\n\n"]
         mock_synthesizer = mock_get_response_synthesizer.return_value
         mock_synthesizer.asynthesize = AsyncMock(
-            return_value=fake_response_stream(["chunk1", "chunk2"]),
+            return_value=fake_response_stream(chunks),
         )
 
         with patch(
@@ -227,7 +229,7 @@ def test_stream_chat_with_one_document_retrieval(
         patch_embed_nodes.assert_not_called()
         assert_chat_output(
             output,
-            expected_chunks=["chunk1", "chunk2"],
+            expected_chunks=chunks,
             expected_references=[
                 {"id": document.pk, "title": "Test Document"},
             ],
@@ -302,7 +304,7 @@ def test_stream_chat_empty_document_list() -> None:
             stream_chat_with_documents("Any info?", Document.objects.none()),
         )
         mock_load_index.assert_not_called()
-        assert output == ["Sorry, I couldn't find any content to answer your question."]
+        assert output == [NO_CONTENT_EVENT]
 
 
 def test_stream_chat_no_matching_nodes() -> None:
@@ -324,7 +326,7 @@ def test_stream_chat_no_matching_nodes() -> None:
             stream_chat_with_documents("Any info?", _fake_documents_queryset([1])),
         )
 
-        assert output == ["Sorry, I couldn't find any content to answer your question."]
+        assert output == [NO_CONTENT_EVENT]
 
 
 def test_stream_chat_unexpected_failure_returns_generic_error(caplog) -> None:
@@ -355,11 +357,7 @@ def test_stream_chat_unexpected_failure_returns_generic_error(caplog) -> None:
                 stream_chat_with_documents("Any info?", _fake_documents_queryset([1])),
             )
 
-        assert output[:-1] == [CHAT_ERROR_MESSAGE]
-        assert output[-1].startswith(CHAT_METADATA_DELIMITER)
-        assert json.loads(output[-1].removeprefix(CHAT_METADATA_DELIMITER)) == {
-            "error": True,
-        }
+        assert output == [f"event: error\ndata: {json.dumps(CHAT_ERROR_MESSAGE)}\n\n"]
         assert "Failed to stream document chat response" in caplog.text
         assert "private provider detail" in caplog.text
 
@@ -411,7 +409,7 @@ class TestStreamChatRetrieval:
                 Document.objects.filter(pk=doc.pk),
             ),
         )
-        assert chat.CHAT_NO_CONTENT_MESSAGE in out
+        assert out == [NO_CONTENT_EVENT]
 
     def test_chat_filter_contains_only_requested_document_ids(
         self,
@@ -753,7 +751,7 @@ def test_stream_chat_with_history_uses_condensed_question() -> None:
         nodes,
     )
     mock_client_cls.assert_called_once()
-    assert output[0] == "300 EUR"
+    assert output[0] == 'event: content\ndata: "300 EUR"\n\n'
 
 
 def test_stream_chat_with_history_but_no_documents_skips_llm() -> None:
@@ -774,7 +772,7 @@ def test_stream_chat_with_history_but_no_documents_skips_llm() -> None:
             ),
         )
 
-    assert output == [chat.CHAT_NO_CONTENT_MESSAGE]
+    assert output == [NO_CONTENT_EVENT]
     mock_client_cls.assert_not_called()
 
 

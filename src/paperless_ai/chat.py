@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from collections.abc import Sequence
 from contextlib import aclosing
 from typing import TYPE_CHECKING
+from typing import Literal
 from typing import NamedTuple
 
 from asgiref.sync import sync_to_async
@@ -33,7 +34,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("paperless_ai.chat")
 
-CHAT_METADATA_DELIMITER = "\n\n__PAPERLESS_CHAT_METADATA__"
 CHAT_ERROR_MESSAGE = "Sorry, something went wrong while generating a response."
 CHAT_NO_CONTENT_MESSAGE = "Sorry, I couldn't find any content to answer your question."
 CHAT_RETRIEVER_TOP_K = 5
@@ -186,8 +186,8 @@ def _get_document_references(
     return references
 
 
-def _format_chat_metadata_trailer(**metadata: object) -> str:
-    return CHAT_METADATA_DELIMITER + json.dumps(metadata, separators=(",", ":"))
+def _chat_event(event: Literal["content", "references", "error"], data: object) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
 
 
 async def stream_chat_with_documents(
@@ -212,8 +212,7 @@ async def stream_chat_with_documents(
                 yield chunk
     except Exception as e:
         logger.exception("Failed to stream document chat response: %s", e)
-        yield CHAT_ERROR_MESSAGE
-        yield _format_chat_metadata_trailer(error=True)
+        yield _chat_event("error", CHAT_ERROR_MESSAGE)
 
 
 async def _stream_chat_with_documents(
@@ -228,7 +227,7 @@ async def _stream_chat_with_documents(
     if history:
         client = await sync_to_async(_prepare_rewrite)(documents)
         if client is None:
-            yield CHAT_NO_CONTENT_MESSAGE
+            yield _chat_event("content", CHAT_NO_CONTENT_MESSAGE)
             return
         query_str = await _condense_question(
             client.llm,
@@ -245,7 +244,7 @@ async def _stream_chat_with_documents(
         client=client,
     )
     if prepared is None:
-        yield CHAT_NO_CONTENT_MESSAGE
+        yield _chat_event("content", CHAT_NO_CONTENT_MESSAGE)
         return
 
     logger.debug("Document chat query: %s", query_str)
@@ -275,12 +274,12 @@ async def _stream_chat_with_documents(
     # provider stream, so a disconnect releases the LLM request immediately.
     async with aclosing(provider_stream), aclosing(chunks):
         if first_chunk is not None:
-            yield first_chunk
+            yield _chat_event("content", first_chunk)
         async for chunk in chunks:
-            yield chunk
+            yield _chat_event("content", chunk)
 
     if prepared.references:
-        yield _format_chat_metadata_trailer(references=prepared.references)
+        yield _chat_event("references", prepared.references)
 
 
 class _PreparedChat(NamedTuple):
