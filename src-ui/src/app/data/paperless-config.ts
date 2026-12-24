@@ -420,14 +420,6 @@ export const PaperlessConfigOptions: ConfigOption[] = [
     category: ConfigCategory.AI,
   },
   {
-    key: 'llm_additional_instructions',
-    title: $localize`Additional instructions for AI suggestions`,
-    type: ConfigOptionType.TextArea,
-    config_key: 'PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS',
-    category: ConfigCategory.AI,
-    note: $localize`Applies to manual and workflow suggestions. For example, “Keep titles short and omit dates.”`,
-  },
-  {
     key: 'llm_output_language',
     title: $localize`LLM Output Language`,
     type: ConfigOptionType.String,
@@ -442,6 +434,14 @@ export const PaperlessConfigOptions: ConfigOption[] = [
     config_key: 'PAPERLESS_AI_LLM_REQUEST_TIMEOUT',
     category: ConfigCategory.AI,
     note: $localize`Timeout in seconds for LLM requests.`,
+  },
+  {
+    key: 'llm_additional_instructions',
+    title: $localize`Additional instructions for AI suggestions`,
+    type: ConfigOptionType.TextArea,
+    config_key: 'PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS',
+    category: ConfigCategory.AI,
+    note: $localize`Applies to manual and workflow suggestions. For example, “Keep titles short and omit dates.”`,
   },
 ]
 
