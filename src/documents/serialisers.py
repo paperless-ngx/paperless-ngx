@@ -738,6 +738,11 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
             "document_count",
         ]
 
+    def validate_data_type(self, value):
+        if self.instance is not None and value != self.instance.data_type:
+            raise serializers.ValidationError("The data type cannot be changed.")
+        return value
+
     def validate(self, attrs):
         # TODO: remove pending https://github.com/encode/django-rest-framework/issues/7173
         name = attrs.get(
@@ -880,6 +885,11 @@ class CustomFieldInstanceSerializer(serializers.ModelSerializer[CustomFieldInsta
                 and len(data["value"]) > 0
             ):
                 uri_validator(data["value"])
+            elif field.data_type == CustomField.FieldDataType.FLOAT:
+                value = serializers.FloatField().to_internal_value(data["value"])
+                if not math.isfinite(value):
+                    raise serializers.ValidationError("Enter a finite number.")
+                data["value"] = value
             elif field.data_type == CustomField.FieldDataType.INT:
                 integer_validator(data["value"])
                 try:

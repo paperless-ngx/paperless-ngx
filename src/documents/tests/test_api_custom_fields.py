@@ -25,6 +25,40 @@ class TestCustomFieldsAPI(DirectoriesMixin, APITestCase):
         self.client.force_authenticate(user=self.user)
         return super().setUp()
 
+    def test_custom_field_data_type_is_immutable(self) -> None:
+        field = CustomField.objects.create(name="Reference", data_type="string")
+        url = f"{self.ENDPOINT}{field.pk}/"
+        for method in (self.client.patch, self.client.put):
+            with self.subTest(method=method.__name__):
+                response = method(url, {"name": field.name, "data_type": "integer"})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("data_type", response.data)
+                field.refresh_from_db()
+                self.assertEqual(field.data_type, "string")
+
+        response = self.client.put(url, {"name": "Renamed", "data_type": "string"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_invalid_float_preserves_previous_value(self) -> None:
+        field = CustomField.objects.create(name="Average", data_type="float")
+        doc = Document.objects.create(checksum="123", mime_type="application/pdf")
+        instance = CustomFieldInstance.objects.create(
+            document=doc,
+            field=field,
+            value_float=12.5,
+        )
+        for value in ("abc", "NaN", "1e999"):
+            with self.subTest(value=value):
+                response = self.client.patch(
+                    f"/api/documents/{doc.pk}/",
+                    {"custom_fields": [{"field": field.pk, "value": value}]},
+                    format="json",
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("custom_fields", response.data)
+                instance.refresh_from_db()
+                self.assertEqual(instance.value_float, 12.5)
+
     def test_create_custom_field(self) -> None:
         """
         GIVEN:
