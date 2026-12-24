@@ -26,7 +26,6 @@ The bare metal route gives you more control, but it requires manual installation
 
     - `libpq-dev` for PostgreSQL, or `default-libmysqlclient-dev` and `mariadb-client` for MariaDB.
     - The `tesseract-ocr` language packs for your documents (`tesseract-ocr-eng`, `tesseract-ocr-deu`, etc).
-    - On Raspberry Pi, `libatlas-base-dev`, `libxslt1-dev` and `mime-support`.
 
 2.  Install a Redis-compatible broker (a current release of Valkey or
     Redis) and configure it to start automatically.
