@@ -156,6 +156,7 @@ def apply_ai_suggestions_to_document(
             document,
             owner,
             get_llm_output_language(ai_config, owner),
+            workflow_instructions=action.ai_additional_instructions,
         )
     except ValueError:
         # A bad AI config will not fix itself, so swallow it rather than
