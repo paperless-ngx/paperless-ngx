@@ -7,7 +7,7 @@ title: AI Features
 Paperless-ngx includes a set of optional features backed by a large language model
 (LLM): AI-assisted suggestions, similar-document retrieval, and a document chat. They
 are **off by default** and never replace the built-in, non-LLM
-[matching and suggestions](advanced_usage.md#matching).
+[matching and suggestions](matching.md#matching).
 
 !!! warning
 

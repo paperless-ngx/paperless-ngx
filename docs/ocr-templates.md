@@ -9,7 +9,7 @@ OCR templates read text from fixed areas ("zones") of a document and write it to
 useful for documents that always share the same layout, such as bills from a particular utility. They allow you
 to draw a zone around the account number once, and every new bill gets its account number filled in.
 
-Like tags or document types, each template has a [matching algorithm](advanced_usage.md#matching) that
+Like tags or document types, each template has a [matching algorithm](matching.md#matching) that
 decides which documents it automatically applies to (or not), based on their content.
 
 ## Creating a template

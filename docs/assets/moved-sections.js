@@ -21,6 +21,10 @@ const moved = {
 		ai: ['ai-features', 'ai-enhanced-suggestions', 'document-chat'],
 	},
 	advanced_usage: {
+		matching: ['matching', 'automatic-matching'],
+		'file-names': ['file-name-handling', 'filename-format-variables', 'empty-placeholders', 'storage-paths', 'filename-templates', 'custom-jinja2-filters', 'custom-field-access', 'datetime-formatting', 'date-localization', 'format-presets', 'additional-variables'],
+		barcodes: ['barcodes', 'document-splitting', 'archive-serial-number-assignment', 'tag-assignment', 'splitting-on-tag-barcodes', 'barcode-contents', 'collate', 'summary', 'usage-example', 'things-that-could-go-wrong', 'interaction-with-subdirs-as-tags', 'interaction-with-document-splitting'],
+		authentication: ['sso-and-third-party-authentication-with-paperless-ngx', 'remote-user-authentication', 'openid-connect-and-social-authentication', 'disabling-regular-login'],
 		ai: ['ai-features', 'enabling-the-ai-features', 'ai-assisted-suggestions', 'the-llm-index-rag-and-similar-documents', 'document-chat', 'ai-security-notes'],
 	},
 }

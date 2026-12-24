@@ -92,7 +92,7 @@ flowchart TD
 All other triggers can filter by:
 
 - File name.
-- Content, using the same [matching algorithms](advanced_usage.md#matching) as tags etc.
+- Content, using the same [matching algorithms](matching.md#matching) as tags etc.
 - Tags: has any, all or none of the specified tags.
 - Document type, correspondent and storage path: has a specific one, any of several or none of several.
 - Custom fields, using the same queries as the document list filters.
@@ -220,7 +220,7 @@ updated once the suggestions come back.
 
 Titles, emails and webhook payloads can use [Jinja templates](https://jinja.palletsprojects.com/en/3.1.x/templates/),
 including [logical structures](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-control-structures)
-and [filters](https://jinja.palletsprojects.com/en/3.1.x/templates/#id11). Dates can be [localized](advanced_usage.md#date-localization),
+and [filters](https://jinja.palletsprojects.com/en/3.1.x/templates/#id11). Dates can be [localized](file-names.md#date-localization),
 for example:
 
 ```jinja2
@@ -231,16 +231,16 @@ for example:
 The following placeholders are available with any trigger type. Note that with **Consumption Started** triggers no automatic tags etc.
 have been applied yet.
 
-| Placeholder         | Value                                                                                                                                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `correspondent`     | Correspondent name                                                                                                                                                                              |
-| `document_type`     | Document type name                                                                                                                                                                              |
-| `owner_username`    | Owner username                                                                                                                                                                                  |
-| `original_filename` | Original file name without extension                                                                                                                                                            |
-| `filename`          | Current file name without extension. For "added" workflows this may not be final yet, you can use `{{ original_filename }}`                                                                     |
-| `doc_title`         | Current document title (cannot be used in title assignment)                                                                                                                                     |
-| `custom_fields`     | Custom field names mapped to their type and value, as in [file name templates](advanced_usage.md#additional-variables). In title assignments, fields assigned by the same action are available. |
-| `added`             | Added datetime                                                                                                                                                                                  |
+| Placeholder         | Value                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `correspondent`     | Correspondent name                                                                                                                                                                          |
+| `document_type`     | Document type name                                                                                                                                                                          |
+| `owner_username`    | Owner username                                                                                                                                                                              |
+| `original_filename` | Original file name without extension                                                                                                                                                        |
+| `filename`          | Current file name without extension. For "added" workflows this may not be final yet, you can use `{{ original_filename }}`                                                                 |
+| `doc_title`         | Current document title (cannot be used in title assignment)                                                                                                                                 |
+| `custom_fields`     | Custom field names mapped to their type and value, as in [file name templates](file-names.md#additional-variables). In title assignments, fields assigned by the same action are available. |
+| `added`             | Added datetime                                                                                                                                                                              |
 
 These are not available with **Consumption Started** triggers:
 

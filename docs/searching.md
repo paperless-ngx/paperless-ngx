@@ -159,7 +159,7 @@ The bare `notes:` prefix is shorthand for `notes.note:`.
 
 ### Searching barcodes
 
-If [barcode contents are stored](advanced_usage.md#barcode-contents), they can be searched by
+If [barcode contents are stored](barcodes.md#barcode-contents), they can be searched by
 content or type, but only with a field name:
 
 ```

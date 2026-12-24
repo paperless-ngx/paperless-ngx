@@ -57,7 +57,7 @@ The REST api provides five different forms of authentication.
     `django-allauth` exposes API endpoints under `api/auth/` which enable tools
     like third-party apps to authenticate with social accounts that are
     configured. See
-    [here](advanced_usage.md#openid-connect-and-social-authentication) for more
+    [here](authentication.md#openid-connect-and-social-authentication) for more
     information on social accounts.
 
 ## Searching for documents

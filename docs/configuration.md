@@ -402,7 +402,7 @@ files created using "collectstatic" manager command are stored.
 #### [`PAPERLESS_FILENAME_FORMAT=<format>`](#PAPERLESS_FILENAME_FORMAT) {#PAPERLESS_FILENAME_FORMAT}
 
 : Changes the filenames paperless uses to store documents in the media
-directory. See [File name handling](advanced_usage.md#file-name-handling) for details.
+directory. See [File name handling](file-names.md#file-name-handling) for details.
 
     Default is none, which disables this feature.
 
@@ -411,7 +411,7 @@ directory. See [File name handling](advanced_usage.md#file-name-handling) for de
 : Tells paperless to replace placeholders in
 `PAPERLESS_FILENAME_FORMAT` that would resolve to
 'none' to be omitted from the resulting filename. This also holds
-true for directory names. See [File name handling](advanced_usage.md#empty-placeholders) for
+true for directory names. See [File name handling](file-names.md#empty-placeholders) for
 details.
 
     Defaults to `false` which disables this feature.
@@ -1689,7 +1689,7 @@ file, which are separated by one or multiple barcode pages.
     The original document will be removed and the separated pages will
     be saved as pdf.
 
-    See additional information in the [advanced usage documentation](advanced_usage.md#barcodes)
+    See additional information in the [advanced usage documentation](barcodes.md#barcodes)
 
     Defaults to false.
 
@@ -1841,7 +1841,7 @@ assigns or creates tags if a properly formatted barcode is detected.
 #### [`PAPERLESS_CONSUMER_STORE_BARCODE_VALUES=<bool>`](#PAPERLESS_CONSUMER_STORE_BARCODE_VALUES) {#PAPERLESS_CONSUMER_STORE_BARCODE_VALUES}
 
 : Stores the content of every barcode found during consumption, see
-[Barcode Contents](advanced_usage.md#barcode-contents).
+[Barcode Contents](barcodes.md#barcode-contents).
 
     Defaults to false.
 
@@ -1867,7 +1867,7 @@ document.
     `PAPERLESS_CONSUMER_RECURSIVE` must be enabled for this to work.
 
     For more information, read the [corresponding section in the advanced
-    documentation](advanced_usage.md#collate).
+    documentation](barcodes.md#collate).
 
     Defaults to false.
 

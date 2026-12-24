@@ -78,7 +78,7 @@ Paperless-ngx trains a neural network on the documents you have already filed, a
 
 Set a tag or correspondent to _Auto_ and there are no rules to write. It's built in, with no LLM involved, and runs entirely on your own server.
 
-[Automatic matching](advanced_usage.md#automatic-matching)
+[Automatic matching](matching.md#automatic-matching)
 
 </div>
 

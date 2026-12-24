@@ -108,7 +108,7 @@ Use the same version of Paperless-ngx that created the export.
 
 ## Document retagger {#retagger}
 
-Use the retagger to apply new or changed [matching rules](advanced_usage.md#matching) to documents that are already in paperless.
+Use the retagger to apply new or changed [matching rules](matching.md#matching) to documents that are already in paperless.
 
 ```
 document_retagger [options]
@@ -130,7 +130,7 @@ At least one of `-c`, `-T`, `-t` or `-s` is required, otherwise the retagger won
 
 ## Managing the Automatic matching algorithm
 
-The classifier used by the [automatic matching](advanced_usage.md#automatic-matching) algorithm is trained regularly by the task scheduler. To train it manually, use:
+The classifier used by the [automatic matching](matching.md#automatic-matching) algorithm is trained regularly by the task scheduler. To train it manually, use:
 
 ```
 document_create_classifier
@@ -188,7 +188,7 @@ With docker, use this full command, including `python3 manage.py`.
 
 ## Managing filenames {#renamer}
 
-Use this command to move all your files after changing the [filename format](advanced_usage.md#file-name-handling).
+Use this command to move all your files after changing the [filename format](file-names.md#file-name-handling).
 
 !!! warning
 

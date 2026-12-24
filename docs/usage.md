@@ -103,7 +103,7 @@ Each document has data fields that you can assign to them:
 - A _document type_ is what a document is, such as a letter, bank
   statement, invoice or contract.
 - The document _storage path_ is the location where the document files
-  are stored. See [Storage Paths](advanced_usage.md#storage-paths) for
+  are stored. See [Storage Paths](file-names.md#storage-paths) for
   more information.
 - The _date added_ of a document is the date the document was scanned
   into paperless. This cannot be changed.
@@ -165,7 +165,7 @@ update all documents that have this tag assigned, adding the parent tag as well.
 ### Suggestions and automatic matching
 
 Paperless can assign tags, correspondents, document types and storage paths automatically, using rules or by learning from your existing
-documents, see [matching](advanced_usage.md#matching). To do more when documents are added or updated, use [workflows](workflows.md).
+documents, see [matching](matching.md#matching). To do more when documents are added or updated, use [workflows](workflows.md).
 
 Paperless-ngx can suggest tags, correspondents, document types and storage paths for documents based on the content of the document. This is done using a (non-LLM) machine learning model that is trained on the documents in your database. The suggestions are shown in the document detail page and can be accepted or rejected by the user.
 
@@ -298,7 +298,7 @@ When you need the original, search for the document in paperless and use its ASN
 !!! tip
 
     Instead of writing the number by hand, you can use barcode labels formatted like `ASN00001` and have
-    paperless [assign the ASN automatically](advanced_usage.md#barcodes).
+    paperless [assign the ASN automatically](barcodes.md#barcodes).
 
 ## Keyboard shortcuts / hotkeys
 

@@ -22,6 +22,7 @@ nav = [
   ] },
   { Usage = [
     "usage.md",
+    "matching.md",
     "searching.md",
     "email.md",
     "permissions.md",
@@ -35,7 +36,12 @@ nav = [
     "management-commands.md",
     { "v3 Migration Guide" = "migration-v3.md" },
   ] },
-  "advanced_usage.md",
+  { "Advanced Topics" = [
+    "advanced_usage.md",
+    "file-names.md",
+    "barcodes.md",
+    "authentication.md",
+  ] },
   "api.md",
   "development.md",
   "troubleshooting.md",

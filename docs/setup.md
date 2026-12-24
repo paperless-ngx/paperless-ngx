@@ -179,7 +179,7 @@ hardware, but a few settings can improve performance:
 
 !!! note
 
-    Training the [automatic matching algorithm](advanced_usage.md#automatic-matching) can take quite a bit of time, but
+    Training the [automatic matching algorithm](matching.md#automatic-matching) can take quite a bit of time, but
     is skipped if your data has not changed. If it uses too much CPU time, change how often it runs with
     [`PAPERLESS_TRAIN_TASK_CRON`](configuration.md#PAPERLESS_TRAIN_TASK_CRON).
 
