@@ -14,12 +14,13 @@ fields and permissions, which will be merged.
 
 ## Examples
 
-| To do this                                         | Trigger                                                        | Action                                                                               |
-| -------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Give documents from someone's scan folder an owner | Consumption Started, filtered by file path                     | Assignment of the owner and permissions                                              |
-| Give all bills from a company a consistent title   | Document Added, filtered by correspondent and document type    | Assignment of the title `{{ correspondent }} {{ created_year }}-{{ created_month }}` |
-| Get a reminder 30 days before a contract ends      | Scheduled, using a date custom field and an offset of -30 days | Email                                                                                |
-| Notify another service about new documents         | Document Added                                                 | Webhook                                                                              |
+| To do this                                         | Trigger                                                        | Action                                                                                                              |
+| -------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Give documents from someone's scan folder an owner | Consumption Started, filtered by file path                     | [Assignment](#workflow-action-assignment) of the owner and permissions                                              |
+| Give all bills from a company a consistent title   | Document Added, filtered by correspondent and document type    | [Assignment](#workflow-action-assignment) of the title `{{ correspondent }} {{ created_year }}-{{ created_month }}` |
+| Get a reminder 30 days before a contract ends      | Scheduled, using a date custom field and an offset of -30 days | [Email](#workflow-action-email)                                                                                     |
+| Fill in missing details with AI                    | Document Added, filtered by an inbox tag                       | [Apply AI Suggestions](#workflow-action-apply-ai-suggestions) for correspondent, document type and tags             |
+| Notify another service about new documents         | Document Added                                                 | [Webhook](#workflow-action-webhook)                                                                                 |
 
 ## Workflow Triggers
 
