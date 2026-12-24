@@ -4,9 +4,11 @@ title: Workflows
 
 # Workflows
 
-Workflows allow hooking into the Paperless-ngx document pipeline, for example to alter what metadata (tags, doc types) and
-permissions (owner, privileges) are assigned to documents. Workflows can have multiple 'triggers' and 'actions'. Triggers
-are events (with optional filters) that will cause the workflow to be run and actions are what is then applied.
+Workflows are the most powerful way to automate Paperless-ngx. They can assign tags, correspondents, custom fields and permissions,
+send emails, call other services, apply AI suggestions and more, either as documents come in, when they change or on a schedule.
+
+Each workflow has one or more 'triggers' and 'actions'. Triggers are events (with optional filters) that will cause the workflow
+to be run and actions are what is then applied.
 
 Workflows and the actions they contain are applied sequentially by sort order. For "assignment" actions, subsequent
 workflow actions will override previous assignments, except for assignments that accept multiple items e.g. tags, custom
