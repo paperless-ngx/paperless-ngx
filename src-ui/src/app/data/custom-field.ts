@@ -60,6 +60,7 @@ export interface CustomField extends ObjectWithId {
   data_type: CustomFieldDataType
   name: string
   description?: string
+  ai_suggestions?: boolean
   created?: Date
   extra_data?: {
     select_options?: Array<{ label: string; id: string }>

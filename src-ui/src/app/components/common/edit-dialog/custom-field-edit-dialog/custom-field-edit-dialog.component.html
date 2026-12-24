@@ -47,6 +47,11 @@
         }
       }
     </div>
+    @if (aiEnabled() && aiTypes.includes(objectForm.get('data_type').value)) {
+      <pngx-input-switch i18n-title title="Enable AI suggestions" formControlName="ai_suggestions"
+        hint="Send this field’s name, type and description to the AI provider when requesting document suggestions." i18n-hint>
+      </pngx-input-switch>
+    }
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-outline-secondary" (click)="cancel()" i18n [disabled]="networkActive">Cancel</button>

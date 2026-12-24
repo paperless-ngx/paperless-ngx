@@ -22,10 +22,12 @@ import {
   CustomFieldDataType,
   DATA_TYPE_LABELS,
 } from 'src/app/data/custom-field'
+import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { SelectComponent } from '../../input/select/select.component'
+import { SwitchComponent } from '../../input/switch/switch.component'
 import { TextComponent } from '../../input/text/text.component'
 import { TextAreaComponent } from '../../input/textarea/textarea.component'
 import { EditDialogComponent, EditDialogMode } from '../edit-dialog.component'
@@ -38,6 +40,7 @@ const SELECT_OPTION_PAGE_SIZE = 8
   styleUrls: ['./custom-field-edit-dialog.component.scss'],
   imports: [
     SelectComponent,
+    SwitchComponent,
     TextComponent,
     TextAreaComponent,
     FormsModule,
@@ -52,6 +55,17 @@ export class CustomFieldEditDialogComponent
 {
   CustomFieldDataType = CustomFieldDataType
   SELECT_OPTION_PAGE_SIZE = SELECT_OPTION_PAGE_SIZE
+
+  readonly aiEnabled = this.settingsService.getSignal<boolean>(
+    SETTINGS_KEYS.AI_ENABLED
+  )
+  readonly aiTypes = [
+    CustomFieldDataType.String,
+    CustomFieldDataType.Date,
+    CustomFieldDataType.Integer,
+    CustomFieldDataType.Float,
+    CustomFieldDataType.Monetary,
+  ]
 
   private _allSelectOptions: any[] = []
   public get allSelectOptions(): any[] {
@@ -128,6 +142,7 @@ export class CustomFieldEditDialogComponent
     return new FormGroup({
       name: new FormControl(null),
       description: new FormControl(''),
+      ai_suggestions: new FormControl(false),
       data_type: new FormControl(null),
       extra_data: new FormGroup({
         select_options: new FormArray([]),
@@ -138,6 +153,9 @@ export class CustomFieldEditDialogComponent
 
   protected getFormValues() {
     const formValues = super.getFormValues()
+    if (!this.aiTypes.includes(this.objectForm.get('data_type').value)) {
+      formValues.ai_suggestions = false
+    }
     if (
       this.objectForm.get('data_type')?.value === CustomFieldDataType.Select
     ) {

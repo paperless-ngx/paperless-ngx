@@ -733,6 +733,7 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
         fields = [
             "id",
             "name",
+            "ai_suggestions",
             "description",
             "data_type",
             "extra_data",
@@ -745,6 +746,21 @@ class CustomFieldSerializer(serializers.ModelSerializer[CustomField]):
         return value
 
     def validate(self, attrs):
+        if (
+            attrs.get("ai_suggestions", getattr(self.instance, "ai_suggestions", False))
+            and attrs.get(
+                "data_type",
+                getattr(self.instance, "data_type", None),
+            )
+            not in CustomField.AI_SUGGESTION_TYPES
+        ):
+            raise serializers.ValidationError(
+                {
+                    "ai_suggestions": _(
+                        "AI suggestions are not supported for this field type.",
+                    ),
+                },
+            )
         # TODO: remove pending https://github.com/encode/django-rest-framework/issues/7173
         name = attrs.get(
             "name",

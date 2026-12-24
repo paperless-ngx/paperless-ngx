@@ -184,6 +184,10 @@ Custom fields let you attach data to documents which does not fit in the existin
 An optional **Description** appears below the field on the document detail page. For example,
 a description can explain whether an amount includes tax.
 
+With AI enabled, select **Enable AI suggestions** on a text, date, integer, number or monetary
+field to include its name, type and description in document suggestion requests. This is off
+by default. Only include information you are comfortable sending to your AI provider.
+
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 
 !!! note
