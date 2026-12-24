@@ -1802,6 +1802,7 @@ assigns or creates tags if a properly formatted barcode is detected.
     Defaults to:
 
     `{"TAG:(.*)": "\\g<1>"}` which defines
+
     - a regex TAG:(.*) which includes barcodes beginning with TAG:
       followed by any text that gets stored into match group #1 and
     - a substitute `\\g<1>` that replaces the original barcode text
@@ -1811,10 +1812,12 @@ assigns or creates tags if a properly formatted barcode is detected.
     More examples:
 
     `{"ASN12.*": "JOHN", "ASN13.*": "SMITH"}` for example maps
+
     - ASN12nnnn barcodes to the tag JOHN and
     - ASN13nnnn barcodes to the tag SMITH.
 
     `{"T-J": "JOHN", "T-S": "SMITH", "T-D": "DOE"}` directly maps
+
     - T-J barcodes to the tag JOHN,
     - T-S barcodes to the tag SMITH and
     - T-D barcodes to the tag DOE.

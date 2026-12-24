@@ -206,7 +206,7 @@ location is `/var/lib/docker/volumes/paperless_media/_data`.
 
 Yes. Your documents are stored as plain files inside the media folder, and paperless never modifies the originals. You can
 [configure the filename format](advanced_usage.md#file-name-handling) to give them reasonable names, or use the
-[exporter](administration.md#exporter) to get your files out.
+[exporter](management-commands.md#exporter) to get your files out.
 
 ### Which message broker should I use?
 

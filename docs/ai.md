@@ -71,7 +71,7 @@ The index is only built when AI is enabled **and** an embedding backend is set.
 The index is updated automatically on a schedule controlled by
 [`PAPERLESS_LLM_INDEX_TASK_CRON`](configuration.md#PAPERLESS_LLM_INDEX_TASK_CRON) (daily by
 default), and can be rebuilt or compacted manually — see
-[Managing the LLM index](administration.md#llm-index).
+[Managing the LLM index](management-commands.md#llm-index).
 
 !!! note
 

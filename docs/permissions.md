@@ -37,7 +37,7 @@ Superusers can access all parts of the front and backend application as well as 
 !!! tip
 
     You may want to use a regular account for day-to-day use. The first superuser can be created via
-    [cli](administration.md#create-superuser).
+    [cli](management-commands.md#create-superuser).
 
 ### Admin Status
 

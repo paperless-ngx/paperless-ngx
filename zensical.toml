@@ -15,7 +15,11 @@ repo_name = "paperless-ngx/paperless-ngx"
 
 nav = [
   "index.md",
-  "setup.md",
+  { Setup = [
+    "setup.md",
+    "bare-metal.md",
+    "migration.md",
+  ] },
   { Usage = [
     "usage.md",
     "searching.md",
@@ -28,6 +32,7 @@ nav = [
   "configuration.md",
   { Administration = [
     "administration.md",
+    "management-commands.md",
     { "v3 Migration Guide" = "migration-v3.md" },
   ] },
   "advanced_usage.md",

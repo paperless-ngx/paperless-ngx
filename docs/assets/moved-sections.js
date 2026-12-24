@@ -2,6 +2,14 @@
 // server never sees the "#section" part of a link, so old links have to be
 // forwarded from here. The old FAQ page is served by the 404 page.
 const moved = {
+	setup: {
+		'bare-metal': ['bare_metal'],
+		migration: ['migrating-to-paperless-ngx', 'migration_ng', 'migration_paperless', 'migration_lsio'],
+		'migration-v3': ['upgrading'],
+	},
+	administration: {
+		'management-commands': ['management-commands', 'exporter', 'importer', 'retagger', 'managing-the-automatic-matching-algorithm', 'thumbnails', 'index', 'llm-index', 'clearing-the-database-read-cache', 'renamer', 'sanity-checker', 'fetching-e-mail', 'archiver', 'fuzzy_duplicate', 'prune-history', 'create-superuser'],
+	},
 	usage: {
 		advanced_usage: ['remote-ocr'],
 		development: ['architecture'],
