@@ -199,6 +199,7 @@ export class ChatComponent implements OnInit {
             this.enqueueTypewriter(visibleDelta, assistantMessage)
           }
 
+          assistantMessage.isError = nextResponse.isError
           assistantMessage.references = nextResponse.references
           this.notifyMessagesChanged()
         },

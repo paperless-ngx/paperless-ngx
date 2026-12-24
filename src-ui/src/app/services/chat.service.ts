@@ -4,7 +4,7 @@ import {
   HttpEventType,
 } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core'
-import { filter, map, Observable } from 'rxjs'
+import { distinctUntilChanged, filter, map, Observable } from 'rxjs'
 import { environment } from 'src/environments/environment'
 
 export interface ChatMessage {
@@ -32,6 +32,7 @@ export interface ChatReference {
 
 export interface ParsedChatResponse {
   content: string
+  isError?: boolean
   references?: ChatReference[]
 }
 
@@ -50,11 +51,13 @@ export function parseChatResponse(response: string): ParsedChatResponse {
 
   try {
     const metadata = JSON.parse(metadataString) as {
+      error?: boolean
       references?: ChatReference[]
     }
 
     return {
       content: response.slice(0, delimiterIndex),
+      isError: metadata.error === true,
       references: metadata.references ?? [],
     }
   } catch {
@@ -95,8 +98,11 @@ export class ChatService {
           if (event.type === HttpEventType.DownloadProgress) {
             return (event as HttpDownloadProgressEvent).partialText!
           }
+          // The final progress event may not include the metadata trailer.
+          if (event.type === HttpEventType.Response) return event.body
         }),
-        filter((chunk) => !!chunk)
+        filter((chunk) => !!chunk),
+        distinctUntilChanged()
       )
   }
 }

@@ -374,6 +374,27 @@ describe('ChatComponent', () => {
     expect(component.canStartNewConversation).toBe(false)
   })
 
+  it('should display a failed answer but omit it from follow-up history', async () => {
+    component.input.set('Hello')
+    component.sendMessage()
+    mockStream$.next('Partial')
+    mockStream$.next(
+      `Partial answer failed${CHAT_METADATA_DELIMITER}{"error":true}`
+    )
+    mockStream$.complete()
+    await jest.runAllTimersAsync()
+
+    expect(component.messages()[1].content).toBe('Partial answer failed')
+    expect(component.loading()).toBe(false)
+    component.input.set('Try again')
+    component.sendMessage()
+    expect(chatService.streamChat).toHaveBeenLastCalledWith(
+      undefined,
+      'Try again',
+      [{ role: 'user', content: 'Hello' }]
+    )
+  })
+
   it('should handle errors during streaming', () => {
     component.input.set('Hello')
     component.sendMessage()

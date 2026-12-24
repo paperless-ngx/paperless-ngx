@@ -177,7 +177,8 @@ default), and can be rebuilt or compacted manually — see
 When the LLM index is enabled, the chat control in the top app toolbar answers questions
 about your documents. It operates over a single document or across multiple documents
 depending on the current view, and its answers include links to the source documents it
-drew from.
+drew from. If an answer fails partway through, you can still read the partial answer
+and error message. Chat excludes both from the context it sends with your next question.
 
 ### AI Security notes
 

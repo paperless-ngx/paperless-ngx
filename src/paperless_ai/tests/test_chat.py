@@ -355,7 +355,11 @@ def test_stream_chat_unexpected_failure_returns_generic_error(caplog) -> None:
                 stream_chat_with_documents("Any info?", _fake_documents_queryset([1])),
             )
 
-        assert output == [CHAT_ERROR_MESSAGE]
+        assert output[:-1] == [CHAT_ERROR_MESSAGE]
+        assert output[-1].startswith(CHAT_METADATA_DELIMITER)
+        assert json.loads(output[-1].removeprefix(CHAT_METADATA_DELIMITER)) == {
+            "error": True,
+        }
         assert "Failed to stream document chat response" in caplog.text
         assert "private provider detail" in caplog.text
 

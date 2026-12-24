@@ -61,6 +61,24 @@ describe('ChatService', () => {
     } as any)
   })
 
+  it('should read error metadata delivered only in the final response', () => {
+    const chunks: string[] = []
+    service.streamChat(1, 'Hello').subscribe((chunk) => chunks.push(chunk))
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}documents/chat/`)
+    req.event({
+      type: HttpEventType.DownloadProgress,
+      loaded: 6,
+      partialText: 'Failed',
+    })
+    req.flush(`Failed${CHAT_METADATA_DELIMITER}{"error":true}`)
+
+    expect(chunks).toHaveLength(2)
+    expect(parseChatResponse(chunks[1])).toMatchObject({
+      content: 'Failed',
+      isError: true,
+    })
+  })
+
   it('should send conversation history with the question', () => {
     const history = [
       { role: 'user' as const, content: 'Who cleaned the carpets?' },

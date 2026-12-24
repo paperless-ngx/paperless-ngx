@@ -21,6 +21,7 @@ from pydantic import PrivateAttr
 
 from documents.models import Document
 from paperless_ai.chat import CHAT_ERROR_MESSAGE
+from paperless_ai.chat import CHAT_METADATA_DELIMITER
 from paperless_ai.chat import stream_chat_with_documents
 from paperless_ai.indexing import RAG_NUM_OUTPUT
 from paperless_testing.factories import DocumentFactory
@@ -31,6 +32,7 @@ if TYPE_CHECKING:
 
     import pytest_mock
 
+ERROR_TRAILER = CHAT_METADATA_DELIMITER + '{"error":true}'
 CHUNK_COUNT = 5
 # About 900 tokens for the estimator llama_index uses, so five of them fit in the
 # default 8192 window but not in the default 1024 token chunk size limit.
@@ -242,7 +244,7 @@ class TestContextWindowFallback:
 
         output = run_chat(llm)
 
-        assert output == [CHAT_ERROR_MESSAGE]
+        assert output == [CHAT_ERROR_MESSAGE, ERROR_TRAILER]
         assert len(llm.prompts) == 2
 
     def test_other_errors_are_not_retried(
@@ -261,7 +263,7 @@ class TestContextWindowFallback:
         with caplog.at_level(logging.WARNING, logger="paperless_ai.chat"):
             output = run_chat(llm)
 
-        assert output == [CHAT_ERROR_MESSAGE]
+        assert output == [CHAT_ERROR_MESSAGE, ERROR_TRAILER]
         assert len(llm.prompts) == 1
         assert "PAPERLESS_AI_LLM_CONTEXT_SIZE" not in caplog.text
 
@@ -278,5 +280,5 @@ class TestContextWindowFallback:
 
         output = run_chat(llm)
 
-        assert output == ["partial0", CHAT_ERROR_MESSAGE]
+        assert output == ["partial0", CHAT_ERROR_MESSAGE, ERROR_TRAILER]
         assert len(llm.prompts) == 1

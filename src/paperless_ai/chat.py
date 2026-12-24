@@ -186,11 +186,8 @@ def _get_document_references(
     return references
 
 
-def _format_chat_metadata_trailer(references: list[dict[str, int | str]]) -> str:
-    return (
-        f"{CHAT_METADATA_DELIMITER}"
-        f"{json.dumps({'references': references}, separators=(',', ':'))}"
-    )
+def _format_chat_metadata_trailer(**metadata: object) -> str:
+    return CHAT_METADATA_DELIMITER + json.dumps(metadata, separators=(",", ":"))
 
 
 async def stream_chat_with_documents(
@@ -216,6 +213,7 @@ async def stream_chat_with_documents(
     except Exception as e:
         logger.exception("Failed to stream document chat response: %s", e)
         yield CHAT_ERROR_MESSAGE
+        yield _format_chat_metadata_trailer(error=True)
 
 
 async def _stream_chat_with_documents(
@@ -282,7 +280,7 @@ async def _stream_chat_with_documents(
             yield chunk
 
     if prepared.references:
-        yield _format_chat_metadata_trailer(prepared.references)
+        yield _format_chat_metadata_trailer(references=prepared.references)
 
 
 class _PreparedChat(NamedTuple):
