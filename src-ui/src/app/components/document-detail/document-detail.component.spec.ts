@@ -1470,19 +1470,20 @@ describe('DocumentDetailComponent', () => {
 
   it('offers a suggestion only while the attached field is empty', async () => {
     initNormally()
+    jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true)
     const control = component.customFieldFormFields.at(0).get('value')
-    const button = () =>
-      fixture.nativeElement.querySelector('pngx-custom-field-suggestion button')
+    const link = () =>
+      fixture.nativeElement.querySelector('pngx-custom-field-suggestion a')
     component.suggestions.set({
       custom_fields: { 0: { value: '0007', quote: 'Invoice 0007' } },
     })
     fixture.detectChanges()
-    expect(button()).toBeNull()
+    expect(link()).toBeNull()
     control.setValue('')
     fixture.detectChanges()
-    expect(button().textContent).toContain('0007')
+    expect(link().textContent).toContain('0007')
     const patch = jest.spyOn(documentService, 'patch')
-    button().click()
+    link().click()
     fixture.detectChanges()
     await fixture.whenStable()
     expect(
@@ -1492,7 +1493,7 @@ describe('DocumentDetailComponent', () => {
     ).toBe('0007')
     expect(control.value).toBe('0007')
     expect(control.dirty).toBe(true)
-    expect(button()).toBeNull()
+    expect(link()).toBeNull()
     expect(patch).not.toHaveBeenCalled()
     component.save(true)
     expect(patch.mock.lastCall[0].custom_fields).toEqual([
@@ -1513,17 +1514,13 @@ describe('DocumentDetailComponent', () => {
       },
     })
     fixture.detectChanges()
-    const buttons = () =>
-      fixture.nativeElement.querySelectorAll(
-        'pngx-custom-field-suggestion button'
-      )
-    expect(buttons()).toHaveLength(1)
-    expect(buttons()[0].textContent.replace(/\s+/g, ' ')).toContain(
-      'Custom Field 2 · 0'
-    )
-    buttons()[0].click()
+    const links = () =>
+      fixture.nativeElement.querySelectorAll('pngx-custom-field-suggestion a')
+    expect(links()).toHaveLength(1)
+    expect(links()[0].textContent).toContain('Custom Field 2 (0)')
+    links()[0].click()
     fixture.detectChanges()
-    expect(buttons()).toHaveLength(0)
+    expect(links()).toHaveLength(0)
     expect(component.customFieldFormFields.at(0).get('value')).toBe(first)
     expect(component.customFieldFormFields.at(1).value.value).toBe(0)
     expect(patch).not.toHaveBeenCalled()
@@ -1536,6 +1533,7 @@ describe('DocumentDetailComponent', () => {
 
   it('formats suggested money and keeps its currency when adding the field', async () => {
     initNormally()
+    jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true)
     component.customFields.set([
       ...customFields,
       { id: 2, name: 'Total', data_type: CustomFieldDataType.Monetary },
@@ -1544,11 +1542,11 @@ describe('DocumentDetailComponent', () => {
       custom_fields: { 2: { value: 'EUR119.00', quote: 'Total EUR 119' } },
     })
     fixture.detectChanges()
-    const button = fixture.nativeElement.querySelector(
-      'pngx-custom-field-suggestion button'
+    const link = fixture.nativeElement.querySelector(
+      'pngx-custom-field-suggestion a'
     )
-    expect(button.textContent).toContain('€119.00')
-    button.click()
+    expect(link.textContent).toContain('€119.00')
+    link.click()
     fixture.detectChanges()
     await fixture.whenStable()
     expect(component.customFieldFormFields.at(1).value.value).toBe('EUR119.00')

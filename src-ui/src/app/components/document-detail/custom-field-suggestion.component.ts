@@ -1,14 +1,14 @@
 import { CurrencyPipe } from '@angular/common'
 import { Component, input, output } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap'
 import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
 import { CustomFieldSuggestion } from 'src/app/data/document-suggestions'
 import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
-import { BootstrapIconComponent } from '../common/bootstrap-icon/bootstrap-icon.component'
 
 @Component({
   selector: 'pngx-custom-field-suggestion',
-  imports: [BootstrapIconComponent, CurrencyPipe, CustomDatePipe, NgbTooltip],
+  imports: [CurrencyPipe, CustomDatePipe, NgbTooltip, RouterLink],
   templateUrl: './custom-field-suggestion.component.html',
 })
 export class CustomFieldSuggestionComponent {
