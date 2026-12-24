@@ -7,6 +7,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { NgbActiveModal, NgbModule } from '@ng-bootstrap/ng-bootstrap'
 import { NgSelectModule } from '@ng-select/ng-select'
 import { CustomFieldDataType } from 'src/app/data/custom-field'
+import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { IfOwnerDirective } from 'src/app/directives/if-owner.directive'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -58,6 +59,25 @@ describe('CustomFieldEditDialogComponent', () => {
     component.dialogMode.set(EditDialogMode.EDIT)
     fixture.detectChanges()
     expect(editTitleSpy).toHaveBeenCalled()
+  })
+
+  it('only offers AI opt-in for supported types when AI is enabled', () => {
+    const toggle = () =>
+      fixture.nativeElement.querySelector('[formControlName="ai_suggestions"]')
+    const type = component.objectForm.get('data_type')
+    type.setValue(CustomFieldDataType.String)
+    settingsService.set(SETTINGS_KEYS.AI_ENABLED, false)
+    fixture.detectChanges()
+    expect(toggle()).toBeNull()
+
+    settingsService.set(SETTINGS_KEYS.AI_ENABLED, true)
+    fixture.detectChanges()
+    expect(toggle()).toBeTruthy()
+    expect(component.objectForm.get('ai_suggestions').value).toBe(false)
+
+    type.setValue(CustomFieldDataType.Boolean)
+    fixture.detectChanges()
+    expect(toggle()).toBeNull()
   })
 
   it('should disable data type select on edit', () => {

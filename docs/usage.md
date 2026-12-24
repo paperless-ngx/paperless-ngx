@@ -188,6 +188,12 @@ With AI enabled, select **Enable AI suggestions** on a text, date, integer, numb
 field to include its name, type and description in document suggestion requests. This is off
 by default. Only include information you are comfortable sending to your AI provider.
 
+For users who can view custom fields, the document's `ai_suggestions` API response can include
+`custom_fields` keyed by field ID. Each suggestion includes a value and a quote from the document.
+The classification request considers empty fields and fields not yet attached to the document.
+It skips custom fields if their definitions leave too little room for the document.
+Review the quote and value together. Suggestions do not attach fields or save values.
+
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 
 !!! note

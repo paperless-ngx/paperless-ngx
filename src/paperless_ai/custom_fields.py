@@ -13,6 +13,7 @@ from pydantic import WithJsonSchema
 from pydantic import field_validator
 
 from documents.models import CustomField
+from documents.models import Document
 from paperless_ai.base_model import DocumentClassifierSchema
 
 Type = CustomField.FieldDataType
@@ -44,6 +45,26 @@ class CustomFieldClassifierSchema(DocumentClassifierSchema):
 class FieldExtraction:
     fields: dict[int, CustomField]
     content: str
+
+    @classmethod
+    def for_document(cls, document: Document) -> "FieldExtraction | None":
+        fields = (
+            CustomField.objects.filter(
+                ai_suggestions=True,
+                data_type__in=CustomField.AI_SUGGESTION_TYPES,
+            )
+            .order_by("pk")
+            .in_bulk()
+        )
+        if not fields:
+            return None
+        for instance in document.custom_fields.filter(
+            field_id__in=fields,
+        ).select_related("field"):
+            if instance.value not in (None, ""):
+                fields.pop(instance.field_id, None)
+        content = document.get_effective_content() or ""
+        return cls(fields, content) if fields and content.strip() else None
 
     @property
     def definitions(self) -> str:
