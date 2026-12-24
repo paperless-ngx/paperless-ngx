@@ -47,9 +47,9 @@ Get suggested titles, dates, tags, correspondents, document types and storage pa
 
 </div>
 
-<div class="home-demo" markdown>
-![Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice](assets/screenshots/suggest-light.avif#only-light){.no-lightbox}
-![Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice](assets/screenshots/suggest-dark.avif#only-dark){.no-lightbox}
+<div class="home-demo">
+<video class="home-demo-light" src="assets/screenshots/suggest-light.mp4" poster="assets/screenshots/suggest-light.webp" width="1400" height="868" aria-label="Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice" autoplay muted loop playsinline></video>
+<video class="home-demo-dark" src="assets/screenshots/suggest-dark.mp4" poster="assets/screenshots/suggest-dark.webp" width="1400" height="868" aria-label="Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice" autoplay muted loop playsinline></video>
 </div>
 
 </div>
