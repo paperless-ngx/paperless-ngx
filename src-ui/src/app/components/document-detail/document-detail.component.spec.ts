@@ -1468,7 +1468,7 @@ describe('DocumentDetailComponent', () => {
     )
   })
 
-  it('offers a suggestion only while the attached field is empty', () => {
+  it('offers a suggestion only while the attached field is empty', async () => {
     initNormally()
     const control = component.customFieldFormFields.at(0).get('value')
     const button = () =>
@@ -1484,6 +1484,12 @@ describe('DocumentDetailComponent', () => {
     const patch = jest.spyOn(documentService, 'patch')
     button().click()
     fixture.detectChanges()
+    await fixture.whenStable()
+    expect(
+      fixture.nativeElement.querySelector(
+        'pngx-input-text[formControlName="value"] input'
+      ).value
+    ).toBe('0007')
     expect(control.value).toBe('0007')
     expect(control.dirty).toBe(true)
     expect(button()).toBeNull()
@@ -1492,6 +1498,65 @@ describe('DocumentDetailComponent', () => {
     expect(patch.mock.lastCall[0].custom_fields).toEqual([
       { field: 0, value: '0007' },
     ])
+  })
+
+  it('adds a suggested field without overwriting pending edits or saving', () => {
+    initNormally()
+    const patch = jest.spyOn(documentService, 'patch')
+    const first = component.customFieldFormFields.at(0).get('value')
+    first.setValue('Unsaved edit')
+    component.suggestions.set({
+      custom_fields: {
+        0: { value: 'Ignore', quote: 'Ignore' },
+        1: { value: 0, quote: 'Quantity 0' },
+        999: { value: 'Unknown', quote: 'Unknown' },
+      },
+    })
+    fixture.detectChanges()
+    const buttons = () =>
+      fixture.nativeElement.querySelectorAll(
+        'pngx-custom-field-suggestion button'
+      )
+    expect(buttons()).toHaveLength(1)
+    expect(buttons()[0].textContent.replace(/\s+/g, ' ')).toContain(
+      'Custom Field 2 · 0'
+    )
+    buttons()[0].click()
+    fixture.detectChanges()
+    expect(buttons()).toHaveLength(0)
+    expect(component.customFieldFormFields.at(0).get('value')).toBe(first)
+    expect(component.customFieldFormFields.at(1).value.value).toBe(0)
+    expect(patch).not.toHaveBeenCalled()
+    component.save(true)
+    expect(patch.mock.lastCall[0].custom_fields).toEqual([
+      { field: 0, value: 'Unsaved edit' },
+      { field: 1, value: 0 },
+    ])
+  })
+
+  it('formats suggested money and keeps its currency when adding the field', async () => {
+    initNormally()
+    component.customFields.set([
+      ...customFields,
+      { id: 2, name: 'Total', data_type: CustomFieldDataType.Monetary },
+    ])
+    component.suggestions.set({
+      custom_fields: { 2: { value: 'EUR119.00', quote: 'Total EUR 119' } },
+    })
+    fixture.detectChanges()
+    const button = fixture.nativeElement.querySelector(
+      'pngx-custom-field-suggestion button'
+    )
+    expect(button.textContent).toContain('€119.00')
+    button.click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(component.customFieldFormFields.at(1).value.value).toBe('EUR119.00')
+    expect(
+      fixture.nativeElement.querySelector(
+        'pngx-input-monetary input[type="number"]'
+      ).value
+    ).toBe('119.00')
   })
 
   it('should support add custom field, correctly send via post', () => {

@@ -2059,21 +2059,35 @@ export class DocumentDetailComponent
     return this.customFields()?.find((f) => f.id === instance.field)
   }
 
-  get attachedFieldSuggestions() {
-    const available = new Map<number, CustomFieldSuggestion>()
+  get customFieldSuggestions() {
+    const attached = new Map<number, CustomFieldSuggestion>()
+    const newFields: CustomField[] = []
     const suggestions = this.suggestions()?.custom_fields
-    if (!suggestions || !this.userCanEdit) return available
-    for (const group of this.customFieldFormFields.controls) {
-      const { field, value } = group.value
-      if (suggestions[field] && (value == null || value === '')) {
-        available.set(field, suggestions[field])
+    if (suggestions && this.userCanEdit) {
+      const values = new Map(
+        this.customFieldFormFields.controls.map(({ value }) => [
+          value.field,
+          value.value,
+        ])
+      )
+      for (const field of this.customFields() ?? []) {
+        const suggestion = suggestions[field.id]
+        if (!suggestion) continue
+        if (!values.has(field.id)) {
+          newFields.push(field)
+        } else if (
+          values.get(field.id) == null ||
+          values.get(field.id) === ''
+        ) {
+          attached.set(field.id, suggestion)
+        }
       }
     }
-    return available
+    return { attached, newFields }
   }
 
   acceptFieldSuggestion(fieldId: number) {
-    const suggestion = this.attachedFieldSuggestions.get(fieldId)
+    const suggestion = this.customFieldSuggestions.attached.get(fieldId)
     if (!suggestion) return
     const control = this.customFieldFormFields.controls
       .find((group) => group.value.field === fieldId)
@@ -2087,39 +2101,41 @@ export class DocumentDetailComponent
     return fieldError?.['non_field_errors'] ?? fieldError?.['value']
   }
 
-  private updateFormForCustomFields(emitEvent: boolean = false) {
-    this.customFieldFormFields.clear({ emitEvent: false })
-    this.document().custom_fields?.forEach((fieldInstance) => {
-      this.customFieldFormFields.push(
-        new FormGroup({
-          field: new FormControl(fieldInstance.field),
-          value: new FormControl(fieldInstance.value),
-        }),
-        { emitEvent }
-      )
+  private customFieldGroup(field: number, value: CustomFieldInstance['value']) {
+    return new FormGroup({
+      field: new FormControl(field),
+      value: new FormControl(value),
     })
   }
 
-  public addField(field: CustomField) {
-    this.document().custom_fields.push({
-      field: field.id,
-      value: null,
-      document: this.documentId(),
-      created: new Date(),
+  private updateFormForCustomFields() {
+    this.customFieldFormFields.clear({ emitEvent: false })
+    this.document().custom_fields?.forEach(({ field, value }) => {
+      this.customFieldFormFields.push(this.customFieldGroup(field, value), {
+        emitEvent: false,
+      })
     })
-    this.updateFormForCustomFields(true)
-    this.documentForm.get('custom_fields').markAsDirty()
-    this.documentForm.updateValueAndValidity()
+  }
+
+  public addField(field: CustomField, value: string | number = null) {
+    const fields = this.customFieldFormFields
+    if (
+      !this.userCanEdit ||
+      fields.controls.some((c) => c.value.field === field.id)
+    )
+      return
+    fields.markAsDirty()
+    fields.push(this.customFieldGroup(field.id, value))
   }
 
   public removeField(fieldInstance: CustomFieldInstance) {
-    this.document().custom_fields.splice(
-      this.document().custom_fields.indexOf(fieldInstance),
-      1
+    const fields = this.customFieldFormFields
+    const index = fields.controls.findIndex(
+      (group) => group.value.field === fieldInstance.field
     )
-    this.updateFormForCustomFields(true)
-    this.documentForm.get('custom_fields').markAsDirty()
-    this.documentForm.updateValueAndValidity()
+    if (index < 0) return
+    fields.markAsDirty()
+    fields.removeAt(index)
   }
 
   editPdf() {

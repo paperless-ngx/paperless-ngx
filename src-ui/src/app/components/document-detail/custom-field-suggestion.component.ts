@@ -13,6 +13,7 @@ import { BootstrapIconComponent } from '../common/bootstrap-icon/bootstrap-icon.
 })
 export class CustomFieldSuggestionComponent {
   readonly field = input.required<CustomField>()
+  readonly add = input(false)
   readonly suggestion = input.required<CustomFieldSuggestion>()
   readonly accepted = output<void>()
   readonly CustomFieldDataType = CustomFieldDataType

@@ -195,6 +195,8 @@ It skips custom fields if their definitions leave too little room for the docume
 On the document detail page, use **Suggest** with AI enabled. Hover over a suggested value
 below an empty field to review the source quote. Select the value to fill the field, then
 review your changes before saving.
+For fields that aren't on the document yet, select **+** next to a suggested field and
+value under **Suggested custom fields** to add both in one step.
 
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 

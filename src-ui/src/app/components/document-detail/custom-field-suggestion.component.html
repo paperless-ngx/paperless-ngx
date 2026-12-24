@@ -1,8 +1,14 @@
 @let value = suggestion().value.toString();
 <button type="button" class="btn btn-sm btn-outline-primary text-break"
   [ngbTooltip]="suggestion().quote" container="body" (click)="accepted.emit()">
-  <pngx-bs-icon name="stars" class="me-1"></pngx-bs-icon>
-  <span class="visually-hidden" i18n>Use suggested value for {{ field().name }}</span>
+  @if (add()) {
+    <pngx-bs-icon name="plus" class="me-1"></pngx-bs-icon>
+    <span class="visually-hidden" i18n>Add field</span>
+    {{ field().name }} ·
+  } @else {
+    <pngx-bs-icon name="stars" class="me-1"></pngx-bs-icon>
+    <span class="visually-hidden" i18n>Use suggested value for {{ field().name }}</span>
+  }
   @switch (field().data_type) {
     @case (CustomFieldDataType.Monetary) {
       {{ value.slice(3) | currency: value.slice(0, 3) : 'symbol' : '1.2-2' }}

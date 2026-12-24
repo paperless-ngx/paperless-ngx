@@ -114,7 +114,7 @@
 
     <form [formGroup]='documentForm' (ngSubmit)="save()" [attr.inert]="zoneOcrRunning() ? '' : null" [attr.aria-busy]="zoneOcrRunning()">
 
-      @let attachedSuggestions = attachedFieldSuggestions;
+      @let fieldSuggestions = customFieldSuggestions;
       <div class="btn-toolbar mb-1 pb-3 gap-2 row-gap-2 border-bottom">
         <div class="btn-group">
           <button type="button" class="btn btn-sm btn-outline-secondary" i18n-title title="Close" (click)="close()">
@@ -144,7 +144,7 @@
               [appliedStoragePath]="documentForm.value.storage_path"
               [appliedTitle]="documentForm.value.title"
               [appliedCreated]="documentForm.value.created"
-              [customFieldSuggestionCount]="attachedSuggestions.size"
+              [customFieldSuggestionCount]="fieldSuggestions.attached.size + fieldSuggestions.newFields.length"
               (getSuggestions)="getSuggestions($event)"
               (sourceChange)="suggestionSourceOverride.set($event)"
               (addTag)="createTag($event)"
@@ -276,7 +276,7 @@
                       [error]="getCustomFieldError(i)"></pngx-input-textarea>
                     }
                   }
-                  @if (attachedSuggestions.get(fieldInstance.field); as suggestion) {
+                  @if (fieldSuggestions.attached.get(fieldInstance.field); as suggestion) {
                     @if (getCustomFieldFromInstance(fieldInstance); as field) {
                       <div class="row mt-n2 mb-3">
                         <div class="col-md-9 offset-md-3">
@@ -295,6 +295,18 @@
               }
             </div>
 
+            @if (fieldSuggestions.newFields.length) {
+              <div class="mb-3">
+                <div class="small text-muted mb-2" i18n>Suggested custom fields</div>
+                <div class="d-flex flex-wrap gap-2">
+                  @for (field of fieldSuggestions.newFields; track field.id) {
+                    @let suggestion = suggestions().custom_fields[field.id];
+                    <pngx-custom-field-suggestion [field]="field" [suggestion]="suggestion"
+                      [add]="true" (accepted)="addField(field, suggestion.value)" />
+                  }
+                </div>
+              </div>
+            }
             <div class="d-flex border-top pt-3">
               <ng-container *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.Document }">
                 <pngx-custom-fields-dropdown
