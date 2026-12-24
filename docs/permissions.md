@@ -4,40 +4,31 @@ title: Permissions
 
 # Permissions
 
-Permissions in Paperless-ngx are based around ['global' permissions](#global-permissions) as well as
-['object-level' permissions](#object-permissions). Global permissions determine which parts of the
-application a user can access (e.g. Documents, Tags, Settings) and object-level determine which
-objects are visible or editable. All objects have an 'owner' and 'view' and 'edit' permissions which
-can be granted to other users or groups. The paperless-ngx permissions system uses the built-in user
-model of the backend framework, Django.
+Paperless-ngx has two kinds of permissions. [Global permissions](#global-permissions) determine which parts of the
+application a user can access (e.g. Documents, Tags, Settings) and [object permissions](#object-permissions) determine which
+objects are visible or editable. All objects have an owner, and 'view' and 'edit' permissions which
+can be granted to other users or groups.
 
 !!! tip
 
     Object-level permissions only apply to the object itself. In other words, setting permissions
     for a Tag will _not_ affect the permissions of documents that have the Tag.
 
-Permissions can be set using the new "Permissions" tab when editing documents, or bulk-applied
-in the UI by selecting documents and choosing the "Permissions" button.
+Object permissions can be set using the "Permissions" tab when editing documents, or by selecting documents
+in the document list and choosing the "Permissions" button.
 
 ## Default permissions
 
-[Workflows](workflows.md) provide advanced ways to control permissions.
+Objects created via the web UI (tags, doc types, etc.) are owned by the current user with no extra permissions. You can change
+this under Settings > Permissions.
 
-For objects created via the web UI (tags, doc types, etc.) the default is to set the current user
-as owner and no extra permissions, but you can explicitly set these under Settings > Permissions.
-
-Documents consumed via the consumption directory do not have an owner or additional permissions set by default, but again, can be controlled with [Workflows](workflows.md).
+Documents consumed via the consumption directory do not have an owner by default, which makes them visible to all users. Use
+[workflows](workflows.md) to control the owner and permissions of new documents.
 
 ## Users and Groups
 
-Paperless-ngx supports editing users and groups via the 'frontend' UI, which can be found under
-Settings > Users & Groups, assuming the user has access. If a user is designated
-as a member of a group those permissions will be inherited and this is reflected in the UI. Explicit
-permissions can be granted to limit access to certain parts of the UI (and corresponding API endpoints).
-
-!!! tip
-
-    By default, new users are not granted any permissions, except those inherited from any group(s) of which they are a member.
+Users and groups can be managed under Administration > Users & Groups. New users are not granted any permissions, except those
+inherited from any groups of which they are a member.
 
 ### Superusers
 
@@ -45,15 +36,15 @@ Superusers can access all parts of the front and backend application as well as 
 
 !!! tip
 
-    Because superuser accounts can see all objects and documents, you may want to use a regular account for day-to-day use. Additional superuser accounts can
-    be created via [cli](administration.md#create-superuser) or granted superuser status from an existing superuser account.
+    You may want to use a regular account for day-to-day use. The first superuser can be created via
+    [cli](administration.md#create-superuser).
 
 ### Admin Status
 
 Admin status (Django 'staff status') grants access to viewing the paperless logs and the system status dialog
 as well as accessing the Django backend.
 
-### Detailed Explanation of Global Permissions {#global-permissions}
+## Global permissions {#global-permissions}
 
 Global permissions define what areas of the app and API endpoints users can access. For example, they
 determine if a user can create, edit, delete or view _any_ documents, but individual documents themselves
@@ -68,20 +59,24 @@ still have "object-level" permissions.
 | DocumentType     | Add, edit, delete or view Document Types.                                                                                                                                                                                                                                                            |
 | Group            | Add, edit, delete or view Groups.                                                                                                                                                                                                                                                                    |
 | GlobalStatistics | View aggregate object counts and statistics. This does not grant access to view individual documents.                                                                                                                                                                                                |
+| History          | View the history of documents.                                                                                                                                                                                                                                                                       |
 | MailAccount      | Add, edit, delete or view Mail Accounts.                                                                                                                                                                                                                                                             |
 | MailRule         | Add, edit, delete or view Mail Rules.                                                                                                                                                                                                                                                                |
 | Note             | Add, edit, delete or view Notes.                                                                                                                                                                                                                                                                     |
+| OcrTemplate      | Add, edit, delete or view OCR Templates.                                                                                                                                                                                                                                                             |
 | PaperlessTask    | View or dismiss (_Change_) File Tasks.                                                                                                                                                                                                                                                               |
+| ProcessedMail    | View or delete processed mail entries.                                                                                                                                                                                                                                                               |
 | SavedView        | Add, edit, delete or view Saved Views.                                                                                                                                                                                                                                                               |
 | ShareLink        | Add, delete or view Share Links.                                                                                                                                                                                                                                                                     |
+| ShareLinkBundle  | Add, delete or view share link bundles.                                                                                                                                                                                                                                                              |
 | StoragePath      | Add, edit, delete or view Storage Paths.                                                                                                                                                                                                                                                             |
 | SystemMonitoring | View the system status dialog, tasks summary and their API endpoints. Admin users also retain system status access.                                                                                                                                                                                  |
 | Tag              | Add, edit, delete or view Tags.                                                                                                                                                                                                                                                                      |
 | UISettings       | Add, edit, delete or view the UI settings that are used by the web app.<br/>:warning: **Users that will access the web UI must be granted at least _View_ permissions.**                                                                                                                             |
-| User             | Add, edit, delete or view other user accounts via Settings > Users & Groups and `/api/users/`. These permissions are not needed for users to edit their own profile via "My Profile" or `/api/profile/`.                                                                                             |
+| User             | Add, edit, delete or view other user accounts via Administration > Users & Groups and `/api/users/`. These permissions are not needed for users to edit their own profile via "My Profile" or `/api/profile/`.                                                                                       |
 | Workflow         | Add, edit, delete or view Workflows.<br/>Note that Workflows are global; all users who can access workflows see the same set. Workflows have other permission implications — see [Workflow permissions](workflows.md#workflow-permissions).                                                          |
 
-### Detailed Explanation of Object Permissions {#object-permissions}
+## Object permissions {#object-permissions}
 
 | Type  | Details                                                                                                                                                                                                                                                                                                           |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

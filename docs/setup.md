@@ -641,15 +641,9 @@ For details, refer to [configuration](configuration.md).
 
 !!! note
 
-    Updating the
-    [automatic matching algorithm](advanced_usage.md#automatic-matching) takes quite a bit of time. However, the update mechanism
-    checks if your data has changed before doing the heavy lifting. If you
-    experience the algorithm taking too much CPU time, consider changing the
-    schedule in the admin interface to daily. You can also manually invoke
-    the task by changing the date and time of the next run to today/now.
-
-    The actual matching of the algorithm is fast and works on Raspberry Pi
-    as well as on any other device.
+    Training the [automatic matching algorithm](advanced_usage.md#automatic-matching) can take quite a bit of time, but
+    is skipped if your data has not changed. If it uses too much CPU time, change how often it runs with
+    [`PAPERLESS_TRAIN_TASK_CRON`](configuration.md#PAPERLESS_TRAIN_TASK_CRON).
 
 ## Additional considerations
 

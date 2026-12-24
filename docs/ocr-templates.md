@@ -26,8 +26,7 @@ decides which documents it automatically applies to (or not), based on their con
 
 Zones are positioned relative to the sample document's page, so templates work best when the documents they
 match have an identical layout. Keep the matching specific enough that it only catches documents with that
-layout. When more than one template applies to a document, the first one by name fills a field and later
-templates do not overwrite it.
+layout.
 
 ## Zone settings
 
@@ -56,20 +55,24 @@ is left empty, the values are joined with spaces in zone order.
 ## When templates run
 
 When a document is added, every enabled template that matches its content runs automatically, reading the
-zones from the archived file, or from the original PDF or image when there is no archived file. A template is
-only used if the document's owner can view it and the template's owner can edit the document. Users' templates
-apply to their own documents, and a template shared with another user only applies to documents of theirs that
-the template's owner may edit.
-Superusers can edit every document, so a template owned by a superuser applies to the documents of everyone it
-is shared with. Unowned templates only apply to documents without an owner. The owner and edit permissions
-here are the ones set by the upload, the mail rule or a consumption workflow. A document without an owner at
-that point, for example from the consume folder or a mail rule without an owner, considers every enabled
-template. An owner or permissions assigned later by a "Document Added" workflow do not change which templates
-ran. Templates run in name order, so if two templates fill the same field, the first one wins.
+zones from the archived file, or from the original PDF or image when there is no archived file. Templates run in name order, so if
+two templates fill the same field, the first one wins.
 
-Zone OCR keeps values supplied when the document is consumed: an uploaded title, ASN, created date or custom
+Values supplied when the document is consumed are kept: an uploaded title, ASN, created date or custom
 field value, a mail rule's title, a barcode ASN, and values assigned by a consumption workflow. Zones fill the
 remaining fields before "Document Added" workflows run, so those workflows can use or overwrite the values.
+
+Which templates apply also depends on permissions:
+
+- A template is only used if the document's owner can view it and the template's owner can edit the document. This means users'
+  templates apply to their own documents, and sharing a template with another user only applies it to documents of theirs that
+  the template's owner may edit.
+- A template owned by a superuser applies to the documents of everyone it is shared with.
+- Templates without an owner only apply to documents without an owner.
+- Documents without an owner, for example from the consumption directory, consider every enabled template.
+
+These are the owner and permissions set by the upload, the mail rule or a consumption workflow. Changes made later by a "Document
+Added" workflow do not affect which templates ran.
 
 Turn off **Enabled** to pause a template without deleting it. Disabled templates never run automatically, but
 can still be run manually.

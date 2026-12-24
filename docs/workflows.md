@@ -4,39 +4,35 @@ title: Workflows
 
 # Workflows
 
-!!! note
-
-    v2.3 added "Workflows" and existing "Consumption Templates" were converted automatically to the new more powerful format.
-
 Workflows allow hooking into the Paperless-ngx document pipeline, for example to alter what metadata (tags, doc types) and
 permissions (owner, privileges) are assigned to documents. Workflows can have multiple 'triggers' and 'actions'. Triggers
-are events (with optional filtering rules) that will cause the workflow to be run and actions are the set of sequential
-actions to apply.
+are events (with optional filters) that will cause the workflow to be run and actions are what is then applied.
 
-In general, workflows and any actions they contain are applied sequentially by sort order. For "assignment" actions, subsequent
+Workflows and the actions they contain are applied sequentially by sort order. For "assignment" actions, subsequent
 workflow actions will override previous assignments, except for assignments that accept multiple items e.g. tags, custom
 fields and permissions, which will be merged.
+
+## Examples
+
+| To do this                                         | Trigger                                                        | Action                                                                               |
+| -------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Give documents from someone's scan folder an owner | Consumption Started, filtered by file path                     | Assignment of the owner and permissions                                              |
+| Give all bills from a company a consistent title   | Document Added, filtered by correspondent and document type    | Assignment of the title `{{ correspondent }} {{ created_year }}-{{ created_month }}` |
+| Get a reminder 30 days before a contract ends      | Scheduled, using a date custom field and an offset of -30 days | Email                                                                                |
+| Notify another service about new documents         | Document Added                                                 | Webhook                                                                              |
 
 ## Workflow Triggers
 
 ### Types {#workflow-trigger-types}
 
-Currently, there are five events that correspond to workflow trigger 'types':
-
-1. **Consumption Started**: _before_ a document is consumed, so events can include filters by source (mail, consumption
-   folder or API), file path, file name, mail rule
-2. **Document Added**: _after_ a document is added. At this time, file path and source information is no longer available,
-   but the document content has been extracted and metadata such as document type, tags, etc. have been set, so these can now
-   be used for filtering.
-3. **Document Updated**: when a document is updated. Similar to 'added' events, triggers can include filtering by content matching,
-   tags, doc type, correspondent or storage path.
-4. **Scheduled**: a scheduled trigger that can be used to run workflows at a specific time. The date used can be either the document
-   added, created, updated date or you can specify a (date) custom field. You can also specify a day offset from the date (positive
-   offsets will trigger after the date, negative offsets will trigger before).
-5. **Manual**: a trigger that only runs when you explicitly choose to run the workflow against one or more existing documents. See
-   [running a workflow manually](#running-a-workflow-manually) below.
-
-The following flow diagram illustrates the document trigger types:
+1. **Consumption Started**: _before_ a document is consumed, so triggers can only filter by source, file path, file name and mail rule
+2. **Document Added**: _after_ a document is added. File path and source information is no longer available,
+   but the document content and metadata such as document type, tags, etc. can now be used for filtering.
+3. **Document Updated**: when a document is updated, with the same filters as 'added'.
+4. **Scheduled**: runs workflows at a specific time, based on the document's added, created or updated date or a (date) custom field. You
+   can also specify a day offset from the date (positive offsets will trigger after the date, negative offsets will trigger before)
+   and whether the trigger is recurring.
+5. **Manual**: only runs when you choose to, see [running a workflow manually](#running-a-workflow-manually).
 
 ```mermaid
 flowchart TD
@@ -85,51 +81,37 @@ flowchart TD
 
 ### Filters {#workflow-trigger-filters}
 
-Workflows allow you to filter by:
+**Consumption Started** triggers can filter by:
 
-- Source, e.g. documents uploaded via consume folder, API (& the web UI) and mail fetch
+- Source: consume folder, API, web UI or mail fetch.
 - File name, including wildcards e.g. \*.pdf will apply to all pdfs.
-- File path, including wildcards. Note that enabling `PAPERLESS_CONSUMER_RECURSIVE` would allow, for
-  example, automatically assigning documents to different owners based on the upload directory.
+- File path, including wildcards. With [`PAPERLESS_CONSUMER_RECURSIVE`](configuration.md#PAPERLESS_CONSUMER_RECURSIVE) enabled
+  this allows, for example, assigning documents to different owners based on the upload directory.
 - Mail rule. Choosing this option will force 'mail fetch' to be the workflow source.
-- Content matching (`Added`, `Updated`, `Scheduled` and `Manual` triggers only). Filter document content using the matching settings.
 
-There are also 'advanced' filters available for `Added`, `Updated`, `Scheduled` and `Manual` triggers:
+All other triggers can filter by:
 
-- Any Tags: Filter for documents with any of the specified tags.
-- All Tags: Filter for documents with all of the specified tags.
-- No Tags: Filter for documents with none of the specified tags.
-- Document type: Filter documents with this document type.
-- Not Document types: Filter documents without any of these document types.
-- Correspondent: Filter documents with this correspondent.
-- Not Correspondents: Filter documents without any of these correspondents.
-- Storage path: Filter documents with this storage path.
-- Not Storage paths: Filter documents without any of these storage paths.
-- Custom field query: Filter documents with a custom field query (the same as used for the document list filters).
+- File name.
+- Content, using the same [matching algorithms](advanced_usage.md#matching) as tags etc.
+- Tags: has any, all or none of the specified tags.
+- Document type, correspondent and storage path: has a specific one, any of several or none of several.
+- Custom fields, using the same queries as the document list filters.
 
 ### Running a workflow manually {#running-a-workflow-manually}
 
-A workflow with a **Manual** trigger does not run automatically. Instead, it can be run on demand against existing
-documents from the web UI:
-
-- From the document list, select one or more documents and choose **Run workflow** from the "Actions" menu.
-- From an individual document, choose **Run workflow** from the "Actions" menu.
+To run a workflow with a **Manual** trigger, choose **Run workflow** from the "Actions" menu, either for selected documents in the
+document list or on an individual document.
 
 You will be asked which workflow to run. From the document list, the workflow's trigger filters apply by default, so
 documents that do not match are skipped. You can choose to **run on all selected documents** to ignore the filters.
-From an individual document, the option to ignore trigger filters is selected by default. Clear it to run the workflow
-only if the document matches its trigger filters.
+From an individual document, filters are ignored by default.
 
-Manual runs happen in the background. As with scheduled workflows, the document list is not refreshed automatically when
-they finish, so you may need to reload the list to see the results.
+Manual runs happen in the background and the document list is not refreshed automatically when
+they finish, so you may need to reload it to see the results.
 
-## Workflow Actions
+## Workflow Actions {#workflow-action-types}
 
-### Types {#workflow-action-types}
-
-The following workflow action types are available:
-
-#### Assignment {#workflow-action-assignment}
+### Assignment {#workflow-action-assignment}
 
 "Assignment" actions can assign:
 
@@ -141,7 +123,7 @@ The following workflow action types are available:
   document and any value it may already have is left untouched. If a value is set, it will
   overwrite an existing value of that field on the document.
 
-#### Removal {#workflow-action-removal}
+### Removal {#workflow-action-removal}
 
 "Removal" actions can remove either all of or specific sets of the following:
 
@@ -150,7 +132,7 @@ The following workflow action types are available:
 - View and / or edit permissions
 - Custom fields
 
-#### Email {#workflow-action-email}
+### Email {#workflow-action-email}
 
 "Email" actions can send documents via email. This action requires a mail server to be [configured](configuration.md#email-sending). You can specify:
 
@@ -158,7 +140,7 @@ The following workflow action types are available:
 - The subject and body of the email, which can include placeholders, see [placeholders](#workflow-placeholders) below
 - Whether to include the document as an attachment
 
-#### Webhook {#workflow-action-webhook}
+### Webhook {#workflow-action-webhook}
 
 "Webhook" actions send a POST request to a specified URL. You can specify:
 
@@ -171,47 +153,32 @@ For security reasons, webhooks can be limited to specific ports and disallowed f
 [configuration settings](configuration.md#workflow-webhooks) to change this behavior. If you are allowing non-admins to create workflows,
 you may want to adjust these settings to prevent abuse.
 
-#### Move to Trash {#workflow-action-move-to-trash}
+### Move to Trash {#workflow-action-move-to-trash}
 
 "Move to Trash" actions move the document to the trash. The document can be restored
 from the trash until the trash is emptied (after the configured delay or manually).
 
-The "Move to Trash" action will always be executed at the end of the workflow run,
-regardless of its position in the action list. After a "Move to Trash" action is executed
-no other workflow will be executed on the document.
+"Move to Trash" is always executed at the end of the workflow run, regardless of its position in the action list, and no other
+workflow will be executed on the document afterwards. With a **Consumption Started** trigger, consumption is aborted and the file is
+deleted.
 
-If a "Move to Trash" action is executed in a consume pipeline, the consumption
-will be aborted and the file will be deleted.
-
-#### Password Removal {#workflow-action-password-removal}
+### Password Removal {#workflow-action-password-removal}
 
 "Password Removal" actions attempt to remove password protection from encrypted PDF documents. You can specify:
 
 - One or more passwords to try, one per line (commas within a password are supported)
 - Each password is tried in order until one successfully unlocks the document
 
-Password removal never modifies a file in place. Instead, once a working password is found, the
-decrypted content is consumed as a new [document version](usage.md#document-file-versions), leaving the
-original (still encrypted) version in the document's version history.
+The original file is not modified. The decrypted file is added as a new [document version](usage.md#document-file-versions) and the
+encrypted one is kept in the version history. Encrypted PDFs cannot be OCR'ed, so the encrypted version usually has no
+extracted text.
 
-**Consumption Started**: because this trigger fires before the document exists yet, the password
-removal itself is deferred until after the initial consumption of the encrypted file has completed.
-OCR engines cannot process an encrypted PDF, so this first version is typically stored with no
-extracted text (unless the file already contained extractable text outside of OCR). Immediately
-afterwards, the password is removed and the decrypted file is automatically re-consumed as a second,
-new version of the same document, this time with normal OCR/text extraction applied. In other words,
-a password-protected file added with this trigger will briefly exist as an un-OCR'd version before
-the properly processed version is created.
+With a **Consumption Started** trigger, the encrypted file is consumed first and the password is removed immediately afterwards, so
+the document will briefly exist without text. With any other trigger the password is removed right away.
 
-**Document Added**, **Document Updated**, **Scheduled**, **Manual**: these triggers run against a document that
-already exists, so password removal happens immediately: the decrypted content is queued for
-consumption as a new version right away. Note that if the document's initial consumption also
-happened while it was still encrypted, that original version will likewise be missing OCR text.
+Passwords cannot be labeled, so to handle different types of PDFs with different passwords create separate workflows.
 
-**Current limitation**: Passwords are stored as a simple list without descriptions. To handle
-multiple PDF types with different passwords, create separate workflows for each use case.
-
-#### Remote OCR {#workflow-action-remote-ocr}
+### Remote OCR {#workflow-action-remote-ocr}
 
 "Remote OCR" actions send the document to the configured remote OCR engine instead of processing it
 locally. To use remote OCR selectively, set the [remote OCR mode](configuration.md#PAPERLESS_REMOTE_OCR_MODE)
@@ -219,16 +186,14 @@ to `workflow_only` then add this action to a workflow that matches only the docu
 want sent to the remote engine. See [Remote OCR](advanced_usage.md#remote-ocr) for the engine setup. The action only works with
 a **Consumption Started** trigger.
 
-The action takes no options, its presence is what enables remote OCR for a matching document.
-
 If the remote engine is not configured, or does not support the document's file type, the document is
 processed locally instead and a warning is written to the log.
 
-#### Apply AI Suggestions {#workflow-action-apply-ai-suggestions}
+### Apply AI Suggestions {#workflow-action-apply-ai-suggestions}
 
 "Apply AI Suggestions" actions ask the configured AI service for title and metadata suggestions,
 the same as the AI suggestions shown on the document detail page, except applied automatically and in bulk.
-It requires [AI features](configuration.md#ai) to be enabled. You can specify:
+It requires [AI features](ai.md) to be enabled. You can specify:
 
 - Which suggestions to apply: title, tags, correspondent, document type, storage path and / or created
   date. Suggestions for fields you did not select are discarded.
@@ -241,11 +206,8 @@ It requires [AI features](configuration.md#ai) to be enabled. You can specify:
   never replace the document's existing tags.
 
 The action works with every trigger **except Consumption Started**, because suggestions are made from
-the document's text, which does not exist until after the document has been processed. Documents whose
-processed text is empty or contains only whitespace are skipped.
-
-Because the query to the AI service is slow, the action is queued and runs in the background rather
-than as part of the workflow run itself. The document is updated once the suggestions come back.
+the document's text. Documents without any text are skipped. The action runs in the background and the document is
+updated once the suggestions come back.
 
 !!! warning
 
@@ -254,57 +216,45 @@ than as part of the workflow run itself. The document is updated once the sugges
     task queue, and delay consumption of new documents, etc. Consider narrowing the trigger filters,
     running in small batches and / or increasing workers.
 
-### Workflow placeholders
+## Workflow placeholders
 
-Titles and webhook payloads can be generated by workflows using [Jinja templates](https://jinja.palletsprojects.com/en/3.1.x/templates/).
-This allows for complex logic to be used, including [logical structures](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-control-structures)
-and [filters](https://jinja.palletsprojects.com/en/3.1.x/templates/#id11).
-The template is provided as a string.
-
-Using Jinja2 Templates is also useful for [Date localization](advanced_usage.md#date-localization) in the title.
-
-The available inputs differ depending on the type of workflow trigger.
-This is because at the time of consumption (when the text is to be set), no automatic tags etc. have been
-applied. You can use the following placeholders in the template with any trigger type:
-
-- `{{correspondent}}`: assigned correspondent name
-- `{{document_type}}`: assigned document type name
-- `{{owner_username}}`: assigned owner username
-- `{{added}}`: added datetime
-- `{{added_year}}`: added year
-- `{{added_year_short}}`: added year
-- `{{added_month}}`: added month
-- `{{added_month_name}}`: added month name
-- `{{added_month_name_short}}`: added month short name
-- `{{added_day}}`: added day
-- `{{added_time}}`: added time in HH:MM format
-- `{{original_filename}}`: original file name without extension
-- `{{filename}}`: current file name without extension (for "added" workflows this may not be final yet, you can use `{{original_filename}}`)
-- `{{custom_fields}}`: Custom field names mapped to their type and value, as in [file name templates](advanced_usage.md#additional-variables). For example, `{{ custom_fields.Invoice.value }}` or `{{ custom_fields | get_cf_value("Invoice", "") }}` for a fallback when the field is missing. In title assignments, fields assigned by the same action are available.
-- `{{doc_title}}`: current document title (cannot be used in title assignment)
-
-The following placeholders are only available for "added" or "updated" triggers
-
-- `{{created}}`: created datetime
-- `{{created_year}}`: created year
-- `{{created_year_short}}`: created year
-- `{{created_month}}`: created month
-- `{{created_month_name}}`: created month name
-- `{{created_month_name_short}}`: created month short name
-- `{{created_day}}`: created day
-- `{{created_time}}`: created time in HH:MM format
-- `{{doc_url}}`: URL to the document in the web UI. Requires the `PAPERLESS_URL` setting to be set.
-- `{{doc_id}}`: Document ID
-
-#### Examples
+Titles, emails and webhook payloads can use [Jinja templates](https://jinja.palletsprojects.com/en/3.1.x/templates/),
+including [logical structures](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-control-structures)
+and [filters](https://jinja.palletsprojects.com/en/3.1.x/templates/#id11). Dates can be [localized](advanced_usage.md#date-localization),
+for example:
 
 ```jinja2
 {{ created | localize_date('MMMM', 'en_US') }}
 <!-- Output: "January" -->
-
-{{ added | localize_date('MMMM', 'de_DE') }}
-<!-- Output: "Juni" --> # codespell:ignore
 ```
+
+The following placeholders are available with any trigger type. Note that with **Consumption Started** triggers no automatic tags etc.
+have been applied yet.
+
+| Placeholder         | Value                                                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `correspondent`     | Correspondent name                                                                                                                                                                              |
+| `document_type`     | Document type name                                                                                                                                                                              |
+| `owner_username`    | Owner username                                                                                                                                                                                  |
+| `original_filename` | Original file name without extension                                                                                                                                                            |
+| `filename`          | Current file name without extension. For "added" workflows this may not be final yet, you can use `{{ original_filename }}`                                                                     |
+| `doc_title`         | Current document title (cannot be used in title assignment)                                                                                                                                     |
+| `custom_fields`     | Custom field names mapped to their type and value, as in [file name templates](advanced_usage.md#additional-variables). In title assignments, fields assigned by the same action are available. |
+| `added`             | Added datetime                                                                                                                                                                                  |
+
+These are not available with **Consumption Started** triggers:
+
+| Placeholder | Value                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| `created`   | Created date                                                                                             |
+| `doc_url`   | URL to the document in the web UI. Requires [`PAPERLESS_URL`](configuration.md#PAPERLESS_URL) to be set. |
+| `doc_id`    | Document ID                                                                                              |
+
+For custom fields, use for example `{{ custom_fields.Invoice.value }}`, or `{{ custom_fields | get_cf_value("Invoice", "") }}` for a
+fallback when the field is missing.
+
+Parts of the `added` and `created` dates are available by adding `_year`, `_year_short`, `_month`, `_month_name`, `_month_name_short`, `_day` or
+`_time`, e.g. `{{ created_year }}` or `{{ added_month_name }}`.
 
 ## Workflow permissions
 
@@ -312,6 +262,3 @@ All users who have application permissions for editing workflows can see the sam
 of workflows. In other words, workflows themselves intentionally do not have an owner or permissions.
 
 Given their potentially far-reaching capabilities, including changing the permissions of existing documents, you may want to restrict access to workflows.
-
-Upon migration, existing installs will grant access to workflows to users who can add
-documents (and superusers who can always access all parts of the app).

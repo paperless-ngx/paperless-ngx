@@ -65,6 +65,13 @@ Paperless-ngx can consume documents from your email accounts, see [Incoming Emai
 You can also submit a document using the REST API, see [POSTing documents](api.md#file-uploads)
 for details.
 
+### Supported file types
+
+- PDF documents and PNG, JPEG, TIFF, GIF, BMP, WebP and HEIC images are processed with OCR.
+- Plain text and CSV files are added as they are.
+- With the optional [Tika integration](configuration.md#tika), Paperless also supports Office documents (.docx, .doc, .odt, .rtf, .ppt,
+  .pptx, .odp, .xls, .xlsx, .ods) and emails (.eml).
+
 ### Duplicate documents
 
 By default, Paperless-ngx **does not reject duplicates**. If you consume a file whose

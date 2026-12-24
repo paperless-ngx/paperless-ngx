@@ -1,6 +1,6 @@
 // Sections that have moved to another page, by the page they used to be on. The
 // server never sees the "#section" part of a link, so old links have to be
-// forwarded from here.
+// forwarded from here. The old FAQ page is served by the 404 page.
 const moved = {
 	usage: {
 		advanced_usage: ['remote-ocr'],
@@ -19,7 +19,7 @@ const moved = {
 
 const [, base, from] = location.pathname.match(/^(.*\/)([^/]+?)(?:\.html|\/)?$/) ?? []
 const id = location.hash.slice(1)
-const page = Object.keys(moved[from] ?? {}).find((name) => moved[from][name].includes(id))
+const page = from === 'faq' ? 'troubleshooting' : Object.keys(moved[from] ?? {}).find((name) => moved[from][name].includes(id))
 if (page) {
-	location.replace(`${base}${page}/#${id}`)
+	location.replace(`${base}${page}/${location.hash}`)
 }

@@ -6,25 +6,14 @@ title: Searching
 
 ## Global search
 
-The top search bar in the web UI performs a "global" search of the various
-objects Paperless-ngx uses, including documents, tags, workflows, etc. Only
-objects for which the user has appropriate permissions are returned. For
-documents, if there are < 3 results, "advanced" search results (which use
-the document index) will also be included. This can be disabled under settings.
+The top search bar in the web UI searches documents, tags, workflows, etc. by name. Only objects for which the user has appropriate
+permissions are returned. If there are fewer than 3 matching documents, results from the full-text search described below
+are also included. This can be disabled under settings.
 
 ## Document searches
 
-Paperless offers an extensive searching mechanism that is designed to
-allow you to quickly find a document you're looking for (for example,
-that thing that just broke and you bought a couple months ago, that
-contract you signed 8 years ago).
-
-When you search paperless for a document, it tries to match this query
-against your documents. Paperless will look for matching documents by
-inspecting their content, title, correspondent, type, and tags. Paperless
-returns a scored list of results, so that documents matching your query
-better will appear further up in the search results. Notes and custom field
-values can be searched using the advanced search syntax described below.
+Paperless searches the content, title, correspondent, type, and tags of your documents and shows the best matches first.
+[Notes](#searching-notes) and [custom fields](#searching-custom-fields) can be searched using the syntax described below.
 
 By default, paperless returns only documents which contain all words
 typed in the search bar. A few things to know about how matching works:
@@ -33,8 +22,6 @@ typed in the search bar. A few things to know about how matching works:
 - **Accent-insensitive**: searching `resume` also finds `résumé`, `cafe` finds `café`.
 - **Separator-agnostic**: punctuation and separators are stripped during indexing, so
   searching a partial number like `1312` finds documents containing `A-1312/B`.
-
-Paperless also offers advanced search syntax if you want to drill down further.
 
 ### Combining terms
 
