@@ -1,3 +1,7 @@
+export class PDFWorker {
+  destroy = jest.fn()
+}
+
 export class PDFDocumentProxy {
   numPages = 1
 }

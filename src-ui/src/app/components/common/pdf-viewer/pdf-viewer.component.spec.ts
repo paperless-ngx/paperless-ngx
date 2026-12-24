@@ -85,6 +85,7 @@ describe('PngxPdfViewerComponent', () => {
       '/paperless/assets/js/pdf.worker.min.mjs'
     )
     expect(getDocumentSpy).toHaveBeenCalledWith({
+      worker: expect.any(pdfjs.PDFWorker),
       url: 'test.pdf',
       password: undefined,
       withCredentials: true,
@@ -92,6 +93,24 @@ describe('PngxPdfViewerComponent', () => {
       iccUrl: expect.stringContaining('/paperless/assets/iccs/'),
       cMapUrl: expect.stringContaining('/paperless/assets/cmaps/'),
     })
+  })
+
+  it('reuses the worker when a viewer is destroyed and recreated', async () => {
+    const load = jest.spyOn(pdfjs, 'getDocument')
+    await initComponent()
+    const worker = (load.mock.calls.at(-1)[0] as { worker: pdfjs.PDFWorker })
+      .worker
+    fixture.destroy()
+    expect(worker.destroy).not.toHaveBeenCalled()
+
+    fixture = TestBed.createComponent(PngxPdfViewerComponent)
+    component = fixture.componentInstance
+    await initComponent('next.pdf')
+    expect(load).toHaveBeenLastCalledWith(
+      expect.objectContaining({ url: 'next.pdf', worker })
+    )
+    TestBed.resetTestingModule()
+    expect(worker.destroy).toHaveBeenCalledTimes(1)
   })
 
   it('initializes single-page viewer and disables text layer', async () => {

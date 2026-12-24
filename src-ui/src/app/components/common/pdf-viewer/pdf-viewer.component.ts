@@ -15,7 +15,6 @@ import {
 import {
   AnnotationMode,
   getDocument,
-  GlobalWorkerOptions,
   PDFDocumentLoadingTask,
   PDFDocumentProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs'
@@ -27,6 +26,7 @@ import {
   PDFSinglePageViewer,
   PDFViewer,
 } from 'pdfjs-dist/web/pdf_viewer.mjs'
+import { PdfWorkerService } from 'src/app/services/pdf-worker.service'
 import {
   PdfRenderMode,
   PdfZoomLevel,
@@ -43,6 +43,8 @@ export class PngxPdfViewerComponent
   implements AfterViewInit, OnChanges, OnDestroy
 {
   private readonly document = inject<Document>(DOCUMENT)
+
+  private readonly pdfWorkerService = inject(PdfWorkerService)
 
   @Input() src!: string
   @Input() sourceRevision = 0
@@ -180,11 +182,8 @@ export class PngxPdfViewerComponent
     this.lastFindQuery = ''
     this.loadingTask?.destroy()
 
-    GlobalWorkerOptions.workerSrc = new URL(
-      'assets/js/pdf.worker.min.mjs',
-      this.document.baseURI
-    ).toString()
     const initOptions = {
+      worker: this.pdfWorkerService.getWorker(),
       url: this.src,
       password: this.password,
       withCredentials: true,
@@ -196,6 +195,7 @@ export class PngxPdfViewerComponent
     this.loadingTask = loadingTask
     try {
       const pdf = await loadingTask.promise
+      if (loadingTask.destroyed) return
       this.pdf = pdf
       this.linkService.setDocument(pdf)
       this.findController.onIsPageVisible = () => true
