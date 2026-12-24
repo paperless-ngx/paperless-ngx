@@ -2267,6 +2267,15 @@ used with the OpenAI-compatible backend to target a custom provider or local gat
 
     Defaults to None.
 
+#### [`PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS=<str>`](#PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS) {#PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS}
+
+: Optional plain-text guidance for AI suggestions on all documents. For example,
+"Keep titles short and omit dates." This setting also applies to
+[Apply AI Suggestions](usage.md#workflow-action-apply-ai-suggestions) workflow actions.
+
+    Keep instructions brief. They are sent to the configured AI provider and share the
+    context window with the document. Leave this setting empty to use the default prompt.
+
 #### [`PAPERLESS_AI_LLM_OUTPUT_LANGUAGE=<str>`](#PAPERLESS_AI_LLM_OUTPUT_LANGUAGE) {#PAPERLESS_AI_LLM_OUTPUT_LANGUAGE}
 
 : The language to use for AI suggestions (results may vary by LLM model). If not supplied, defaults to the user's UI language setting or None.
