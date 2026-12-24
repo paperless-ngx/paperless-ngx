@@ -1531,6 +1531,38 @@ describe('DocumentDetailComponent', () => {
     ])
   })
 
+  it('renders the suggested amount and currency in an attached field', async () => {
+    initNormally()
+    jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true)
+    const field = {
+      id: 2,
+      name: 'Total',
+      data_type: CustomFieldDataType.Monetary,
+      extra_data: { default_currency: 'USD' },
+    }
+    component.customFields.set([...customFields, field])
+    component.addField(field)
+    component.suggestions.set({
+      custom_fields: { 2: { value: 'EUR119.00', quote: 'Total EUR 119' } },
+    })
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const inputs = fixture.nativeElement.querySelectorAll(
+      'pngx-input-monetary input'
+    )
+    expect(inputs[1].value).toBe('')
+
+    fixture.nativeElement
+      .querySelector('pngx-custom-field-suggestion a')
+      .click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(component.customFieldFormFields.at(1).value.value).toBe('EUR119.00')
+    expect(inputs[1].value).toBe('119.00')
+    expect(inputs[0].value).toBe('EUR')
+  })
+
   it('formats suggested money and keeps its currency when adding the field', async () => {
     initNormally()
     jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true)
