@@ -35,3 +35,33 @@ def test_invalid_field_value(kind, value):
         },
     )
     assert extraction.validate(parsed.custom_fields) == {}
+
+
+@pytest.mark.parametrize(
+    ("currency", "quote", "value", "expected"),
+    [
+        ("USD", "Total $42.00", "42.00", "USD42.00"),
+        ("USD", "Total $42.00", 42, "USD42.00"),
+        ("EUR", "Total 42.00", "42.00", "EUR42.00"),
+        ("USD", "Total EUR42.00", "EUR42.00", "EUR42.00"),
+        ("USD", "Total EUR42.00", "42.00", None),
+        ("USD", "Total €42.00", "42.00", None),
+        ("USD", "Total $142.00", "42.00", None),
+        (None, "Total $42.00", "42.00", None),
+    ],
+)
+def test_monetary_default_currency(currency, quote, value, expected):
+    field = CustomField(
+        pk=1,
+        data_type="monetary",
+        extra_data={"default_currency": currency},
+    )
+    extraction = FieldExtraction({1: field}, quote)
+    parsed = CustomFieldClassifierSchema.model_validate(
+        {
+            "title": "Receipt",
+            "custom_fields": [{"field": 1, "quote": quote, "value": value}],
+        },
+    )
+    result = extraction.validate(parsed.custom_fields)
+    assert result == ({1: {"quote": quote, "value": expected}} if expected else {})

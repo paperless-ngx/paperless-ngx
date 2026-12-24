@@ -187,6 +187,8 @@ a description can explain whether an amount includes tax.
 With AI enabled, select **Enable AI suggestions** on a text, date, integer, number or monetary
 field to include its name, type and description in document suggestion requests. This is off
 by default. Only include information you are comfortable sending to your AI provider.
+For monetary fields, the request also includes the field's default currency so that a
+receipt with an ambiguous currency symbol can use that currency.
 
 For users who can view custom fields, the document's `ai_suggestions` API response can include
 `custom_fields` keyed by field ID. Each suggestion includes a value and a quote from the document.

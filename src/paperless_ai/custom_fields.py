@@ -1,10 +1,13 @@
 import json
 import math
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
+from babel.numbers import get_currency_symbol
 from babel.numbers import is_currency
 from pydantic import BaseModel
 from pydantic import Field
@@ -68,18 +71,18 @@ class FieldExtraction:
 
     @property
     def definitions(self) -> str:
-        return json.dumps(
-            [
-                {
-                    "id": f.pk,
-                    "name": f.name,
-                    "type": f.data_type,
-                    "description": f.description,
-                }
-                for f in self.fields.values()
-            ],
-            ensure_ascii=False,
-        )
+        definitions = []
+        for field in self.fields.values():
+            definition = {
+                "id": field.pk,
+                "name": field.name,
+                "type": field.data_type,
+                "description": field.description,
+            }
+            if field.data_type == Type.MONETARY:
+                definition["default_currency"] = _default_currency(field)
+            definitions.append(definition)
+        return json.dumps(definitions, ensure_ascii=False)
 
     def validate(
         self,
@@ -91,10 +94,40 @@ class FieldExtraction:
             quote = entry.quote.strip()
             if not field or not quote or quote not in self.content:
                 continue
-            value = _convert(field.data_type, entry.value)
+            raw = entry.value.strip()
+            if field.data_type == Type.MONETARY:
+                raw = _normalize_money(field, raw, quote)
+            value = _convert(field.data_type, raw)
             if value is not None:
                 values[entry.field] = {"value": value, "quote": quote}
         return values
+
+
+def _default_currency(field: CustomField) -> str:
+    return ((field.extra_data or {}).get("default_currency") or "").upper()
+
+
+def _normalize_money(field: CustomField, value: str, quote: str) -> str:
+    """Use the configured currency for a bare amount supported by the quote."""
+    currency = _default_currency(field)
+    if not is_currency(currency) or not re.fullmatch(
+        r"-?[0-9]{1,10}(?:\.[0-9]{1,2})?",
+        value,
+    ):
+        return value
+    # Numeric JSON loses trailing zeros. Only infer a code for a matching amount.
+    amount = f"{Decimal(value):.2f}"
+    if not re.search(rf"(?<![\d.,-]){re.escape(amount)}(?!\d)", quote):
+        return value
+    symbol = get_currency_symbol(currency, locale="en")
+    if any(unicodedata.category(c) == "Sc" and c not in symbol for c in quote):
+        return value
+    if any(
+        is_currency(code) and code != currency
+        for code in re.findall(r"(?<![A-Z])[A-Z]{3}(?![A-Z])", quote)
+    ):
+        return value
+    return currency + amount
 
 
 def _convert(kind: str, value: str) -> str | int | float | None:
