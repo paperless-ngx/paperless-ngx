@@ -304,35 +304,33 @@ a json payload of the format:
 
 The following methods are supported:
 
-- `set_correspondent`
-  - Requires `parameters`: `{ "correspondent": CORRESPONDENT_ID }`
-- `set_document_type`
-  - Requires `parameters`: `{ "document_type": DOCUMENT_TYPE_ID }`
-- `set_storage_path`
-  - Requires `parameters`: `{ "storage_path": STORAGE_PATH_ID }`
-- `add_tag`
-  - Requires `parameters`: `{ "tag": TAG_ID }`
-- `remove_tag`
-  - Requires `parameters`: `{ "tag": TAG_ID }`
-- `modify_tags`
-  - Requires `parameters`: `{ "add_tags": [LIST_OF_TAG_IDS] }` and `{ "remove_tags": [LIST_OF_TAG_IDS] }`
-- `delete`
-  - No `parameters` required
-- `reprocess`
-  - Optional `parameters`: `{ "remote_ocr": true }` to send the documents to the
-    remote OCR engine, see [Remote OCR](advanced_usage.md#remote-ocr). Defaults to false.
-- `set_permissions`
-  - Requires `parameters`:
-    - `"set_permissions": PERMISSIONS_OBJ` (see format [above](#permissions)) and / or
-    - `"owner": OWNER_ID or null`
-    - `"merge": true or false` (defaults to false)
-  - The `merge` flag determines if the supplied permissions will overwrite all existing permissions (including
-    removing them) or be merged with existing permissions.
-- `modify_custom_fields`
-  - Requires `parameters`:
-    - `"add_custom_fields": { CUSTOM_FIELD_ID: VALUE }`: JSON object consisting of custom field id:value pairs to add to the document, can also be a list of custom field IDs
-      to add with empty values.
-    - `"remove_custom_fields": [CUSTOM_FIELD_ID]`: custom field ids to remove from the document.
+| Method                 | Parameters                                                            |
+| ---------------------- | --------------------------------------------------------------------- |
+| `set_correspondent`    | `{ "correspondent": CORRESPONDENT_ID }`                               |
+| `set_document_type`    | `{ "document_type": DOCUMENT_TYPE_ID }`                               |
+| `set_storage_path`     | `{ "storage_path": STORAGE_PATH_ID }`                                 |
+| `add_tag`              | `{ "tag": TAG_ID }`                                                   |
+| `remove_tag`           | `{ "tag": TAG_ID }`                                                   |
+| `modify_tags`          | `{ "add_tags": [LIST_OF_TAG_IDS], "remove_tags": [LIST_OF_TAG_IDS] }` |
+| `delete`               | None                                                                  |
+| `reprocess`            | Optional: `{ "remote_ocr": true }`                                    |
+| `set_permissions`      | `set_permissions` and / or `owner`, and optionally `merge`            |
+| `modify_custom_fields` | `add_custom_fields` and `remove_custom_fields`                        |
+
+For `reprocess`, `remote_ocr` sends the documents to the remote OCR engine, see [Remote OCR](advanced_usage.md#remote-ocr). Defaults to false.
+
+For `set_permissions`:
+
+- `"set_permissions": PERMISSIONS_OBJ` (see format [above](#permissions))
+- `"owner": OWNER_ID or null`
+- `"merge": true or false` determines if the supplied permissions will be merged with existing permissions, or overwrite them (including
+  removing them). Defaults to false.
+
+For `modify_custom_fields`:
+
+- `"add_custom_fields": { CUSTOM_FIELD_ID: VALUE }`: JSON object consisting of custom field id:value pairs to add to the document, can also be a list of custom field IDs
+  to add with empty values.
+- `"remove_custom_fields": [CUSTOM_FIELD_ID]`: custom field ids to remove from the document.
 
 #### Document-editing operations
 
