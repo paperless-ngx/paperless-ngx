@@ -791,17 +791,26 @@ class TestCondenseQuestion:
         assert result == "Any invoices?"
         llm.acomplete.assert_not_called()
 
-    def test_returns_rewritten_question_without_quotes(self) -> None:
+    @pytest.mark.parametrize(
+        ("llm_text", "expected"),
+        [
+            (f'  "{CONDENSED_QUESTION}"\n', CONDENSED_QUESTION),
+            (f"'{CONDENSED_QUESTION}'", CONDENSED_QUESTION),
+            ('Find invoices mentioning "Acme"', 'Find invoices mentioning "Acme"'),
+            ('"Acme" appears where?', '"Acme" appears where?'),
+        ],
+    )
+    def test_removes_only_wrapping_quotes(self, llm_text: str, expected: str) -> None:
         """
         GIVEN:
-            - An LLM that wraps its rewrite in quotes and whitespace
+            - A rewrite with quotes around the question or a term within it
         WHEN:
             - A follow-up is condensed
         THEN:
-            - The bare rewritten question is returned
+            - Only quotes wrapping the whole question are removed
         """
         llm = MagicMock(acomplete=AsyncMock())
-        llm.acomplete.return_value = MagicMock(text=f'  "{CONDENSED_QUESTION}"\n')
+        llm.acomplete.return_value = MagicMock(text=llm_text)
 
         result = async_to_sync(_condense_question)(
             llm,
@@ -810,7 +819,7 @@ class TestCondenseQuestion:
             8192,
         )
 
-        assert result == CONDENSED_QUESTION
+        assert result == expected
         prompt = llm.acomplete.call_args.args[0]
         assert "BrightClean Carpet Services Ltd." in prompt
         assert "Follow-up question: What was the invoice amount?" in prompt

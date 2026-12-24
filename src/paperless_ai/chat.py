@@ -116,7 +116,9 @@ async def _condense_question(
         logger.warning("Failed to rewrite chat follow-up question: %s", e)
         return question
 
-    condensed = response.text.strip().strip("\"'").strip()
+    condensed = response.text.strip()
+    if len(condensed) >= 2 and condensed[0] == condensed[-1] and condensed[0] in "\"'":
+        condensed = condensed[1:-1].strip()
     # An empty reply is no better than the question as asked
     if not condensed or len(condensed) > MAX_CHAT_HISTORY_MESSAGE_LENGTH:
         return question
