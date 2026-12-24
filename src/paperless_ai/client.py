@@ -22,6 +22,8 @@ from paperless.network import validate_outbound_http_url
 from paperless_ai.base_model import ClassificationSuggestions
 from paperless_ai.base_model import DocumentClassifierSchema
 from paperless_ai.base_model import model_to_classification_suggestions
+from paperless_ai.custom_fields import CustomFieldClassifierSchema
+from paperless_ai.custom_fields import FieldExtraction
 from paperless_ai.exceptions import LLMProviderError
 from paperless_ai.exceptions import LLMTimeoutError
 
@@ -46,7 +48,10 @@ PLACEHOLDER_API_KEY: Final = "fake"
 CLASSIFICATION_OUTPUT_TOKENS: Final = 512
 
 
-def classification_prompt_budget(config: AIConfig) -> int:
+def classification_prompt_budget(
+    config: AIConfig,
+    extraction: FieldExtraction | None = None,
+) -> int:
     """Estimated user prompt space after response and provider overhead."""
     from llama_index.core.utils import get_tokenizer
 
@@ -55,10 +60,15 @@ def classification_prompt_budget(config: AIConfig) -> int:
     # decoding with the schema, OpenAI-like backends receive a tool definition.
     margin = max(128, config.llm_context_size // 20)
     overhead = len(tokenize(LLM_SYSTEM_PROMPT)) + margin
+    # Reserve space for each ID, source quote and normalized value.
+    if extraction:
+        overhead += 64 * len(extraction.fields)
     if config.llm_backend == LLMBackend.OPENAI_LIKE:
         from llama_index.core.program.function_program import get_function_tool
 
-        tool = get_function_tool(DocumentClassifierSchema)
+        tool = get_function_tool(
+            CustomFieldClassifierSchema if extraction else DocumentClassifierSchema,
+        )
         overhead += len(tokenize(json.dumps(tool.metadata.to_openai_tool())))
         overhead += len(tokenize(_tool_instruction(tool.metadata.name)))
     return config.llm_context_size - overhead - CLASSIFICATION_OUTPUT_TOKENS
@@ -149,7 +159,20 @@ class AIClient:
         prompt: str,
         *,
         allowed_candidate_ids: dict[str, set[int]] | None = None,
+        extraction: FieldExtraction | None = None,
     ) -> ClassificationSuggestions:
+        schema = CustomFieldClassifierSchema if extraction else DocumentClassifierSchema
+        parsed = self._classify(prompt, schema)
+        suggestions = model_to_classification_suggestions(parsed, allowed_candidate_ids)
+        if extraction and isinstance(parsed, CustomFieldClassifierSchema):
+            suggestions["custom_fields"] = extraction.validate(parsed.custom_fields)
+        return suggestions
+
+    def _classify(
+        self,
+        prompt: str,
+        schema: type[DocumentClassifierSchema],
+    ) -> DocumentClassifierSchema:
         logger.debug(
             "Running LLM query against %s with model %s",
             self.settings.llm_backend,
@@ -162,19 +185,15 @@ class AIClient:
             with self._normalize_errors():
                 result = self.llm.chat(
                     [ChatMessage(role="user", content=prompt)],
-                    format=DocumentClassifierSchema.model_json_schema(),
+                    format=schema.model_json_schema(),
                     think=False,
                 )
             logger.debug("LLM query result: %s", result)
-            parsed = DocumentClassifierSchema(**json.loads(result.message.content))
-            return model_to_classification_suggestions(
-                parsed,
-                allowed_candidate_ids,
-            )
+            return schema(**json.loads(result.message.content))
 
         from llama_index.core.program.function_program import get_function_tool
 
-        tool = get_function_tool(DocumentClassifierSchema)
+        tool = get_function_tool(schema)
         user_msg = ChatMessage(
             role="user",
             content=prompt + _tool_instruction(tool.metadata.name),
@@ -192,11 +211,7 @@ class AIClient:
                 error_on_no_tool_call=True,
             )
         logger.debug("LLM query result: %s", tool_calls)
-        parsed = DocumentClassifierSchema(**tool_calls[0].tool_kwargs)
-        return model_to_classification_suggestions(
-            parsed,
-            allowed_candidate_ids,
-        )
+        return schema(**tool_calls[0].tool_kwargs)
 
     @contextmanager
     def _normalize_errors(self) -> Iterator[None]:
