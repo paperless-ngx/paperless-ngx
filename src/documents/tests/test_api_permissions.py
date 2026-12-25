@@ -719,6 +719,20 @@ class TestApiUser(DirectoriesMixin, APITestCase):
         self.assertEqual(returned_user2["first_name"], user1.first_name)
         self.assertEqual(returned_user2["last_name"], user1.last_name)
 
+    def test_create_user_password_similarity(self) -> None:
+        self.user.email = "admin@example.org"
+        self.user.save()
+        data = {"username": "casey", "email": "casey@example.com"}
+        response = self.client.post(self.ENDPOINT, {**data, "password": data["email"]})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("password", response.data)
+
+        response = self.client.post(
+            self.ENDPOINT,
+            {"username": "casey", "email": "", "password": self.user.email},
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
     def test_create_user(self) -> None:
         """
         WHEN:
