@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common'
 import {
   Component,
   ElementRef,
@@ -13,10 +14,13 @@ import { filter, map, Subscription } from 'rxjs'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { MarkdownPipe } from 'src/app/pipes/markdown.pipe'
 import {
+  CHAT_HISTORY_MAX_MESSAGE_LENGTH,
+  CHAT_HISTORY_MAX_MESSAGES,
+  ChatEventType,
+  ChatHistoryMessage,
   ChatMessage,
   ChatReference,
   ChatService,
-  parseChatResponse,
 } from 'src/app/services/chat.service'
 import { pngxPopperOptions } from 'src/app/utils/popper-options'
 
@@ -24,6 +28,11 @@ const SLOW_RESPONSE_DELAY_MS = 8000
 const TYPEWRITER_MIN_DURATION_MS = 750
 const TYPEWRITER_MAX_DURATION_MS = 3000
 const TYPEWRITER_INTERVAL_MS = 16
+
+export interface ChatConversation {
+  label?: string
+  messages: ChatMessage[]
+}
 
 @Component({
   selector: 'pngx-chat',
@@ -34,12 +43,15 @@ const TYPEWRITER_INTERVAL_MS = 16
     BootstrapIconComponent,
     NgbDropdownModule,
     MarkdownPipe,
+    NgTemplateOutlet,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
 })
 export class ChatComponent implements OnInit {
   readonly messages = signal<ChatMessage[]>([])
+  readonly previousConversations = signal<ChatConversation[]>([])
+  readonly conversationLabel = signal<string>(undefined)
   readonly loading = signal(false)
   readonly input = signal('')
   readonly documentId = signal<number>(undefined)
@@ -102,12 +114,53 @@ export class ChatComponent implements OnInit {
 
   private updateDocumentId(url: string): void {
     const docIdRe = url.match(/^\/documents\/(\d+)/)
-    this.documentId.set(docIdRe ? +docIdRe[1] : undefined)
+    const documentId = docIdRe ? +docIdRe[1] : undefined
+    if (documentId !== this.documentId()) {
+      this.archiveConversation(
+        documentId
+          ? $localize`Now asking about this document`
+          : $localize`Now asking about all documents`
+      )
+    }
+    this.documentId.set(documentId)
+  }
+
+  public get canStartNewConversation(): boolean {
+    return !this.loading() && this.messages().length > 0
+  }
+
+  private archiveConversation(label: string): void {
+    // Nothing to separate yet, so the first conversation gets no divider.
+    if (!this.messages().length && !this.previousConversations().length) return
+    if (this.messages().length) {
+      this.previousConversations.update((previous) => [
+        ...previous,
+        { label: this.conversationLabel(), messages: this.messages() },
+      ])
+      this.messages.set([])
+    }
+    this.conversationLabel.set(label)
+  }
+
+  public startNewConversation(): void {
+    this.archiveConversation($localize`New chat`)
+    this.chatInput?.nativeElement?.focus()
+  }
+
+  private buildHistory(): ChatHistoryMessage[] {
+    return this.messages()
+      .filter((m) => !m.isStreaming && !m.isError && m.content.trim())
+      .slice(-CHAT_HISTORY_MAX_MESSAGES)
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, CHAT_HISTORY_MAX_MESSAGE_LENGTH),
+      }))
   }
 
   sendMessage(): void {
     if (!this.input().trim()) return
 
+    const history = this.buildHistory()
     const userMessage: ChatMessage = { role: 'user', content: this.input() }
     this.messages.update((messages) => [...messages, userMessage])
     this.scrollToBottom()
@@ -126,32 +179,28 @@ export class ChatComponent implements OnInit {
       SLOW_RESPONSE_DELAY_MS
     )
 
-    let lastVisibleContent = ''
-
     this.streamSubscription = this.chatService
-      .streamChat(this.documentId(), this.input())
+      .streamChat(this.documentId(), this.input(), history)
       .subscribe({
-        next: (chunk) => {
+        next: (event) => {
           this.clearSlowResponse()
-          const nextResponse = parseChatResponse(chunk)
-
-          if (nextResponse.content.length < lastVisibleContent.length) {
-            this.resetTypewriter(assistantMessage, nextResponse.content)
-            lastVisibleContent = nextResponse.content
-          } else if (nextResponse.content.length > lastVisibleContent.length) {
-            const visibleDelta = nextResponse.content.substring(
-              lastVisibleContent.length
-            )
-            lastVisibleContent = nextResponse.content
-            this.enqueueTypewriter(visibleDelta, assistantMessage)
+          if (event.type === ChatEventType.REFERENCES) {
+            assistantMessage.references = event.data
+            this.notifyMessagesChanged()
+          } else if (event.type === ChatEventType.ERROR) {
+            this.flushTypewriter(assistantMessage)
+            if (assistantMessage.content) assistantMessage.content += '\n\n'
+            assistantMessage.content += event.data
+            assistantMessage.isError = true
+            this.notifyMessagesChanged()
+          } else {
+            this.enqueueTypewriter(event.data, assistantMessage)
           }
-
-          assistantMessage.references = nextResponse.references
-          this.notifyMessagesChanged()
         },
         error: () => {
           this.flushTypewriter(assistantMessage)
           assistantMessage.content += '\n\n⚠️ Error receiving response.'
+          assistantMessage.isError = true
           this.finishStreaming(assistantMessage)
         },
         complete: () => {
@@ -179,6 +228,8 @@ export class ChatComponent implements OnInit {
   clearChat(): void {
     this.stopStreaming()
     this.messages.set([])
+    this.previousConversations.set([])
+    this.conversationLabel.set(undefined)
     setTimeout(() => this.chatInput?.nativeElement.focus())
   }
 
@@ -205,13 +256,6 @@ export class ChatComponent implements OnInit {
     clearTimeout(this.typewriterTimeout)
     this.typewriterBuffer = []
     this.typewriterActive = false
-  }
-
-  private resetTypewriter(message: ChatMessage, content: string): void {
-    this.cancelTypewriter()
-    message.content = content
-    this.notifyMessagesChanged()
-    this.scrollToBottom()
   }
 
   enqueueTypewriter(chunk: string, message: ChatMessage): void {
@@ -259,6 +303,7 @@ export class ChatComponent implements OnInit {
 
   private notifyMessagesChanged(): void {
     this.messages.update((messages) => [...messages])
+    this.previousConversations.update((conversations) => [...conversations])
   }
 
   private scrollToBottom(): void {

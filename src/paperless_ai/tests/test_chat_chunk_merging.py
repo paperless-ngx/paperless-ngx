@@ -4,6 +4,7 @@ server rejects the larger prompt."""
 
 from __future__ import annotations
 
+import json
 import logging
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -31,6 +32,7 @@ if TYPE_CHECKING:
 
     import pytest_mock
 
+ERROR_EVENT = f"event: error\ndata: {json.dumps(CHAT_ERROR_MESSAGE)}\n\n"
 CHUNK_COUNT = 5
 # About 900 tokens for the estimator llama_index uses, so five of them fit in the
 # default 8192 window but not in the default 1024 token chunk size limit.
@@ -175,7 +177,7 @@ class TestChunkMerging:
 
         output = run_chat(llm, context_size=8192)
 
-        assert CHAT_ERROR_MESSAGE not in output
+        assert not any(event.startswith("event: error") for event in output)
         assert len(llm.prompts) == 1
         assert llm.prompts[0].count(CHUNK_TEXT) == CHUNK_COUNT
 
@@ -195,7 +197,7 @@ class TestChunkMerging:
 
         output = run_chat(llm, context_size=context_size)
 
-        assert CHAT_ERROR_MESSAGE not in output
+        assert not any(event.startswith("event: error") for event in output)
         assert len(llm.prompts) > 1
         assert all(
             len(tokenize(prompt)) <= context_size - RAG_NUM_OUTPUT
@@ -222,8 +224,8 @@ class TestContextWindowFallback:
         with caplog.at_level(logging.WARNING, logger="paperless_ai.chat"):
             output = run_chat(llm, context_size=8192)
 
-        assert CHAT_ERROR_MESSAGE not in output
-        assert "answer" in output
+        assert not any(event.startswith("event: error") for event in output)
+        assert 'event: content\ndata: "answer"\n\n' in output
         assert len(llm.prompts[0]) > max_prompt_chars
         assert all(len(prompt) <= max_prompt_chars for prompt in llm.prompts[1:])
         assert "PAPERLESS_AI_LLM_CONTEXT_SIZE" in caplog.text
@@ -242,7 +244,7 @@ class TestContextWindowFallback:
 
         output = run_chat(llm)
 
-        assert output == [CHAT_ERROR_MESSAGE]
+        assert output == [ERROR_EVENT]
         assert len(llm.prompts) == 2
 
     def test_other_errors_are_not_retried(
@@ -261,7 +263,7 @@ class TestContextWindowFallback:
         with caplog.at_level(logging.WARNING, logger="paperless_ai.chat"):
             output = run_chat(llm)
 
-        assert output == [CHAT_ERROR_MESSAGE]
+        assert output == [ERROR_EVENT]
         assert len(llm.prompts) == 1
         assert "PAPERLESS_AI_LLM_CONTEXT_SIZE" not in caplog.text
 
@@ -278,5 +280,5 @@ class TestContextWindowFallback:
 
         output = run_chat(llm)
 
-        assert output == ["partial0", CHAT_ERROR_MESSAGE]
+        assert output == ['event: content\ndata: "partial0"\n\n', ERROR_EVENT]
         assert len(llm.prompts) == 1

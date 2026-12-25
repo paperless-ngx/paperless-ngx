@@ -81,10 +81,13 @@ default), and can be rebuilt or compacted manually — see
 
 ## Document chat
 
-When the LLM index is enabled, the chat control in the top app toolbar answers questions
-about your documents. It operates over a single document or across multiple documents
-depending on the current view, and its answers include links to the source documents it
-drew from.
+With the LLM index enabled, you can ask questions about your documents using the chat button
+in the top toolbar. If you have a document open, chat sticks to that one, otherwise it
+searches everything you have access to. Answers link to the documents they came from.
+
+Follow-up questions work too: ask "Who fixed the car?" and then just "How much was it?".
+Opening a different document or clicking "New chat" starts over. Your earlier chats stay in
+the list to look back at, but they aren't saved, so they're gone once you reload the page.
 
 ## AI Security notes
 
