@@ -1,5 +1,6 @@
 ---
-title: Home
+title: Open-source, self-hosted document management system
+description: Free, open-source and self-hosted document management. Turn paper into a searchable online archive with OCR, automatic tagging and workflows.
 hide:
   - navigation
   - toc

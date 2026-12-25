@@ -1,5 +1,6 @@
 ---
 title: Migrating
+description: Move to Paperless-ngx from Paperless-ng, the original Paperless project or the LinuxServer.io Docker image.
 ---
 
 # Migrating to Paperless-ngx

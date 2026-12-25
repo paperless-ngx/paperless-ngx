@@ -1,5 +1,6 @@
 ---
 title: Troubleshooting & FAQ
+description: Fixes for common Paperless-ngx problems with adding documents, OCR, the database and the server, plus frequently asked questions.
 ---
 
 # Troubleshooting & FAQ

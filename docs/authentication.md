@@ -1,5 +1,6 @@
 ---
 title: Authentication
+description: Set up single sign-on for Paperless-ngx with OpenID Connect, social login or a reverse proxy, plus two-factor authentication.
 ---
 
 # Authentication and SSO {#sso-and-third-party-authentication-with-paperless-ngx}

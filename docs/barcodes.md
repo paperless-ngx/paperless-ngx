@@ -1,5 +1,6 @@
 ---
 title: Barcodes & Scanning
+description: Split scanned documents, assign archive serial numbers and add tags using barcodes, and combine double-sided scans from a single-sided scanner.
 ---
 
 # Barcodes and Double-Sided Scanning

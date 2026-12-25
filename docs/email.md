@@ -1,5 +1,6 @@
 ---
 title: Email
+description: Import documents and attachments from your email accounts, with mail rules and support for Gmail and Outlook.
 ---
 
 # Incoming Email {#incoming-mail}

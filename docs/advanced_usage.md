@@ -1,5 +1,6 @@
 ---
 title: Advanced Topics
+description: Remote OCR, pre- and post-consumption scripts, third-party parser plugins, encrypted emails and other advanced Paperless-ngx topics.
 ---
 
 # Advanced Topics

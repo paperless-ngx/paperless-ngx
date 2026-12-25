@@ -1,5 +1,6 @@
 ---
 title: File Names
+description: Control how Paperless-ngx names and organizes files on disk, using storage paths, placeholders and Jinja templates.
 ---
 
 # File Names and Storage Paths {#file-name-handling}

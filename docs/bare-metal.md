@@ -1,5 +1,6 @@
 ---
 title: Bare Metal
+description: Install Paperless-ngx without Docker on a Linux server, including dependencies, database, services and configuration.
 ---
 
 # Bare Metal Install {#bare_metal}

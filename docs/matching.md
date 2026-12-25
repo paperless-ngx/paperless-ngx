@@ -1,5 +1,6 @@
 ---
 title: Matching
+description: Automatically assign tags, correspondents, document types and storage paths, using matching rules or machine learning trained on your own documents.
 ---
 
 # Matching {#matching}

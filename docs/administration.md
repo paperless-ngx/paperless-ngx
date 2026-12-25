@@ -1,5 +1,6 @@
 ---
 title: Administration
+description: Back up, restore and update your Paperless-ngx installation.
 ---
 
 # Administration

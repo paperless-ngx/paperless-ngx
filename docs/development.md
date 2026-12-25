@@ -1,3 +1,7 @@
+---
+description: Set up a Paperless-ngx development environment, run the tests, contribute code or translations, and extend it with your own parsers.
+---
+
 # Development
 
 This section describes the steps you need to take to start development

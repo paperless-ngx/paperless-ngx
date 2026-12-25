@@ -1,5 +1,6 @@
 ---
 title: Usage
+description: Add, organize, find, edit and share documents in Paperless-ngx, from scanning paper to custom fields and share links.
 ---
 
 # Usage
