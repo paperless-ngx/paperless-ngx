@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:30+0000\n"
+"POT-Creation-Date: 2026-12-23 05:36+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1879,8 +1879,8 @@ msgstr ""
 msgid "OCR template zones"
 msgstr ""
 
-#: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:509 documents/serialisers.py:838
+#: documents/serialisers.py:2983 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr ""
@@ -1889,39 +1889,39 @@ msgstr ""
 msgid "Invalid color."
 msgstr ""
 
-#: documents/serialisers.py:2440
+#: documents/serialisers.py:2450
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr ""
 
-#: documents/serialisers.py:2484
+#: documents/serialisers.py:2494
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr ""
 
-#: documents/serialisers.py:2491
+#: documents/serialisers.py:2501
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr ""
 
-#: documents/serialisers.py:2508 documents/serialisers.py:2518
+#: documents/serialisers.py:2518 documents/serialisers.py:2528
 msgid ""
 "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr ""
 
-#: documents/serialisers.py:2513
+#: documents/serialisers.py:2523
 msgid "Some custom fields don't exist or were specified twice."
 msgstr ""
 
-#: documents/serialisers.py:2660
+#: documents/serialisers.py:2670
 msgid "Invalid variable detected."
 msgstr ""
 
-#: documents/serialisers.py:3029
+#: documents/serialisers.py:3039
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3059 documents/views.py:5058
+#: documents/serialisers.py:3069 documents/views.py:5058
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""

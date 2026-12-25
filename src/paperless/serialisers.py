@@ -13,6 +13,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.models import Permission
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.core.files.uploadedfile import UploadedFile
 from PIL import Image
@@ -34,17 +35,23 @@ class PasswordValidationMixin:
     def _has_real_password(self, value: str | None) -> bool:
         return bool(value) and not is_obfuscated_password(value)
 
-    def validate_password(self, value: str) -> str:
-        if not self._has_real_password(value):
-            return value
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        password = attrs.get("password")
+        if not self._has_real_password(password):
+            return attrs
 
-        request = self.context.get("request") if hasattr(self, "context") else None
-        user = self.instance or (
-            request.user if request and hasattr(request, "user") else None
+        user = self.instance or User(
+            username=attrs.get("username", ""),
+            email=attrs.get("email", ""),
+            first_name=attrs.get("first_name", ""),
+            last_name=attrs.get("last_name", ""),
         )
-        validate_password(value, user)  # raise ValidationError if invalid
-
-        return value
+        try:
+            validate_password(password, user)
+        except ValidationError as exc:
+            raise ValidationError({"password": exc}) from exc
+        return attrs
 
 
 class PaperlessAuthTokenSerializer(AuthTokenSerializer):
