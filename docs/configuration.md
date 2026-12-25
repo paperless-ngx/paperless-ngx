@@ -1151,6 +1151,11 @@ used with the OpenAI-compatible backend to target a custom provider or local gat
 as `num_ctx` so models with very large native context windows are not loaded at their maximum
 context by default.
 
+    For AI suggestions, Paperless estimates how much of the document fits after allowing for
+    instructions, metadata candidates, similar documents and the response. If the document is too
+    long, Paperless sends its beginning and end with a marker where text was omitted. Token counts
+    are estimates and may differ from those used by your model.
+
     Defaults to 8192.
 
 #### [`PAPERLESS_AI_LLM_REQUEST_TIMEOUT=<int>`](#PAPERLESS_AI_LLM_REQUEST_TIMEOUT) {#PAPERLESS_AI_LLM_REQUEST_TIMEOUT}

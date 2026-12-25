@@ -1663,6 +1663,7 @@ class DocumentViewSet(
                 ai_config.llm_model,
                 ai_config.llm_endpoint,
                 output_language,
+                f"context={ai_config.llm_context_size}",
                 f"user={request.user.pk}",
             )
             if part
