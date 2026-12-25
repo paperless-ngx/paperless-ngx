@@ -55,6 +55,8 @@ extra_javascript = ["assets/moved-sections.js"]
 
 [project.theme]
 
+custom_dir = "docs/.overrides"
+
 logo = "assets/logo_leaf_white.svg"
 favicon = "assets/favicon.png"
 
