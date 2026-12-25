@@ -40,17 +40,19 @@ Forgetting one of these fails quietly. An operation missing from the ownership l
 ## Approaches
 
 1. **One class per operation** (June). Each class owns a parameter serializer, a `required_permissions()` method and an `execute()` wrapper. Everything is in one place, but it is a lot of code for what is mostly data, and it rewrites every validator along with the permission rules.
-2. **One descriptor row per operation** (November). A frozen dataclass, with parameter-dependent permission rules as small named predicates. Validation stays where it is. **Chosen**: it removes the scattered sets and lists with much less churn, and the permission rules read as a table.
+2. **One descriptor row per operation** (November). A frozen dataclass, with a flag for the permissions it requires and small named predicates for the ones that depend on parameters. Validation stays where it is. **Chosen**: it removes the scattered sets and lists with much less churn, and the permission rules read as a table.
 3. **Leave it alone.** The sets now sit together in `bulk_operations.py`, which is better than June. The permission lists, the duplicated injection and the two executor bodies remain, and `run_zone_ocr` has since had to be added to several of them.
 
 ## Decisions
 
-1. **The registry is a new module, `src/documents/bulk_registry.py`.** It imports nothing from `documents`. `permissions.py`, `bulk_operations.py`, `serialisers.py` and `views.py` all need it, and `bulk_operations.py` already imports `permissions.py`, so putting it in `bulk_operations.py` would create an import cycle.
+1. **The registry is a new module, `src/documents/bulk_registry.py`.** It imports nothing from `documents` at runtime, only under `TYPE_CHECKING`. `permissions.py`, `bulk_operations.py`, `serialisers.py` and `views.py` all need it, and `bulk_operations.py` already imports `permissions.py`, so putting it in `bulk_operations.py` would create an import cycle.
 2. **The descriptor stores a name, not a function.** The function is resolved with `getattr(bulk_edit, op.name)` at call time. Many existing tests patch `bulk_edit.<fn>`, and a reference captured at import time would bypass those patches.
-3. **The task payload is unchanged in phase 1.** It carries the operation name as a string, because it has to be JSON-serializable.
+3. **The task payload is unchanged in phase 1.** It carries the operation name as a plain string (`op.name.value`), not the enum member or the descriptor, so the message does not depend on the registry's classes.
 4. **Parameter validation stays in the serializers.** The June spec moved it into 16 per-operation serializers. Since then the validators have changed considerably, and the dedicated endpoints already have their own serializers. The eight legacy methods on `bulk_edit` are marked for removal with API v9, so porting their validators would be work on code that is due to be deleted.
 5. **The `method` `ChoiceField` keeps its explicit list.** The registry has 19 operations and the generic endpoint accepts 17. `merge_as_versions` and `run_zone_ocr` are only reachable through their own endpoints and must stay that way. With an explicit list, forgetting to add an operation makes it unreachable, which is the safe way to fail. It also keeps the OpenAPI enum and its order identical.
 6. **Object-level checks are not modelled.** `run_zone_ocr` checks `view_ocrtemplate` on the chosen template. That needs a database lookup and applies to one operation, so it stays as an explicit check in the executor.
+
+7. **Enums where a mistake matters, plain bools elsewhere.** The typing baselines are out of date, so a wrong `Literal` or string can go unnoticed, while a misspelled enum member fails when the code runs. Operation names are a `StrEnum` and permission requirements are a `Flag`. `audit_field` is only a `Literal`, since it is written once per row. `needs_user`, `needs_trigger_source`, `metadata_edit` and `supports_all` are independent yes/no facts, so they stay bools.
 
 ## Design
 
@@ -60,18 +62,71 @@ Forgetting one of these fails quietly. An operation missing from the ownership l
 from collections.abc import Callable
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import Flag
+from enum import StrEnum
+from enum import auto
+from typing import TYPE_CHECKING
 from typing import Any
+from typing import Literal
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import User
+
+    from documents.models import PaperlessTask
 
 Params = Mapping[str, Any]
 Predicate = Callable[[Params], bool]
+AuditField = Literal[
+    "correspondent",
+    "document_type",
+    "storage_path",
+    "tags",
+    "custom_fields",
+    "deleted_at",
+    "checksum",
+]
 
 
-def never(_: Params) -> bool:
-    return False
+class BulkOperationName(StrEnum):
+    """Each value is also the name of the function in documents.bulk_edit."""
+
+    SET_CORRESPONDENT = "set_correspondent"
+    SET_DOCUMENT_TYPE = "set_document_type"
+    SET_STORAGE_PATH = "set_storage_path"
+    ADD_TAG = "add_tag"
+    REMOVE_TAG = "remove_tag"
+    MODIFY_TAGS = "modify_tags"
+    MODIFY_CUSTOM_FIELDS = "modify_custom_fields"
+    SET_PERMISSIONS = "set_permissions"
+    DELETE = "delete"
+    REPROCESS = "reprocess"
+    RUN_WORKFLOW = "run_workflow"
+    RUN_ZONE_OCR = "run_zone_ocr"
+    MERGE_AS_VERSIONS = "merge_as_versions"
+    ROTATE = "rotate"
+    MERGE = "merge"
+    SPLIT = "split"
+    DELETE_PAGES = "delete_pages"
+    EDIT_PDF = "edit_pdf"
+    REMOVE_PASSWORD = "remove_password"
 
 
-def always(_: Params) -> bool:
-    return True
+class Requires(Flag):
+    """What a caller needs on top of change_document, which is always required."""
+
+    NONE = 0
+    OWNER = auto()  # must own every root document, or it has no owner
+    ADD = auto()
+    DELETE = auto()
+    VIEW_WORKFLOW = auto()
+
+
+# OWNER is absent because it is checked against the documents
+REQUIRED_PERMISSIONS: dict[Requires, str] = {
+    Requires.ADD: "documents.add_document",
+    Requires.DELETE: "documents.delete_document",
+    Requires.VIEW_WORKFLOW: "documents.view_workflow",
+}
 
 
 def deleting_originals(p: Params) -> bool:
@@ -88,33 +143,37 @@ def replacing_original(p: Params) -> bool:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BulkOperation:
-    # Also the name of the function in documents.bulk_edit
-    name: str
+    name: BulkOperationName
 
     # Execution
-    audit_field: str | None = None  # None writes no audit entry
+    audit_field: AuditField | None = None  # None writes no audit entry
     # Runs in one transaction with its audit entries and reports the documents
     # it changed, which are then updated after commit
     metadata_edit: bool = False
     needs_user: bool = False
     needs_trigger_source: bool = False
 
-    # Permissions, on top of change_document which is always required
-    owner_required: Predicate = never
-    add_required: Predicate = never
-    delete_required: Predicate = never
-    extra_permissions: tuple[str, ...] = ()
+    # Permissions
+    requires: Requires = Requires.NONE
+    requires_if: tuple[tuple[Predicate, Requires], ...] = ()
 
     # Limits applied by the generic bulk_edit endpoint
     supports_all: bool = True
     single_document_label: str | None = None  # set when only one document is allowed
 
+    def requirements(self, parameters: Params) -> Requires:
+        result = self.requires
+        for applies, extra in self.requires_if:
+            if applies(parameters):
+                result |= extra
+        return result
+
     def call_kwargs(
         self,
         parameters: Params,
         *,
-        user: Any,
-        trigger_source: str,
+        user: "User",
+        trigger_source: "PaperlessTask.TriggerSource",
     ) -> dict[str, Any]:
         kwargs = dict(parameters)
         if self.needs_user:
@@ -126,102 +185,118 @@ class BulkOperation:
 
 `metadata_edit` replaces November's separate `atomic` and `reports_affected` flags. They were set together on every row, so one flag says the same thing without allowing a combination nobody has designed.
 
+Unconditional requirements are plain data in `requires`. Only those that depend on the parameters need a function, in `requires_if`, and they can only add requirements, never remove one.
+
 ### Table
 
 ```python
-def _metadata(name: str, audit_field: str | None, **kwargs: Any) -> BulkOperation:
+def _metadata(
+    name: BulkOperationName,
+    audit_field: AuditField | None,
+    *,
+    requires: Requires = Requires.NONE,
+) -> BulkOperation:
     return BulkOperation(
         name=name,
         audit_field=audit_field,
         metadata_edit=True,
-        **kwargs,
+        requires=requires,
     )
 
 
-def _pdf(name: str, **kwargs: Any) -> BulkOperation:
+def _pdf(
+    name: BulkOperationName,
+    *,
+    requires: Requires,
+    requires_if: tuple[tuple[Predicate, Requires], ...] = (),
+    supports_all: bool = True,
+    single_document_label: str | None = None,
+) -> BulkOperation:
     return BulkOperation(
         name=name,
         needs_user=True,
         needs_trigger_source=True,
-        **kwargs,
+        requires=requires,
+        requires_if=requires_if,
+        supports_all=supports_all,
+        single_document_label=single_document_label,
     )
 
 
-OPERATIONS: dict[str, BulkOperation] = {
+OPERATIONS: dict[BulkOperationName, BulkOperation] = {
     op.name: op
     for op in (
-        _metadata("set_correspondent", "correspondent"),
-        _metadata("set_document_type", "document_type"),
-        _metadata("set_storage_path", "storage_path"),
-        _metadata("add_tag", "tags"),
-        _metadata("remove_tag", "tags"),
-        _metadata("modify_tags", "tags"),
-        _metadata("modify_custom_fields", "custom_fields"),
-        _metadata("set_permissions", None, owner_required=always),
+        _metadata(BulkOperationName.SET_CORRESPONDENT, "correspondent"),
+        _metadata(BulkOperationName.SET_DOCUMENT_TYPE, "document_type"),
+        _metadata(BulkOperationName.SET_STORAGE_PATH, "storage_path"),
+        _metadata(BulkOperationName.ADD_TAG, "tags"),
+        _metadata(BulkOperationName.REMOVE_TAG, "tags"),
+        _metadata(BulkOperationName.MODIFY_TAGS, "tags"),
+        _metadata(BulkOperationName.MODIFY_CUSTOM_FIELDS, "custom_fields"),
+        _metadata(BulkOperationName.SET_PERMISSIONS, None, requires=Requires.OWNER),
         BulkOperation(
-            name="delete",
+            name=BulkOperationName.DELETE,
             audit_field="deleted_at",
-            owner_required=always,
-            delete_required=always,
+            requires=Requires.OWNER | Requires.DELETE,
         ),
-        BulkOperation(name="reprocess", audit_field="checksum"),
+        BulkOperation(name=BulkOperationName.REPROCESS, audit_field="checksum"),
         BulkOperation(
-            name="run_workflow",
-            owner_required=always,
-            extra_permissions=("documents.view_workflow",),
+            name=BulkOperationName.RUN_WORKFLOW,
+            requires=Requires.OWNER | Requires.VIEW_WORKFLOW,
         ),
         # Queues no consume tasks, so takes no trigger_source
-        BulkOperation(name="run_zone_ocr", needs_user=True),
-        # Sources stop being documents of their own, hence delete_required.
+        BulkOperation(name=BulkOperationName.RUN_ZONE_OCR, needs_user=True),
+        # Sources stop being documents of their own, hence DELETE.
         # Queues no consume tasks, so takes no trigger_source
         BulkOperation(
-            name="merge_as_versions",
+            name=BulkOperationName.MERGE_AS_VERSIONS,
             needs_user=True,
-            owner_required=always,
-            delete_required=always,
+            requires=Requires.OWNER | Requires.DELETE,
         ),
-        _pdf("rotate", owner_required=always),
+        _pdf(BulkOperationName.ROTATE, requires=Requires.OWNER),
         _pdf(
-            "merge",
-            owner_required=deleting_originals,
-            add_required=always,
-            delete_required=deleting_originals,
+            BulkOperationName.MERGE,
+            requires=Requires.ADD,
+            requires_if=((deleting_originals, Requires.OWNER | Requires.DELETE),),
             supports_all=False,
         ),
         _pdf(
-            "split",
-            owner_required=deleting_originals,
-            add_required=always,
-            delete_required=deleting_originals,
+            BulkOperationName.SPLIT,
+            requires=Requires.ADD,
+            requires_if=((deleting_originals, Requires.OWNER | Requires.DELETE),),
             supports_all=False,
             single_document_label="Split",
         ),
         _pdf(
-            "delete_pages",
-            owner_required=always,
+            BulkOperationName.DELETE_PAGES,
+            requires=Requires.OWNER,
             supports_all=False,
             single_document_label="Delete pages",
         ),
         _pdf(
-            "edit_pdf",
-            owner_required=always,
-            add_required=creating_document,
-            delete_required=replacing_original,
+            BulkOperationName.EDIT_PDF,
+            requires=Requires.OWNER,
+            requires_if=(
+                (creating_document, Requires.ADD),
+                (replacing_original, Requires.DELETE),
+            ),
             supports_all=False,
             single_document_label="Edit PDF",
         ),
         _pdf(
-            "remove_password",
-            owner_required=always,
-            add_required=creating_document,
-            delete_required=replacing_original,
+            BulkOperationName.REMOVE_PASSWORD,
+            requires=Requires.OWNER,
+            requires_if=(
+                (creating_document, Requires.ADD),
+                (replacing_original, Requires.DELETE),
+            ),
             supports_all=False,
         ),
     )
 }
 ```
 
-Two parameter names are easy to mix up: `merge` and `split` use `delete_originals`, while `edit_pdf` and `remove_password` use `delete_original`.
+Two parameter names are easy to mix up: `merge` and `split` use `delete_originals`, while `edit_pdf` and `remove_password` use `delete_original`. The enums do not catch a mix-up inside a predicate, so the permission matrix test has to.
 
 ### Permissions
 
@@ -230,38 +305,42 @@ Two parameter names are easy to mix up: `merge` and `split` use `delete_original
 ```python
 if not has_perms:
     return False
-if operation.owner_required(parameters) and not user_is_owner_of_all_documents:
+requirements = operation.requirements(parameters)
+if Requires.OWNER in requirements and not user_is_owner_of_all_documents:
     return False
-required = list(operation.extra_permissions)
-if operation.add_required(parameters):
-    required.append("documents.add_document")
-if operation.delete_required(parameters):
-    required.append("documents.delete_document")
-return user.has_perms(required)
+return user.has_perms(
+    [
+        permission
+        for requirement, permission in REQUIRED_PERMISSIONS.items()
+        if requirement in requirements
+    ],
+)
 ```
 
 The local `from documents import bulk_edit` import goes away.
 
 ### Serializer
 
-- `validate_method` returns `OPERATIONS[method]`. The `ChoiceField` has already rejected unknown names. The `redo_ocr` branch is unreachable today for the same reason, and is dropped.
+- `validate_method` returns `OPERATIONS[BulkOperationName(method)]`. The `ChoiceField` has already rejected unknown names. The `redo_ocr` branch is unreachable today for the same reason, and is dropped.
 - `validate()` uses `op.supports_all` and `op.single_document_label`, keeping the current messages: `This method does not support all=true.` and `<label> method only supports one document`.
 - The single document check must still run before the validators that read `attrs["documents"][0]`.
-- The dispatch to the `_validate_parameters_*` helpers stays, comparing `op.name` instead of function identity.
+- The dispatch to the `_validate_parameters_*` helpers stays, comparing `op.name` with `BulkOperationName` members instead of function identity.
+- The `ChoiceField` lists the 17 accepted names explicitly. Passing the whole enum would expose `merge_as_versions` and `run_zone_ocr`.
 - `run_workflow` keeps its own `view_workflow` check in the serializer, because that produces the specific 403 message the API returns today.
 
 ### Views
 
 - `queue_bulk_operation`, `_queue_bulk_operation` and `_execute_document_action` take a `BulkOperation` instead of a function.
-- `queue_bulk_operation` binds against `op.call_kwargs(...)`, and puts `op.name` and the original `parameters` in the payload. It still rejects `update_callback` in the parameters until phase 2 removes the callback.
+- `queue_bulk_operation` binds against `op.call_kwargs(...)`, and puts `op.name.value` and the original `parameters` in the payload. It still rejects `update_callback` in the parameters until phase 2 removes the callback.
 - The callers to convert are `BulkEditView`, the eight views that call `_execute_document_action` (rotate, merge, merge as versions, delete, reprocess, zone OCR, edit PDF, remove password), and the single-document `run_zone_ocr` action on the document viewset, which calls `queue_bulk_operation` directly.
 
 ### Executor
 
 ```python
-op = OPERATIONS.get(operation)
-if op is None:
-    raise ValueError(f"Unsupported bulk operation: {operation}")
+try:
+    op = OPERATIONS[BulkOperationName(operation)]
+except (KeyError, ValueError) as e:
+    raise ValueError(f"Unsupported bulk operation: {operation}") from e
 user = User.objects.get(pk=user_id)
 # permission check, then the run_zone_ocr template check
 
@@ -348,4 +427,4 @@ The rewritten serializer, view and executor code is a sketch. It has not been ru
 - **From November:** the descriptor, predicates, call-time lookup, shared argument injection, single executor body and the later phases.
 - **From June:** the `all=true` and single document limits as data, the permission test written before the refactor, the strict no-contract-change rule, and the API examples.
 - **Dropped:** June's per-operation classes and parameter serializers, and deriving the `ChoiceField` from the registry. November's payload change is deferred.
-- **New since both:** `run_zone_ocr`, the `extra_permissions` field that November listed as missing, and the separate module.
+- **New since both:** `run_zone_ocr`, the workflow permission that November listed as missing, the separate module, and the enums.
