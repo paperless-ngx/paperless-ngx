@@ -1,5 +1,6 @@
 ---
 title: OCR Templates
+description: Extract text from fixed areas of a document, such as an invoice number or amount, into custom fields using zone OCR templates.
 ---
 
 # OCR Templates {#ocr-templates}

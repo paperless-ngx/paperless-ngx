@@ -1,3 +1,7 @@
+---
+description: Use the Paperless-ngx REST API to search, upload, edit and download documents, with details on authentication, permissions and versioning.
+---
+
 # REST API
 
 Paperless-ngx now ships with a fully-documented REST API and a browsable

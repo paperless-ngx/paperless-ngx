@@ -1,5 +1,6 @@
 ---
 title: AI Features
+description: Use a local or hosted LLM with Paperless-ngx for AI suggestions, similar documents and chat with your documents. Optional and off by default.
 ---
 
 # AI features {#ai-features}

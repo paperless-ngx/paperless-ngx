@@ -1,5 +1,6 @@
 ---
 title: Permissions
+description: Manage users, groups and document permissions in Paperless-ngx, including owners, defaults and two-factor authentication.
 ---
 
 # Permissions

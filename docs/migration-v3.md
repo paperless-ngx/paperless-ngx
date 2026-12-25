@@ -1,3 +1,7 @@
+---
+description: What changes when upgrading from Paperless-ngx v2 to v3, and which settings you need to update.
+---
+
 # v3 Migration Guide
 
 ## Pre-Requisites

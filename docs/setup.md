@@ -1,5 +1,6 @@
 ---
 title: Setup
+description: Install Paperless-ngx with Docker Compose or the installation script, plus tips for less powerful devices.
 ---
 
 # Installation

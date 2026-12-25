@@ -1,5 +1,6 @@
 ---
 title: Management Commands
+description: Command line tools for Paperless-ngx, including the document exporter and importer, retagger, search index and sanity checker.
 ---
 
 # Management Commands {#management-commands}

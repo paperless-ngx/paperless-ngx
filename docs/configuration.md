@@ -1,3 +1,7 @@
+---
+description: All Paperless-ngx configuration options and environment variables, including OCR, AI, email, database, security and hosting settings.
+---
+
 # Configuration
 
 Where to set these options depends on how you run paperless:

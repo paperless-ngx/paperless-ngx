@@ -14,7 +14,7 @@ repo_url = "https://github.com/paperless-ngx/paperless-ngx"
 repo_name = "paperless-ngx/paperless-ngx"
 
 nav = [
-  "index.md",
+  { Home = "index.md" },
   { Setup = [
     "setup.md",
     "bare-metal.md",

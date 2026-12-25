@@ -1,5 +1,6 @@
 ---
 title: Searching
+description: Find documents in Paperless-ngx with global search, filters and full-text search.
 ---
 
 # Searching {#basic-usage_searching}

@@ -1,5 +1,6 @@
 ---
 title: Workflows
+description: Automate document management with Paperless-ngx workflows. Assign tags and fields, send emails, call webhooks, apply AI suggestions and more.
 ---
 
 # Workflows
