@@ -443,6 +443,15 @@ e.g. `5/min`, `100/hour`, `1000/day`.
 
     Defaults to `5/min`
 
+#### [`PAPERLESS_MCP_ENABLED=<bool>`](#PAPERLESS_MCP_ENABLED) {#PAPERLESS_MCP_ENABLED}
+
+: Enables the [MCP server](api.md#mcp) at `/mcp/` for read-only document search
+and retrieval. For remote access, configure `PAPERLESS_URL` or list the exact
+hostname in `PAPERLESS_ALLOWED_HOSTS`. The MCP server always accepts loopback
+hosts and ignores the wildcard `*`.
+
+    Defaults to `false`.
+
 ### Reverse proxies {#reverse-proxies}
 
 #### [`PAPERLESS_USE_X_FORWARD_HOST=<bool>`](#PAPERLESS_USE_X_FORWARD_HOST) {#PAPERLESS_USE_X_FORWARD_HOST}
