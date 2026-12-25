@@ -34,6 +34,13 @@ physical documents into a searchable online archive so you can keep, well, _less
 
 </div>
 
+<div class="home-stats">
+  <a href="#paperless-a-history"><strong>10+</strong> Years in development</a>
+  <a href="https://hub.docker.com/r/paperlessngx/paperless-ngx"><strong>43M+</strong> Docker pulls</a>
+  <a href="https://github.com/paperless-ngx/paperless-ngx"><strong>49k+</strong> GitHub stars</a>
+  <a href="https://github.com/paperless-ngx/paperless-ngx/graphs/contributors"><strong>450+</strong> Contributors</a>
+</div>
+
 <div class="home-ai" markdown>
 
 ## Document management with smarts { .home-heading }
@@ -51,6 +58,34 @@ Get suggested titles, dates, tags, correspondents, document types and storage pa
 <video class="home-demo-light" src="assets/screenshots/suggest-light.mp4" poster="assets/screenshots/suggest-light.webp" width="1400" height="868" aria-label="Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice" autoplay muted loop playsinline></video>
 <video class="home-demo-dark" src="assets/screenshots/suggest-dark.mp4" poster="assets/screenshots/suggest-dark.webp" width="1400" height="868" aria-label="Accepting AI suggestions for the title, date, correspondent, document type, tags and amount of a scanned invoice" autoplay muted loop playsinline></video>
 </div>
+
+</div>
+
+<div class="home-showcase" markdown>
+<div markdown>
+
+### Automation
+
+[Workflows](workflows.md) run when documents are added, when they change or on a schedule. Assign tags and permissions, apply AI suggestions, send emails, call webhooks and more.
+
+</div>
+
+![A workflow which applies AI suggestions, assigns metadata and sends an email when a document is added](assets/screenshots/automation-light.webp#only-light){loading=lazy}
+![A workflow which applies AI suggestions, assigns metadata and sends an email when a document is added](assets/screenshots/automation-dark.webp#only-dark){loading=lazy}
+
+</div>
+
+<div class="home-showcase" markdown>
+<div markdown>
+
+### Organization
+
+Tags, correspondents, document types and your own custom fields, with saved views for the documents you need most. All in a beautiful, modern web application, in light or dark.
+
+</div>
+
+![A saved view of bills with their tags, amounts and payment status](assets/screenshots/organize-light.webp#only-light){loading=lazy}
+![A saved view of bills with their tags, amounts and payment status](assets/screenshots/organize-dark.webp#only-dark){loading=lazy}
 
 </div>
 
@@ -121,9 +156,9 @@ Add your own fields of various data types to documents, then search and filter b
 </div>
 
 <div class="card" markdown>
-:lucide-workflow: **Workflows**
+:lucide-scan-line: **Zone OCR**
 
-Control how documents are processed, with triggers, filters and actions such as assigning metadata, sending email or calling a webhook.
+Draw zones on a sample document, and [OCR templates](ocr-templates.md) fill in fields such as an account number on every new one like it.
 </div>
 
 <div class="card" markdown>
@@ -168,6 +203,32 @@ Paperless-ngx also includes:
 - A sanity checker that makes sure your document archive is in good health.
 
 [^1]: Office document and email consumption support is optional and provided by Apache Tika (see [configuration](configuration.md#tika))
+
+## Ecosystem { .home-heading }
+
+<div class="grid home-features" markdown>
+
+<div class="card" markdown>
+:lucide-smartphone: **Mobile and desktop apps**
+
+Scan, upload, search and manage your documents with [community apps](https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects#mobile--desktop-apps) for iOS, Android, macOS, Windows and Linux.
+</div>
+
+<div class="card" markdown>
+:lucide-puzzle: **Add-ons and plugins**
+
+Extend Paperless-ngx with [add-ons](https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects#add-ons), [scripts](https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects#scripts) and [parser plugins](https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects#parser-plugins) for more file types.
+</div>
+
+<div class="card" markdown>
+:lucide-braces: **REST API**
+
+Connect your own tools with the [REST API](api.md), or start from an existing [API client](https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects#api-clients).
+</div>
+
+</div>
+
+The apps, add-ons and clients are built and maintained by the community. See [the wiki](https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects) for the full list, or to add your own.
 
 ## Screenshots { .home-heading }
 
