@@ -207,6 +207,11 @@ It requires [AI features](ai.md) to be enabled. You can specify:
   Note that documents almost always already have a title and created date, so if you select those you
   will usually want to enable this too. Tags are an exception: suggested tags are always added and
   never replace the document's existing tags.
+- Additional instructions for this action. For example, "Include the invoice number in the title."
+  Paperless asks the model to prioritize these instructions over conflicting
+  [global instructions](configuration.md#PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS).
+  Enter plain text. Workflow placeholders are not expanded. These instructions apply only
+  when the action runs and do not affect manual suggestions.
 
 The action works with every trigger **except Consumption Started**, because suggestions are made from
 the document's text. Documents without any text are skipped. The action runs in the background and the document is

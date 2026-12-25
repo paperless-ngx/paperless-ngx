@@ -478,6 +478,7 @@ describe('WorkflowEditDialogComponent', () => {
           ],
           ai_create_missing: true,
           ai_overwrite_existing: true,
+          ai_additional_instructions: 'Include the invoice number.',
         },
       ],
     } as Workflow
@@ -490,6 +491,9 @@ describe('WorkflowEditDialogComponent', () => {
     ])
     expect(action.get('ai_create_missing').value).toBeTruthy()
     expect(action.get('ai_overwrite_existing').value).toBeTruthy()
+    expect(action.get('ai_additional_instructions').value).toBe(
+      'Include the invoice number.'
+    )
     expect(component.aiSuggestionFieldOptions).toEqual(
       AI_SUGGESTION_FIELD_OPTIONS
     )
@@ -509,6 +513,7 @@ describe('WorkflowEditDialogComponent', () => {
     expect(action.get('ai_suggestion_fields').value).toEqual([])
     expect(action.get('ai_create_missing').value).toBeFalsy()
     expect(action.get('ai_overwrite_existing').value).toBeFalsy()
+    expect(action.get('ai_additional_instructions').value).toBe('')
   })
 
   it('should support add and remove triggers and actions', () => {

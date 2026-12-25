@@ -49,6 +49,12 @@ the results are combined.
 Suggestions are requested automatically when you open a document that carries an inbox tag
 unless "Automatically request suggestions for inbox documents" under Settings > Documents is disabled.
 
+Administrators can guide suggestions under **Administration > Configuration > AI Settings**
+using [Additional instructions for AI suggestions](configuration.md#PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS).
+For example, ask the model to omit dates from titles. To specify a different convention for
+invoices, add instructions to an [Apply AI Suggestions](workflows.md#workflow-action-apply-ai-suggestions)
+workflow action that matches invoices.
+
 Suggestion output language can be steered with [`PAPERLESS_AI_LLM_OUTPUT_LANGUAGE`](configuration.md#PAPERLESS_AI_LLM_OUTPUT_LANGUAGE)
 (otherwise it follows the user's UI language).
 

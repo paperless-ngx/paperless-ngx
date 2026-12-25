@@ -19,6 +19,8 @@ class ClassificationPromptContext(PromptContext):
     content: str
     taxonomy_block: str
     has_candidates: bool
+    additional_instructions: str = ""
+    workflow_instructions: str = ""
 
 
 @dataclass(frozen=True, slots=True)

@@ -337,6 +337,9 @@ class ApplicationConfigurationSerializer(
 
         return file
 
+    def validate_llm_additional_instructions(self, value: str | None) -> str | None:
+        return value or None
+
     def validate_llm_endpoint(self, value: str | None) -> str | None:
         if not value:
             return value

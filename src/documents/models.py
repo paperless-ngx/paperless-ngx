@@ -2168,6 +2168,11 @@ class WorkflowAction(models.Model):
         ),
     )
 
+    ai_additional_instructions = models.TextField(
+        _("additional instructions for AI suggestions"),
+        blank=True,
+    )
+
     ai_overwrite_existing = models.BooleanField(
         _("overwrite existing values"),
         default=False,

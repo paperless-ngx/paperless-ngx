@@ -1322,6 +1322,9 @@ export class WorkflowEditDialogComponent
         ),
         ai_create_missing: new FormControl(!!action.ai_create_missing),
         ai_overwrite_existing: new FormControl(!!action.ai_overwrite_existing),
+        ai_additional_instructions: new FormControl(
+          action.ai_additional_instructions ?? ''
+        ),
       }),
       { emitEvent }
     )

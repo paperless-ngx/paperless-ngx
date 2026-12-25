@@ -1,3 +1,4 @@
+import hashlib
 import itertools
 import logging
 import os
@@ -1656,6 +1657,8 @@ class DocumentViewSet(
             ai_config=ai_config,
             user=request.user,
         )
+        # The variant is stored with each cache entry. Keep instruction text out of it.
+        instructions = ai_config.llm_additional_instructions
         llm_cache_backend = ":".join(
             part
             for part in (
@@ -1664,6 +1667,9 @@ class DocumentViewSet(
                 ai_config.llm_endpoint,
                 output_language,
                 f"context={ai_config.llm_context_size}",
+                hashlib.sha256(instructions.encode()).hexdigest()
+                if instructions
+                else "",
                 f"user={request.user.pk}",
             )
             if part

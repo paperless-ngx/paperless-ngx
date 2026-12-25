@@ -272,6 +272,7 @@ class AIConfig(BaseConfig):
     llm_api_key: str = dataclasses.field(init=False)
     llm_endpoint: str = dataclasses.field(init=False)
     llm_output_language: str = dataclasses.field(init=False)
+    llm_additional_instructions: str = dataclasses.field(init=False)
     llm_allow_internal_endpoints: bool = dataclasses.field(init=False)
     llm_extra_params: dict[str, Any] = dataclasses.field(init=False)
 
@@ -309,6 +310,10 @@ class AIConfig(BaseConfig):
         self.llm_output_language = (
             app_config.llm_output_language or settings.LLM_OUTPUT_LANGUAGE
         )
+        self.llm_additional_instructions = (
+            app_config.llm_additional_instructions
+            or settings.LLM_ADDITIONAL_INSTRUCTIONS
+        ).strip()
         self.llm_allow_internal_endpoints = settings.LLM_ALLOW_INTERNAL_ENDPOINTS
         self.llm_extra_params = settings.LLM_EXTRA_PARAMS
 
