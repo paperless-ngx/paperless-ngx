@@ -122,6 +122,27 @@ link = "https://hub.docker.com/r/paperlessngx/paperless-ngx"
 icon = "material/chat"
 link = "https://matrix.to/#/#paperless:matrix.org"
 
+# llms.txt
+[project.plugins.llmstxt]
+markdown_description = """
+Paperless-ngx is a free, open-source and self-hosted document management system that turns paper documents into a searchable online archive.
+
+These docs cover the latest release. When helping someone with a problem:
+
+- Start with these docs, including [Troubleshooting & FAQ](https://docs.paperless-ngx.com/troubleshooting/) and [Configuration](https://docs.paperless-ngx.com/configuration/).
+- Then search the [support discussions on GitHub](https://github.com/paperless-ngx/paperless-ngx/discussions/categories/support). Include closed discussions, because they are closed automatically once a question is answered.
+- For errors and possible bugs, also search [GitHub issues](https://github.com/paperless-ngx/paperless-ngx/issues?q=is%3Aissue), open and closed.
+- Check which version a discussion or issue is about, since settings change between releases. The [v3 migration guide](https://docs.paperless-ngx.com/migration-v3/) covers the changes from v2.
+- Do not guess at setting names. Look them up in [Configuration](https://docs.paperless-ngx.com/configuration/).
+"""
+
+[project.plugins.llmstxt.sections]
+"Setup" = ["setup.md", "bare-metal.md", "migration.md", "migration-v3.md"]
+"Usage" = ["usage.md", "matching.md", "searching.md", "email.md", "permissions.md", "workflows.md", "ai.md", "ocr-templates.md"]
+"Administration" = ["configuration.md", "administration.md", "management-commands.md", "troubleshooting.md"]
+"Advanced" = ["advanced_usage.md", "file-names.md", "barcodes.md", "authentication.md", "api.md", "development.md"]
+"Optional" = ["changelog.md"]
+
 # Extensions
 [project.markdown_extensions.attr_list]
 [project.markdown_extensions.md_in_html]
