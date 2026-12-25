@@ -1,3 +1,5 @@
+[![GitHub Stars](https://img.shields.io/github/stars/paperless-ngx/paperless-ngx)](https://github.com/paperless-ngx)
+[![Docker Pulls](https://img.shields.io/docker/pulls/paperlessngx/paperless-ngx)](https://hub.docker.com/r/paperlessngx/paperless-ngx)
 [![ci](https://github.com/paperless-ngx/paperless-ngx/workflows/ci/badge.svg)](https://github.com/paperless-ngx/paperless-ngx/actions)
 [![Crowdin](https://badges.crowdin.net/paperless-ngx/localized.svg)](https://crowdin.com/project/paperless-ngx)
 [![Documentation Status](https://img.shields.io/github/deployments/paperless-ngx/paperless-ngx/github-pages?label=docs)](https://docs.paperless-ngx.com)

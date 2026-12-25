@@ -36,8 +36,8 @@ export class MonetaryComponent extends AbstractInputComponent<string> {
     return this._monetaryValue
   }
   public set monetaryValue(value: any) {
-    if (value || value?.toString() === '0')
-      this._monetaryValue = value.toString()
+    // null values are kept as-is to prevent ngModel from rewriting the input while typing e.g. "-"
+    this._monetaryValue = value?.toString() ?? null
   }
 
   defaultCurrencyCode: string
@@ -57,22 +57,28 @@ export class MonetaryComponent extends AbstractInputComponent<string> {
     this.currency = this.parseCurrencyCode(newValue)
     this.monetaryValue = this.parseMonetaryValue(newValue, true)
 
-    this.value = this.currency + this.monetaryValue
+    this.value = this.getFullValue()
   }
 
   public monetaryValueChange(fixed: boolean = false): void {
-    this.monetaryValue = this.parseMonetaryValue(this.monetaryValue, fixed)
-    if (this.monetaryValue === '0') {
-      this.monetaryValue = '0.00'
+    if (this.monetaryValue) {
+      this.monetaryValue = this.parseMonetaryValue(this.monetaryValue, fixed)
+      if (this.monetaryValue === '0') {
+        this.monetaryValue = '0.00'
+      }
     }
-    this.onChange(this.currency + this.monetaryValue)
+    this.onChange(this.getFullValue())
   }
 
   public currencyChange(): void {
     if (this.currency.length) {
       this.currency = this.parseCurrencyCode(this.currency)
-      this.onChange(this.currency + this.monetaryValue?.toString())
+      this.onChange(this.getFullValue())
     }
+  }
+
+  private getFullValue(): string | null {
+    return this.monetaryValue ? this.currency + this.monetaryValue : null
   }
 
   private parseCurrencyCode(value: string): string {
