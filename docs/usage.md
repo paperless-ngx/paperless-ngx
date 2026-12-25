@@ -42,6 +42,9 @@ The primary method of getting documents into Paperless-ngx is by putting
 them in the consumption directory, for example by having your scanner save files there.
 When the consumer finds a new file, it is processed and stored in the media directory.
 
+Whether a file is consumed depends on its content, not its extension. For example, any plain text file is consumed, including `.log` or
+`.md` files. Files of an unsupported type are left in place.
+
 !!! warning
 
     Files are removed from the consumption directory once they have been consumed,

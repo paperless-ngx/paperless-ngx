@@ -163,6 +163,9 @@ class ConsumableDocument:
     root_document_id: int | None = None
     original_path: Path | None = None
     mailrule_id: int | None = None
+    # Set if something will queue the file again should it change before it is
+    # consumed, in which case the task must leave the changed file alone
+    expected_checksum: str | None = None
     mime_type: str = dataclasses.field(init=False, default=None)
 
     def __post_init__(self) -> None:

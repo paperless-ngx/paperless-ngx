@@ -25,6 +25,19 @@ the container.
   for network shares.
 - Ensure that the message broker and the task processor are running. Docker does this automatically.
 
+### A file in the consumption directory is not consumed
+
+Paperless leaves a file in place if:
+
+- Its content is not a supported type. The file extension does not matter. The log contains a line starting with `Ignoring` for
+  each of these files. Office documents are only supported if
+  [Tika is enabled](configuration.md#tika).
+- Its name, or the name of a folder it is in, is [ignored](configuration.md#PAPERLESS_CONSUMER_IGNORE_PATTERNS). This includes hidden
+  files and temporary names such as `scan.pdf.tmp`.
+- It is empty.
+- It is a PDF or PNG file which is not completely written yet. If it stays that way, it is consumed anyway after at least 5 minutes, and the
+  failure is shown in the task list. With `document_consumer --oneshot` it is always left in place.
+
 ### Permission denied errors in the consumption directory
 
 You might encounter errors such as:
@@ -58,7 +71,7 @@ these directories.
 ```
 
 This probably indicates paperless tried to consume the same file twice, for example because the scanner modifies a file
-multiple times as it scans. Try setting the
+multiple times as it scans. For files other than PDF and PNG, try setting the
 [file stability delay](configuration.md#PAPERLESS_CONSUMER_STABILITY_DELAY) to a larger value.
 
 ### Text recognition is poor

@@ -1240,10 +1240,10 @@ exists in the system and delete the duplicate file from the consumption director
 
 #### [`PAPERLESS_CONSUMER_IGNORE_PATTERNS=<json>`](#PAPERLESS_CONSUMER_IGNORE_PATTERNS) {#PAPERLESS_CONSUMER_IGNORE_PATTERNS}
 
-: Additional regex patterns for files to ignore in the consumption directory. Patterns are matched against filenames only (not full paths)
-using Python's `re.search()`. Use `^` to anchor a pattern to the start of the filename and `$` to anchor it to the end.
+: Additional regex patterns for files and folders to ignore in the consumption directory. Patterns are matched against each name below the consumption directory (not the full path)
+using Python's `re.search()`. Use `^` to anchor a pattern to the start of the name and `$` to anchor it to the end.
 
-    See the [watchfiles documentation](https://watchfiles.helpmanual.io/api/filters/#watchfiles.BaseFilter.ignore_entity_patterns)
+    A folder which matches is ignored along with everything inside it. For example, `^temp_` ignores both `temp_scan.pdf` and `temp_files/scan.pdf`.
 
     This setting is for additional patterns beyond the built-in defaults. Common system files and directories are already ignored automatically.
     The patterns will be compiled via Python's standard `re` module.
@@ -1268,8 +1268,10 @@ using Python's `re.search()`. Use `^` to anchor a pattern to the start of the fi
     The built-in file patterns are equivalent to the following regular expressions and cannot be overridden:
 
     ```json
-    ["^\\.DS_Store$", "^\\.DS_STORE$", "^\\._.*", "^desktop\\.ini$", "^Thumbs\\.db$"]
+    ["^\\.", "^desktop\\.ini$", "^Thumbs\\.db$", "^~\\$", "(?i)\\.(tmp|temp|part|partial|filepart|crdownload|download)$"]
     ```
+
+    This covers all hidden files and folders (any name starting with a dot), and files being written under a temporary name.
 
 #### [`PAPERLESS_CONSUMER_IGNORE_DIRS=<json>`](#PAPERLESS_CONSUMER_IGNORE_DIRS) {#PAPERLESS_CONSUMER_IGNORE_DIRS}
 
@@ -1285,7 +1287,7 @@ using Python's `re.search()`. Use `^` to anchor a pattern to the start of the fi
 
     Defaults to `[]` (empty list, uses only built-in defaults).
 
-    The default ignores are `[.stfolder, .stversions, .localized, @eaDir, .Spotlight-V100, .Trashes, __MACOSX]` and cannot be overridden.
+    The default ignores are `[@eaDir, __MACOSX]` and all hidden directories (any name starting with a dot), and cannot be overridden.
 
 #### [`PAPERLESS_CONSUMER_POLLING_INTERVAL=<num>`](#PAPERLESS_CONSUMER_POLLING_INTERVAL) {#PAPERLESS_CONSUMER_POLLING_INTERVAL}
 
@@ -1301,7 +1303,10 @@ using Python's `re.search()`. Use `^` to anchor a pattern to the start of the fi
 
 : Sets the time in seconds that a file must remain unchanged (same size and modification time) before paperless will begin consuming it.
 
-    Increase this value if you experience issues with files being consumed before they are fully written, particularly on slower network storage or
+    This does not apply to PDF and PNG files. Paperless can tell from their content whether they are complete, and consumes them about a second after
+    they are. A PDF or PNG file which stays incomplete is consumed anyway after 5 minutes (or twice this setting, if that is longer), so that the failure is visible.
+
+    Increase this value if you experience issues with other files being consumed before they are fully written, particularly on slower network storage or
     with certain scanner quirks
 
     Defaults to 5.0 seconds.

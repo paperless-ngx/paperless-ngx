@@ -1,6 +1,7 @@
 import subprocess
 from collections.abc import Generator
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pikepdf
 import pytest
@@ -14,7 +15,8 @@ from documents.parsers import _compute_thumbnail_dpi
 from documents.parsers import encode_thumbnail_webp
 from documents.parsers import get_default_file_extension
 from documents.parsers import get_default_thumbnail
-from documents.parsers import get_supported_file_extensions
+from documents.parsers import is_consumable
+from documents.parsers import is_recoverable_pdf
 from documents.parsers import make_thumbnail_from_pdf
 from documents.parsers import rasterize_pdf_page
 from paperless.parsers.registry import get_parser_registry
@@ -58,7 +60,6 @@ class TestParserAvailability:
         THEN:
             - The Tesseract based parser is returned
         """
-        assert ext in get_supported_file_extensions()
         assert get_default_file_extension(mime_type) == ext
         assert isinstance(
             get_parser_registry().get_parser_for_file(mime_type, "")(),
@@ -81,7 +82,6 @@ class TestParserAvailability:
         THEN:
             - The text based parser is returned
         """
-        assert ext in get_supported_file_extensions()
         assert get_default_file_extension(mime_type) == ext
         assert isinstance(
             get_parser_registry().get_parser_for_file(mime_type, "")(),
@@ -115,7 +115,6 @@ class TestParserAvailability:
         THEN:
             - The Tika/Gotenberg based parser is returned
         """
-        assert ext in get_supported_file_extensions()
         assert get_default_file_extension(mime_type) == ext
         assert isinstance(
             get_parser_registry().get_parser_for_file(mime_type, "")(),
@@ -131,6 +130,64 @@ class TestParserAvailability:
 
         # Test invalid mimetype returns no extension
         assert get_default_file_extension("aasdasd/dgfgf") == ""
+
+
+class TestIsRecoverablePdf:
+    @pytest.mark.parametrize(
+        ("mime_type", "name", "expected"),
+        [
+            ("application/octet-stream", "a.PDF", True),
+            ("application/octet-stream", "a.bin", False),
+            ("text/plain", "a.pdf", False),
+        ],
+    )
+    def test_is_recoverable_pdf(
+        self,
+        mime_type: str,
+        name: str,
+        *,
+        expected: bool,
+    ) -> None:
+        assert is_recoverable_pdf(mime_type, Path(name)) is expected
+
+
+class TestIsConsumable:
+    @pytest.fixture
+    def get_parser(self, mocker: MockerFixture) -> MagicMock:
+        registry = mocker.patch("documents.parsers.get_parser_registry")
+        return registry.return_value.get_parser_for_file
+
+    def test_local_parser_is_enough(self, get_parser: MagicMock) -> None:
+        """
+        GIVEN:
+            - A file a local parser accepts
+        WHEN:
+            - Support for the file is checked
+        THEN:
+            - The parser is asked about the real file
+            - Remote parsers, which may query the database, are not asked
+        """
+        path = Path("/consume/a.pdf")
+
+        assert is_consumable("application/pdf", path)
+        get_parser.assert_called_once_with(
+            "application/pdf",
+            "a.pdf",
+            path=path,
+            allow_remote=False,
+        )
+
+    def test_remote_only_type(self, get_parser: MagicMock) -> None:
+        get_parser.side_effect = lambda *args, allow_remote, **kwargs: (
+            RasterisedDocumentParser if allow_remote else None
+        )
+
+        assert is_consumable("application/x-remote", Path("a.x"))
+
+    def test_recoverable_pdf_needs_no_parser(self, get_parser: MagicMock) -> None:
+        get_parser.return_value = None
+
+        assert is_consumable("application/octet-stream", Path("a.pdf"))
 
 
 class TestComputeThumbnailDpi:

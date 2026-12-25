@@ -871,7 +871,7 @@ CONSUMER_DELETE_DUPLICATES = get_bool_from_env("PAPERLESS_CONSUMER_DELETE_DUPLIC
 
 CONSUMER_RECURSIVE = get_bool_from_env("PAPERLESS_CONSUMER_RECURSIVE")
 
-# Ignore regex patterns, matched against filename only
+# Ignore regex patterns, matched against file and folder names
 CONSUMER_IGNORE_PATTERNS = get_json_from_env(
     "PAPERLESS_CONSUMER_IGNORE_PATTERNS",
     [],

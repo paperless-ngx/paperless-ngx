@@ -41,12 +41,14 @@ from documents.models import StoragePath
 from documents.models import Tag
 from documents.models import WorkflowTrigger
 from documents.parsers import ParseError
+from documents.parsers import is_recoverable_pdf
 from documents.permissions import PermissionsSpec
 from documents.permissions import set_permissions_for_objects
 from documents.plugins.base import AlwaysRunPluginMixin
 from documents.plugins.base import ConsumeTaskPlugin
 from documents.plugins.base import NoCleanupPluginMixin
 from documents.plugins.base import NoSetupPluginMixin
+from documents.plugins.base import StopConsumeTaskError
 from documents.plugins.date_parsing import get_date_parser
 from documents.plugins.helpers import ProgressManager
 from documents.plugins.helpers import ProgressStatusOptions
@@ -437,10 +439,7 @@ class ConsumerPlugin(
 
             self.log.debug(f"Detected mime type: {mime_type}")
 
-            if (
-                Path(self.filename).suffix.lower() == ".pdf"
-                and mime_type in settings.CONSUMER_PDF_RECOVERABLE_MIME_TYPES
-            ):
+            if is_recoverable_pdf(mime_type, Path(self.filename)):
                 try:
                     # The file might be a pdf, but the mime type is wrong.
                     # Try to clean with qpdf
@@ -1199,11 +1198,31 @@ class ConsumerPreflightPlugin(
                 f"Cannot consume {self.input_doc.original_file}: File not found.",
             )
 
-    def pre_check_duplicate(self) -> None:
+    def pre_check_unchanged(self) -> str | None:
+        """
+        Stop if the file is no longer the one which was queued. Returns its
+        checksum, or None if any content is fine.
+        """
+        if self.input_doc.expected_checksum is None:
+            return None
+        try:
+            checksum = compute_checksum(self.input_doc.original_file)
+        except FileNotFoundError:
+            raise StopConsumeTaskError(
+                f"{self.filename} is gone, it was moved or already consumed",
+            ) from None
+        if checksum != self.input_doc.expected_checksum:
+            raise StopConsumeTaskError(
+                f"{self.filename} changed after it was queued",
+            )
+        return checksum
+
+    def pre_check_duplicate(self, checksum: str | None = None) -> None:
         """
         Using the SHA256 of the file, check this exact file doesn't already exist
         """
-        checksum = compute_checksum(Path(self.input_doc.original_file))
+        if checksum is None:
+            checksum = compute_checksum(Path(self.input_doc.original_file))
         existing_doc = Document.global_objects.filter(
             Q(checksum=checksum) | Q(archive_checksum=checksum),
         )
@@ -1262,6 +1281,9 @@ class ConsumerPreflightPlugin(
         settings.ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
     def run(self) -> None:
+        # Before any progress is sent, only success or failure would clear it
+        checksum = self.pre_check_unchanged()
+
         self._send_progress(
             0,
             100,
@@ -1272,7 +1294,7 @@ class ConsumerPreflightPlugin(
         # Make sure that preconditions for consuming the file are met.
 
         self.pre_check_file_exists()
-        self.pre_check_duplicate()
+        self.pre_check_duplicate(checksum)
         self.pre_check_directories()
 
 

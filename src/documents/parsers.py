@@ -8,6 +8,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Final
 
+from django.conf import settings
+
 from documents.utils import copy_file_with_basic_stats
 from documents.utils import run_subprocess
 from paperless.parsers.registry import get_parser_registry
@@ -37,17 +39,35 @@ def get_default_file_extension(mime_type: str) -> str:
     return ext if ext else ""
 
 
-def get_supported_file_extensions() -> set[str]:
-    extensions = set()
-    for parser_class in get_parser_registry().all_parsers():
-        for mime_type, ext in parser_class.supported_mime_types().items():
-            extensions.update(mimetypes.guess_all_extensions(mime_type))
-            # Python's stdlib might be behind, so also add what the parser
-            # says is the default extension
-            # This makes image/webp supported on Python < 3.11
-            extensions.add(ext)
+def is_recoverable_pdf(mime_type: str, path: Path) -> bool:
+    """
+    Returns True if the file is likely a PDF which only has the wrong mime type
+    and so is worth repairing with qpdf during consumption
+    """
+    return (
+        path.suffix.lower() == ".pdf"
+        and mime_type in settings.CONSUMER_PDF_RECOVERABLE_MIME_TYPES
+    )
 
-    return extensions
+
+def is_consumable(mime_type: str, path: Path) -> bool:
+    """
+    Returns True if consuming the file could succeed, False if no parser
+    would ever accept it
+    """
+    registry = get_parser_registry()
+    # Local parsers are asked first, the built-in remote parser reads its
+    # configuration from the database and adds no types of its own
+    return any(
+        registry.get_parser_for_file(
+            mime_type,
+            path.name,
+            path=path,
+            allow_remote=allow_remote,
+        )
+        is not None
+        for allow_remote in (False, True)
+    ) or is_recoverable_pdf(mime_type, path)
 
 
 def get_default_thumbnail() -> Path:
