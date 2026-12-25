@@ -4336,6 +4336,7 @@ class UiSettingsView(GenericAPIView[Any]):
         if general_config.app_logo is not None and len(general_config.app_logo) > 0:
             ui_settings["app_logo"] = general_config.app_logo
 
+        ui_settings["django_admin_enabled"] = settings.ENABLE_DJANGO_ADMIN
         ui_settings["auditlog_enabled"] = settings.AUDIT_LOG_ENABLED
 
         ui_settings["remote_ocr"] = {

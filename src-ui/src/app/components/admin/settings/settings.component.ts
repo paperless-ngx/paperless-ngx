@@ -221,6 +221,13 @@ export class SettingsComponent
   public readonly PdfEditorEditMode = PdfEditorEditMode
   public readonly SuggestionSource = SuggestionSource
 
+  get canOpenDjangoAdmin(): boolean {
+    return (
+      this.permissionsService.isAdmin() &&
+      this.settings.get(SETTINGS_KEYS.DJANGO_ADMIN_ENABLED)
+    )
+  }
+
   get aiEnabled(): boolean {
     return this.settings.get(SETTINGS_KEYS.AI_ENABLED)
   }

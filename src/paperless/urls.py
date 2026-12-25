@@ -7,6 +7,7 @@ from django.conf import settings
 from django.conf.urls import include
 from django.contrib import admin
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.urls import path
 from django.urls import re_path
 from django.utils.translation import gettext_lazy as _
@@ -97,6 +98,10 @@ api_router.register(r"custom_fields", CustomFieldViewSet)
 api_router.register(r"ocr_templates", OcrTemplateViewSet)
 api_router.register(r"config", ApplicationConfigurationViewSet)
 api_router.register(r"processed_mail", ProcessedMailViewSet)
+
+
+def disabled_admin(request):
+    raise Http404
 
 
 urlpatterns = [
@@ -317,7 +322,9 @@ urlpatterns = [
     ),
     re_path(r"^share/(?P<slug>\w+)/?$", SharedLinkView.as_view()),
     re_path(r"^favicon.ico$", FaviconView.as_view(), name="favicon"),
-    re_path(r"^admin/", admin.site.urls),
+    path("admin/", admin.site.urls)
+    if settings.ENABLE_DJANGO_ADMIN
+    else re_path(r"^admin(?:/|$)", disabled_admin),
     re_path(
         r"^fetch/",
         include(

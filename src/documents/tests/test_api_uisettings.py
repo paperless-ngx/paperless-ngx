@@ -26,6 +26,7 @@ class TestApiUiSettings(DirectoriesMixin, APITestCase):
         APP_LOGO=None,
         AUDIT_LOG_ENABLED=True,
         EMPTY_TRASH_DELAY=30,
+        ENABLE_DJANGO_ADMIN=True,
         ENABLE_UPDATE_CHECK="default",
         EMAIL_ENABLED=False,
         GMAIL_OAUTH_ENABLED=False,
@@ -53,6 +54,7 @@ class TestApiUiSettings(DirectoriesMixin, APITestCase):
                 "version": __full_version_str__,
                 "app_title": None,
                 "app_logo": None,
+                "django_admin_enabled": True,
                 "auditlog_enabled": True,
                 "trash_delay": 30,
                 "update_checking": {
