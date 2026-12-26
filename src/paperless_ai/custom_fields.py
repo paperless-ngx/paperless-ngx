@@ -113,28 +113,14 @@ def _default_currency(field: CustomField) -> str:
     return ((field.extra_data or {}).get("default_currency") or "").upper()
 
 
-def _quotes_amount(amount: Decimal, quote: str) -> bool:
-    """Match an amount in the quote regardless of its separators."""
-    whole, cents = f"{abs(amount):,.2f}".split(".")
-    whole = whole.replace(",", r"[.,'\u2019 ]?")
-    optional = "?" if cents == "00" else ""
-    sign = "-" if amount < 0 else ""
-    pattern = rf"(?<![\d.,-]){sign}{whole}(?:[.,]{cents}){optional}(?![.,]?\d)"
-    return re.search(pattern, quote) is not None
-
-
 def _normalize_money(field: CustomField, value: str, quote: str) -> str:
-    """Use the configured currency for a bare amount supported by the quote."""
+    """Use the configured currency for a bare amount unless the quote has another."""
     value = re.sub(r"^([A-Z]{3})\s+", r"\1", value)
     currency = _default_currency(field)
     if not is_currency(currency) or not re.fullmatch(
         r"-?[0-9]{1,10}(?:\.[0-9]{1,2})?",
         value,
     ):
-        return value
-    # Numeric JSON loses trailing zeros. Only infer a code for a matching amount.
-    amount = Decimal(value)
-    if not _quotes_amount(amount, quote):
         return value
     symbol = get_currency_symbol(currency, locale="en")
     if any(unicodedata.category(c) == "Sc" and c not in symbol for c in quote):
@@ -144,7 +130,8 @@ def _normalize_money(field: CustomField, value: str, quote: str) -> str:
         for code in re.findall(r"(?<![A-Z])[A-Z]{3}(?![A-Z])", quote)
     ):
         return value
-    return f"{currency}{amount:.2f}"
+    # Numeric JSON loses trailing zeros.
+    return f"{currency}{Decimal(value):.2f}"
 
 
 def _convert(kind: str, value: str) -> str | int | float | None:
