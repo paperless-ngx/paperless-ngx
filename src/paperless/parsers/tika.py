@@ -416,36 +416,35 @@ class TikaDocumentParser:
 
         logger.info("Converting %s to PDF as %s", document_path, pdf_path)
 
-        with self._gotenberg_client.libre_office.to_pdf() as route:
-            # Preserve document fields as authored. updateIndexes (Gotenberg's
-            # default) triggers a refresh() that rewrites dynamic fields like
-            # auto-dates to the current date.
-            route.update_indexes(update_indexes=False)
+        route = self._gotenberg_client.libre_office.to_pdf()
+        # Preserve document fields as authored. updateIndexes (Gotenberg's
+        # default) triggers a refresh() that rewrites dynamic fields like
+        # auto-dates to the current date.
+        route.update_indexes(update_indexes=False)
 
-            # Set the output format of the resulting PDF.
-            # OutputTypeConfig reads the database-stored ApplicationConfiguration
-            # first, then falls back to the PAPERLESS_OCR_OUTPUT_TYPE env var.
-            output_type = OutputTypeConfig().output_type
-            if output_type in {
-                OutputTypeChoices.PDF_A,
-                OutputTypeChoices.PDF_A2,
-            }:
-                route.pdf_format(PdfAFormat.A2b)
-            elif output_type == OutputTypeChoices.PDF_A1:
-                logger.warning(
-                    "Gotenberg does not support PDF/A-1a, choosing PDF/A-2b instead",
-                )
-                route.pdf_format(PdfAFormat.A2b)
-            elif output_type == OutputTypeChoices.PDF_A3:
-                route.pdf_format(PdfAFormat.A3b)
+        # Set the output format of the resulting PDF.
+        # OutputTypeConfig reads the database-stored ApplicationConfiguration
+        # first, then falls back to the PAPERLESS_OCR_OUTPUT_TYPE env var.
+        output_type = OutputTypeConfig().output_type
+        if output_type in {
+            OutputTypeChoices.PDF_A,
+            OutputTypeChoices.PDF_A2,
+        }:
+            route.native_pdfa(PdfAFormat.A2b)
+        elif output_type == OutputTypeChoices.PDF_A1:
+            logger.warning(
+                "Gotenberg does not support PDF/A-1a, choosing PDF/A-2b instead",
+            )
+            route.native_pdfa(PdfAFormat.A2b)
+        elif output_type == OutputTypeChoices.PDF_A3:
+            route.native_pdfa(PdfAFormat.A3b)
 
-            route.convert(document_path)
+        route.convert(document_path)
 
-            try:
-                response = route.run()
-                pdf_path.write_bytes(response.content)
-                return pdf_path
-            except Exception as err:
-                raise ParseError(
-                    f"Error while converting document to PDF: {err}",
-                ) from err
+        try:
+            route.run().to_file(pdf_path)
+            return pdf_path
+        except Exception as err:
+            raise ParseError(
+                f"Error while converting document to PDF: {err}",
+            ) from err

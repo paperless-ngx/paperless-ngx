@@ -209,6 +209,13 @@ file for reference.
     and documents sent to one will fail to consume. If you maintain your own
     Docker Compose file, update the Tika image when you upgrade Paperless-ngx.
 
+!!! warning
+
+    Paperless requires Gotenberg 9. Gotenberg 8 and older are not supported.
+    If you are upgrading, update your Gotenberg image along with Paperless.
+    See the [Gotenberg upgrade guide](https://gotenberg.dev/docs/getting-started/upgrade)
+    if you pass your own flags to the Gotenberg server.
+
 #### [`PAPERLESS_TIKA_ENABLED=<bool>`](#PAPERLESS_TIKA_ENABLED) {#PAPERLESS_TIKA_ENABLED}
 
 : Enable (or disable) the Tika parser.

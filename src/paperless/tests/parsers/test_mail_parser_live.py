@@ -233,9 +233,7 @@ class TestParserLive:
         assert pdf_path.is_file()
 
         extracted = extract_text(pdf_path)
-        expected = (
-            "first   PDF   to   be   merged.\n\x0csecond PDF   to   be   merged.\n\x0c"
-        )
+        expected = "first PDF to be merged.\n\x0csecond PDF to be merged.\n\x0c"
 
         assert expected == extracted
 
