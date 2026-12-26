@@ -45,6 +45,7 @@ storage path and dates by sending the document to the LLM using the "Suggest" bu
 detail page. You can choose which type of suggestions are requested by default under Settings >
 Documents, either ML (classifier-based) suggestions, AI suggestions, or both. When both are requested
 the results are combined.
+AI suggestions always use the latest document version.
 
 Suggestions are requested automatically when you open a document that carries an inbox tag
 unless "Automatically request suggestions for inbox documents" under Settings > Documents is disabled.

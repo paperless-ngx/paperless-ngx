@@ -1746,7 +1746,7 @@ export class DocumentDetailComponent
     this.flushPendingIncomingUpdate()
   }
 
-  private getSelectedNonLatestVersionId(): number | null {
+  protected getSelectedNonLatestVersionId(): number | null {
     const versions = this.document()?.versions ?? []
     if (!versions.length || !this.selectedVersionId()) {
       return null

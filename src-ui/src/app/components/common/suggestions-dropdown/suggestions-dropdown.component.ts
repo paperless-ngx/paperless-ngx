@@ -5,7 +5,11 @@ import {
   ViewChild,
   input,
 } from '@angular/core'
-import { NgbDropdown, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap'
+import {
+  NgbDropdown,
+  NgbDropdownModule,
+  NgbTooltip,
+} from '@ng-bootstrap/ng-bootstrap'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { DocumentSuggestions } from 'src/app/data/document-suggestions'
 import { SuggestionSource } from 'src/app/data/ui-settings'
@@ -13,7 +17,7 @@ import { pngxPopperOptions } from 'src/app/utils/popper-options'
 
 @Component({
   selector: 'pngx-suggestions-dropdown',
-  imports: [NgbDropdownModule, BootstrapIconComponent],
+  imports: [NgbDropdownModule, NgbTooltip, BootstrapIconComponent],
   templateUrl: './suggestions-dropdown.component.html',
   styleUrl: './suggestions-dropdown.component.scss',
 })
@@ -24,6 +28,7 @@ export class SuggestionsDropdownComponent {
   @ViewChild('dropdown') dropdown: NgbDropdown
   readonly suggestions = input<DocumentSuggestions>(null)
   readonly aiEnabled = input(false)
+  readonly viewingOlderVersion = input(false)
   readonly loading = input(false)
   readonly disabled = input(false)
   readonly source = input<SuggestionSource>(SuggestionSource.ML)
@@ -70,6 +75,13 @@ export class SuggestionsDropdownComponent {
 
   get useML(): boolean {
     return this.source() !== SuggestionSource.AI
+  }
+
+  get showVersionTooltip(): boolean {
+    return (
+      this.viewingOlderVersion() &&
+      (this.useAI || this.fetchedSources().includes(SuggestionSource.AI))
+    )
   }
 
   get useAI(): boolean {

@@ -333,6 +333,7 @@ $form-check-radio-checked-bg-image-dark: url("data:image/svg+xml,%3csvg xmlns='h
 
   .tooltip {
     --bs-tooltip-bg: #000;
+    --bs-tooltip-color: var(--bs-body-color);
   }
 }
 
