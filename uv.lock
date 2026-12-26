@@ -1274,11 +1274,11 @@ wheels = [
 
 [[package]]
 name = "gotenberg-client"
-version = "1.0.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/68/a3/48b438bded1a514289b8b92fa5f29077712702cda8c01f923b930f80cff8/gotenberg_client-1.0.0.tar.gz", hash = "sha256:871b339ed98911279f94f3aaa6403ca7c59aaa695d8663249be6314ccd46719c", size = 1274193, upload-time = "2026-08-07T04:22:11.962Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/bc/eb1aa331dfc9006ecc96ea2721ae7b7d667e8ba2f7033dcc46ee2e611571/gotenberg_client-2.0.0.tar.gz", hash = "sha256:2ac4ea109ffd57c95ad06eef835982ff7f4873d0794680518bf81730c877507e", size = 1338454, upload-time = "2026-12-22T02:16:54.769Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/5f/8a2d984e3c45162124d57541a7ad6bf67cd9707a4e49ef9562abc58c3255/gotenberg_client-1.0.0-py3-none-any.whl", hash = "sha256:458669231d972f7328fa84fb3085fed8a8052d7d26263aa5bf8a0edd1d06cd0a", size = 67433, upload-time = "2026-08-07T04:22:10.349Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/75/b0a49344f2fe3e51c061e2c8000ba209c9ece2b628b2bca34c8f2a8bd44c/gotenberg_client-2.0.0-py3-none-any.whl", hash = "sha256:63dd59bddaae7f760980ce466c8bf14b3073a8ee29ce10ab1bd11db0806c26fa", size = 81264, upload-time = "2026-12-22T02:16:53.612Z" },
 ]
 
 [package.optional-dependencies]
@@ -2705,7 +2705,7 @@ requires-dist = [
     { name = "drf-writable-nested", specifier = "~=0.7.1" },
     { name = "filelock", specifier = ">=4.3.3,<4.4" },
     { name = "flower", specifier = ">=2.0.1,<2.3" },
-    { name = "gotenberg-client", extras = ["httpx"], specifier = "~=1.0" },
+    { name = "gotenberg-client", extras = ["httpx"], specifier = "~=2.0" },
     { name = "granian", extras = ["uvloop"], marker = "extra == 'webserver'", specifier = ">=2.7,<2.9" },
     { name = "httpx-oauth", specifier = "~=0.17" },
     { name = "humanize", specifier = ">=4.15" },

@@ -1,5 +1,6 @@
 import datetime
 import logging
+import re
 from pathlib import Path
 from unittest import mock
 
@@ -633,7 +634,7 @@ class TestParser:
         assert archive.read_bytes() == pdf_content
         request = httpx_mock.get_request(url=url)
         assert request is not None
-        assert b'name="pdfa"\r\n\r\nPDF/A-2b\r\n' in request.content
+        assert b'{"op": "remediate", "profile": "PDF/A-2b"}' in request.content
 
     @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
     def test_generate_pdf_html_email(
@@ -668,7 +669,7 @@ class TestParser:
             content=html_email_pdf_file.read_bytes(),
         )
         httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
             method="POST",
             content=b"Pretend merged PDF content",
         )
@@ -681,14 +682,14 @@ class TestParser:
         )
         assert len(chromium_requests) == 2
         assert all(
-            b'name="pdfa"' not in request.content for request in chromium_requests
+            b'"remediate"' not in request.content for request in chromium_requests
         )
 
         merge_request = httpx_mock.get_request(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
         )
         assert merge_request is not None
-        assert b'name="pdfa"\r\n\r\nPDF/A-2b\r\n' in merge_request.content
+        assert b'{"op": "remediate", "profile": "PDF/A-2b"}' in merge_request.content
 
     def test_generate_pdf_html_email_html_to_pdf_failure(
         self,
@@ -760,7 +761,7 @@ class TestParser:
             content=html_email_pdf_file.read_bytes(),
         )
         httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
             method="POST",
             status_code=httpx.codes.INTERNAL_SERVER_ERROR,
         )
@@ -836,12 +837,10 @@ class TestParser:
         assert str(request.url) == "http://localhost:3000/forms/chromium/convert/html"
 
     @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
-    @mock.patch("gotenberg_client._merge.routes.SyncMergePdfsRoute.merge")
     @mock.patch("paperless_mail.models.MailRule.objects.get")
     def test_generate_pdf_layout_options(
         self,
         mock_mailrule_get: mock.Mock,
-        mock_merge_route: mock.Mock,
         httpx_mock: HTTPXMock,
         settings: Settings,
         mail_parser: MailDocumentParser,
@@ -872,7 +871,7 @@ class TestParser:
             content=html_email_pdf_file.read_bytes(),
         )
         httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
             method="POST",
             content=b"Pretend merged PDF content",
         )
@@ -888,10 +887,17 @@ class TestParser:
                 document_path=html_email_file,
                 mime_type="message/rfc822",
             )
-            args, _ = mock_merge_route.call_args
-            assert len(args[0]) == expected_calls
-            for i, pdf in enumerate(expected_pdf_names):
-                assert args[0][i].name == pdf
+            body = [
+                request
+                for request in httpx_mock.get_requests()
+                if request.url.path == "/forms/pdf/pipe"
+            ][-1].read()
+            names = re.findall(rb'filename="([^"]+)"', body)
+            assert len(names) == expected_calls
+            assert [name.decode() for name in sorted(names)] == [
+                f"{index}-{pdf}"
+                for index, pdf in enumerate(expected_pdf_names, start=1)
+            ]
 
         # 0 = MailRule.PdfLayout.DEFAULT
         test_layout_option(0, 1, ["html.pdf"])
