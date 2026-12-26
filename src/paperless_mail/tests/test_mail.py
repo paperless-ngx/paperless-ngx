@@ -126,6 +126,7 @@ class MailMocker(DirectoriesMixin, FileSystemAssertsMixin, TestCase):
         for (_, mock_kwargs), expected_signatures in zip(
             self._queue_consumption_tasks_mock.call_args_list,
             expected_call_args,
+            strict=True,
         ):
             consume_tasks = mock_kwargs["consume_tasks"]
 
@@ -135,6 +136,7 @@ class MailMocker(DirectoriesMixin, FileSystemAssertsMixin, TestCase):
             for consume_task, expected_signature in zip(
                 consume_tasks,
                 expected_signatures,
+                strict=True,
             ):
                 input_doc = consume_task.kwargs["input_doc"]
                 overrides = consume_task.kwargs["overrides"]
