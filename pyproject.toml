@@ -221,7 +221,25 @@ extend-select = [
   "PIE",     # https://docs.astral.sh/ruff/rules/#flake8-pie-pie
   "PLC",     # https://docs.astral.sh/ruff/rules/#pylint-pl
   "PLE",     # https://docs.astral.sh/ruff/rules/#pylint-pl
+  "PLW0120", # https://docs.astral.sh/ruff/rules/useless-else-on-loop/
+  "PLW0127", # https://docs.astral.sh/ruff/rules/self-assigning-variable/
+  "PLW0128", # https://docs.astral.sh/ruff/rules/redeclared-assigned-name/
+  "PLW0129", # https://docs.astral.sh/ruff/rules/assert-on-string-literal/
+  "PLW0131", # https://docs.astral.sh/ruff/rules/named-expr-without-context/
+  "PLW0133", # https://docs.astral.sh/ruff/rules/useless-exception-statement/
+  "PLW0177", # https://docs.astral.sh/ruff/rules/nan-comparison/
+  "PLW0211", # https://docs.astral.sh/ruff/rules/bad-staticmethod-argument/
+  "PLW0245", # https://docs.astral.sh/ruff/rules/super-without-brackets/
+  "PLW0406", # https://docs.astral.sh/ruff/rules/import-self/
+  "PLW0604", # https://docs.astral.sh/ruff/rules/global-at-module-level/
+  "PLW0642", # https://docs.astral.sh/ruff/rules/self-or-cls-assignment/
+  "PLW0711", # https://docs.astral.sh/ruff/rules/binary-op-exception/
+  "PLW1501", # https://docs.astral.sh/ruff/rules/bad-open-mode/
+  "PLW1507", # https://docs.astral.sh/ruff/rules/shallow-copy-environ/
+  "PLW1508", # https://docs.astral.sh/ruff/rules/invalid-envvar-default/
+  "PLW1509", # https://docs.astral.sh/ruff/rules/subprocess-popen-preexec-fn/
   "PLW1510", # https://docs.astral.sh/ruff/rules/subprocess-run-without-check/
+  "PLW2101", # https://docs.astral.sh/ruff/rules/useless-with-lock/
   "PTH",     # https://docs.astral.sh/ruff/rules/#flake8-use-pathlib-pth
   "Q",       # https://docs.astral.sh/ruff/rules/#flake8-quotes-q
   "RSE",     # https://docs.astral.sh/ruff/rules/#flake8-raise-rse
