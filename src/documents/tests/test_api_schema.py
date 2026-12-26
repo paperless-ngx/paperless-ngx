@@ -377,3 +377,21 @@ class TestOcrPageImageSchema:
         content = api_schema["paths"][path]["get"]["responses"]["200"]["content"]
 
         assert list(content) == ["image/jpeg"]
+
+
+class TestOcrReasonEnumSchema:
+    def test_run_zone_ocr_keeps_its_enum_name(
+        self,
+        api_schema: dict[str, Any],
+    ) -> None:
+        """
+        GIVEN:
+            - The generated schema, with a second enum for a "reason" field
+        WHEN:
+            - The released ReasonEnum component is read
+        THEN:
+            - It still holds the choices of the run-zone-ocr response
+        """
+        schemas = api_schema["components"]["schemas"]
+
+        assert schemas["ReasonEnum"]["enum"] == ["no_template"]

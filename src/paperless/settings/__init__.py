@@ -231,6 +231,9 @@ SPECTACULAR_SETTINGS = {
         "WorkflowTriggerMatchingAlgorithmEnum": "documents.models.WorkflowTrigger.WorkflowTriggerMatching",
         "BarcodeFormatEnum": "documents.models.DocumentBarcode.Format",
         "NoteFormatEnum": "documents.models.Note.Format",
+        # Two "reason" fields: ReasonEnum is the released run-zone-ocr name
+        "ReasonEnum": "documents.zone_ocr.ZONE_OCR_SKIP_REASON_CHOICES",
+        "ZoneOcrReasonEnum": "documents.zone_ocr.ZONE_OCR_REASON_CHOICES",
     },
     "SCHEMA_PATH_PREFIX_INSERT": FORCE_SCRIPT_NAME or "",
 }

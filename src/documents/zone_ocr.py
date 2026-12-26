@@ -9,8 +9,10 @@ import subprocess
 import tempfile
 import unicodedata
 from dataclasses import dataclass
+from dataclasses import replace
 from datetime import date
 from datetime import datetime
+from decimal import ROUND_HALF_UP
 from decimal import Decimal
 from decimal import InvalidOperation
 from enum import StrEnum
@@ -41,6 +43,7 @@ from documents.models import CustomField
 from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
@@ -48,6 +51,11 @@ from documents.parsers import rasterize_pdf_page
 from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_object_ids
 from documents.regex import safe_regex_fullmatch
+from documents.templating.ocr_targets import EMPTY_ZONE
+from documents.templating.ocr_targets import Money
+from documents.templating.ocr_targets import TargetTemplateError
+from documents.templating.ocr_targets import ZoneContextValue
+from documents.templating.ocr_targets import compile_target_template
 from documents.validators import monetary_validator
 from documents.versioning import get_root_document
 from paperless.parsers.utils import get_page_count_for_pdf
@@ -55,6 +63,7 @@ from paperless.utils import OCR_TO_DATEPARSER_LANGUAGES
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from collections.abc import Sequence
     from typing import Any
 
     from django.contrib.auth.models import User
@@ -82,9 +91,6 @@ DATE_TOKEN_RE = re.compile(
     r"|(?<!\w)[^\W\d_]{3,}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}(?!\d)",  # codespell:ignore
 )
 
-# Literal text made only of whitespace and separator punctuation.
-SEPARATOR_ONLY_RE = re.compile(r"[\s\-/.,;:|]*")
-
 # Earlier dates are far more likely OCR noise than a real document date.
 MIN_ZONE_DATE_YEAR = 1900
 
@@ -93,11 +99,15 @@ MIN_ZONE_DATE_YEAR = 1900
 # bounds parsing time when a zone covers a large region.
 MAX_PARSED_TEXT_LENGTH = 256
 
+# Largest power of ten a float can hold. Numbers written by a target template are
+# checked against it, as int() takes very long on a value like 1E+1000000.
+MAX_NUMBER_EXPONENT = 308
+
 
 # A converted zone value, as stored on a document or custom field instance.
 ZoneValue: TypeAlias = str | int | float | bool | date
 
-# A key of OcrTemplate.combine_formats, naming the field a zone writes to.
+# Names the document field a target writes to, see field_key.
 FieldKey = NewType("FieldKey", str)
 
 
@@ -140,7 +150,7 @@ def resolve_zone_source(document: Document) -> ZoneSourceFile | None:
 
 class ZoneOcrReason(StrEnum):
     """
-    Why a zone produced no value for its target. SUPERSEDED means an earlier
+    Why a zone has no value or a target wrote none. SUPERSEDED means an earlier
     template already wrote the field.
     """
 
@@ -148,6 +158,7 @@ class ZoneOcrReason(StrEnum):
     MISSING_PAGE = "missing_page"
     NO_VALUE = "no_value"
     TRANSFORM_FAILED = "transform_failed"
+    PARSE_FAILED = "parse_failed"
     REGEX_MISMATCH = "regex_mismatch"
     INCOMPLETE = "incomplete"
     DUPLICATE_ASN = "duplicate_asn"
@@ -163,58 +174,98 @@ class ZoneOcrSkipReason(StrEnum):
     NO_TEMPLATE = "no_template"
 
 
+# Plain value lists for the API, also named in the schema's ENUM_NAME_OVERRIDES
+ZONE_OCR_REASON_CHOICES = [reason.value for reason in ZoneOcrReason]
+ZONE_OCR_SKIP_REASON_CHOICES = [reason.value for reason in ZoneOcrSkipReason]
+
+
 @dataclass(kw_only=True, slots=True)
-class ZoneOcrResult:
+class TargetOcrResult:
+    """The value written for a target, labelled by its field, or why there is none."""
+
     template: str
-    zone: str
-    custom_field: str
+    target: str
+    key: FieldKey
     value: ZoneValue | None = None
     reason: ZoneOcrReason | None = None
 
 
+@dataclass(frozen=True, kw_only=True, slots=True)
+class ZoneReading:
+    """
+    A zone's typed value, or why it has none. NO_VALUE means the zone is empty,
+    any other reason means it failed.
+    """
+
+    zone: OcrTemplateZone
+    value: ZoneContextValue | None = None
+    reason: ZoneOcrReason | None = None
+
+    @property
+    def failed(self) -> bool:
+        return self.reason not in (None, ZoneOcrReason.NO_VALUE)
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class TargetEvaluation:
+    """A target's rendered text and field update, or why there is no update."""
+
+    rendered: str | None = None
+    update: FieldUpdate | None = None
+    reason: ZoneOcrReason | None = None
+    error: str | None = None
+
+
 @dataclass(kw_only=True, slots=True)
 class PlannedUpdate:
-    """A field update and the accepted zone results it was combined from."""
+    """A field update and the result of the target it was evaluated from."""
 
     key: FieldKey
     update: FieldUpdate
-    results: list[ZoneOcrResult]
+    result: TargetOcrResult
 
 
 @dataclass(kw_only=True, slots=True)
 class TemplatePlan:
-    """A template's zone results and the field updates they produce, unwritten."""
+    """A template's zone readings, target results and field updates, unwritten."""
 
     template: OcrTemplate
-    zones: list[OcrTemplateZone]
-    results: list[ZoneOcrResult]
+    readings: list[ZoneReading]
+    results: list[TargetOcrResult]
     updates: list[PlannedUpdate]
 
 
-# Result labels for zones that target a built-in field.
-BUILTIN_TARGET_LABELS: dict[OcrTemplateZone.TargetType, str] = {
-    OcrTemplateZone.TargetType.TITLE: "Title",
-    OcrTemplateZone.TargetType.ASN: "ASN",
-    OcrTemplateZone.TargetType.CREATED: "Created",
+# Labels for targets that write a built-in field.
+BUILTIN_TARGET_LABELS: dict[OcrTemplateTarget.TargetType, str] = {
+    OcrTemplateTarget.TargetType.TITLE: "Title",
+    OcrTemplateTarget.TargetType.ASN: "ASN",
+    OcrTemplateTarget.TargetType.CREATED: "Created",
 }
 
 
-def _zone_result(
+def _target_label(target: OcrTemplateTarget) -> str:
+    target_type = OcrTemplateTarget.TargetType(target.target)
+    if target_type == OcrTemplateTarget.TargetType.CUSTOM_FIELD:
+        custom_field = target.custom_field
+        return custom_field.name if custom_field is not None else "(no field)"
+    return BUILTIN_TARGET_LABELS[target_type]
+
+
+def _target_result(
     template: OcrTemplate,
-    zone: OcrTemplateZone,
+    target: OcrTemplateTarget,
     *,
+    value: ZoneValue | None = None,
     reason: ZoneOcrReason | None = None,
-) -> ZoneOcrResult:
-    target = OcrTemplateZone.TargetType(zone.target)
-    if target == OcrTemplateZone.TargetType.CUSTOM_FIELD:
-        custom_field = zone.custom_field
-        label = custom_field.name if custom_field is not None else "(no field)"
-    else:
-        label = BUILTIN_TARGET_LABELS[target]
-    return ZoneOcrResult(
+) -> TargetOcrResult:
+    return TargetOcrResult(
         template=template.name,
-        zone=zone.name,
-        custom_field=label,
+        target=_target_label(target),
+        key=field_key(
+            OcrTemplateTarget.TargetType(target.target),
+            target.custom_field_id,
+        ),
+        value=value,
         reason=reason,
     )
 
@@ -299,16 +350,18 @@ def _visible_templates(
         )
     return templates.order_by("name", "pk").prefetch_related(
         "zones",
-        "zones__custom_field",
+        "targets",
+        "targets__custom_field",
     )
 
 
 def run_zone_extraction(
     document: Document,
     templates: list[OcrTemplate] | None = None,
-) -> list[ZoneOcrResult]:
+) -> list[TargetOcrResult]:
     """
-    Extract zones from the selected file version and update its root document.
+    Extract zones from the selected file version and write the templates'
+    targets to its root document.
     Run all matching templates when no templates are given.
 
     The root document's modified time is bumped when any value was written.
@@ -347,42 +400,51 @@ def plan_zone_extraction(
     """
     Render the zones' pages from doc_path and compute each template's field
     updates without writing anything. A template that fails yields only
-    TEMPLATE_FAILED results, and a missing file yields MISSING_FILE results for
-    every zone. The label names the document in log messages. is_image says
-    doc_path is an image rather than a PDF.
+    TEMPLATE_FAILED results. Without a file every zone reads MISSING_FILE, and
+    targets that use no zone still get a value. The label names the document in
+    log messages. is_image says doc_path is an image rather than a PDF.
     """
-    template_zones = [(template, list(template.zones.all())) for template in templates]
-    if doc_path is None:
-        logger.warning("Zone OCR: no accessible file for %s", label)
-        return [
-            _failed_plan(template, zones, ZoneOcrReason.MISSING_FILE)
-            for template, zones in template_zones
-        ]
-
-    if not any(zones for _, zones in template_zones):
+    template_parts = [
+        (template, list(template.zones.all()), list(template.targets.all()))
+        for template in templates
+    ]
+    if not any(zones or targets for _, zones, targets in template_parts):
         return []
-    page_count = _effective_page_count(doc_path, page_count, is_image=is_image)
-    pages = {
-        page_idx
-        for _, zones in template_zones
-        for zone in zones
-        if (page_idx := _resolve_page_idx(zone.page, page_count)) is not None
-    }
+
+    all_zones = [zone for _, zones, _ in template_parts for zone in zones]
     plans = []
     settings.SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=settings.SCRATCH_DIR) as tmp_dir:
         tmp_path = Path(tmp_dir)
-        page_images = _render_pages(
-            doc_path,
-            pages,
-            tmp_path,
-            page_count,
-            is_image=is_image,
-        )
-        for template, zones in template_zones:
+        page_images: dict[int, Path] | None = {}
+        if all_zones and doc_path is None:
+            logger.warning("Zone OCR: no accessible file for %s", label)
+            page_images = None
+        elif all_zones and doc_path is not None:
+            page_count = _effective_page_count(doc_path, page_count, is_image=is_image)
+            pages = {
+                page_idx
+                for zone in all_zones
+                if (page_idx := _resolve_page_idx(zone.page, page_count)) is not None
+            }
+            page_images = _render_pages(
+                doc_path,
+                pages,
+                tmp_path,
+                page_count,
+                is_image=is_image,
+            )
+        for template, zones, targets in template_parts:
             try:
                 plans.append(
-                    _plan_template(page_count, page_images, template, zones, tmp_path),
+                    _plan_template(
+                        page_count,
+                        page_images,
+                        template,
+                        zones,
+                        targets,
+                        tmp_path,
+                    ),
                 )
             except Exception:
                 # One failed template must not prevent the remaining templates
@@ -393,7 +455,19 @@ def plan_zone_extraction(
                     label,
                 )
                 plans.append(
-                    _failed_plan(template, zones, ZoneOcrReason.TEMPLATE_FAILED),
+                    TemplatePlan(
+                        template=template,
+                        readings=[],
+                        results=[
+                            _target_result(
+                                template,
+                                target,
+                                reason=ZoneOcrReason.TEMPLATE_FAILED,
+                            )
+                            for target in targets
+                        ],
+                        updates=[],
+                    ),
                 )
     return plans
 
@@ -404,16 +478,16 @@ def apply_zone_plans(
     *,
     label: str,
     protected: frozenset[FieldKey] = frozenset(),
-) -> list[ZoneOcrResult]:
+) -> list[TargetOcrResult]:
     """
     Write each template's planned updates to the root document, each template
-    in its own atomic block, and return the zone results. Fields whose key is in
-    protected are not written, and the results of every zone targeting them are
-    left out. A template whose writes fail gets TEMPLATE_FAILED results and the
+    in its own atomic block, and return the target results. Fields whose key is
+    in protected are not written, and the results of targets for them are left
+    out. A template whose writes fail gets TEMPLATE_FAILED results and the
     others still apply. A field an earlier template wrote is not written by a
-    later one, and the zones targeting it get SUPERSEDED results.
+    later one, whose target gets a SUPERSEDED result.
     """
-    results: list[ZoneOcrResult] = []
+    results: list[TargetOcrResult] = []
     written: set[FieldKey] = set()
     for plan in plans:
         for planned in plan.updates:
@@ -445,9 +519,7 @@ def apply_zone_plans(
                 _apply_template_updates(root_document, updates)
             plan_results = plan.results
             written.update(
-                planned.key
-                for planned in updates
-                if all(result.reason is None for result in planned.results)
+                planned.key for planned in updates if planned.result.reason is None
             )
         except Exception:
             logger.exception(
@@ -455,44 +527,23 @@ def apply_zone_plans(
                 plan.template.name,
                 label,
             )
-            plan_results = _failed_plan(
-                plan.template,
-                plan.zones,
-                ZoneOcrReason.TEMPLATE_FAILED,
-            ).results
+            plan_results = [
+                replace(result, value=None, reason=ZoneOcrReason.TEMPLATE_FAILED)
+                for result in plan.results
+            ]
             superseded = set()
-        # Each zone has exactly one result, in zone order.
-        for zone, result in zip(plan.zones, plan_results, strict=True):
-            key = _zone_key(zone)
-            if key in protected:
+        for result in plan_results:
+            if result.key in protected:
                 continue
-            if key in superseded:
+            if result.key in superseded:
                 result.value = None
                 result.reason = ZoneOcrReason.SUPERSEDED
             results.append(result)
     return results
 
 
-def _zone_key(zone: OcrTemplateZone) -> FieldKey:
-    """The combine_formats key of the field a zone fills."""
-    return field_key(OcrTemplateZone.TargetType(zone.target), zone.custom_field_id)
-
-
-def _failed_plan(
-    template: OcrTemplate,
-    zones: list[OcrTemplateZone],
-    reason: ZoneOcrReason,
-) -> TemplatePlan:
-    return TemplatePlan(
-        template=template,
-        zones=zones,
-        results=[_zone_result(template, zone, reason=reason) for zone in zones],
-        updates=[],
-    )
-
-
-def zone_results_written(results: list[ZoneOcrResult]) -> bool:
-    """Whether at least one zone's value was written to the root document."""
+def zone_results_written(results: list[TargetOcrResult]) -> bool:
+    """Whether at least one target's value was written to the root document."""
     return any(result.reason is None for result in results)
 
 
@@ -525,88 +576,89 @@ def _resolve_page_idx(page_value: int | None, page_count: int | None) -> int | N
 
 def _plan_template(
     page_count: int | None,
-    page_images: dict[int, Path],
+    page_images: dict[int, Path] | None,
     template: OcrTemplate,
     zones: list[OcrTemplateZone],
+    targets: list[OcrTemplateTarget],
     tmp_path: Path,
 ) -> TemplatePlan:
-    """Extract and combine zone values into a template's updates, unwritten."""
-    # Each zone's result and its accepted text, by target field.
-    grouped: dict[
-        FieldKey,
-        list[tuple[OcrTemplateZone, ZoneOcrResult, str | None]],
-    ] = {}
-    results = []
+    """
+    Read a template's zones and evaluate its targets into updates, unwritten.
+    page_images is None when the document has no file.
+    """
+    readings = []
     for zone in zones:
-        page_idx = _resolve_page_idx(zone.page, page_count)
-        extracted = None
-        reason: ZoneOcrReason | None = ZoneOcrReason.MISSING_PAGE
-        if page_idx is not None and page_idx in page_images:
-            extraction = _extract_zone(
-                page_images[page_idx],
-                zone,
-                zone.zone_source_width or template.source_width,
-                zone.zone_source_height or template.source_height,
-                tmp_path,
+        reading = _read_zone(page_count, page_images, template, zone, tmp_path)
+        if reading.failed:
+            logger.debug(
+                "Zone OCR: template '%s' zone '%s' failed: %s",
+                template.name,
+                zone.name,
+                reading.reason,
             )
-            extracted = extraction.value
-            if extracted:
-                reason = None
-            elif extraction.raw_text:
-                # Text was read but the transform found nothing usable in it.
-                reason = ZoneOcrReason.TRANSFORM_FAILED
-            else:
-                reason = ZoneOcrReason.NO_VALUE
-        if (
-            extracted is not None
-            and zone.validation_regex
-            and not safe_regex_fullmatch(zone.validation_regex, extracted)
-        ):
-            reason = ZoneOcrReason.REGEX_MISMATCH
-        result = _zone_result(template, zone, reason=reason)
-        results.append(result)
-        key = _zone_key(zone)
-        grouped.setdefault(key, []).append(
-            (zone, result, extracted if reason is None else None),
-        )
+        readings.append(reading)
 
+    results = []
     updates = []
-    combine_formats: dict[FieldKey, str] = template.combine_formats or {}
-    for key, field_zones in grouped.items():
-        accepted = [result for _, result, _ in field_zones if result.reason is None]
-        if not accepted:
-            continue
-        # An empty zone is an optional token; any other failure blocks the group.
-        if any(
-            result.reason not in (None, ZoneOcrReason.NO_VALUE)
-            for _, result, _ in field_zones
-        ):
-            for result in accepted:
-                result.value = None
-                result.reason = ZoneOcrReason.INCOMPLETE
-            continue
-        value = _combine_field_value(
-            combine_formats.get(key, ""),
-            [(zone.name, text) for zone, _, text in field_zones],
+    for target in targets:
+        evaluation = evaluate_target(target, readings)
+        update = evaluation.update
+        result = _target_result(
+            template,
+            target,
+            value=update.value if update is not None else None,
+            reason=evaluation.reason,
         )
-        target_zone = field_zones[0][0]
-        update = _prepare_field_update(target_zone, value) if value else None
+        if evaluation.reason == ZoneOcrReason.TEMPLATE_FAILED:
+            logger.warning(
+                "Zone OCR: template '%s' could not render its target '%s': %s",
+                template.name,
+                result.target,
+                evaluation.error,
+            )
+        results.append(result)
         if update is not None:
-            updates.append(PlannedUpdate(key=key, update=update, results=accepted))
-        for result in accepted:
-            result.value = update.value if update else None
-            if update is None:
-                result.reason = (
-                    ZoneOcrReason.UNASSIGNED
-                    if key == UNASSIGNED_FIELD_KEY
-                    else ZoneOcrReason.INVALID_VALUE
-                )
+            updates.append(PlannedUpdate(key=result.key, update=update, result=result))
     return TemplatePlan(
         template=template,
-        zones=zones,
+        readings=readings,
         results=results,
         updates=updates,
     )
+
+
+def _read_zone(
+    page_count: int | None,
+    page_images: dict[int, Path] | None,
+    template: OcrTemplate,
+    zone: OcrTemplateZone,
+    tmp_path: Path,
+) -> ZoneReading:
+    """Extract, validate and type one zone's value."""
+    if page_images is None:
+        return ZoneReading(zone=zone, reason=ZoneOcrReason.MISSING_FILE)
+    page_idx = _resolve_page_idx(zone.page, page_count)
+    if page_idx is None or page_idx not in page_images:
+        return ZoneReading(zone=zone, reason=ZoneOcrReason.MISSING_PAGE)
+    extraction = _extract_zone(
+        page_images[page_idx],
+        zone,
+        zone.zone_source_width or template.source_width,
+        zone.zone_source_height or template.source_height,
+        tmp_path,
+    )
+    text = extraction.value
+    if not text:
+        # With raw text, the transform found nothing usable in it.
+        return ZoneReading(
+            zone=zone,
+            reason=ZoneOcrReason.TRANSFORM_FAILED
+            if extraction.raw_text
+            else ZoneOcrReason.NO_VALUE,
+        )
+    if zone.validation_regex and not safe_regex_fullmatch(zone.validation_regex, text):
+        return ZoneReading(zone=zone, reason=ZoneOcrReason.REGEX_MISMATCH)
+    return read_zone_text(text, zone)
 
 
 def _apply_template_updates(
@@ -639,16 +691,14 @@ def _apply_template_updates(
             custom_field = planned.update.custom_field
             if custom_field is not None and custom_field.pk not in existing_field_ids:
                 # The field was deleted after the values were planned.
-                for result in planned.results:
-                    result.value = None
-                    result.reason = ZoneOcrReason.UNASSIGNED
+                planned.result.value = None
+                planned.result.reason = ZoneOcrReason.UNASSIGNED
                 continue
             if _asn_in_use(planned.update, root_document):
                 # Saving would violate the unique ASN and roll back every other
                 # write of this template, so only this field is dropped.
-                for result in planned.results:
-                    result.value = None
-                    result.reason = ZoneOcrReason.DUPLICATE_ASN
+                planned.result.value = None
+                planned.result.reason = ZoneOcrReason.DUPLICATE_ASN
                 continue
             writable.append(planned.update)
         _apply_field_updates(root_document, writable)
@@ -669,78 +719,13 @@ def _asn_in_use(update: FieldUpdate, root_document: Document) -> bool:
 
 
 def field_key(
-    target: OcrTemplateZone.TargetType,
+    target: OcrTemplateTarget.TargetType,
     custom_field_id: int | None,
 ) -> FieldKey:
-    """The combine_formats key of a zone: its custom field id or its target."""
-    if target == OcrTemplateZone.TargetType.CUSTOM_FIELD and custom_field_id:
+    """The key of the field a target writes to: its custom field id or its type."""
+    if target == OcrTemplateTarget.TargetType.CUSTOM_FIELD and custom_field_id:
         return FieldKey(str(custom_field_id))
     return FieldKey(target)
-
-
-# The key shared by custom field zones without a custom field.
-UNASSIGNED_FIELD_KEY = field_key(OcrTemplateZone.TargetType.CUSTOM_FIELD, None)
-
-
-def _combine_field_value(
-    fmt: str,
-    field_zones: list[tuple[str, str | None]],
-) -> str:
-    """Combine the OCR values of all zones targeting one field.
-
-    With a format string, `{Zone Name}` tokens are replaced by that zone's value
-    and literal text is kept. Values are inserted verbatim (only surrounding
-    whitespace is removed), so punctuation inside an OCR value is never altered.
-    Unknown token names count as empty. Tidying only touches the format's own
-    literal text: a separator-only literal following an empty token is dropped
-    (for a trailing empty token, the nearest preceding kept separator is
-    dropped instead), as is a leading separator-only literal in front of an
-    empty first token. Other literal text, such as brackets around an empty
-    token ("{A}, {B} ({C})" gives "a, b ()"), is kept as long as at least one
-    token has a value; when every token is empty the result is an empty
-    string. Without a format, the non-empty zone values are joined in order by
-    a space.
-    """
-    if not fmt:
-        return " ".join(value for _, value in field_zones if value).strip()
-
-    values = {name.strip(): (value or "").strip() for name, value in field_zones}
-
-    # Pairs of (is_token, text); tokens carry their value.
-    parts: list[tuple[bool, str]] = []
-    for index, piece in enumerate(re.split(r"(\{[^{}]+\})", fmt)):
-        if not piece:
-            continue
-        if index % 2:
-            parts.append((True, values.get(piece[1:-1].strip(), "")))
-        else:
-            parts.append((False, piece))
-
-    if not any(is_token and text for is_token, text in parts):
-        return ""
-
-    def _is_separator(part: tuple[bool, str]) -> bool:
-        return not part[0] and SEPARATOR_ONLY_RE.fullmatch(part[1]) is not None
-
-    kept: list[tuple[bool, str]] = []
-    drop_next_separator = False
-    for position, part in enumerate(parts):
-        if drop_next_separator:
-            drop_next_separator = False
-            continue
-        is_token, text = part
-        if not is_token or text:
-            kept.append(part)
-            continue
-        following = parts[position + 1] if position + 1 < len(parts) else None
-        if following is not None:
-            drop_next_separator = _is_separator(following)
-        elif kept and _is_separator(kept[-1]):
-            kept.pop()
-        # A leading separator left in front of an empty first token.
-        if len(kept) == 1 and _is_separator(kept[0]):
-            kept.pop()
-    return "".join(text for _, text in kept).strip()
 
 
 def _render_pages(
@@ -1074,51 +1059,159 @@ def _apply_transform(
             assert_never(unreachable)
 
 
-def _prepare_field_update(
-    zone: OcrTemplateZone,
+def type_zone_value(text: str, zone: OcrTemplateZone) -> ZoneContextValue | None:
+    """
+    Read a zone's transformed text as its value type, with the number format and
+    date rules of the zone. Returns None when the text does not parse.
+    """
+    value_type = OcrTemplateZone.ValueType(zone.value_type)
+    match value_type:
+        case OcrTemplateZone.ValueType.TEXT:
+            return text or None
+        case OcrTemplateZone.ValueType.DATE:
+            return _parse_date(text, _date_rules(zone.ocr_language, zone.date_format))
+        case OcrTemplateZone.ValueType.NUMBER:
+            return _parse_number(text, _number_locale(zone.ocr_language))
+        case OcrTemplateZone.ValueType.MONEY:
+            return _parse_money(text, _number_locale(zone.ocr_language))
+        case OcrTemplateZone.ValueType.BOOLEAN:
+            return _parse_bool(text)
+        case unreachable:  # pragma: no cover
+            assert_never(unreachable)
+
+
+def read_zone_text(text: str, zone: OcrTemplateZone) -> ZoneReading:
+    """Type a zone's transformed, non-empty text as its reading."""
+    value = type_zone_value(text, zone)
+    return ZoneReading(
+        zone=zone,
+        value=value,
+        reason=ZoneOcrReason.PARSE_FAILED if value is None else None,
+    )
+
+
+def evaluate_target(
+    target: OcrTemplateTarget,
+    readings: Sequence[ZoneReading],
+) -> TargetEvaluation:
+    """
+    Render a target's template with the zone readings, given in zone order, and
+    convert the output to the type of the target's field. Nothing is written,
+    and the target and zones may be unsaved.
+    """
+    if (
+        target.target == OcrTemplateTarget.TargetType.CUSTOM_FIELD
+        and target.custom_field is None
+    ):
+        return TargetEvaluation(reason=ZoneOcrReason.UNASSIGNED)
+
+    try:
+        template = compile_target_template(target.template_text)
+    except TargetTemplateError as e:
+        return TargetEvaluation(reason=ZoneOcrReason.TEMPLATE_FAILED, error=str(e))
+    referenced = [
+        reading for reading in readings if reading.zone.name in template.references
+    ]
+    unknown = set(template.references) - {reading.zone.name for reading in referenced}
+    if unknown:
+        return TargetEvaluation(
+            reason=ZoneOcrReason.TEMPLATE_FAILED,
+            error=f"Unknown zones: {', '.join(sorted(unknown))}",
+        )
+    if any(reading.failed for reading in referenced):
+        return TargetEvaluation(reason=ZoneOcrReason.INCOMPLETE)
+
+    try:
+        rendered = template.render(
+            {
+                reading.zone.name: EMPTY_ZONE
+                if reading.value is None
+                else reading.value
+                for reading in referenced
+            },
+        )
+    except Exception as e:
+        if any(reading.value is None for reading in referenced):
+            # Missing data, not a broken template
+            return TargetEvaluation(reason=ZoneOcrReason.NO_VALUE)
+        return TargetEvaluation(
+            reason=ZoneOcrReason.TEMPLATE_FAILED,
+            error=str(e) or type(e).__name__,
+        )
+    if not rendered.strip():
+        return TargetEvaluation(rendered=rendered, reason=ZoneOcrReason.NO_VALUE)
+
+    source_zone = None
+    if (
+        referenced
+        and template.is_passthrough
+        and all(
+            reading.zone.value_type == OcrTemplateZone.ValueType.TEXT
+            for reading in referenced
+        )
+    ):
+        source_zone = referenced[0].zone
+        # 3.6.x stripped the text of all zones once joined, not each zone's
+        rendered = rendered.strip()
+    try:
+        update = _prepare_target_update(target, rendered, source_zone)
+    except ValueError:
+        # int() refuses an ASN with thousands of digits
+        update = None
+    return TargetEvaluation(
+        rendered=rendered,
+        update=update,
+        reason=ZoneOcrReason.INVALID_VALUE if update is None else None,
+    )
+
+
+def _prepare_target_update(
+    target: OcrTemplateTarget,
     value: str,
+    source_zone: OcrTemplateZone | None,
 ) -> FieldUpdate | None:
-    """Convert extracted text and enforce the destination field's constraints."""
+    """
+    Convert text and enforce the destination field's constraints.
+
+    Raw text of a source zone is read with that zone's number format and date
+    rules. Without a source zone the text must be in canonical form.
+    """
+    if source_zone is None:
+        locale = dates = None
+        source = "target template"
+    else:
+        locale = _number_locale(source_zone.ocr_language)
+        dates = _date_rules(source_zone.ocr_language, source_zone.date_format)
+        source = f"zone '{source_zone.name}'"
     custom_field = None
     typed_value: ZoneValue | None
     model: type[Document | CustomFieldInstance]
-    target = OcrTemplateZone.TargetType(zone.target)
-    match target:
-        case OcrTemplateZone.TargetType.CUSTOM_FIELD:
-            custom_field = zone.custom_field
+    target_type = OcrTemplateTarget.TargetType(target.target)
+    match target_type:
+        case OcrTemplateTarget.TargetType.CUSTOM_FIELD:
+            custom_field = target.custom_field
             if custom_field is None:
                 return None
             data_type = CustomField.FieldDataType(custom_field.data_type)
             field_name = CustomFieldInstance.get_value_field_name(data_type)
-            typed_value = _convert_value(
-                value,
-                data_type,
-                _number_locale(zone.ocr_language),
-                _date_rules(zone.ocr_language, zone.date_format),
-            )
+            typed_value = _convert_value(value, data_type, locale, dates)
             model = CustomFieldInstance
-        case OcrTemplateZone.TargetType.TITLE:
+        case OcrTemplateTarget.TargetType.TITLE:
             if len(value) > 128:
                 logger.warning(
-                    "Zone OCR: title from zone '%s' is %d characters, keeping the first 128",
-                    zone.name,
+                    "Zone OCR: title from %s is %d characters, keeping the first 128",
+                    source,
                     len(value),
                 )
             field_name, typed_value = "title", value[:128]
             model = Document
-        case OcrTemplateZone.TargetType.ASN:
+        case OcrTemplateTarget.TargetType.ASN:
             digits = re.sub(r"[^\d]", "", value)
             field_name = "archive_serial_number"
             typed_value = int(digits) if digits else None
             model = Document
-        case OcrTemplateZone.TargetType.CREATED:
-            field_name, typed_value = (
-                "created",
-                _parse_date(
-                    value,
-                    _date_rules(zone.ocr_language, zone.date_format),
-                ),
-            )
+        case OcrTemplateTarget.TargetType.CREATED:
+            field_name, typed_value = "created", _read_date(value, dates)
             model = Document
         case unreachable:  # pragma: no cover
             assert_never(unreachable)
@@ -1129,7 +1222,7 @@ def _prepare_field_update(
     try:
         cleaned: ZoneValue = field.clean(typed_value, None)
     except ValidationError:
-        logger.info("Zone OCR: invalid value for zone '%s'", zone.name)
+        logger.info("Zone OCR: invalid value for %s", source)
         return None
     return FieldUpdate(field_name=field_name, value=cleaned, custom_field=custom_field)
 
@@ -1286,7 +1379,17 @@ def _parse_monetary(value: str, locale: Locale) -> str | None:
     """Parse OCR text as a monetary value in the stored custom field format.
 
     The result is the amount with exactly two decimals, prefixed by the
-    currency code when the text names one ("USD12.50", "-12.50"). The rules are:
+    currency code when the text names one ("USD12.50", "-12.50"). See
+    _parse_money for the rules.
+    """
+    money = _parse_money(value, locale)
+    return None if money is None else str(money)
+
+
+def _parse_money(value: str, locale: Locale) -> Money | None:
+    """Parse OCR text as an amount with exactly two decimals and its currency.
+
+    The rules are:
 
     - The currency is an ISO 4217 code written as an uppercase word, or else a
       currency symbol of the locale that belongs to a single currency. Text
@@ -1340,15 +1443,78 @@ def _parse_monetary(value: str, locale: Locale) -> str | None:
         return None
     if rounded != amount or len(rounded.as_tuple().digits) > 12:
         return None
-    if rounded.is_zero():
-        rounded = abs(rounded)
+    return _validated_money(rounded, next(iter(currencies), ""))
 
-    result = f"{next(iter(currencies), '')}{rounded:f}"
+
+def _validated_money(amount: Decimal, currency: str) -> Money | None:
+    """The money value without a negative zero, if a monetary field accepts it."""
+    if amount.is_zero():
+        amount = abs(amount)
+    money = Money(amount, currency)
     try:
-        monetary_validator(result)
-    except ValidationError:  # pragma: no cover
+        monetary_validator(str(money))
+    except ValidationError:
         return None
-    return result
+    return money
+
+
+def _parse_bool(value: str) -> bool | None:
+    lower = value.lower().strip()
+    if lower in ("true", "yes", "1", "ja", "oui", "si", "x"):
+        return True
+    elif lower in ("false", "no", "0", "nein", "non"):
+        return False
+    return None
+
+
+def _parse_canonical_number(value: str) -> Decimal | None:
+    """
+    Parse a number written by a target template, in any syntax Decimal accepts
+    (also 1_000 or 1E+3), unless it is not finite or its exponent is out of range.
+    """
+    try:
+        number = Decimal(value.strip())
+    except InvalidOperation:
+        return None
+    if not number.is_finite() or abs(number.adjusted()) > MAX_NUMBER_EXPONENT:
+        return None
+    return number
+
+
+def _parse_canonical_monetary(value: str) -> str | None:
+    """
+    Parse an amount with an optional currency code, as a target template writes
+    it, rounding a computed amount to two decimals.
+    """
+    text = value.strip()
+    code = re.match(r"[A-Z]{3}", text)
+    currency = code.group() if code else ""
+    number = _parse_canonical_number(text.removeprefix(currency))
+    if number is None:
+        return None
+    try:
+        amount = number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    except InvalidOperation:
+        return None
+    money = _validated_money(amount, currency)
+    return None if money is None else str(money)
+
+
+def _read_number(value: str, locale: Locale | None) -> Decimal | None:
+    """Read a number in the locale's format, or in canonical form without one."""
+    if locale is None:
+        return _parse_canonical_number(value)
+    return _parse_number(value, locale)
+
+
+def _read_date(value: str, dates: DateRules | None) -> date | None:
+    """Read a date with the given rules, or in an ISO 8601 form without any."""
+    if dates is not None:
+        return _parse_date(value, dates)
+    try:
+        return date.fromisoformat(value.strip())
+    except ValueError:
+        return None
 
 
 # Document links and select fields require object references, not OCR text.
@@ -1369,13 +1535,15 @@ OCR_SUPPORTED_FIELD_TYPES = frozenset(
 def _convert_value(
     value: str,
     data_type: CustomField.FieldDataType,
-    locale: Locale,
-    dates: DateRules,
+    locale: Locale | None,
+    dates: DateRules | None,
 ) -> ZoneValue | None:
-    """Convert an extracted OCR string to the appropriate type for the custom field.
+    """Convert a string to the appropriate type for the custom field.
 
     Numeric types are read with the number format of the given locale and
-    dates with the given date rules.
+    dates with the given date rules. When these are None, the string is read in
+    canonical form, such as 1234.56, EUR1234.56 or 2026-04-13. Other spellings
+    Decimal and date.fromisoformat accept, such as 1_000 or 20260413, also work.
     """
     if not value:
         return None
@@ -1387,37 +1555,34 @@ def _convert_value(
                 | CustomField.FieldDataType.URL
                 | CustomField.FieldDataType.LONG_TEXT
             ):
-                # Returned whole; _prepare_field_update validates length and URL
+                # Returned whole; _prepare_target_update validates length and URL
                 # format, so a value is rejected rather than truncated.
                 return value
 
             case CustomField.FieldDataType.INT:
-                integer = _parse_number(value, locale)
+                integer = _read_number(value, locale)
                 if integer is None or integer != integer.to_integral_value():
                     return None
                 return int(integer)
 
             case CustomField.FieldDataType.FLOAT:
-                decimal = _parse_number(value, locale)
+                decimal = _read_number(value, locale)
                 if decimal is None:
                     return None
                 number = float(decimal)
                 return number if math.isfinite(number) else None
 
             case CustomField.FieldDataType.DATE:
-                parsed = _parse_date(value, dates)
+                parsed = _read_date(value, dates)
                 return parsed.isoformat() if parsed else None
 
             case CustomField.FieldDataType.MONETARY:
+                if locale is None:
+                    return _parse_canonical_monetary(value)
                 return _parse_monetary(value, locale)
 
             case CustomField.FieldDataType.BOOL:
-                lower = value.lower().strip()
-                if lower in ("true", "yes", "1", "ja", "oui", "si", "x"):
-                    return True
-                elif lower in ("false", "no", "0", "nein", "non"):
-                    return False
-                return None
+                return _parse_bool(value)
 
             case (
                 CustomField.FieldDataType.SELECT

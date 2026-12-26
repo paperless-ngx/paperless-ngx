@@ -1281,7 +1281,7 @@ def run_zone_ocr(
     if template is not None:
         selected_template = (
             OcrTemplate.objects.filter(pk=template)
-            .prefetch_related("zones", "zones__custom_field")
+            .prefetch_related("zones", "targets", "targets__custom_field")
             .first()
         )
         if selected_template is None:

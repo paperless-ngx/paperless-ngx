@@ -15,6 +15,7 @@ from documents.models import DocumentBarcode
 from documents.models import DocumentType
 from documents.models import MatchingModel
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.models import PaperlessTask
 from documents.models import SavedView
@@ -148,11 +149,19 @@ class OcrTemplateZoneFactory(TypedModelFactory[OcrTemplateZone]):
 
     template = factory.SubFactory(OcrTemplateFactory)
     name = factory.Sequence(lambda n: f"Zone {n}")
-    target = OcrTemplateZone.TargetType.TITLE
     x = 0
     y = 0
     width = 100
     height = 50
+
+
+class OcrTemplateTargetFactory(TypedModelFactory[OcrTemplateTarget]):
+    class Meta:
+        model = OcrTemplateTarget
+
+    template = factory.SubFactory(OcrTemplateFactory)
+    target = OcrTemplateTarget.TargetType.TITLE
+    template_text = "Static"
 
 
 class SavedViewFactory(TypedModelFactory[SavedView]):

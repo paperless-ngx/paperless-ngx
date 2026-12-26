@@ -51,6 +51,7 @@ from documents.models import DocumentBarcode
 from documents.models import DocumentType
 from documents.models import Note
 from documents.models import OcrTemplate
+from documents.models import OcrTemplateTarget
 from documents.models import OcrTemplateZone
 from documents.models import SavedView
 from documents.models import SavedViewFilterRule
@@ -369,6 +370,7 @@ class Command(CryptMixin, PaperlessCommand):
             "custom_field_instances": CustomFieldInstance.global_objects.all(),
             "ocr_templates": OcrTemplate.objects.all(),
             "ocr_template_zones": OcrTemplateZone.objects.all(),
+            "ocr_template_targets": OcrTemplateTarget.objects.all(),
             "document_barcodes": DocumentBarcode.objects.all(),
             "app_configs": ApplicationConfiguration.objects.all(),
             "notes": Note.global_objects.all(),
