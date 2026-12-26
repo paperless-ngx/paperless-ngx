@@ -153,7 +153,7 @@ typing = [
 ]
 
 [tool.uv]
-required-version = ">=0.9.0"
+required-version = ">=0.14.0"
 prerelease = "disallow"
 environments = [
   "sys_platform == 'darwin' and platform_machine == 'arm64' and platform_python_implementation == 'CPython'",

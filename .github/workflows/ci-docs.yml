@@ -12,7 +12,7 @@ concurrency:
 permissions:
   contents: read
 env:
-  DEFAULT_UV_VERSION: "0.13.x"
+  DEFAULT_UV_VERSION: "0.14.x"
   DEFAULT_PYTHON_VERSION: "3.12"
 jobs:
   changes:
