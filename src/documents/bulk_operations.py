@@ -11,6 +11,9 @@ from django.db import transaction
 from rest_framework.exceptions import PermissionDenied
 
 from documents import bulk_edit
+from documents.bulk_registry import OPERATIONS
+from documents.bulk_registry import BulkOperation
+from documents.bulk_registry import BulkOperationName
 from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import OcrTemplate
@@ -18,48 +21,6 @@ from documents.models import PaperlessTask
 from documents.permissions import has_document_operation_permissions
 from documents.permissions import has_perms_owner_aware
 from documents.tasks import bulk_update_documents
-
-MODIFIED_FIELDS = {
-    "set_correspondent": "correspondent",
-    "set_document_type": "document_type",
-    "set_storage_path": "storage_path",
-    "add_tag": "tags",
-    "remove_tag": "tags",
-    "modify_tags": "tags",
-    "modify_custom_fields": "custom_fields",
-    "set_permissions": None,
-}
-LEGACY_MODIFIED_FIELDS = {"delete": "deleted_at", "reprocess": "checksum"}
-QUEUED_OPERATIONS = frozenset(
-    (
-        *MODIFIED_FIELDS,
-        "delete",
-        "reprocess",
-        "run_workflow",
-        "run_zone_ocr",
-        "rotate",
-        "merge",
-        "merge_as_versions",
-        "split",
-        "delete_pages",
-        "edit_pdf",
-        "remove_password",
-    ),
-)
-USER_OPERATIONS = frozenset(
-    {
-        "split",
-        "merge",
-        "rotate",
-        "delete_pages",
-        "edit_pdf",
-        "remove_password",
-        "merge_as_versions",
-        "run_zone_ocr",
-    },
-)
-# These don't queue any consume tasks
-TRIGGER_SOURCE_OPERATIONS = USER_OPERATIONS - {"merge_as_versions", "run_zone_ocr"}
 
 
 def snapshot_field(doc_ids: list[int], field: str) -> dict[int, Any]:
@@ -94,6 +55,26 @@ def snapshot_field(doc_ids: list[int], field: str) -> dict[int, Any]:
     return values
 
 
+def _write_audit_entries(
+    op: BulkOperation,
+    user: User,
+    document_ids: list[int],
+    audit_field: str,
+    old_values: dict[int, Any],
+) -> None:
+    from auditlog.models import LogEntry
+
+    new_values = snapshot_field(document_ids, audit_field)
+    for doc in Document.objects.filter(pk__in=document_ids):
+        LogEntry.objects.log_create(
+            instance=doc,
+            changes={audit_field: [old_values[doc.pk], new_values[doc.pk]]},
+            action=LogEntry.Action.UPDATE,
+            actor=user,
+            additional_data={"reason": f"Bulk edit: {op.name}"},
+        )
+
+
 @shared_task
 def execute_bulk_operation(
     operation: str,
@@ -102,14 +83,15 @@ def execute_bulk_operation(
     user_id: int,
     trigger_source: str = PaperlessTask.TriggerSource.API_UPLOAD,
 ) -> dict:
-    if operation not in QUEUED_OPERATIONS:
-        raise ValueError(f"Unsupported bulk operation: {operation}")
-    method = getattr(bulk_edit, operation)
+    try:
+        op = OPERATIONS[BulkOperationName(operation)]
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"Unsupported bulk operation: {operation}") from e
     user = User.objects.get(pk=user_id)
     if not has_document_operation_permissions(
         user=user,
         documents=document_ids,
-        method=method,
+        method=getattr(bulk_edit, op.name),
         parameters=parameters,
     ):
         raise PermissionDenied("Insufficient permissions to execute bulk operation")
@@ -126,61 +108,22 @@ def execute_bulk_operation(
         ):
             raise PermissionDenied("Insufficient permissions to run this OCR template")
 
-    actor_context = set_actor(user) if settings.AUDIT_LOG_ENABLED else nullcontext()
-
-    if operation not in MODIFIED_FIELDS:
-        execution_parameters = parameters.copy()
-        if operation in USER_OPERATIONS:
-            execution_parameters["user"] = user
-        if operation in TRIGGER_SOURCE_OPERATIONS:
-            execution_parameters["trigger_source"] = trigger_source
-        modified_field = LEGACY_MODIFIED_FIELDS.get(operation)
-        with actor_context:
-            old_values = (
-                snapshot_field(document_ids, modified_field)
-                if settings.AUDIT_LOG_ENABLED and modified_field
-                else {}
-            )
-            method(document_ids, **execution_parameters)
-            if settings.AUDIT_LOG_ENABLED and modified_field:
-                from auditlog.models import LogEntry
-
-                new_values = snapshot_field(document_ids, modified_field)
-                for doc in Document.objects.filter(pk__in=document_ids):
-                    LogEntry.objects.log_create(
-                        instance=doc,
-                        changes={
-                            modified_field: [old_values[doc.pk], new_values[doc.pk]],
-                        },
-                        action=LogEntry.Action.UPDATE,
-                        actor=user,
-                        additional_data={"reason": f"Bulk edit: {operation}"},
-                    )
-        return {"operation": operation, "document_count": len(document_ids)}
-
+    audit_field = op.audit_field if settings.AUDIT_LOG_ENABLED else None
     affected_ids: list[int] = []
-    modified_field = MODIFIED_FIELDS[operation]
-    # Keep metadata writes and their audit entries together. Follow-up processing
-    # runs after commit, within this same tracked task.
-    with actor_context, transaction.atomic():
-        old_values = (
-            snapshot_field(document_ids, modified_field)
-            if settings.AUDIT_LOG_ENABLED and modified_field
-            else {}
-        )
-        method(document_ids, **parameters, update_callback=affected_ids.extend)
-        if settings.AUDIT_LOG_ENABLED and modified_field:
-            from auditlog.models import LogEntry
+    kwargs = op.call_kwargs(parameters, user=user, trigger_source=trigger_source)
+    if op.metadata_edit:
+        kwargs["update_callback"] = affected_ids.extend
 
-            new_values = snapshot_field(document_ids, modified_field)
-            for doc in Document.objects.filter(pk__in=document_ids):
-                LogEntry.objects.log_create(
-                    instance=doc,
-                    changes={modified_field: [old_values[doc.pk], new_values[doc.pk]]},
-                    action=LogEntry.Action.UPDATE,
-                    actor=user,
-                    additional_data={"reason": f"Bulk edit: {operation}"},
-                )
+    # Metadata writes and their audit entries are kept together. Follow-up
+    # processing runs after commit, within this same tracked task.
+    with (
+        set_actor(user) if settings.AUDIT_LOG_ENABLED else nullcontext(),
+        transaction.atomic() if op.metadata_edit else nullcontext(),
+    ):
+        old_values = snapshot_field(document_ids, audit_field) if audit_field else {}
+        getattr(bulk_edit, op.name)(document_ids, **kwargs)
+        if audit_field:
+            _write_audit_entries(op, user, document_ids, audit_field, old_values)
     if affected_ids:
         bulk_update_documents(list(dict.fromkeys(affected_ids)))
     return {"operation": operation, "document_count": len(document_ids)}

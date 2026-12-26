@@ -668,3 +668,23 @@ def test_dedicated_trash_queues_without_deleting_in_request(bulk_setup):
         "user_id": user.pk,
         "trigger_source": "api_upload",
     }
+
+
+@pytest.mark.django_db
+def test_unknown_operation_is_rejected_by_worker(bulk_setup):
+    user, _, doc, _ = bulk_setup
+    with pytest.raises(ValueError, match="Unsupported bulk operation: redo_ocr"):
+        execute_bulk_operation("redo_ocr", [doc.pk], {}, user.pk)
+
+
+@pytest.mark.django_db
+def test_workflow_permission_rechecked_on_worker():
+    user = UserFactory()
+    grant_global(user, "documents.change_document")
+    doc = DocumentFactory(owner=user)
+    with (
+        mock.patch("documents.bulk_edit.run_workflows_for_documents") as run,
+        pytest.raises(PermissionDenied, match="run this workflow"),
+    ):
+        execute_bulk_operation("run_workflow", [doc.pk], {"workflow": 7}, user.pk)
+    run.assert_not_called()

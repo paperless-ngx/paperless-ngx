@@ -110,9 +110,9 @@ from documents import bulk_edit
 from documents.bulk_download import ArchiveOnlyStrategy
 from documents.bulk_download import OriginalAndArchiveStrategy
 from documents.bulk_download import OriginalsOnlyStrategy
-from documents.bulk_operations import TRIGGER_SOURCE_OPERATIONS
-from documents.bulk_operations import USER_OPERATIONS
 from documents.bulk_operations import execute_bulk_operation
+from documents.bulk_registry import OPERATIONS
+from documents.bulk_registry import BulkOperationName
 from documents.caching import get_llm_suggestion_cache
 from documents.caching import get_metadata_cache
 from documents.caching import get_suggestion_cache
@@ -3102,12 +3102,11 @@ def queue_bulk_operation(
         if from_webui
         else PaperlessTask.TriggerSource.API_UPLOAD
     )
-    final_parameters = parameters.copy()
-    if method.__name__ in USER_OPERATIONS:
-        final_parameters["user"] = user
-    if method.__name__ in TRIGGER_SOURCE_OPERATIONS:
-        final_parameters["trigger_source"] = trigger_source
-    signature(method).bind(documents, **final_parameters)
+    op = OPERATIONS[BulkOperationName(method.__name__)]
+    signature(method).bind(
+        documents,
+        **op.call_kwargs(parameters, user=user, trigger_source=trigger_source),
+    )
     task = execute_bulk_operation.apply_async(
         kwargs={
             "operation": method.__name__,
