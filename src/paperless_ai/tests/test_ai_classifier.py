@@ -165,6 +165,7 @@ def test_get_ai_document_classification_keeps_originals_when_localization_empty(
 
 @pytest.mark.django_db
 @patch("paperless_ai.client.AIClient.run_llm_query")
+@override_settings(LLM_BACKEND="ollama", LLM_MODEL="some_model")
 def test_get_ai_document_classification_failure(mock_run_llm_query, mock_document):
     """
     GIVEN:
@@ -176,7 +177,7 @@ def test_get_ai_document_classification_failure(mock_run_llm_query, mock_documen
     """
     mock_run_llm_query.side_effect = Exception("LLM query failed")
 
-    with pytest.raises(Exception):
+    with pytest.raises(Exception, match="LLM query failed"):
         get_ai_document_classification(mock_document)
 
 
