@@ -179,6 +179,7 @@ from documents.parsers import PageImageFormat
 from documents.parsers import ParseError
 from documents.parsers import rasterize_pdf_page
 from documents.permissions import AcknowledgeTasksPermissions
+from documents.permissions import AddEditStoragePathPermissions
 from documents.permissions import PaperlessAdminPermissions
 from documents.permissions import PaperlessNotePermissions
 from documents.permissions import PaperlessObjectPermissions
@@ -4255,7 +4256,11 @@ class StoragePathViewSet(PermissionsAwareDocumentCountMixin, ModelViewSet[Storag
     def get_permissions(self):
         if self.action == "test":
             # Test action does not require object level permissions
-            self.permission_classes = (IsAuthenticated, ViewDocumentsPermissions)
+            return [
+                IsAuthenticated(),
+                ViewDocumentsPermissions(),
+                AddEditStoragePathPermissions(),
+            ]
         return super().get_permissions()
 
     def destroy(self, request, *args, **kwargs):

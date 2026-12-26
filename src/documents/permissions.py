@@ -699,6 +699,14 @@ class ViewDocumentsPermissions(GlobalPermissionsByMethod):
     }
 
 
+class AddEditStoragePathPermissions(BasePermission):
+    def has_permission(self, request: Any, view: Any) -> bool:
+        user = request.user
+        return user.has_perm("documents.add_storagepath") or user.has_perm(
+            "documents.change_storagepath",
+        )
+
+
 class ViewOcrTemplatesPermissions(GlobalPermissionsByMethod):
     """
     Requires the global permission to view OCR templates for OPTIONS, GET and
