@@ -89,10 +89,12 @@ class FieldExtraction:
         entries: list[FieldValue],
     ) -> dict[int, dict[str, str | int | float]]:
         values = {}
+        # Dont let extra whitespace break detection
+        content = _collapse_whitespace(self.content)
         for entry in entries:
             field = self.fields.get(entry.field)
-            quote = entry.quote.strip()
-            if not field or not quote or quote not in self.content:
+            quote = _collapse_whitespace(entry.quote)
+            if not field or not quote or quote not in content:
                 continue
             raw = entry.value.strip()
             if field.data_type == Type.MONETARY:
@@ -103,12 +105,27 @@ class FieldExtraction:
         return values
 
 
+def _collapse_whitespace(text: str) -> str:
+    return " ".join(text.split())
+
+
 def _default_currency(field: CustomField) -> str:
     return ((field.extra_data or {}).get("default_currency") or "").upper()
 
 
+def _quotes_amount(amount: Decimal, quote: str) -> bool:
+    """Match an amount in the quote regardless of its separators."""
+    whole, cents = f"{abs(amount):,.2f}".split(".")
+    whole = whole.replace(",", r"[.,'\u2019 ]?")
+    optional = "?" if cents == "00" else ""
+    sign = "-" if amount < 0 else ""
+    pattern = rf"(?<![\d.,-]){sign}{whole}(?:[.,]{cents}){optional}(?![.,]?\d)"
+    return re.search(pattern, quote) is not None
+
+
 def _normalize_money(field: CustomField, value: str, quote: str) -> str:
     """Use the configured currency for a bare amount supported by the quote."""
+    value = re.sub(r"^([A-Z]{3})\s+", r"\1", value)
     currency = _default_currency(field)
     if not is_currency(currency) or not re.fullmatch(
         r"-?[0-9]{1,10}(?:\.[0-9]{1,2})?",
@@ -116,8 +133,8 @@ def _normalize_money(field: CustomField, value: str, quote: str) -> str:
     ):
         return value
     # Numeric JSON loses trailing zeros. Only infer a code for a matching amount.
-    amount = f"{Decimal(value):.2f}"
-    if not re.search(rf"(?<![\d.,-]){re.escape(amount)}(?!\d)", quote):
+    amount = Decimal(value)
+    if not _quotes_amount(amount, quote):
         return value
     symbol = get_currency_symbol(currency, locale="en")
     if any(unicodedata.category(c) == "Sc" and c not in symbol for c in quote):
@@ -127,7 +144,7 @@ def _normalize_money(field: CustomField, value: str, quote: str) -> str:
         for code in re.findall(r"(?<![A-Z])[A-Z]{3}(?![A-Z])", quote)
     ):
         return value
-    return currency + amount
+    return f"{currency}{amount:.2f}"
 
 
 def _convert(kind: str, value: str) -> str | int | float | None:
