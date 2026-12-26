@@ -73,11 +73,19 @@ describe('CustomFieldEditDialogComponent', () => {
     settingsService.set(SETTINGS_KEYS.AI_ENABLED, true)
     fixture.detectChanges()
     expect(toggle()).toBeTruthy()
-    expect(component.objectForm.get('ai_suggestions').value).toBe(false)
+    const suggestions = component.objectForm.get('ai_suggestions')
+    const hint = 'Recommended when using AI suggestions.'
+    expect(suggestions.value).toBe(false)
+    expect(fixture.nativeElement.textContent).not.toContain(hint)
+
+    suggestions.setValue(true)
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).toContain(hint)
 
     type.setValue(CustomFieldDataType.Boolean)
     fixture.detectChanges()
     expect(toggle()).toBeNull()
+    expect(fixture.nativeElement.textContent).not.toContain(hint)
   })
 
   it('should disable data type select on edit', () => {
