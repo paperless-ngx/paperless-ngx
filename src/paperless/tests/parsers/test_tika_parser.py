@@ -290,7 +290,7 @@ class TestTikaParser:
 
         assert request is not None
 
-        expected_field_name = "pdfa"
+        expected_field_name = "nativePdfa"
 
         content_type = request.headers["Content-Type"]
         assert "multipart/form-data" in content_type
