@@ -93,14 +93,14 @@ class CollatePlugin(NoCleanupPluginMixin, NoSetupPluginMixin, ConsumeTaskPlugin)
                     try:
                         for i, page in enumerate(pdf2.pages):
                             pdf1.pages.insert(2 * i + 1, page)
-                    except IndexError:
+                    except IndexError as e:
                         raise ConsumerError(
                             "This second file (even numbered pages) contains more "
                             "pages than the first/odd numbered one. This means the "
                             "two uploaded files don't belong to the same double-"
                             "sided scan. Please retry, starting with the odd "
                             "numbered pages again.",
-                        )
+                        ) from e
                     # Merged file has the same path, but without the
                     # double-sided subdir. Therefore, it is also in the
                     # consumption dir and will be picked up for processing

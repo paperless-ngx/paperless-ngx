@@ -68,9 +68,9 @@ def validate_workflow_template(text: str) -> None:
         ast = _template_environment.parse(text)
         undeclared_vars = find_undeclared_variables(ast)
     except TemplateAssertionError as e:
-        raise ValueError(f"Template assertion error: {e}")
+        raise ValueError(f"Template assertion error: {e}") from e
     except TemplateSyntaxError as e:
-        raise ValueError(f"Template syntax error: {e}")
+        raise ValueError(f"Template syntax error: {e}") from e
     unknown_vars = undeclared_vars - _known_placeholder_names
     if unknown_vars:
         raise KeyError(

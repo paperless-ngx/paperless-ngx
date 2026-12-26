@@ -219,12 +219,12 @@ class WriteBatch:
             try:
                 self._lock.acquire(timeout=self._lock_timeout)
                 break
-            except filelock.Timeout:
+            except filelock.Timeout as e:
                 if attempt == _LOCK_RETRY_ATTEMPTS - 1:
                     raise SearchIndexLockError(
                         f"Could not acquire index lock after {_LOCK_RETRY_ATTEMPTS} "
                         f"attempts (timeout={self._lock_timeout}s each)",
-                    )
+                    ) from e
                 sleep_s = random.uniform(
                     0,
                     min(_LOCK_BACKOFF_CAP, _LOCK_BACKOFF_BASE * (2**attempt)),

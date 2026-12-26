@@ -228,7 +228,6 @@ extend-select = [
   "W",     # https://docs.astral.sh/ruff/rules/#pycodestyle-e-w
 ]
 ignore = [
-  "B904",
   "DJ001",
   "ICN001",
   "PLC0415",
