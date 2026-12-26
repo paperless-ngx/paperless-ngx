@@ -9,11 +9,11 @@
   </div>
   <div class="modal-body">
     <pngx-input-text i18n-title title="Name" formControlName="name" [error]="error?.name" autocomplete="off"></pngx-input-text>
-    <pngx-input-textarea i18n-title title="Description" formControlName="description" [error]="error?.description"></pngx-input-textarea>
     <pngx-input-select i18n-title title="Data type" [items]="getDataTypes()" formControlName="data_type"></pngx-input-select>
     @if (typeFieldDisabled) {
-      <small class="d-block mt-n2" i18n>Data type cannot be changed after a field is created</small>
+      <small class="d-block mt-n2 mb-3" i18n>Data type cannot be changed after a field is created</small>
     }
+    <pngx-input-textarea i18n-title title="Description" formControlName="description" [error]="error?.description"></pngx-input-textarea>
     <div [formGroup]="objectForm.controls.extra_data">
       @switch (objectForm.get('data_type').value) {
         @case (CustomFieldDataType.Select) {
@@ -48,7 +48,9 @@
       }
     </div>
     @if (aiEnabled() && aiTypes.includes(objectForm.get('data_type').value)) {
-      <pngx-input-switch i18n-title title="Enable AI suggestions" formControlName="ai_suggestions"
+      <label class="form-label" i18n for="ai_suggestions">Enable AI suggestions</label>
+      <pngx-input-switch [compact]="true"
+        i18n-title title="Enable AI suggestions" formControlName="ai_suggestions"
         hint="Send this field’s name, type and description to the AI provider when requesting document suggestions." i18n-hint>
       </pngx-input-switch>
     }
