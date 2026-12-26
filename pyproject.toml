@@ -205,6 +205,9 @@ extend-select = [
   "BLE001",  # https://docs.astral.sh/ruff/rules/blind-except/
   "COM",     # https://docs.astral.sh/ruff/rules/#flake8-commas-com
   "DJ",      # https://docs.astral.sh/ruff/rules/#flake8-django-dj
+  "DTZ002",  # https://docs.astral.sh/ruff/rules/call-datetime-today/
+  "DTZ003",  # https://docs.astral.sh/ruff/rules/call-datetime-utcnow/
+  "DTZ004",  # https://docs.astral.sh/ruff/rules/call-datetime-utcfromtimestamp/
   "EXE",     # https://docs.astral.sh/ruff/rules/#flake8-executable-exe
   "FBT",     # https://docs.astral.sh/ruff/rules/#flake8-boolean-trap-fbt
   "FLY",     # https://docs.astral.sh/ruff/rules/#flynt-fly
