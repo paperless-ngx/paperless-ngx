@@ -47,35 +47,37 @@ ENV \
 # Buildx provided, must be defined to use though
 ARG TARGETARCH
 ARG TARGETVARIANT
-# Lock this version
+# Lock this version, update the checksums along with it
 ARG S6_OVERLAY_VERSION=3.2.2.0
+ARG S6_OVERLAY_NOARCH_SHA256=85848f6baab49fb7832a5557644c73c066899ed458dd1601035cf18e7c759f26
+ARG S6_OVERLAY_X86_64_SHA256=5a09e2f1878dc5f7f0211dd7bafed3eee1afe4f813e872fff2ab1957f266c7c0
+ARG S6_OVERLAY_AARCH64_SHA256=50a5d4919e688fafc95ce9cf0055a46f74847517bcf08174bac811de234ec7d2
 
 ARG S6_BUILD_TIME_PKGS="curl \
                         xz-utils"
 
+# hadolint ignore=DL4006
 RUN set -eux \
     && echo "Installing build time packages" \
       && apt-get update \
       && apt-get install --yes --quiet --no-install-recommends ${S6_BUILD_TIME_PKGS} \
     && echo "Determining arch" \
-      && S6_ARCH="" \
-      && if [ "${TARGETARCH}${TARGETVARIANT}" = "amd64" ]; then S6_ARCH="x86_64"; \
-      elif [ "${TARGETARCH}${TARGETVARIANT}" = "arm64" ]; then S6_ARCH="aarch64"; fi\
+      && S6_ARCH="" && S6_ARCH_SHA256="" \
+      && if [ "${TARGETARCH}${TARGETVARIANT}" = "amd64" ]; then S6_ARCH="x86_64"; S6_ARCH_SHA256="${S6_OVERLAY_X86_64_SHA256}"; \
+      elif [ "${TARGETARCH}${TARGETVARIANT}" = "arm64" ]; then S6_ARCH="aarch64"; S6_ARCH_SHA256="${S6_OVERLAY_AARCH64_SHA256}"; fi\
       && if [ -z "${S6_ARCH}" ]; then { echo "Error: Not able to determine arch"; exit 1; }; fi \
     && echo "Installing s6-overlay for ${S6_ARCH}" \
       && curl --fail --silent --no-progress-meter --show-error --location --remote-name-all --parallel --parallel-max 4 \
         "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-noarch.tar.xz" \
-        "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-noarch.tar.xz.sha256" \
         "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-${S6_ARCH}.tar.xz" \
-        "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-${S6_ARCH}.tar.xz.sha256" \
       && echo "Validating s6-archive checksums" \
-        && sha256sum --check ./*.sha256 \
+        && echo "${S6_OVERLAY_NOARCH_SHA256}  s6-overlay-noarch.tar.xz" | sha256sum --check --strict \
+        && echo "${S6_ARCH_SHA256}  s6-overlay-${S6_ARCH}.tar.xz" | sha256sum --check --strict \
       && echo "Unpacking archives" \
         && tar --directory / -Jxpf s6-overlay-noarch.tar.xz \
         && tar --directory / -Jxpf s6-overlay-${S6_ARCH}.tar.xz \
       && echo "Removing downloaded archives" \
         && rm ./*.tar.xz \
-        && rm ./*.sha256 \
     && echo "Cleaning up image" \
       && apt-get --yes purge ${S6_BUILD_TIME_PKGS} \
       && apt-get --yes autoremove --purge \
