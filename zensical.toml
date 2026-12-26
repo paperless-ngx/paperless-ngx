@@ -7,7 +7,7 @@ site_author = "the Paperless-ngx team"
 site_url = "https://docs.paperless-ngx.com/"
 
 copyright = """
-Copyright &copy; 2016 - 2026 Daniel Quinn, Jonas Winkler, and the Paperless-ngx team
+With ❤️ from the Paperless-ngx team and contributors
 """
 
 repo_url = "https://github.com/paperless-ngx/paperless-ngx"
@@ -15,17 +15,35 @@ repo_name = "paperless-ngx/paperless-ngx"
 
 nav = [
   "index.md",
-  "setup.md",
-  "usage.md",
+  { Setup = [
+    "setup.md",
+    "bare-metal.md",
+    "migration.md",
+  ] },
+  { Usage = [
+    "usage.md",
+    "matching.md",
+    "searching.md",
+    "email.md",
+    "permissions.md",
+    "workflows.md",
+    "ai.md",
+    "ocr-templates.md",
+  ] },
   "configuration.md",
   { Administration = [
     "administration.md",
+    "management-commands.md",
     { "v3 Migration Guide" = "migration-v3.md" },
   ] },
-  "advanced_usage.md",
+  { "Advanced Topics" = [
+    "advanced_usage.md",
+    "file-names.md",
+    "barcodes.md",
+    "authentication.md",
+  ] },
   "api.md",
   "development.md",
-  "faq.md",
   "troubleshooting.md",
   "changelog.md",
 ]
@@ -33,6 +51,7 @@ nav = [
 edit_uri = "blob/main/docs/"
 
 extra_css = ["assets/extra.css"]
+extra_javascript = ["assets/moved-sections.js"]
 
 [project.theme]
 
@@ -56,7 +75,6 @@ features = [
     "navigation.top",
     "navigation.tracking",
     "search.highlight",
-    "toc.integrate",
 ]
 
 # Palette toggle for automatic mode
@@ -107,6 +125,7 @@ link = "https://matrix.to/#/#paperless:matrix.org"
 [project.markdown_extensions.md_in_html]
 [project.markdown_extensions.pymdownx.blocks.caption]
 [project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
 
 [project.markdown_extensions.pymdownx.highlight]
 anchor_linenums = true

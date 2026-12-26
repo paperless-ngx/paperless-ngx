@@ -1,5 +1,6 @@
 import datetime
 import logging
+import re
 from pathlib import Path
 from unittest import mock
 
@@ -374,7 +375,7 @@ class TestTikaHtmlParse:
         """
         # Check unsuccessful parsing
         httpx_mock.add_response(
-            json={"Content-Type": "text/html", "X-TIKA:Parsed-By": []},
+            json={"Content-Type": "text/html", "tk:parsed-by": []},
         )
         parsed = mail_parser.tika_parse("None")
         assert parsed == ""
@@ -398,13 +399,37 @@ class TestTikaHtmlParse:
         httpx_mock.add_response(
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": expected_text,
+                "tk:parsed-by": [],
+                "tk:content": expected_text,
             },
         )
         parsed = mail_parser.tika_parse(html)
         assert expected_text == parsed.strip()
         assert "http://localhost:9998" in str(httpx_mock.get_request().url)
+
+    def test_tika_parse_partial_keeps_text(
+        self,
+        httpx_mock: HTTPXMock,
+        mail_parser: MailDocumentParser,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """
+        GIVEN:
+            - Tika can only parse part of an HTML body
+        WHEN:
+            - tika parsing is called
+        THEN:
+            - The extracted text is kept and a warning is logged
+        """
+        httpx_mock.add_response(
+            json={
+                "tk:content": "partial text",
+                "tk:exception:embedded-exception": "boom",
+            },
+        )
+
+        assert mail_parser.tika_parse("<p>partial text</p>") == "partial text"
+        assert any(r.levelname == "WARNING" for r in caplog.records)
 
     def test_tika_parse_exception(
         self,
@@ -526,8 +551,8 @@ class TestParser:
         httpx_mock.add_response(
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "tika return",
+                "tk:parsed-by": [],
+                "tk:content": "tika return",
             },
         )
 
@@ -609,7 +634,7 @@ class TestParser:
         assert archive.read_bytes() == pdf_content
         request = httpx_mock.get_request(url=url)
         assert request is not None
-        assert b'name="pdfa"\r\n\r\nPDF/A-2b\r\n' in request.content
+        assert b'{"op": "remediate", "profile": "PDF/A-2b"}' in request.content
 
     @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
     def test_generate_pdf_html_email(
@@ -630,12 +655,12 @@ class TestParser:
             - Archive file is generated
         """
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -644,7 +669,7 @@ class TestParser:
             content=html_email_pdf_file.read_bytes(),
         )
         httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
             method="POST",
             content=b"Pretend merged PDF content",
         )
@@ -657,14 +682,14 @@ class TestParser:
         )
         assert len(chromium_requests) == 2
         assert all(
-            b'name="pdfa"' not in request.content for request in chromium_requests
+            b'"remediate"' not in request.content for request in chromium_requests
         )
 
         merge_request = httpx_mock.get_request(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
         )
         assert merge_request is not None
-        assert b'name="pdfa"\r\n\r\nPDF/A-2b\r\n' in merge_request.content
+        assert b'{"op": "remediate", "profile": "PDF/A-2b"}' in merge_request.content
 
     def test_generate_pdf_html_email_html_to_pdf_failure(
         self,
@@ -683,12 +708,12 @@ class TestParser:
             - ParseError is raised
         """
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -722,12 +747,12 @@ class TestParser:
             - ParseError is raised
         """
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -736,7 +761,7 @@ class TestParser:
             content=html_email_pdf_file.read_bytes(),
         )
         httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
             method="POST",
             status_code=httpx.codes.INTERNAL_SERVER_ERROR,
         )
@@ -812,12 +837,10 @@ class TestParser:
         assert str(request.url) == "http://localhost:3000/forms/chromium/convert/html"
 
     @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
-    @mock.patch("gotenberg_client._merge.routes.SyncMergePdfsRoute.merge")
     @mock.patch("paperless_mail.models.MailRule.objects.get")
     def test_generate_pdf_layout_options(
         self,
         mock_mailrule_get: mock.Mock,
-        mock_merge_route: mock.Mock,
         httpx_mock: HTTPXMock,
         settings: Settings,
         mail_parser: MailDocumentParser,
@@ -834,12 +857,12 @@ class TestParser:
         """
         settings.EMAIL_PARSE_DEFAULT_LAYOUT = 3
         httpx_mock.add_response(
-            url="http://localhost:9998/tika/text",
+            url="http://localhost:9998/tika/json/body",
             method="PUT",
             json={
                 "Content-Type": "text/html",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "This is some Tika HTML text",
+                "tk:parsed-by": [],
+                "tk:content": "This is some Tika HTML text",
             },
         )
         httpx_mock.add_response(
@@ -848,7 +871,7 @@ class TestParser:
             content=html_email_pdf_file.read_bytes(),
         )
         httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdfengines/merge",
+            url="http://localhost:3000/forms/pdf/pipe",
             method="POST",
             content=b"Pretend merged PDF content",
         )
@@ -864,10 +887,17 @@ class TestParser:
                 document_path=html_email_file,
                 mime_type="message/rfc822",
             )
-            args, _ = mock_merge_route.call_args
-            assert len(args[0]) == expected_calls
-            for i, pdf in enumerate(expected_pdf_names):
-                assert args[0][i].name == pdf
+            body = [
+                request
+                for request in httpx_mock.get_requests()
+                if request.url.path == "/forms/pdf/pipe"
+            ][-1].read()
+            names = re.findall(rb'filename="([^"]+)"', body)
+            assert len(names) == expected_calls
+            assert [name.decode() for name in sorted(names)] == [
+                f"{index}-{pdf}"
+                for index, pdf in enumerate(expected_pdf_names, start=1)
+            ]
 
         # 0 = MailRule.PdfLayout.DEFAULT
         test_layout_option(0, 1, ["html.pdf"])

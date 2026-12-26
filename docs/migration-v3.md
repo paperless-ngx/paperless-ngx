@@ -101,15 +101,15 @@ See [`PAPERLESS_DBENGINE`](configuration.md#PAPERLESS_DBENGINE) for accepted val
 
 ## Database Advanced Options
 
-The individual SSL, timeout, and pooling variables have been removed in favor of a
+The individual SSL, timeout, and pooling variables have been deprecated in favor of a
 single [`PAPERLESS_DB_OPTIONS`](configuration.md#PAPERLESS_DB_OPTIONS) string. This
 consolidates a growing set of engine-specific variables into one place, and allows
 any option supported by the underlying database driver to be set without requiring a
 dedicated environment variable for each.
 
-The removed variables and their replacements are:
+The deprecated variables and their replacements are:
 
-| Removed Variable          | Replacement in `PAPERLESS_DB_OPTIONS`                                        |
+| Deprecated Variable       | Replacement in `PAPERLESS_DB_OPTIONS`                                        |
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `PAPERLESS_DBSSLMODE`     | `sslmode=<value>` (PostgreSQL) or `ssl_mode=<value>` (MariaDB)               |
 | `PAPERLESS_DBSSLROOTCERT` | `sslrootcert=<path>` (PostgreSQL) or `ssl.ca=<path>` (MariaDB)               |

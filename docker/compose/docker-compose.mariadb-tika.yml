@@ -78,7 +78,7 @@ services:
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
   gotenberg:
-    image: docker.io/gotenberg/gotenberg:8.38
+    image: docker.io/gotenberg/gotenberg:9.16
     restart: unless-stopped
     networks:
       - document-processing
@@ -89,7 +89,7 @@ services:
       - "--chromium-disable-javascript=true"
       - "--chromium-allow-list=^file:///tmp/.*"
   tika:
-    image: docker.io/apache/tika:3.3.1.0
+    image: docker.io/apache/tika:4.3.0
     restart: unless-stopped
     networks:
       - document-processing

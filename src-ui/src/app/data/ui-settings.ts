@@ -115,6 +115,7 @@ export const SETTINGS_KEYS = {
   GMAIL_OAUTH_URL: 'gmail_oauth_url',
   OUTLOOK_OAUTH_URL: 'outlook_oauth_url',
   EMAIL_ENABLED: 'email_enabled',
+  DJANGO_ADMIN_ENABLED: 'django_admin_enabled',
   AI_ENABLED: 'ai_enabled',
   REMOTE_OCR_CONFIGURED: 'remote_ocr:configured',
   REMOTE_OCR_MODE: 'remote_ocr:mode',
@@ -377,6 +378,11 @@ export const SETTINGS: UiSetting[] = [
     key: SETTINGS_KEYS.PDF_VIEWER_ZOOM_SETTING,
     type: 'string',
     default: PdfZoomScale.PageWidth,
+  },
+  {
+    key: SETTINGS_KEYS.DJANGO_ADMIN_ENABLED,
+    type: 'boolean',
+    default: false,
   },
   {
     key: SETTINGS_KEYS.AI_ENABLED,

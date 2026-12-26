@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Self
 
-import httpx
 from django.conf import settings
 from django.utils import timezone
 from gotenberg_client import GotenbergClient
@@ -28,6 +27,7 @@ from documents.parsers import ParseError
 from documents.parsers import make_thumbnail_from_pdf
 from paperless.config import OutputTypeConfig
 from paperless.models import OutputTypeChoices
+from paperless.parsers.utils import tika_response_or_partial
 from paperless.version import __full_version_str__
 
 if TYPE_CHECKING:
@@ -243,22 +243,14 @@ class TikaDocumentParser:
 
         logger.info("Sending %s to Tika server", document_path)
 
+        tika_client = self._tika_client
+
         try:
-            try:
-                parsed = self._tika_client.tika.as_text.from_file(
-                    document_path,
-                    mime_type,
-                )
-            except httpx.HTTPStatusError as err:
-                # Workaround https://issues.apache.org/jira/browse/TIKA-4110
-                # Tika fails with some files as multi-part form data
-                if err.response.status_code == httpx.codes.INTERNAL_SERVER_ERROR:
-                    parsed = self._tika_client.tika.as_text.from_buffer(
-                        document_path.read_bytes(),
-                        mime_type,
-                    )
-                else:  # pragma: no cover
-                    raise
+            parsed = tika_response_or_partial(
+                lambda: tika_client.tika.as_text.from_file(document_path, mime_type),
+                source=str(document_path),
+                log=logger,
+            )
         except Exception as err:
             raise ParseError(
                 f"Could not parse {document_path} with tika server at "
@@ -424,36 +416,35 @@ class TikaDocumentParser:
 
         logger.info("Converting %s to PDF as %s", document_path, pdf_path)
 
-        with self._gotenberg_client.libre_office.to_pdf() as route:
-            # Preserve document fields as authored. updateIndexes (Gotenberg's
-            # default) triggers a refresh() that rewrites dynamic fields like
-            # auto-dates to the current date.
-            route.update_indexes(update_indexes=False)
+        route = self._gotenberg_client.libre_office.to_pdf()
+        # Preserve document fields as authored. updateIndexes (Gotenberg's
+        # default) triggers a refresh() that rewrites dynamic fields like
+        # auto-dates to the current date.
+        route.update_indexes(update_indexes=False)
 
-            # Set the output format of the resulting PDF.
-            # OutputTypeConfig reads the database-stored ApplicationConfiguration
-            # first, then falls back to the PAPERLESS_OCR_OUTPUT_TYPE env var.
-            output_type = OutputTypeConfig().output_type
-            if output_type in {
-                OutputTypeChoices.PDF_A,
-                OutputTypeChoices.PDF_A2,
-            }:
-                route.pdf_format(PdfAFormat.A2b)
-            elif output_type == OutputTypeChoices.PDF_A1:
-                logger.warning(
-                    "Gotenberg does not support PDF/A-1a, choosing PDF/A-2b instead",
-                )
-                route.pdf_format(PdfAFormat.A2b)
-            elif output_type == OutputTypeChoices.PDF_A3:
-                route.pdf_format(PdfAFormat.A3b)
+        # Set the output format of the resulting PDF.
+        # OutputTypeConfig reads the database-stored ApplicationConfiguration
+        # first, then falls back to the PAPERLESS_OCR_OUTPUT_TYPE env var.
+        output_type = OutputTypeConfig().output_type
+        if output_type in {
+            OutputTypeChoices.PDF_A,
+            OutputTypeChoices.PDF_A2,
+        }:
+            route.native_pdfa(PdfAFormat.A2b)
+        elif output_type == OutputTypeChoices.PDF_A1:
+            logger.warning(
+                "Gotenberg does not support PDF/A-1a, choosing PDF/A-2b instead",
+            )
+            route.native_pdfa(PdfAFormat.A2b)
+        elif output_type == OutputTypeChoices.PDF_A3:
+            route.native_pdfa(PdfAFormat.A3b)
 
-            route.convert(document_path)
+        route.convert(document_path)
 
-            try:
-                response = route.run()
-                pdf_path.write_bytes(response.content)
-                return pdf_path
-            except Exception as err:
-                raise ParseError(
-                    f"Error while converting document to PDF: {err}",
-                ) from err
+        try:
+            route.run().to_file(pdf_path)
+            return pdf_path
+        except Exception as err:
+            raise ParseError(
+                f"Error while converting document to PDF: {err}",
+            ) from err

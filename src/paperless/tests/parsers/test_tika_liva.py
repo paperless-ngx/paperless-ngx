@@ -120,7 +120,8 @@ class TestTikaParserAgainstServer:
         """
         GIVEN:
             - An input ODT format document
-            - The document is known to crash Tika when uploaded via multi-part form data
+            - The document once crashed Tika 3 when uploaded via multi-part form data,
+              and is kept as a regression sample
         WHEN:
             - The document is parsed
         THEN:
