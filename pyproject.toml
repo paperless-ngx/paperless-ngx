@@ -212,6 +212,7 @@ extend-select = [
   "I",       # https://docs.astral.sh/ruff/rules/#isort-i
   "ICN",     # https://docs.astral.sh/ruff/rules/#flake8-import-conventions-icn
   "INP",     # https://docs.astral.sh/ruff/rules/#flake8-no-pep420-inp
+  "INT",     # https://docs.astral.sh/ruff/rules/#flake8-gettext-int
   "ISC",     # https://docs.astral.sh/ruff/rules/#flake8-implicit-str-concat-isc
   "LOG",     # https://docs.astral.sh/ruff/rules/#flake8-logging-log
   "PIE",     # https://docs.astral.sh/ruff/rules/#flake8-pie-pie
