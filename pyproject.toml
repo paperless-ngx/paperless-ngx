@@ -211,7 +211,10 @@ extend-select = [
   "EXE",     # https://docs.astral.sh/ruff/rules/#flake8-executable-exe
   "FBT",     # https://docs.astral.sh/ruff/rules/#flake8-boolean-trap-fbt
   "FLY",     # https://docs.astral.sh/ruff/rules/#flynt-fly
+  "G010",    # https://docs.astral.sh/ruff/rules/logging-warn/
+  "G101",    # https://docs.astral.sh/ruff/rules/logging-extra-attr-clash/
   "G201",    # https://docs.astral.sh/ruff/rules/#flake8-logging-format-g
+  "G202",    # https://docs.astral.sh/ruff/rules/logging-redundant-exc-info/
   "I",       # https://docs.astral.sh/ruff/rules/#isort-i
   "ICN",     # https://docs.astral.sh/ruff/rules/#flake8-import-conventions-icn
   "INP",     # https://docs.astral.sh/ruff/rules/#flake8-no-pep420-inp
