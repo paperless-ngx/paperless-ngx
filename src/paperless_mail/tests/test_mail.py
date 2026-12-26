@@ -1873,6 +1873,45 @@ class TestPostConsumeAction(TestCase):
         processed_mail = ProcessedMail.objects.get(uid=self.message_uid)
         self.assertEqual(processed_mail.status, "SUCCESS")
 
+    @mock.patch("httpx_oauth.oauth2.BaseOAuth2.refresh_token")
+    @mock.patch("paperless_mail.mail.get_mailbox")
+    @mock.patch("paperless_mail.mail.mailbox_login")
+    @mock.patch("paperless_mail.mail.get_rule_action")
+    def test_post_consume_refreshes_expired_token(
+        self,
+        mock_get_rule_action,
+        mock_mailbox_login,
+        mock_get_mailbox,
+        mock_refresh_token,
+    ) -> None:
+        """
+        GIVEN:
+            - An OAuth account whose token expired while documents were queued
+        WHEN:
+            - The mail action is applied
+        THEN:
+            - The login uses a refreshed token
+        """
+        self.account.account_type = MailAccount.MailAccountType.GMAIL_OAUTH
+        self.account.is_token = True
+        self.account.refresh_token = "refresh"
+        self.account.expiration = timezone.now() - timedelta(days=1)
+        self.account.save()
+        mock_refresh_token.return_value = {
+            "access_token": "new-token",
+            "expires_in": 3600,
+        }
+
+        apply_mail_action(
+            result=[],
+            rule_id=self.rule.pk,
+            message_uid=self.message_uid,
+            message_subject=self.message_subject,
+            message_date=self.message_date,
+        )
+
+        self.assertEqual(mock_mailbox_login.call_args.args[1].password, "new-token")
+
     @mock.patch("paperless_mail.mail.get_mailbox")
     @mock.patch("paperless_mail.mail.mailbox_login")
     @mock.patch("paperless_mail.mail.get_rule_action")
