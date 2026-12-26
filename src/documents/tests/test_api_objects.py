@@ -43,6 +43,29 @@ class TestApiObjects(DirectoriesMixin, APITestCase):
         self.sp1 = StoragePath.objects.create(name="sp1", path="Something/{title}")
         self.sp2 = StoragePath.objects.create(name="sp2", path="Something2/{title}")
 
+    def test_invalid_match_regex_reports_the_compile_error(self) -> None:
+        """
+        GIVEN:
+            - A matching object using the regex algorithm
+        WHEN:
+            - It is created with a pattern which does not compile
+        THEN:
+            - HTTP 400 is returned and the response says what is wrong
+        """
+        response = self.client.post(
+            "/api/tags/",
+            {
+                "name": "bad regex",
+                "match": "INV-(",
+                "matching_algorithm": Tag.MATCH_REGEX,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        [message] = response.data["match"]
+        self.assertTrue(message.startswith("Invalid regular expression: "))
+
     def test_object_filters(self) -> None:
         response = self.client.get(
             f"/api/tags/?id={self.tag2.id}",

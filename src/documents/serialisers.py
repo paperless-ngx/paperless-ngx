@@ -212,9 +212,8 @@ class MatchRuleSerializer(serializers.ModelSerializer[Any]):
             try:
                 validate_regex_pattern(match)
             except ValueError as e:
-                logger.debug(f"Invalid regular expression: {e!s}")
                 raise serializers.ValidationError(
-                    "Invalid regular expression, see log for details.",
+                    f"Invalid regular expression: {e}",
                 )
         return match
 
@@ -1957,10 +1956,9 @@ class BulkEditSerializer(
         if isinstance(custom_fields, dict):
             try:
                 ids = [int(i[0]) for i in custom_fields.items()]
-            except Exception as e:
-                logger.exception(f"Error validating custom fields: {e}")
+            except (TypeError, ValueError):
                 raise serializers.ValidationError(
-                    f"{name} must be a list of integers or a dict of id:value pairs, see the log for details",
+                    f"{name} keys must be integer custom field ids",
                 )
         elif not isinstance(custom_fields, list) or not all(
             isinstance(i, int) for i in ids
@@ -3910,9 +3908,8 @@ class OcrTemplateZoneSerializer(serializers.ModelSerializer[OcrTemplateZone]):
             try:
                 validate_regex_pattern(value)
             except ValueError as e:
-                logger.debug(f"Invalid regular expression: {e!s}")
                 raise serializers.ValidationError(
-                    "Invalid regular expression, see log for details.",
+                    f"Invalid regular expression: {e}",
                 ) from e
         return value
 

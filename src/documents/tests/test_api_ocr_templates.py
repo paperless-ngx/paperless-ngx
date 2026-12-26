@@ -1258,7 +1258,8 @@ class TestOcrTemplateValidation:
 
         assert response.status_code == expected
         if expected == status.HTTP_400_BAD_REQUEST:
-            assert "validation_regex" in response.json()["zones"]["0"]
+            [message] = response.json()["zones"]["0"]["validation_regex"]
+            assert message.startswith("Invalid regular expression: ")
 
     def test_zone_preview_rejects_an_invalid_validation_regex(
         self,

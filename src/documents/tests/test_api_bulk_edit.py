@@ -408,6 +408,41 @@ class TestBulkEditAPI(DirectoriesMixin, APITestCase):
         m.assert_not_called()
 
     @mock.patch("documents.serialisers.bulk_edit.modify_custom_fields")
+    def test_api_modify_custom_fields_rejects_non_integer_keys(self, m) -> None:
+        """
+        GIVEN:
+            - A custom field mapping whose key is not an integer id
+        WHEN:
+            - API to edit custom fields is called
+        THEN:
+            - HTTP 400 is returned and the response says what is wrong
+            - modify_custom_fields is not called
+        """
+        self.setup_mock(m, "modify_custom_fields")
+
+        response = self.client.post(
+            "/api/documents/bulk_edit/",
+            json.dumps(
+                {
+                    "documents": [self.doc1.id],
+                    "method": "modify_custom_fields",
+                    "parameters": {
+                        "add_custom_fields": {"not-an-id": "foo"},
+                        "remove_custom_fields": [],
+                    },
+                },
+            ),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            "add_custom_fields keys must be integer custom field ids",
+            str(response.data),
+        )
+        m.assert_not_called()
+
+    @mock.patch("documents.serialisers.bulk_edit.modify_custom_fields")
     def test_api_modify_custom_fields_invalid_params(self, m) -> None:
         """
         GIVEN:
