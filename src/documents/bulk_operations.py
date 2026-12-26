@@ -91,13 +91,10 @@ def execute_bulk_operation(
     if not has_document_operation_permissions(
         user=user,
         documents=document_ids,
-        method=getattr(bulk_edit, op.name),
+        operation=op,
         parameters=parameters,
     ):
         raise PermissionDenied("Insufficient permissions to execute bulk operation")
-
-    if operation == "run_workflow" and not user.has_perm("documents.view_workflow"):
-        raise PermissionDenied("Insufficient permissions to run this workflow")
 
     if operation == "run_zone_ocr" and parameters.get("template") is not None:
         template = OcrTemplate.objects.filter(pk=parameters["template"]).first()

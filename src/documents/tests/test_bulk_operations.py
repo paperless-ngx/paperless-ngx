@@ -684,7 +684,7 @@ def test_workflow_permission_rechecked_on_worker():
     doc = DocumentFactory(owner=user)
     with (
         mock.patch("documents.bulk_edit.run_workflows_for_documents") as run,
-        pytest.raises(PermissionDenied, match="run this workflow"),
+        pytest.raises(PermissionDenied, match="execute bulk operation"),
     ):
         execute_bulk_operation("run_workflow", [doc.pk], {"workflow": 7}, user.pk)
     run.assert_not_called()

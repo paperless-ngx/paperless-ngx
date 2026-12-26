@@ -51,6 +51,8 @@ if settings.AUDIT_LOG_ENABLED:
 
 
 from documents import bulk_edit
+from documents.bulk_registry import OPERATIONS
+from documents.bulk_registry import BulkOperationName
 from documents.data_models import DocumentSource
 from documents.filters import CustomFieldQueryParser
 from documents.models import Correspondent
@@ -1997,42 +1999,7 @@ class BulkEditSerializer(
         return validated
 
     def validate_method(self, method):
-        if method == "set_correspondent":
-            return bulk_edit.set_correspondent
-        elif method == "set_document_type":
-            return bulk_edit.set_document_type
-        elif method == "set_storage_path":
-            return bulk_edit.set_storage_path
-        elif method == "add_tag":
-            return bulk_edit.add_tag
-        elif method == "remove_tag":
-            return bulk_edit.remove_tag
-        elif method == "modify_tags":
-            return bulk_edit.modify_tags
-        elif method == "modify_custom_fields":
-            return bulk_edit.modify_custom_fields
-        elif method == "delete":
-            return bulk_edit.delete
-        elif method == "redo_ocr" or method == "reprocess":
-            return bulk_edit.reprocess
-        elif method == "set_permissions":
-            return bulk_edit.set_permissions
-        elif method == "run_workflow":
-            return bulk_edit.run_workflow
-        elif method == "rotate":
-            return bulk_edit.rotate
-        elif method == "merge":
-            return bulk_edit.merge
-        elif method == "split":
-            return bulk_edit.split
-        elif method == "delete_pages":
-            return bulk_edit.delete_pages
-        elif method == "edit_pdf":
-            return bulk_edit.edit_pdf
-        elif method == "remove_password":
-            return bulk_edit.remove_password
-        else:
-            raise serializers.ValidationError("Unsupported method.")
+        return OPERATIONS[BulkOperationName(method)]
 
     def _validate_parameters_tags(self, parameters) -> None:
         if "tag" in parameters:
@@ -2296,65 +2263,54 @@ class BulkEditSerializer(
     def validate(self, attrs):
         attrs = super().validate(attrs)
 
-        if attrs.get("all", False) and attrs["method"] in [
-            bulk_edit.merge,
-            bulk_edit.split,
-            bulk_edit.delete_pages,
-            bulk_edit.edit_pdf,
-            bulk_edit.remove_password,
-        ]:
+        operation = attrs["method"]
+        parameters = attrs["parameters"]
+
+        if attrs.get("all", False) and not operation.supports_all:
             raise serializers.ValidationError(
                 "This method does not support all=true.",
             )
 
-        method = attrs["method"]
-        parameters = attrs["parameters"]
-
         if "source_mode" in parameters:
             self._validate_source_mode(parameters)
 
-        if method == bulk_edit.set_correspondent:
-            self._validate_parameters_correspondent(parameters)
-        elif method == bulk_edit.set_document_type:
-            self._validate_parameters_document_type(parameters)
-        elif method == bulk_edit.add_tag or method == bulk_edit.remove_tag:
-            self._validate_parameters_tags(parameters)
-        elif method == bulk_edit.modify_tags:
-            self._validate_parameters_modify_tags(parameters)
-        elif method == bulk_edit.set_storage_path:
-            self._validate_storage_path(parameters)
-        elif method == bulk_edit.modify_custom_fields:
-            self._validate_parameters_modify_custom_fields(parameters)
-        elif method == bulk_edit.set_permissions:
-            self._validate_parameters_set_permissions(parameters)
-        elif method == bulk_edit.rotate:
-            self._validate_parameters_rotate(parameters)
-        elif method == bulk_edit.split:
-            if len(attrs["documents"]) > 1:
-                raise serializers.ValidationError(
-                    "Split method only supports one document",
-                )
-            self._validate_parameters_split(parameters, attrs["documents"][0])
-        elif method == bulk_edit.delete_pages:
-            if len(attrs["documents"]) > 1:
-                raise serializers.ValidationError(
-                    "Delete pages method only supports one document",
-                )
-            self._validate_parameters_delete_pages(parameters)
-        elif method == bulk_edit.merge:
-            self._validate_parameters_merge(parameters)
-        elif method == bulk_edit.edit_pdf:
-            if len(attrs["documents"]) > 1:
-                raise serializers.ValidationError(
-                    "Edit PDF method only supports one document",
-                )
-            self._validate_parameters_edit_pdf(parameters, attrs["documents"][0])
-        elif method == bulk_edit.remove_password:
-            self.validate_parameters_remove_password(parameters)
-        elif method == bulk_edit.reprocess:
-            self._validate_parameters_reprocess(parameters)
-        elif method == bulk_edit.run_workflow:
-            self._validate_parameters_run_workflow(parameters)
+        label = operation.single_document_label
+        if label is not None and len(attrs["documents"]) > 1:
+            raise serializers.ValidationError(
+                f"{label} method only supports one document",
+            )
+
+        match operation.name:
+            case BulkOperationName.SET_CORRESPONDENT:
+                self._validate_parameters_correspondent(parameters)
+            case BulkOperationName.SET_DOCUMENT_TYPE:
+                self._validate_parameters_document_type(parameters)
+            case BulkOperationName.ADD_TAG | BulkOperationName.REMOVE_TAG:
+                self._validate_parameters_tags(parameters)
+            case BulkOperationName.MODIFY_TAGS:
+                self._validate_parameters_modify_tags(parameters)
+            case BulkOperationName.SET_STORAGE_PATH:
+                self._validate_storage_path(parameters)
+            case BulkOperationName.MODIFY_CUSTOM_FIELDS:
+                self._validate_parameters_modify_custom_fields(parameters)
+            case BulkOperationName.SET_PERMISSIONS:
+                self._validate_parameters_set_permissions(parameters)
+            case BulkOperationName.ROTATE:
+                self._validate_parameters_rotate(parameters)
+            case BulkOperationName.SPLIT:
+                self._validate_parameters_split(parameters, attrs["documents"][0])
+            case BulkOperationName.DELETE_PAGES:
+                self._validate_parameters_delete_pages(parameters)
+            case BulkOperationName.MERGE:
+                self._validate_parameters_merge(parameters)
+            case BulkOperationName.EDIT_PDF:
+                self._validate_parameters_edit_pdf(parameters, attrs["documents"][0])
+            case BulkOperationName.REMOVE_PASSWORD:
+                self.validate_parameters_remove_password(parameters)
+            case BulkOperationName.REPROCESS:
+                self._validate_parameters_reprocess(parameters)
+            case BulkOperationName.RUN_WORKFLOW:
+                self._validate_parameters_run_workflow(parameters)
 
         return attrs
 

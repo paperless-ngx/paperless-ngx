@@ -34,6 +34,9 @@ from rest_framework.permissions import BasePermission
 from rest_framework.permissions import DjangoModelPermissions
 from rest_framework.permissions import DjangoObjectPermissions
 
+from documents.bulk_registry import REQUIRED_PERMISSIONS
+from documents.bulk_registry import BulkOperation
+from documents.bulk_registry import Requires
 from documents.models import Document
 from documents.versioning import get_root_document
 
@@ -760,11 +763,9 @@ def has_document_operation_permissions(
     *,
     user: User,
     documents: list[int],
-    method,
+    operation: BulkOperation,
     parameters: dict[str, Any],
 ) -> bool:
-    from documents import bulk_edit
-
     if not user.is_active:
         return False
     if user.is_superuser:
@@ -791,64 +792,15 @@ def has_document_operation_permissions(
         .exists()
     )
 
-    # check ownership for methods that change original document
-    if (
-        (
-            has_perms
-            and method
-            in [
-                bulk_edit.set_permissions,
-                bulk_edit.delete,
-                bulk_edit.rotate,
-                bulk_edit.delete_pages,
-                bulk_edit.edit_pdf,
-                bulk_edit.merge_as_versions,
-                bulk_edit.remove_password,
-                bulk_edit.run_workflow,
-            ]
-        )
-        or (
-            method in [bulk_edit.merge, bulk_edit.split]
-            and parameters.get("delete_originals")
-        )
-        or (method == bulk_edit.edit_pdf and parameters.get("update_document"))
-    ):
-        has_perms = has_perms and user_is_owner_of_all_documents
-
-    # check global add permissions for methods that create documents
-    if (
-        has_perms
-        and (
-            method in [bulk_edit.split, bulk_edit.merge]
-            or (
-                method in [bulk_edit.edit_pdf, bulk_edit.remove_password]
-                and not parameters.get("update_document")
-            )
-        )
-        and not user.has_perm("documents.add_document")
-    ):
-        has_perms = False
-
-    # check global delete permissions for methods that delete documents
-    if (
-        has_perms
-        and (
-            method == bulk_edit.delete
-            # Sources stop being documents of their own, and removing one
-            # again afterwards needs delete_document
-            or method == bulk_edit.merge_as_versions
-            or (
-                method in [bulk_edit.merge, bulk_edit.split]
-                and parameters.get("delete_originals")
-            )
-            or (
-                method in [bulk_edit.edit_pdf, bulk_edit.remove_password]
-                and parameters.get("delete_original")
-                and not parameters.get("update_document")
-            )
-        )
-        and not user.has_perm("documents.delete_document")
-    ):
-        has_perms = False
-
-    return has_perms
+    if not has_perms:
+        return False
+    requirements = operation.requirements(parameters)
+    if Requires.OWNER in requirements and not user_is_owner_of_all_documents:
+        return False
+    return user.has_perms(
+        [
+            permission
+            for requirement, permission in REQUIRED_PERMISSIONS.items()
+            if requirement in requirements
+        ],
+    )

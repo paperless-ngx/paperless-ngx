@@ -112,6 +112,7 @@ from documents.bulk_download import OriginalAndArchiveStrategy
 from documents.bulk_download import OriginalsOnlyStrategy
 from documents.bulk_operations import execute_bulk_operation
 from documents.bulk_registry import OPERATIONS
+from documents.bulk_registry import BulkOperation
 from documents.bulk_registry import BulkOperationName
 from documents.caching import get_llm_suggestion_cache
 from documents.caching import get_metadata_cache
@@ -2352,7 +2353,7 @@ class DocumentViewSet(
         try:
             return queue_bulk_operation(
                 user,
-                bulk_edit.run_zone_ocr,
+                OPERATIONS[BulkOperationName.RUN_ZONE_OCR],
                 [file_document.pk],
                 parameters,
                 from_webui=serializer.validated_data["from_webui"],
@@ -3085,14 +3086,14 @@ class DocumentSelectionMixin:
 
 def queue_bulk_operation(
     user: User,
-    method: Callable[..., Any],
+    operation: BulkOperation,
     documents: list[int],
     parameters: dict[str, Any],
     *,
     from_webui: bool,
 ) -> Response:
     """
-    Validate the parameters against the bulk edit method, queue it as a tracked
+    Validate the parameters against the operation's function, queue it as a tracked
     bulk operation task and return the task id.
     """
     if "update_callback" in parameters:
@@ -3102,14 +3103,13 @@ def queue_bulk_operation(
         if from_webui
         else PaperlessTask.TriggerSource.API_UPLOAD
     )
-    op = OPERATIONS[BulkOperationName(method.__name__)]
-    signature(method).bind(
+    signature(getattr(bulk_edit, operation.name)).bind(
         documents,
-        **op.call_kwargs(parameters, user=user, trigger_source=trigger_source),
+        **operation.call_kwargs(parameters, user=user, trigger_source=trigger_source),
     )
     task = execute_bulk_operation.apply_async(
         kwargs={
-            "operation": method.__name__,
+            "operation": operation.name.value,
             "document_ids": documents,
             "parameters": parameters,
             "user_id": user.pk,
@@ -3124,10 +3124,10 @@ class DocumentOperationPermissionMixin(PassUserMixin, DocumentSelectionMixin):
     permission_classes = (IsAuthenticated,)
     parser_classes = (parsers.JSONParser,)
 
-    def _queue_bulk_operation(self, method, documents, parameters, from_webui):
+    def _queue_bulk_operation(self, operation, documents, parameters, from_webui):
         return queue_bulk_operation(
             cast("User", self.request.user),
-            method,
+            operation,
             documents,
             parameters,
             from_webui=from_webui,
@@ -3136,7 +3136,7 @@ class DocumentOperationPermissionMixin(PassUserMixin, DocumentSelectionMixin):
     def _execute_document_action(
         self,
         *,
-        method,
+        operation: BulkOperation,
         validated_data: dict[str, Any],
         operation_label: str,
     ):
@@ -3162,14 +3162,14 @@ class DocumentOperationPermissionMixin(PassUserMixin, DocumentSelectionMixin):
         if not has_document_operation_permissions(
             user=user,
             documents=documents,
-            method=method,
+            operation=operation,
             parameters=parameters,
         ):
             return HttpResponseForbidden("Insufficient permissions")
 
         try:
             return self._queue_bulk_operation(
-                method,
+                operation,
                 documents,
                 parameters,
                 from_webui,
@@ -3223,7 +3223,7 @@ class BulkEditView(DocumentOperationPermissionMixin):
         serializer.is_valid(raise_exception=True)
 
         user = self.request.user
-        method = serializer.validated_data.get("method")
+        operation = serializer.validated_data.get("method")
         parameters = serializer.validated_data.get("parameters")
         from_webui = serializer.validated_data.get("from_webui", False)
         documents = self._resolve_document_ids(
@@ -3233,14 +3233,14 @@ class BulkEditView(DocumentOperationPermissionMixin):
         if not has_document_operation_permissions(
             user=user,
             documents=documents,
-            method=method,
+            operation=operation,
             parameters=parameters,
         ):
             return HttpResponseForbidden("Insufficient permissions")
 
         try:
             return self._queue_bulk_operation(
-                method,
+                operation,
                 documents,
                 parameters,
                 from_webui,
@@ -3274,7 +3274,7 @@ class RotateDocumentsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.rotate,
+            operation=OPERATIONS[BulkOperationName.ROTATE],
             validated_data=serializer.validated_data,
             operation_label="document rotate",
         )
@@ -3302,7 +3302,7 @@ class MergeDocumentsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.merge,
+            operation=OPERATIONS[BulkOperationName.MERGE],
             validated_data=serializer.validated_data,
             operation_label="document merge",
         )
@@ -3330,7 +3330,7 @@ class MergeDocumentsAsVersionsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.merge_as_versions,
+            operation=OPERATIONS[BulkOperationName.MERGE_AS_VERSIONS],
             validated_data=serializer.validated_data,
             operation_label="document merge as versions",
         )
@@ -3358,7 +3358,7 @@ class DeleteDocumentsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.delete,
+            operation=OPERATIONS[BulkOperationName.DELETE],
             validated_data=serializer.validated_data,
             operation_label="document delete",
         )
@@ -3386,7 +3386,7 @@ class ReprocessDocumentsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.reprocess,
+            operation=OPERATIONS[BulkOperationName.REPROCESS],
             validated_data=serializer.validated_data,
             operation_label="document reprocess",
         )
@@ -3417,7 +3417,7 @@ class RunZoneOcrDocumentsView(DocumentOperationPermissionMixin):
         if template is not None:
             serializer.validated_data["template"] = template.pk
         return self._execute_document_action(
-            method=bulk_edit.run_zone_ocr,
+            operation=OPERATIONS[BulkOperationName.RUN_ZONE_OCR],
             validated_data=serializer.validated_data,
             operation_label="document zone OCR",
         )
@@ -3445,7 +3445,7 @@ class EditPdfDocumentsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.edit_pdf,
+            operation=OPERATIONS[BulkOperationName.EDIT_PDF],
             validated_data=serializer.validated_data,
             operation_label="PDF edit",
         )
@@ -3473,7 +3473,7 @@ class RemovePasswordDocumentsView(DocumentOperationPermissionMixin):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._execute_document_action(
-            method=bulk_edit.remove_password,
+            operation=OPERATIONS[BulkOperationName.REMOVE_PASSWORD],
             validated_data=serializer.validated_data,
             operation_label="password removal",
         )

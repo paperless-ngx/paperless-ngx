@@ -3031,3 +3031,37 @@ class TestRunZoneOcrBulkEditAPI:
         assert allowed.status_code == status.HTTP_200_OK
         mock_run_zone_ocr.assert_called_once()
         assert mock_run_zone_ocr.call_args.args[0] == [document.id]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "method,label",
+    [("split", "Split"), ("delete_pages", "Delete pages"), ("edit_pdf", "Edit PDF")],
+)
+def test_api_bulk_edit_single_document_methods(
+    admin_client: APIClient,
+    method: str,
+    label: str,
+) -> None:
+    """
+    GIVEN:
+        - A bulk_edit method which works on a single document
+    WHEN:
+        - It is posted with two documents
+    THEN:
+        - The request is rejected, naming the method
+    """
+    documents = DocumentFactory.create_batch(2)
+
+    response = admin_client.post(
+        "/api/documents/bulk_edit/",
+        {
+            "documents": [document.pk for document in documents],
+            "method": method,
+            "parameters": {},
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert f"{label} method only supports one document" in response.content.decode()
