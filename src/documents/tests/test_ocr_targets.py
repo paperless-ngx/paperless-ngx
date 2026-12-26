@@ -494,6 +494,20 @@ class TestEvaluateTarget:
                 id="asn-keeps-digits",
             ),
             pytest.param(
+                TargetType.ASN,
+                '{{ zones["A"] }}',
+                [_reading("A", Decimal("42.0"), value_type=ValueType.NUMBER)],
+                42,
+                id="asn-number-zone-with-decimals",
+            ),
+            pytest.param(
+                TargetType.ASN,
+                '{{ zones["A"].amount }}',
+                [_reading("A", Money(Decimal("42.00")), value_type=ValueType.MONEY)],
+                42,
+                id="asn-money-amount",
+            ),
+            pytest.param(
                 TargetType.TITLE,
                 '{{ "x" * 200 }}',
                 [],
@@ -630,6 +644,20 @@ class TestEvaluateTarget:
                 [],
                 ZoneOcrReason.INVALID_VALUE,
                 id="asn-with-more-digits-than-int-accepts",
+            ),
+            pytest.param(
+                TargetType.ASN,
+                '{{ zones["A"] }}',
+                [_reading("A", Decimal("42.5"), value_type=ValueType.NUMBER)],
+                ZoneOcrReason.INVALID_VALUE,
+                id="asn-fraction",
+            ),
+            pytest.param(
+                TargetType.ASN,
+                '{{ zones["A"] }}',
+                [_reading("A", Decimal("-5"), value_type=ValueType.NUMBER)],
+                ZoneOcrReason.INVALID_VALUE,
+                id="asn-negative",
             ),
         ],
     )

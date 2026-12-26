@@ -1206,9 +1206,15 @@ def _prepare_target_update(
             field_name, typed_value = "title", value[:128]
             model = Document
         case OcrTemplateTarget.TargetType.ASN:
-            digits = re.sub(r"[^\d]", "", value)
             field_name = "archive_serial_number"
-            typed_value = int(digits) if digits else None
+            # A number from a template keeps its decimals ("42.00"), so read it
+            # as a number. Anything else is a label around the digits.
+            number = _parse_canonical_number(value) if source_zone is None else None
+            if number is None:
+                digits = re.sub(r"[^\d]", "", value)
+                typed_value = int(digits) if digits else None
+            else:
+                typed_value = int(number) if number == int(number) else None
             model = Document
         case OcrTemplateTarget.TargetType.CREATED:
             field_name, typed_value = "created", _read_date(value, dates)
