@@ -99,8 +99,8 @@ class TestTikaParser:
         httpx_mock.add_response(
             json={
                 "Content-Type": "application/vnd.oasis.opendocument.text",
-                "X-TIKA:Parsed-By": [],
-                "X-TIKA:content": "the content",
+                "tk:parsed-by": [],
+                "tk:content": "the content",
                 "dcterms:created": "2020-11-21T00:00:00",
             },
         )
@@ -131,8 +131,8 @@ class TestTikaParser:
         httpx_mock.add_response(
             json={
                 "Content-Type": "application/vnd.oasis.opendocument.text",
-                "X-TIKA:Parsed-By": ["ParserA", "ParserB"],
-                "X-TIKA:Parsed-By-Full-Set": [],
+                "tk:parsed-by": ["ParserA", "ParserB"],
+                "tk:parsed-by-full-set": [],
                 "Some-key": "value",
                 "meta:page-count": 2,
                 "dcterms:created": "2020-11-21T00:00:00",
@@ -147,10 +147,87 @@ class TestTikaParser:
         assert "dcterms:created" in [m["key"] for m in metadata]
         assert "Some-key" in [m["key"] for m in metadata]
         values = {entry["key"]: entry["value"] for entry in metadata}
-        assert values["X-TIKA:Parsed-By"] == "ParserA ParserB"
-        assert values["X-TIKA:Parsed-By-Full-Set"] == ""
+        assert values["tk:parsed-by"] == "ParserA ParserB"
+        assert values["tk:parsed-by-full-set"] == ""
         assert values["meta:page-count"] == "2"
         assert all(isinstance(value, str) for value in values.values())
+
+    @pytest.mark.parametrize(
+        ("tika_json", "expected_text"),
+        [
+            pytest.param(
+                {
+                    "tk:content": "partial text",
+                    "tk:exception:embedded-exception": "boom",
+                },
+                "partial text",
+                id="embedded-failure",
+            ),
+            pytest.param(
+                {"tk:exception:embedded-exception": "boom"},
+                "",
+                id="embedded-failure-no-content",
+            ),
+            pytest.param(
+                {
+                    "tk:content": "partial text",
+                    "tk:exception:task-deadline-reached": "true",
+                },
+                "partial text",
+                id="truncated",
+            ),
+        ],
+    )
+    def test_parse_partial_keeps_text_and_warns(
+        self,
+        httpx_mock: HTTPXMock,
+        tika_parser: TikaDocumentParser,
+        sample_odt_file: Path,
+        caplog: pytest.LogCaptureFixture,
+        tika_json: dict[str, str],
+        expected_text: str,
+    ) -> None:
+        """
+        GIVEN:
+            - Tika can only parse part of a document
+        WHEN:
+            - The document is parsed
+        THEN:
+            - The extracted text is kept and a warning names the file
+        """
+        httpx_mock.add_response(json=tika_json)
+        httpx_mock.add_response(content=b"PDF document")
+
+        tika_parser.parse(sample_odt_file, "application/vnd.oasis.opendocument.text")
+
+        assert tika_parser.get_text() == expected_text
+        assert tika_parser.get_archive_path() is not None
+        assert any(
+            r.levelname == "WARNING" and sample_odt_file.name in r.getMessage()
+            for r in caplog.records
+        )
+
+    def test_parse_container_failure_raises(
+        self,
+        httpx_mock: HTTPXMock,
+        tika_parser: TikaDocumentParser,
+        sample_odt_file: Path,
+    ) -> None:
+        """
+        GIVEN:
+            - Tika cannot parse the document at all
+        WHEN:
+            - The document is parsed
+        THEN:
+            - Parse error is raised
+        """
+        httpx_mock.add_response(json={"tk:exception:container-exception": "boom"})
+
+        with pytest.raises(ParseError):
+            tika_parser.parse(
+                sample_odt_file,
+                "application/vnd.oasis.opendocument.text",
+            )
 
     def test_convert_failure(
         self,

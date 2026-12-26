@@ -203,6 +203,12 @@ configure their endpoints, and enable the feature. If you run paperless on docke
 [`docker-compose.sqlite-tika.yml`](https://github.com/paperless-ngx/paperless-ngx/blob/main/docker/compose/docker-compose.sqlite-tika.yml)
 file for reference.
 
+!!! warning
+
+    Paperless-ngx requires Apache Tika 4.x. Tika 3.x servers are not supported,
+    and documents sent to one will fail to consume. If you maintain your own
+    Docker Compose file, update the Tika image when you upgrade Paperless-ngx.
+
 #### [`PAPERLESS_TIKA_ENABLED=<bool>`](#PAPERLESS_TIKA_ENABLED) {#PAPERLESS_TIKA_ENABLED}
 
 : Enable (or disable) the Tika parser.

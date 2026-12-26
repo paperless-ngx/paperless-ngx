@@ -40,6 +40,7 @@ from tika_client import TikaClient
 from documents.parsers import ParseError
 from documents.parsers import make_thumbnail_from_pdf
 from paperless.models import OutputTypeChoices
+from paperless.parsers.utils import tika_response_or_partial
 from paperless.version import __full_version_str__
 from paperless_mail.models import MailRule
 
@@ -518,7 +519,11 @@ class MailDocumentParser:
 
         try:
             with TikaClient(tika_url=settings.TIKA_ENDPOINT) as client:
-                parsed = client.tika.as_text.from_buffer(html, "text/html")
+                parsed = tika_response_or_partial(
+                    lambda: client.tika.as_text.from_buffer(html, "text/html"),
+                    source="email HTML content",
+                    log=logger,
+                )
 
                 if parsed.content is not None:
                     return parsed.content.strip()
