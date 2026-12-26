@@ -1,6 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core'
 import { RouterModule } from '@angular/router'
-import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap'
+import {
+  NgbDropdownModule,
+  NgbModal,
+  NgbTooltip,
+} from '@ng-bootstrap/ng-bootstrap'
 import { Subscription, takeUntil } from 'rxjs'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { ConfirmDialogComponent } from 'src/app/components/common/confirm-dialog/confirm-dialog.component'
@@ -13,6 +17,7 @@ import {
   CustomFieldQueryOperator,
 } from 'src/app/data/custom-field-query'
 import { FILTER_CUSTOM_FIELDS_QUERY } from 'src/app/data/filter-rule-type'
+import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import {
   SortableDirective,
@@ -33,6 +38,7 @@ import { ToastService } from 'src/app/services/toast.service'
   imports: [
     IfPermissionsDirective,
     NgbDropdownModule,
+    NgbTooltip,
     BootstrapIconComponent,
     RouterModule,
     SortableDirective,
@@ -51,6 +57,9 @@ export class CustomFieldsComponent
   private readonly documentService = inject(DocumentService)
   private readonly savedViewService = inject(SavedViewService)
 
+  readonly aiEnabled = this.settingsService.getSignal<boolean>(
+    SETTINGS_KEYS.AI_ENABLED
+  )
   readonly fields = signal<CustomField[]>([])
 
   readonly sort = signal<SortEvent>({ column: null, reverse: false })
