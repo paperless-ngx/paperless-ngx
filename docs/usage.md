@@ -194,11 +194,13 @@ For users who can view custom fields, the document's `ai_suggestions` API respon
 `custom_fields` keyed by field ID. Each suggestion includes a value and a quote from the document.
 The classification request considers empty fields and fields not yet attached to the document.
 It skips custom fields if their definitions leave too little room for the document.
+Each enabled field uses some of the AI model's context, so enable only the fields you need or increase
+[`PAPERLESS_AI_LLM_CONTEXT_SIZE`](configuration.md#PAPERLESS_AI_LLM_CONTEXT_SIZE) if you use many.
 On the document detail page, use **Suggest** with AI enabled. Hover over a suggested value
 below an empty field to review the source quote. Select the value to fill the field, then
 review your changes before saving.
-For fields that aren't on the document yet, select **+** next to a suggested field and
-value under **Suggested custom fields** to add both in one step.
+For fields that aren't on the document yet, select the field name and value under
+**Suggestions** below the custom fields menu to add both in one step.
 
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 
