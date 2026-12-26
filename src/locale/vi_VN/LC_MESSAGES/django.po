@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:30+0000\n"
-"PO-Revision-Date: 2026-12-21 06:32\n"
+"POT-Creation-Date: 2026-12-25 22:38+0000\n"
+"PO-Revision-Date: 2026-12-25 22:41\n"
 "Last-Translator: \n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
@@ -1850,8 +1850,8 @@ msgstr ""
 msgid "OCR template zones"
 msgstr ""
 
-#: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:509 documents/serialisers.py:838
+#: documents/serialisers.py:2983 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Không có đủ quyền."
@@ -1860,38 +1860,38 @@ msgstr "Không có đủ quyền."
 msgid "Invalid color."
 msgstr "Màu không hợp lệ."
 
-#: documents/serialisers.py:2440
+#: documents/serialisers.py:2450
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Loại tập tin %(type)s không được hỗ trợ"
 
-#: documents/serialisers.py:2484
+#: documents/serialisers.py:2494
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "ID trường tùy chỉnh phải là số nguyên: %(id)s"
 
-#: documents/serialisers.py:2491
+#: documents/serialisers.py:2501
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "Trường tùy chỉnh với ID %(id)s không tồn tại"
 
-#: documents/serialisers.py:2508 documents/serialisers.py:2518
+#: documents/serialisers.py:2518 documents/serialisers.py:2528
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Trường tùy chỉnh phải là danh sách số nguyên hoặc đối tượng ánh xạ ID sang giá trị."
 
-#: documents/serialisers.py:2513
+#: documents/serialisers.py:2523
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Một số trường tùy chỉnh không tồn tại hoặc được chỉ định hai lần."
 
-#: documents/serialisers.py:2660
+#: documents/serialisers.py:2670
 msgid "Invalid variable detected."
 msgstr "Đã phát hiện biến số không hợp lệ."
 
-#: documents/serialisers.py:3029
+#: documents/serialisers.py:3039
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Không cho phép các định danh tài liệu trùng lặp"
 
-#: documents/serialisers.py:3059 documents/views.py:5058
+#: documents/serialisers.py:3069 documents/views.py:5059
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Không tìm thấy tài liệu: %(ids)s"
@@ -2168,24 +2168,24 @@ msgstr ""
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5074
+#: documents/views.py:5075
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Không đủ quyền để chia sẻ tài liệu %(id)s"
 
-#: documents/views.py:5123
+#: documents/views.py:5124
 msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/views.py:5127
+#: documents/views.py:5128
 msgid "Bundle is already being processed."
 msgstr "Gói đang được xử lý"
 
-#: documents/views.py:5193
+#: documents/views.py:5194
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "Liên kết chia sẻ gói vẫn đang được chuẩn bị. Vui lòng thử lại sau."
 
-#: documents/views.py:5207
+#: documents/views.py:5208
 msgid "The share link bundle is unavailable."
 msgstr "Không tồn tại liên kết chia sẻ gói"
 
@@ -2477,159 +2477,159 @@ msgstr ""
 msgid "paperless application settings"
 msgstr "thiết đặt ứng dụng không cần giấy tờ"
 
-#: paperless/settings/__init__.py:596
+#: paperless/settings/__init__.py:597
 msgid "English (US)"
 msgstr "Tiếng Anh (Hoa Kỳ)"
 
-#: paperless/settings/__init__.py:597
+#: paperless/settings/__init__.py:598
 msgid "Arabic"
 msgstr "Tiếng Ả Rập"
 
-#: paperless/settings/__init__.py:598
+#: paperless/settings/__init__.py:599
 msgid "Afrikaans"
 msgstr "Tiếng Afrikaans"
 
-#: paperless/settings/__init__.py:599
+#: paperless/settings/__init__.py:600
 msgid "Belarusian"
 msgstr "Tiếng Belarus"
 
-#: paperless/settings/__init__.py:600
+#: paperless/settings/__init__.py:601
 msgid "Bulgarian"
 msgstr "Tiếng Bulgaria"
 
-#: paperless/settings/__init__.py:601
+#: paperless/settings/__init__.py:602
 msgid "Catalan"
 msgstr "Tiếng Catalan"
 
-#: paperless/settings/__init__.py:602
+#: paperless/settings/__init__.py:603
 msgid "Czech"
 msgstr "Séc"
 
-#: paperless/settings/__init__.py:603
+#: paperless/settings/__init__.py:604
 msgid "Danish"
 msgstr "Đan Mạch"
 
-#: paperless/settings/__init__.py:604
+#: paperless/settings/__init__.py:605
 msgid "German"
 msgstr "Tiếng Đức"
 
-#: paperless/settings/__init__.py:605
+#: paperless/settings/__init__.py:606
 msgid "Greek"
 msgstr "Tiếng Hy Lạp"
 
-#: paperless/settings/__init__.py:606
+#: paperless/settings/__init__.py:607
 msgid "English (GB)"
 msgstr "Tiếng Anh (GB)"
 
-#: paperless/settings/__init__.py:607
+#: paperless/settings/__init__.py:608
 msgid "Spanish"
 msgstr "Tiếng Tây Ban Nha"
 
-#: paperless/settings/__init__.py:608
+#: paperless/settings/__init__.py:609
 msgid "Persian"
 msgstr "Tiếng Ba Tư"
 
-#: paperless/settings/__init__.py:609
+#: paperless/settings/__init__.py:610
 msgid "Finnish"
 msgstr "Tiếng Phần Lan"
 
-#: paperless/settings/__init__.py:610
+#: paperless/settings/__init__.py:611
 msgid "French"
 msgstr "Tiếng Pháp"
 
-#: paperless/settings/__init__.py:611
+#: paperless/settings/__init__.py:612
 msgid "Croatian"
 msgstr ""
 
-#: paperless/settings/__init__.py:612
+#: paperless/settings/__init__.py:613
 msgid "Hungarian"
 msgstr "Tiếng Hungary"
 
-#: paperless/settings/__init__.py:613
+#: paperless/settings/__init__.py:614
 msgid "Indonesian"
 msgstr "Tiếng Indonesia"
 
-#: paperless/settings/__init__.py:614
+#: paperless/settings/__init__.py:615
 msgid "Italian"
 msgstr "Tiếng Ý"
 
-#: paperless/settings/__init__.py:615
+#: paperless/settings/__init__.py:616
 msgid "Japanese"
 msgstr "Tiếng Nhật"
 
-#: paperless/settings/__init__.py:616
+#: paperless/settings/__init__.py:617
 msgid "Korean"
 msgstr "Tiếng Hàn"
 
-#: paperless/settings/__init__.py:617
+#: paperless/settings/__init__.py:618
 msgid "Luxembourgish"
 msgstr "Luxembourgish"
 
-#: paperless/settings/__init__.py:618
+#: paperless/settings/__init__.py:619
 msgid "Norwegian"
 msgstr "Tiếng Na Uy"
 
-#: paperless/settings/__init__.py:619
+#: paperless/settings/__init__.py:620
 msgid "Dutch"
 msgstr "Tiếng Hà Lan"
 
-#: paperless/settings/__init__.py:620
+#: paperless/settings/__init__.py:621
 msgid "Polish"
 msgstr "Tiếng Ba Lan"
 
-#: paperless/settings/__init__.py:621
+#: paperless/settings/__init__.py:622
 msgid "Portuguese (Brazil)"
 msgstr "Tiếng Bồ Đào Nha (Brazil)"
 
-#: paperless/settings/__init__.py:622
+#: paperless/settings/__init__.py:623
 msgid "Portuguese"
 msgstr "Tiếng Bồ Đào Nha"
 
-#: paperless/settings/__init__.py:623
+#: paperless/settings/__init__.py:624
 msgid "Romanian"
 msgstr "Tiếng Romania"
 
-#: paperless/settings/__init__.py:624
+#: paperless/settings/__init__.py:625
 msgid "Russian"
 msgstr "Tiếng Nga"
 
-#: paperless/settings/__init__.py:625
+#: paperless/settings/__init__.py:626
 msgid "Slovak"
 msgstr "Tiếng Slovakia"
 
-#: paperless/settings/__init__.py:626
+#: paperless/settings/__init__.py:627
 msgid "Slovenian"
 msgstr "Tiếng Slovenia"
 
-#: paperless/settings/__init__.py:627
+#: paperless/settings/__init__.py:628
 msgid "Serbian"
 msgstr "Tiếng Serbia"
 
-#: paperless/settings/__init__.py:628
+#: paperless/settings/__init__.py:629
 msgid "Swedish"
 msgstr "Tiếng Thụy Điển"
 
-#: paperless/settings/__init__.py:629
+#: paperless/settings/__init__.py:630
 msgid "Turkish"
 msgstr "Thổ Nhĩ Kỳ"
 
-#: paperless/settings/__init__.py:630
+#: paperless/settings/__init__.py:631
 msgid "Ukrainian"
 msgstr "Ukraine"
 
-#: paperless/settings/__init__.py:631
+#: paperless/settings/__init__.py:632
 msgid "Vietnamese"
 msgstr "Tiếng Việt"
 
-#: paperless/settings/__init__.py:632
+#: paperless/settings/__init__.py:633
 msgid "Chinese Simplified"
 msgstr "Tiếng Trung Giản thể"
 
-#: paperless/settings/__init__.py:633
+#: paperless/settings/__init__.py:634
 msgid "Chinese Traditional"
 msgstr "Tiếng Trung (Phồn thể)"
 
-#: paperless/urls.py:455
+#: paperless/urls.py:462
 msgid "Paperless-ngx administration"
 msgstr "Quản trị"
 
