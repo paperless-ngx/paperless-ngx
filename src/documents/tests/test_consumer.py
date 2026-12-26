@@ -9,7 +9,10 @@ from unittest.mock import MagicMock
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
+from django.db import OperationalError
+from django.db import connection
 from django.test import TestCase
+from django.test import TransactionTestCase
 from django.test import override_settings
 from django.utils import timezone
 from guardian.core import ObjectPermissionChecker
@@ -1413,6 +1416,39 @@ class TestConsumer(
 
 
 @mock.patch("documents.consumer.magic.from_file", fake_magic_from_file)
+class TestConsumerCommitFailure(
+    DirectoriesMixin,
+    FileSystemAssertsMixin,
+    GetConsumerMixin,
+    TransactionTestCase,
+):
+    def test_input_kept_when_commit_fails(self) -> None:
+        """
+        GIVEN:
+            - A document being consumed
+        WHEN:
+            - The database commit of the new document fails
+        THEN:
+            - The input file is still there to be consumed again
+        """
+        filename = self.dirs.scratch_dir / "sample.pdf"
+        shutil.copy(SIMPLE_DIGITAL_PDF, filename)
+
+        with (
+            self.get_consumer(filename) as consumer,
+            mock.patch.object(
+                connection,
+                "commit",
+                side_effect=OperationalError("database is locked"),
+            ),
+            self.assertRaisesMessage(ConsumerError, "database is locked"),
+        ):
+            consumer.run()
+
+        self.assertIsFile(filename)
+        self.assertEqual(Document.objects.count(), 0)
+
+
 class TestConsumerCreatedDate(DirectoriesMixin, GetConsumerMixin, TestCase):
     def setUp(self) -> None:
         super().setUp()
