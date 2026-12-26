@@ -124,6 +124,8 @@ class TestPinnedHostAsyncHTTPTransport:
         "100.64.0.0",
         "100.64.0.1",
         "100.127.255.255",
+        # the same range written as an IPv4-mapped IPv6 address
+        "::ffff:100.64.0.1",
         # RFC 6052 NAT64 well-known prefix, embedding 127.0.0.1 and 10.0.0.5
         "64:ff9b::7f00:1",
         "64:ff9b::a00:5",
@@ -137,6 +139,7 @@ def test_is_public_ip_blocks_non_public_addresses(address):
     "address",
     [
         "8.8.8.8",
+        "::ffff:8.8.8.8",
         "142.250.185.196",
         "2606:4700:4700::1111",
         # just outside the ranges above, must stay reachable

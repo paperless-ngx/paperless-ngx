@@ -22,6 +22,8 @@ _NON_PUBLIC_NETWORKS = (
 def is_public_ip(ip: str | int) -> bool:
     try:
         obj = ipaddress.ip_address(ip)
+        # ::ffff:a.b.c.d connects to a.b.c.d, and no IPv4 network contains it
+        obj = getattr(obj, "ipv4_mapped", None) or obj
         return not (
             obj.is_private
             or obj.is_loopback
