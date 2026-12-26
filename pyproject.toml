@@ -231,6 +231,7 @@ extend-select = [
   "PLW0211", # https://docs.astral.sh/ruff/rules/bad-staticmethod-argument/
   "PLW0245", # https://docs.astral.sh/ruff/rules/super-without-brackets/
   "PLW0406", # https://docs.astral.sh/ruff/rules/import-self/
+  "PLW0602", # https://docs.astral.sh/ruff/rules/global-variable-not-assigned/
   "PLW0604", # https://docs.astral.sh/ruff/rules/global-at-module-level/
   "PLW0642", # https://docs.astral.sh/ruff/rules/self-or-cls-assignment/
   "PLW0711", # https://docs.astral.sh/ruff/rules/binary-op-exception/
