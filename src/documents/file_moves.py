@@ -406,7 +406,10 @@ def _move_document_files(document: Document) -> None:
             #  so this is not the end of the world.
             # B: if moving the original file failed, nothing has changed
             #  anyway.
-            pass
+            logger.warning(
+                "Unable to restore files to their original paths",
+                exc_info=True,
+            )
 
         # restore old values on the document
         document.filename = old_filename

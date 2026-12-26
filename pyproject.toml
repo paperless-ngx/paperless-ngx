@@ -221,6 +221,7 @@ extend-select = [
   "Q",       # https://docs.astral.sh/ruff/rules/#flake8-quotes-q
   "RSE",     # https://docs.astral.sh/ruff/rules/#flake8-raise-rse
   "RUF",     # https://docs.astral.sh/ruff/rules/#ruff-specific-rules-ruf
+  "S110",    # https://docs.astral.sh/ruff/rules/try-except-pass/
   "SIM",     # https://docs.astral.sh/ruff/rules/#flake8-simplify-sim
   "T20",     # https://docs.astral.sh/ruff/rules/#flake8-print-t20
   "TC",      # https://docs.astral.sh/ruff/rules/#flake8-type-checking-tc

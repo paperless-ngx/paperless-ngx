@@ -81,6 +81,7 @@ from drf_spectacular.utils import extend_schema_serializer
 from drf_spectacular.utils import extend_schema_view
 from drf_spectacular.utils import inline_serializer
 from langdetect import detect
+from langdetect.lang_detect_exception import LangDetectException
 from packaging import version as packaging_version
 from redis import Redis
 from rest_framework import parsers
@@ -1541,8 +1542,14 @@ class DocumentViewSet(
         lang = "en"
         try:
             lang = detect(doc.content)
-        except Exception:
+        except LangDetectException:
+            # Expected for content with no detectable language, e.g. empty
             pass
+        except Exception:
+            logger.warning(
+                f"Language detection failed for document {doc.pk}",
+                exc_info=True,
+            )
         meta["lang"] = lang
 
         return Response(meta)

@@ -1171,7 +1171,10 @@ class ConsumerPlugin(
         try:
             copy_basic_file_stats(source, target)
         except Exception:  # pragma: no cover
-            pass
+            self.log.warning(
+                f"Unable to copy file stats from {source} to {target}",
+                exc_info=True,
+            )
 
 
 class ConsumerPreflightPlugin(
