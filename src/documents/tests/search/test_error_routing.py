@@ -32,10 +32,13 @@ pytestmark = pytest.mark.search
 _LIBRARY_PROSE = "INTERNAL LIBRARY WORDING WITH raw tantivy detail"
 
 
+_TITLE_FIELD = FieldRef("title")
+
+
 def _diagnostic(
     kind: DiagnosticKind,
     *,
-    field: FieldRef | None = FieldRef("title"),
+    field: FieldRef | None = _TITLE_FIELD,
     field_kind: FieldKind | None = FieldKind.TEXT,
 ) -> Diagnostic:
     """A Diagnostic shaped like the emitter's, with the library's own
