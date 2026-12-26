@@ -58,7 +58,9 @@ workflow action that matches invoices.
 Suggestion output language can be steered with [`PAPERLESS_AI_LLM_OUTPUT_LANGUAGE`](configuration.md#PAPERLESS_AI_LLM_OUTPUT_LANGUAGE)
 (otherwise it follows the user's UI language).
 
-AI suggestions can also be applied without review using a [workflow action](workflows.md#workflow-action-apply-ai-suggestions).
+Values can also be suggested for [custom fields](usage.md#custom-fields), if enabled for the field.
+
+AI suggestions, except custom fields, can also be applied without review using a [workflow action](workflows.md#workflow-action-apply-ai-suggestions).
 
 ## The LLM index (RAG) and similar documents
 

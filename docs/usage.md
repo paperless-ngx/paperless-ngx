@@ -181,26 +181,10 @@ Custom fields let you attach data to documents which does not fit in the existin
 2. Add the field to a document using the "Custom Fields" menu on the document detail page, then enter a value.
 3. Fields can be removed by hovering over the field name revealing a "Remove" button.
 
-An optional **Description** appears below the field on the document detail page. For example,
-a description can explain whether an amount includes tax.
-
-With AI enabled, select **Enable AI suggestions** on a text, date, integer, number or monetary
-field to include its name, type and description in document suggestion requests. This is off
-by default. Only include information you are comfortable sending to your AI provider.
-For monetary fields, the request also includes the field's default currency so that a
-receipt with an ambiguous currency symbol can use that currency.
-
-For users who can view custom fields, the document's `ai_suggestions` API response can include
-`custom_fields` keyed by field ID. Each suggestion includes a value and a quote from the document.
-The classification request considers empty fields and fields not yet attached to the document.
-It skips custom fields if their definitions leave too little room for the document.
-Each enabled field uses some of the AI model's context, so enable only the fields you need or increase
-[`PAPERLESS_AI_LLM_CONTEXT_SIZE`](configuration.md#PAPERLESS_AI_LLM_CONTEXT_SIZE) if you use many.
-On the document detail page, use **Suggest** with AI enabled. Hover over a suggested value
-below an empty field to review the source quote. Select the value to fill the field, then
-review your changes before saving.
-For fields that aren't on the document yet, select the field name and value under
-**Suggestions** below the custom fields menu to add both in one step.
+With [AI features](ai.md) enabled, you can turn on "Enable AI suggestions" for text, date, integer, number and
+monetary fields. Values found in the document are then offered along with the other AI suggestions, hover over one to see
+the text it came from. The field's name and optional description are sent to the LLM, so a good description can help. Each
+field takes up some of the model's context, so only enable the ones you need.
 
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 
