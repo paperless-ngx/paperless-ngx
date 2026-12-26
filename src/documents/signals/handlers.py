@@ -587,7 +587,7 @@ def cleanup_user_deletion(sender, instance: User | Group, **kwargs) -> None:
             if updated:
                 ui_settings.settings["permissions"] = permissions
                 ui_settings.save(update_fields=["settings"])
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.error(
                 f"Error while cleaning up user {instance.pk} ({instance.username}) from ui_settings: {e}"
                 if isinstance(instance, User)

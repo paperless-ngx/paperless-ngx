@@ -593,7 +593,7 @@ class MailAccountHandler(LoggingMixin):
         if preprocessor_type.able_to_run():
             try:
                 self._message_preprocessors.append(preprocessor_type())
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 self.log.warning(
                     f"Error while initializing preprocessor {preprocessor_type.NAME}: {e}",
                 )
@@ -642,7 +642,7 @@ class MailAccountHandler(LoggingMixin):
             self.log.warning(
                 f"Server does not support retrieving UIDVALIDITY for folder {folder}: {e}",
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.log.warning(
                 f"Unable to retrieve UIDVALIDITY for folder {folder}: {e}",
             )
@@ -738,7 +738,7 @@ class MailAccountHandler(LoggingMixin):
                         )
         except MailError:
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.log.error(
                 f"Error while retrieving mailbox {account}: {e}",
                 exc_info=False,
@@ -774,7 +774,7 @@ class MailAccountHandler(LoggingMixin):
             try:
                 for folder_info in M.folder.list():
                     self.log.info(f"Located folder: {folder_info.name}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 self.log.error(
                     "Exception during folder listing, unable to provide list folders: "
                     + str(e),

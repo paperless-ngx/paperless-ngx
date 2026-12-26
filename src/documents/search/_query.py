@@ -165,7 +165,7 @@ def _parse_cjk_text(
     """Parse a plain CJK run string against ``fields``, or None if it won't parse."""
     try:
         return index.parse_query(cjk_text, fields)
-    except Exception:
+    except Exception:  # noqa: BLE001 - TODO: review
         # Broad on purpose: cjk_text isn't filtered to a guaranteed-safe
         # token set, so the exact failure mode tantivy could raise here
         # isn't pinned down.

@@ -297,7 +297,7 @@ class BarcodePlugin(ConsumeTaskPlugin):
             )
         # This file is really borked, allow the consumption to continue
         # but it may fail further on
-        except Exception as e:  # pragma: no cover
+        except Exception as e:  # pragma: no cover  # noqa: BLE001 - TODO: review
             logger.warning(
                 f"Exception during barcode scanning: {e}",
             )
@@ -382,7 +382,7 @@ class BarcodePlugin(ConsumeTaskPlugin):
                         )
                         tags.append(tag.pk)
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - TODO: review
                     logger.error(
                         f"Failed to find or create TAG '{raw}' because: {e}",
                     )

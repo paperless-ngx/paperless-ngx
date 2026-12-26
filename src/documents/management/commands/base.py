@@ -517,7 +517,7 @@ class PaperlessCommand(RichCommand):
             try:
                 result = fn(item)
                 yield ProcessResult(item=item, result=result, error=None)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 yield ProcessResult(item=item, result=None, error=e)
 
     def _process_parallel(
@@ -548,7 +548,7 @@ class PaperlessCommand(RichCommand):
                     try:
                         result = future.result()
                         yield ProcessResult(item=item, result=result, error=None)
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - TODO: review
                         yield ProcessResult(item=item, result=None, error=e)
                     finally:
                         progress.advance(task_id)

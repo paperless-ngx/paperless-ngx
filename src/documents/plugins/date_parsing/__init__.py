@@ -30,7 +30,7 @@ def _discover_parser_class() -> type[DateParserPluginBase]:
     eps: tuple[EntryPoint, ...]
     try:
         eps = entry_points(group=DATE_PARSER_ENTRY_POINT_GROUP)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         # Log a warning
         logger.warning(f"Could not query entry points for date parsers: {e}")
         eps = ()

@@ -62,7 +62,7 @@ def test_ocr_to_dateparser_map_values_supported_by_dateparser() -> None:
     for ocr_code, dateparser_code in utils.OCR_TO_DATEPARSER_LANGUAGES.items():
         try:
             loader.get_locale_map(locales=[dateparser_code])
-        except Exception:
+        except Exception:  # noqa: BLE001 - TODO: review
             unsupported.append((ocr_code, dateparser_code))
     assert unsupported == []
 

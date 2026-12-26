@@ -379,7 +379,7 @@ class TikaDocumentParser:
                     },
                 )
             return metadata
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(
                 "Error while fetching document metadata for %s: %s",
                 document_path,

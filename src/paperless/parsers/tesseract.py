@@ -210,7 +210,7 @@ class RasterisedDocumentParser:
             with Image.open(image) as im:
                 x, _ = im.info["dpi"]
                 return round(x)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.log.warning(f"Error while getting DPI from image {image}: {e}")
             return None
 
@@ -223,7 +223,7 @@ class RasterisedDocumentParser:
                 self.log.debug(f"Estimated DPI {dpi} based on image width {width}")
                 return dpi
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.log.warning(f"Error while calculating DPI for image {image}: {e}")
             return None
 
@@ -369,7 +369,7 @@ class RasterisedDocumentParser:
                         if k not in OCR_RESERVED_USER_ARGS
                     },
                 }
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 self.log.warning(
                     f"There is an issue with PAPERLESS_OCR_USER_ARGS, so "
                     f"they will not be used. Error: {e}",
@@ -439,7 +439,7 @@ class RasterisedDocumentParser:
                 meta["pdfaid:part"] = "2"
                 meta["pdfaid:conformance"] = "B"
                 pdf.save(pdfa_path)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.log.warning(
                 f"PDF/A metadata stamping failed ({e!s}); falling back to plain PDF.",
             )

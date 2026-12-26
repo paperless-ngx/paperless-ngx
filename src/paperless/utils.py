@@ -148,7 +148,7 @@ def ocr_to_dateparser_languages(ocr_languages: str) -> list[str]:
                 dateparser_language = f"{language_part}-{ocr_script_part.title()}"
                 try:
                     loader.get_locale_map(locales=[dateparser_language])
-                except Exception:
+                except Exception:  # noqa: BLE001 - TODO: review
                     logger.info(
                         f"Language variant '{dateparser_language}' not supported by dateparser; falling back to base language '{language_part}'. You can manually set PAPERLESS_DATE_PARSER_LANGUAGES if needed.",
                     )
@@ -157,7 +157,7 @@ def ocr_to_dateparser_languages(ocr_languages: str) -> list[str]:
                 dateparser_language = language_part
             if dateparser_language not in result:
                 result.append(dateparser_language)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         logger.warning(
             f"Error auto-configuring dateparser languages. Set PAPERLESS_DATE_PARSER_LANGUAGES parameter to avoid this. Detail: {e}",
         )

@@ -415,7 +415,7 @@ def validate_filepath_template_and_render(
         logger.warning(f"Template syntax error in filename generation: {e}")
     except SecurityError as e:
         logger.warning(f"Template attempted restricted operation: {e}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         logger.warning(f"Unknown error in filename generation: {e}")
         logger.warning(
             f"Invalid filename_format '{template_string}', falling back to default",

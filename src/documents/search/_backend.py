@@ -825,7 +825,7 @@ class TantivyBackend:
                 if bare_query
                 else user_query
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - TODO: review
             notes_text_query = user_query
 
         searcher = self._index.searcher()
@@ -902,7 +902,7 @@ class TantivyBackend:
                     if notes_html:
                         highlights["notes"] = notes_html
 
-            except Exception:  # pragma: no cover
+            except Exception:  # pragma: no cover  # noqa: BLE001 - TODO: review
                 logger.debug("Failed to generate highlights for doc %s", doc_id)
 
             hits.append(
@@ -1090,7 +1090,7 @@ class TantivyBackend:
         try:
             # Fetch one extra to account for excluding the original document
             results = searcher.search(final_query, limit=effective_limit + 1)
-        except BaseException:  # pragma: no cover
+        except BaseException:  # pragma: no cover  # noqa: BLE001 - TODO: review
             # Tantivy 0.26 panics in BM25 idf scoring when the index holds
             # soft-deleted documents (doc_freq can exceed the alive doc count),
             # which only surfaces for the More Like This query. The panic crosses

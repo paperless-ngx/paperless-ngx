@@ -337,7 +337,7 @@ class ConsumerPlugin(
                 self.log,
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self._fail(
                 ConsumerStatusShortMessage.PRE_CONSUME_SCRIPT_ERROR,
                 f"Error while executing pre-consume script: {e}",
@@ -406,7 +406,7 @@ class ConsumerPlugin(
                 self.log,
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self._fail(
                 ConsumerStatusShortMessage.POST_CONSUME_SCRIPT_ERROR,
                 f"Error while executing post-consume script: {e}",
@@ -466,7 +466,7 @@ class ConsumerPlugin(
                         self.input_doc.original_file,
                         self.unmodified_original,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - TODO: review
                     self.log.error(f"Error attempting to clean PDF: {e}")
 
             # Workflows have already run at this point, so the metadata knows
@@ -592,7 +592,7 @@ class ConsumerPlugin(
                         exc_info=True,
                         exception=e,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - TODO: review
                     self._fail(
                         str(e),
                         f"Unexpected error while consuming document {self.filename}: {e}",
@@ -822,7 +822,7 @@ class ConsumerPlugin(
                             self.log.debug(f"Deleting shadow file {shadow_file}")
                             Path(shadow_file).unlink()
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - TODO: review
                     self._fail(
                         str(e),
                         f"The following error occurred while storing document "
@@ -927,7 +927,7 @@ class ConsumerPlugin(
         if self.metadata.title is not None:
             try:
                 title = self._parse_title_placeholders(self.metadata.title)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 self.log.error(
                     f"Error occurred parsing title override '{self.metadata.title}', falling back to original. Exception: {e}",
                 )
@@ -1150,7 +1150,7 @@ class ConsumerPlugin(
                 )
                 or None
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.log.warning(f"Could not read barcodes of {self.filename}: {e}")
 
     def _store_barcodes(self, document: Document) -> None:

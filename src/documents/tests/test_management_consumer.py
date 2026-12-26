@@ -811,7 +811,7 @@ class ConsumerThread(Thread):
                     oneshot=False,
                     testing=True,
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             self.exception = e
         finally:
             # Close database connections created in this thread

@@ -84,7 +84,7 @@ def monetary_validator(value: str) -> None:
     try:
         # First try to validate as a number from legacy format
         DecimalValidator(max_digits=12, decimal_places=2)(Decimal(str(value)))
-    except Exception:
+    except Exception:  # noqa: BLE001 - TODO: review
         # If that fails, try to validate as a monetary string
         RegexValidator(
             regex=r"^[A-Z]{3}-?\d+(\.\d{1,2})$",

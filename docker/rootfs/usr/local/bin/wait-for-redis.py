@@ -41,7 +41,7 @@ def wait(redis_url: str, retry_count: int, retry_sleep: int) -> None:
             try:
                 client.ping()
                 break
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 click.echo(
                     f"Redis ping #{attempt} failed.\n"
                     f"Error: {e!s}.\n"

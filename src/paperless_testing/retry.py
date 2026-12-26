@@ -57,7 +57,7 @@ def util_call_with_backoff(
                 )
             else:
                 warnings.warn(f"Unexpected error: {e}", stacklevel=2)
-        except Exception as e:  # pragma: no cover
+        except Exception as e:  # pragma: no cover  # noqa: BLE001 - TODO: review
             warnings.warn(f"Unexpected error: {e}", stacklevel=2)
 
         retry_count = retry_count + 1

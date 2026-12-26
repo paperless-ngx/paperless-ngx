@@ -1369,7 +1369,7 @@ class DocumentViewSet(
         get_backend().remove(self.get_object().pk)
         try:
             return super().destroy(request, *args, **kwargs)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             if "Data too long for column" in str(e):
                 logger.warning(
                     "Detected a possible incompatible database column. See https://docs.paperless-ngx.com/troubleshooting/#convert-uuid-field",
@@ -1912,7 +1912,7 @@ class DocumentViewSet(
             try:
                 notes = serializer.to_representation(doc).get("notes")
                 return Response(notes)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 logger.warning(f"An error occurred retrieving notes: {e!s}")
                 return Response(
                     {"error": "Error retrieving notes, check logs for more detail."},
@@ -1958,7 +1958,7 @@ class DocumentViewSet(
                 notes = serializer.to_representation(doc).get("notes")
 
                 return Response(notes)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 logger.warning(f"An error occurred saving note: {e!s}")
                 return Response(
                     {
@@ -2172,7 +2172,7 @@ class DocumentViewSet(
                 f"Sent documents {[doc.id for doc in documents]} via email to {addresses}",
             )
             return Response({"message": "Email sent"})
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(f"An error occurred emailing documents: {e!s}")
             return HttpResponseServerError(
                 "Error emailing documents, check logs for more detail.",
@@ -2247,7 +2247,7 @@ class DocumentViewSet(
                 f"Updated document {root_doc.id} with new version",
             )
             return Response(async_task.id)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(f"An error occurred updating document: {e!s}")
             return HttpResponseServerError(
                 "Error updating document, check logs for more detail.",
@@ -2364,7 +2364,7 @@ class DocumentViewSet(
                 parameters,
                 from_webui=serializer.validated_data["from_webui"],
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(f"An error occurred performing document zone OCR: {e!s}")
             return HttpResponseBadRequest(
                 "Error performing document zone OCR, check logs for more detail.",
@@ -3182,7 +3182,7 @@ class DocumentOperationPermissionMixin(PassUserMixin, DocumentSelectionMixin):
                 parameters,
                 from_webui,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(f"An error occurred performing {operation_label}: {e!s}")
             return HttpResponseBadRequest(
                 f"Error performing {operation_label}, check logs for more detail.",
@@ -3253,7 +3253,7 @@ class BulkEditView(DocumentOperationPermissionMixin):
                 parameters,
                 from_webui,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(f"An error occurred performing bulk edit: {e!s}")
             return HttpResponseBadRequest(
                 "Error performing bulk edit, check logs for more detail.",
@@ -4530,7 +4530,7 @@ def get_github_stars() -> int | None:
         )
         resp.raise_for_status()
         count = resp.json()["stargazers_count"]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         logger.debug(f"An error occurred fetching GitHub stars: {e}")
         return None
     cache.set(GITHUB_CACHE_KEY % "stars", count, 60 * 60)
@@ -4972,7 +4972,7 @@ class TasksViewSet(ReadOnlyModelViewSet[PaperlessTask]):
                 headers={"trigger_source": PaperlessTask.TriggerSource.MANUAL},
             )
             return Response({"task_id": async_result.id})
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             logger.warning(f"Error running task: {e!s}")
             return HttpResponseServerError(
                 "Error running task, check logs for more detail.",
@@ -5405,7 +5405,7 @@ class BulkEditObjectsView(PassUserMixin):
                         merge=merge,
                     )
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 logger.warning(
                     f"An error occurred performing bulk permissions edit: {e!s}",
                 )

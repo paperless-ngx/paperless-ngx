@@ -393,7 +393,7 @@ def _read_barcodes_for_reprocess(document: Document) -> list[StoredBarcode] | No
                 barcode_settings,
                 Path(tmpdir),
             )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         logger.warning(f"Could not read barcodes of document {document}: {e}")
         return None
 
@@ -1051,7 +1051,7 @@ def cleanup_expired_share_link_bundles() -> None:
         count += 1
         try:
             bundle.delete()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - TODO: review
             logger.warning(
                 "Failed to delete expired share link bundle %s: %s",
                 bundle.pk,

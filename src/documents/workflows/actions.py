@@ -233,7 +233,7 @@ def execute_webhook_action(
                             context["id"],
                             custom_fields=context["custom_fields"],
                         )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - TODO: review
                     logger.error(
                         f"Error occurred parsing webhook params: {e}",
                         extra={"group": logging_group},
@@ -257,7 +257,7 @@ def execute_webhook_action(
         if action.webhook.headers:
             try:
                 headers = {str(k): str(v) for k, v in action.webhook.headers.items()}
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - TODO: review
                 logger.error(
                     f"Error occurred parsing webhook headers: {e}",
                     extra={"group": logging_group},

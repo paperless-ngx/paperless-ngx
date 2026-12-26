@@ -77,7 +77,7 @@ def is_tagged_pdf(
             if mark_info is None:
                 return False
             return bool(mark_info.get("/Marked", False))
-    except Exception:
+    except Exception:  # noqa: BLE001 - TODO: review
         _log.warning("Could not check PDF tag status for %s", path, exc_info=True)
         return False
 
@@ -120,7 +120,7 @@ def extract_pdf_text(
             )
             text = read_file_handle_unicode_errors(out_path, log=_log)
             return text or None
-    except Exception:
+    except Exception:  # noqa: BLE001 - TODO: review
         _log.warning(
             "Error while getting text from PDF document with pdftotext",
             exc_info=True,
@@ -273,7 +273,7 @@ def get_page_count_for_pdf(
     try:
         with pikepdf.Pdf.open(document_path) as pdf:
             return len(pdf.pages)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         _log.warning("Unable to determine PDF page count for %s: %s", document_path, e)
         return None
 
@@ -369,7 +369,7 @@ def extract_pdf_metadata(
         with pikepdf.open(document_path) as pdf:
             meta = pdf.open_metadata()
             items = list(meta.items())
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - TODO: review
         _log.warning("Could not open PDF metadata for %s: %s", document_path, e)
         return []
 
@@ -401,7 +401,7 @@ def extract_pdf_metadata(
                     value=value,
                 ),
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - TODO: review
             _log.warning(
                 "Error reading metadata key %s value %s: %s",
                 key,
