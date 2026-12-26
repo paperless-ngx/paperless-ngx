@@ -102,7 +102,10 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETARCH
 
 # Can be workflow provided, defaults set for manual building
+# Update the checksums along with the version
 ARG JBIG2ENC_VERSION=0.32
+ARG JBIG2ENC_AMD64_SHA256=31e8b82bbe432f8066a8aa3f25b7641aaee476c71d1252e4dffa2dd83de5c930
+ARG JBIG2ENC_ARM64_SHA256=5adacc336f27d51e2c940e7555182fedd1b39395c3bb82e7e95d84bc3f05036e
 
 # Set Python environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -160,6 +163,7 @@ ARG RUNTIME_PACKAGES="\
 
 # Install basic runtime packages.
 # These change very infrequently
+# hadolint ignore=DL4006
 RUN set -eux \
   && echo "Installing system packages" \
     && apt-get update \
@@ -167,6 +171,13 @@ RUN set -eux \
     && echo "Installing pre-built updates" \
       && curl --fail --silent --no-progress-meter --show-error --location --remote-name-all \
         https://github.com/paperless-ngx/builder/releases/download/jbig2enc-trixie-v${JBIG2ENC_VERSION}/jbig2enc_${JBIG2ENC_VERSION}-1_${TARGETARCH}.deb \
+      && echo "Validating jbig2enc checksum" \
+        && case "${TARGETARCH}" in \
+          amd64) JBIG2ENC_SHA256="${JBIG2ENC_AMD64_SHA256}" ;; \
+          arm64) JBIG2ENC_SHA256="${JBIG2ENC_ARM64_SHA256}" ;; \
+          *) echo "Error: No jbig2enc checksum for ${TARGETARCH}"; exit 1 ;; \
+        esac \
+        && echo "${JBIG2ENC_SHA256}  jbig2enc_${JBIG2ENC_VERSION}-1_${TARGETARCH}.deb" | sha256sum --check --strict \
       && echo "Installing jbig2enc" \
         && dpkg --install ./jbig2enc_${JBIG2ENC_VERSION}-1_${TARGETARCH}.deb \
       && echo "Cleaning up image layer" \
