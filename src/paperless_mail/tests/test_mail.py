@@ -194,6 +194,60 @@ class TestMail(
 
         super().setUp()
 
+    def _rules_run_with_stop_on_second(self, queued: list[int]) -> list[str]:
+        """
+        Processes three rules, the second with stop_processing, each queueing
+        the given number of documents. Returns the names of the rules run.
+        """
+        account = MailAccountFactory(
+            username=BogusMailBox.USERNAME,
+            password=BogusMailBox.ASCII_PASSWORD,
+        )
+        for order, name in enumerate(("first", "stops", "last")):
+            MailRuleFactory(
+                account=account,
+                name=name,
+                order=order,
+                stop_processing=name == "stops",
+            )
+
+        with mock.patch.object(
+            self.mail_account_handler,
+            "_handle_mail_rule",
+            side_effect=queued,
+        ) as handle_rule:
+            self.mail_account_handler.handle_mail_account(account)
+
+        return [call.args[1].name for call in handle_rule.call_args_list]
+
+    def test_stop_processing_ignores_documents_queued_by_earlier_rules(self) -> None:
+        """
+        GIVEN:
+            - A stop_processing rule which queues nothing, after a rule which does
+        WHEN:
+            - The account is processed
+        THEN:
+            - The later rule still runs
+        """
+        self.assertEqual(
+            self._rules_run_with_stop_on_second([1, 0, 0]),
+            ["first", "stops", "last"],
+        )
+
+    def test_stop_processing_after_queueing_documents(self) -> None:
+        """
+        GIVEN:
+            - A stop_processing rule which queues a document
+        WHEN:
+            - The account is processed
+        THEN:
+            - No further rules run
+        """
+        self.assertEqual(
+            self._rules_run_with_stop_on_second([0, 1, 0]),
+            ["first", "stops"],
+        )
+
     @mock.patch("paperless_mail.mail.MAIL_FETCH_BATCH_SIZE", 5)
     def test_handle_mail_account_batches_body_fetch_for_large_backlog(self) -> None:
         """
@@ -2122,39 +2176,6 @@ class TestTasks(TestCase):
         m.side_effect = lambda account: 0
         result = tasks.process_mail_accounts(account_ids=[account_b.id])
         self.assertIn("No new", result)
-
-    @mock.patch("paperless_mail.tasks.MailAccountHandler.handle_mail_account")
-    def test_rule_with_stop_processing(self, m) -> None:
-        """
-        GIVEN:
-            - Mail account with a rule with stop_processing=True
-        WHEN:
-            - Mail account is processed
-        THEN:
-            - Should only process the first rule
-        """
-        m.side_effect = lambda account: 6
-
-        account = MailAccount.objects.create(
-            name="A",
-            imap_server="A",
-            username="A",
-            password="A",
-        )
-        MailRule.objects.create(
-            name="A",
-            account=account,
-            stop_processing=True,
-        )
-        MailRule.objects.create(
-            name="B",
-            account=account,
-        )
-
-        result = tasks.process_mail_accounts()
-
-        self.assertEqual(m.call_count, 1)
-        self.assertIn("Added 6", result)
 
 
 class TestMailAccountTestView(APITestCase):

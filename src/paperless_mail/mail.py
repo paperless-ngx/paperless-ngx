@@ -734,13 +734,14 @@ class MailAccountHandler(LoggingMixin):
                         self.log.debug(f"Rule {rule}: Skipping disabled rule")
                         continue
                     try:
-                        total_processed_files += self._handle_mail_rule(
+                        processed_files = self._handle_mail_rule(
                             M,
                             rule,
                             supports_gmail_labels=supports_gmail_labels,
                             consumed_messages=consumed_messages,
                         )
-                        if total_processed_files > 0 and rule.stop_processing:
+                        total_processed_files += processed_files
+                        if processed_files > 0 and rule.stop_processing:
                             self.log.debug(
                                 f"Rule {rule}: Stopping processing rules due to stop_processing flag",
                             )
