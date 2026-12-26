@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:30+0000\n"
-"PO-Revision-Date: 2026-12-21 06:32\n"
+"POT-Creation-Date: 2026-12-25 22:38+0000\n"
+"PO-Revision-Date: 2026-12-25 22:40\n"
 "Last-Translator: \n"
 "Language-Team: Hungarian\n"
 "Language: hu_HU\n"
@@ -1850,8 +1850,8 @@ msgstr ""
 msgid "OCR template zones"
 msgstr ""
 
-#: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:509 documents/serialisers.py:838
+#: documents/serialisers.py:2983 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Nincs jogosúltsága."
@@ -1860,38 +1860,38 @@ msgstr "Nincs jogosúltsága."
 msgid "Invalid color."
 msgstr "Érvénytelen szín."
 
-#: documents/serialisers.py:2440
+#: documents/serialisers.py:2450
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "%(type)s fájltípus nem támogatott"
 
-#: documents/serialisers.py:2484
+#: documents/serialisers.py:2494
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "Az egyéni mező azonosítójának egész számnak kell lennie: %(id)s"
 
-#: documents/serialisers.py:2491
+#: documents/serialisers.py:2501
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "A(z) %(id)s azonosítójú egyéni mező nem létezik"
 
-#: documents/serialisers.py:2508 documents/serialisers.py:2518
+#: documents/serialisers.py:2518 documents/serialisers.py:2528
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Az egyéni mezőknek egész számok listájának vagy azonosítókat értékekhez rendelő objektumnak kell lenniük."
 
-#: documents/serialisers.py:2513
+#: documents/serialisers.py:2523
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Néhány egyéni mező nem létezik, vagy kétszer lett megadva."
 
-#: documents/serialisers.py:2660
+#: documents/serialisers.py:2670
 msgid "Invalid variable detected."
 msgstr "Érvénytelen változó észlelve."
 
-#: documents/serialisers.py:3029
+#: documents/serialisers.py:3039
 msgid "Duplicate document identifiers are not allowed."
 msgstr "A dokumentumazonosítók duplikálása nem megengedett."
 
-#: documents/serialisers.py:3059 documents/views.py:5058
+#: documents/serialisers.py:3069 documents/views.py:5059
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Dokumentumok nem találhatók: %(ids)s"
@@ -2168,24 +2168,24 @@ msgstr ""
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5074
+#: documents/views.py:5075
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Nincs megfelelő jogosultság a %(id)s dokumentum megosztásához."
 
-#: documents/views.py:5123
+#: documents/views.py:5124
 msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/views.py:5127
+#: documents/views.py:5128
 msgid "Bundle is already being processed."
 msgstr "A csomag feldolgozása már folyamatban van."
 
-#: documents/views.py:5193
+#: documents/views.py:5194
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "A megosztási linkcsomag készítése folyamatban. Kérjük, próbálja meg később."
 
-#: documents/views.py:5207
+#: documents/views.py:5208
 msgid "The share link bundle is unavailable."
 msgstr "A megosztási linkcsomag nem elérhető."
 
@@ -2477,159 +2477,159 @@ msgstr ""
 msgid "paperless application settings"
 msgstr "paperless alkalmazás beállítások"
 
-#: paperless/settings/__init__.py:596
+#: paperless/settings/__init__.py:597
 msgid "English (US)"
 msgstr "Angol (US)"
 
-#: paperless/settings/__init__.py:597
+#: paperless/settings/__init__.py:598
 msgid "Arabic"
 msgstr "Arab"
 
-#: paperless/settings/__init__.py:598
+#: paperless/settings/__init__.py:599
 msgid "Afrikaans"
 msgstr "Afrikai"
 
-#: paperless/settings/__init__.py:599
+#: paperless/settings/__init__.py:600
 msgid "Belarusian"
 msgstr "Fehérorosz"
 
-#: paperless/settings/__init__.py:600
+#: paperless/settings/__init__.py:601
 msgid "Bulgarian"
 msgstr "Bolgár"
 
-#: paperless/settings/__init__.py:601
+#: paperless/settings/__init__.py:602
 msgid "Catalan"
 msgstr "Katalán"
 
-#: paperless/settings/__init__.py:602
+#: paperless/settings/__init__.py:603
 msgid "Czech"
 msgstr "Cseh"
 
-#: paperless/settings/__init__.py:603
+#: paperless/settings/__init__.py:604
 msgid "Danish"
 msgstr "Dán"
 
-#: paperless/settings/__init__.py:604
+#: paperless/settings/__init__.py:605
 msgid "German"
 msgstr "Német"
 
-#: paperless/settings/__init__.py:605
+#: paperless/settings/__init__.py:606
 msgid "Greek"
 msgstr "Görög"
 
-#: paperless/settings/__init__.py:606
+#: paperless/settings/__init__.py:607
 msgid "English (GB)"
 msgstr "Angol (GB)"
 
-#: paperless/settings/__init__.py:607
+#: paperless/settings/__init__.py:608
 msgid "Spanish"
 msgstr "Spanyol"
 
-#: paperless/settings/__init__.py:608
+#: paperless/settings/__init__.py:609
 msgid "Persian"
 msgstr "Perzsa"
 
-#: paperless/settings/__init__.py:609
+#: paperless/settings/__init__.py:610
 msgid "Finnish"
 msgstr "Finn"
 
-#: paperless/settings/__init__.py:610
+#: paperless/settings/__init__.py:611
 msgid "French"
 msgstr "Francia"
 
-#: paperless/settings/__init__.py:611
+#: paperless/settings/__init__.py:612
 msgid "Croatian"
 msgstr ""
 
-#: paperless/settings/__init__.py:612
+#: paperless/settings/__init__.py:613
 msgid "Hungarian"
 msgstr "Magyar"
 
-#: paperless/settings/__init__.py:613
+#: paperless/settings/__init__.py:614
 msgid "Indonesian"
 msgstr "Indonéz"
 
-#: paperless/settings/__init__.py:614
+#: paperless/settings/__init__.py:615
 msgid "Italian"
 msgstr "Olasz"
 
-#: paperless/settings/__init__.py:615
+#: paperless/settings/__init__.py:616
 msgid "Japanese"
 msgstr "Japán"
 
-#: paperless/settings/__init__.py:616
+#: paperless/settings/__init__.py:617
 msgid "Korean"
 msgstr "Koreai"
 
-#: paperless/settings/__init__.py:617
+#: paperless/settings/__init__.py:618
 msgid "Luxembourgish"
 msgstr "Luxemburgi"
 
-#: paperless/settings/__init__.py:618
+#: paperless/settings/__init__.py:619
 msgid "Norwegian"
 msgstr "Norvég"
 
-#: paperless/settings/__init__.py:619
+#: paperless/settings/__init__.py:620
 msgid "Dutch"
 msgstr "Holland"
 
-#: paperless/settings/__init__.py:620
+#: paperless/settings/__init__.py:621
 msgid "Polish"
 msgstr "Lengyel"
 
-#: paperless/settings/__init__.py:621
+#: paperless/settings/__init__.py:622
 msgid "Portuguese (Brazil)"
 msgstr "Portugál (Brazília)"
 
-#: paperless/settings/__init__.py:622
+#: paperless/settings/__init__.py:623
 msgid "Portuguese"
 msgstr "Portugál"
 
-#: paperless/settings/__init__.py:623
+#: paperless/settings/__init__.py:624
 msgid "Romanian"
 msgstr "Román"
 
-#: paperless/settings/__init__.py:624
+#: paperless/settings/__init__.py:625
 msgid "Russian"
 msgstr "Orosz"
 
-#: paperless/settings/__init__.py:625
+#: paperless/settings/__init__.py:626
 msgid "Slovak"
 msgstr "Szlovák"
 
-#: paperless/settings/__init__.py:626
+#: paperless/settings/__init__.py:627
 msgid "Slovenian"
 msgstr "Szlovén"
 
-#: paperless/settings/__init__.py:627
+#: paperless/settings/__init__.py:628
 msgid "Serbian"
 msgstr "Szerb"
 
-#: paperless/settings/__init__.py:628
+#: paperless/settings/__init__.py:629
 msgid "Swedish"
 msgstr "Svéd"
 
-#: paperless/settings/__init__.py:629
+#: paperless/settings/__init__.py:630
 msgid "Turkish"
 msgstr "Török"
 
-#: paperless/settings/__init__.py:630
+#: paperless/settings/__init__.py:631
 msgid "Ukrainian"
 msgstr "Ukrán"
 
-#: paperless/settings/__init__.py:631
+#: paperless/settings/__init__.py:632
 msgid "Vietnamese"
 msgstr "Vietnámi"
 
-#: paperless/settings/__init__.py:632
+#: paperless/settings/__init__.py:633
 msgid "Chinese Simplified"
 msgstr "Kínai egyszerűsített"
 
-#: paperless/settings/__init__.py:633
+#: paperless/settings/__init__.py:634
 msgid "Chinese Traditional"
 msgstr "Tradicionális kínai"
 
-#: paperless/urls.py:455
+#: paperless/urls.py:462
 msgid "Paperless-ngx administration"
 msgstr "Paperless-ngx adminisztráció"
 

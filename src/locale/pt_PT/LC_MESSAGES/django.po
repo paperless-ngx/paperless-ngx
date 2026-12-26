@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:30+0000\n"
-"PO-Revision-Date: 2026-12-21 06:32\n"
+"POT-Creation-Date: 2026-12-25 22:38+0000\n"
+"PO-Revision-Date: 2026-12-25 22:40\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese\n"
 "Language: pt_PT\n"
@@ -316,7 +316,7 @@ msgstr "Mala"
 
 #: documents/models.py:663
 msgid "Building"
-msgstr "Compilando"
+msgstr "A compilar"
 
 #: documents/models.py:664
 msgid "Calculator"
@@ -396,7 +396,7 @@ msgstr "Folha de cálculo"
 
 #: documents/models.py:686
 msgid "Text file"
-msgstr "Arquivo de texto"
+msgstr "Ficheiro de texto"
 
 #: documents/models.py:687
 msgid "Files"
@@ -584,7 +584,7 @@ msgstr "ordenar inversamente"
 
 #: documents/models.py:755
 msgid "View page size"
-msgstr "Exibir tamanho da página"
+msgstr "Apresentar tamanho da página"
 
 #: documents/models.py:763
 msgid "View display mode"
@@ -592,7 +592,7 @@ msgstr "Modo de visualização"
 
 #: documents/models.py:770
 msgid "Document display fields"
-msgstr "Exibir Campos de Documento"
+msgstr "Apresentar Campos de Documento"
 
 #: documents/models.py:777 documents/models.py:843
 msgid "saved view"
@@ -876,7 +876,7 @@ msgstr "Verificar Fluxo de Trabalho"
 
 #: documents/models.py:897
 msgid "Bulk Update"
-msgstr "Atualização em Massa"
+msgstr "Atualização em massa"
 
 #: documents/models.py:898
 msgid "Reprocess Document"
@@ -884,11 +884,11 @@ msgstr "Reprocessar Documento"
 
 #: documents/models.py:899
 msgid "Build Share Link"
-msgstr "Construir Link de Compartilhamento"
+msgstr "Construir Link de Partilha"
 
 #: documents/models.py:900
 msgid "Bulk Delete"
-msgstr "Exclusão em massa"
+msgstr "Eliminação em massa"
 
 #: documents/models.py:901
 msgid "Apply AI Suggestions"
@@ -1032,7 +1032,7 @@ msgstr "página"
 
 #: documents/models.py:1102
 msgid "Page of the original file, starting at 1"
-msgstr "Página do arquivo original, iniciando em 1"
+msgstr "Página do ficheiro original, iniciando em 1"
 
 #: documents/models.py:1161
 msgid "document barcode"
@@ -1061,7 +1061,7 @@ msgstr "partilhar ligação"
 
 #: documents/models.py:1222
 msgid "share links"
-msgstr "compartilhar links"
+msgstr "partilhar links"
 
 #: documents/models.py:1231
 msgid "Processing"
@@ -1154,7 +1154,7 @@ msgstr "dados extra"
 
 #: documents/models.py:1384
 msgid "Extra data for the custom field, such as select options"
-msgstr "dados extra para o campo personalizado, tais como opções de selecção"
+msgstr "dados extra para o campo personalizado, tais como opções de seleção"
 
 #: documents/models.py:1390 documents/models.py:2370
 msgid "custom field"
@@ -1414,7 +1414,7 @@ msgstr "Webhook"
 
 #: documents/models.py:1893
 msgid "Password removal"
-msgstr "Remover senha"
+msgstr "Remover palavra-passe"
 
 #: documents/models.py:1897
 msgid "Move to trash"
@@ -1587,7 +1587,7 @@ msgstr "Palavra-passe"
 
 #: documents/models.py:2149
 msgid "Passwords to try when removing PDF protection. Separate with commas or new lines."
-msgstr "Senhas para tentar ao remover a proteção de PDF. Separe com vírgulas ou novas linhas."
+msgstr "Palavras-passe para tentar ao remover a proteção de PDF. Separe com vírgulas ou novas linhas."
 
 #: documents/models.py:2154
 msgid "AI suggestion fields"
@@ -1660,7 +1660,7 @@ msgstr "largura de origem"
 
 #: documents/models.py:2268
 msgid "Width of the image the zones were drawn on (px)"
-msgstr "Largura da imagem sobre a qual as zonas foram desenhadas (px)"
+msgstr "Largura da imagem sobre a qual as zonas foram depalavra-passedas (px)"
 
 #: documents/models.py:2272
 msgid "source height"
@@ -1668,7 +1668,7 @@ msgstr "altura de origem"
 
 #: documents/models.py:2274
 msgid "Height of the image the zones were drawn on (px)"
-msgstr "Altura da imagem sobre a qual as zonas foram desenhadas (px)"
+msgstr "Altura da imagem sobre a qual as zonas foram depalavra-passedas (px)"
 
 #: documents/models.py:2283
 msgid "sample document"
@@ -1776,7 +1776,7 @@ msgstr "largura de origem da zona"
 
 #: documents/models.py:2402
 msgid "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."
-msgstr "Largura da imagem da página sobre a qual esta zona foi desenhada (px). Recorre ao source_width do modelo se não estiver definida."
+msgstr "Largura da imagem da página sobre a qual esta zona foi depalavra-passeda (px). Recorre ao source_width do modelo se não estiver definida."
 
 #: documents/models.py:2407
 msgid "zone source height"
@@ -1784,7 +1784,7 @@ msgstr "altura de origem da zona"
 
 #: documents/models.py:2411
 msgid "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."
-msgstr "Altura da imagem da página sobre a qual esta zona foi desenhada (px). Recorre ao source_height do modelo se não estiver definida."
+msgstr "Altura da imagem da página sobre a qual esta zona foi depalavra-passeda (px). Recorre ao source_height do modelo se não estiver definida."
 
 #: documents/models.py:2417
 msgid "OCR language"
@@ -1850,8 +1850,8 @@ msgstr "zona do modelo de OCR"
 msgid "OCR template zones"
 msgstr "zonas do modelo de OCR"
 
-#: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:509 documents/serialisers.py:838
+#: documents/serialisers.py:2983 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "Permissões insuficientes."
@@ -1860,38 +1860,38 @@ msgstr "Permissões insuficientes."
 msgid "Invalid color."
 msgstr "Cor invalida."
 
-#: documents/serialisers.py:2440
+#: documents/serialisers.py:2450
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "Tipo de arquivo %(type)s não suportado"
 
-#: documents/serialisers.py:2484
+#: documents/serialisers.py:2494
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "O ID do campo personalizado deve ser um inteiro: %(id)s"
 
-#: documents/serialisers.py:2491
+#: documents/serialisers.py:2501
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "O campo personalizado com o id %(id)s não existe"
 
-#: documents/serialisers.py:2508 documents/serialisers.py:2518
+#: documents/serialisers.py:2518 documents/serialisers.py:2528
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "Os campos personalizados devem ser uma lista de inteiros ou um objeto que mapeia IDs para valores."
 
-#: documents/serialisers.py:2513
+#: documents/serialisers.py:2523
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "Alguns campos personalizados não existem ou foram especificados duas vezes."
 
-#: documents/serialisers.py:2660
+#: documents/serialisers.py:2670
 msgid "Invalid variable detected."
 msgstr "Variável inválida detetada."
 
-#: documents/serialisers.py:3029
+#: documents/serialisers.py:3039
 msgid "Duplicate document identifiers are not allowed."
 msgstr "Identificadores de documento duplicados não são permitidos."
 
-#: documents/serialisers.py:3059 documents/views.py:5058
+#: documents/serialisers.py:3069 documents/views.py:5059
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "Documentos não encontrados: %(ids)s"
@@ -2006,7 +2006,7 @@ msgstr "Definir uma nova palavra passe."
 
 #: documents/templates/account/password_reset_from_key.html:15
 msgid "request a new password reset"
-msgstr "solicitar uma nova redefinição de senha"
+msgstr "solicitar uma nova redefinição de palavra-passe"
 
 #: documents/templates/account/password_reset_from_key.html:17
 msgid "New Password"
@@ -2026,7 +2026,7 @@ msgstr "Pedido de redefinição da password para Paperless-ngx"
 
 #: documents/templates/account/password_reset_from_key_done.html:9
 msgid "Password reset complete."
-msgstr "Redefinição de senha concluída."
+msgstr "Redefinição de palavra-passe concluída."
 
 #: documents/templates/account/password_reset_from_key_done.html:14
 msgid "Your new password has been set. You can now"
@@ -2168,24 +2168,24 @@ msgstr "O pedido do backend de IA expirou."
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "O backend de IA rejeitou o pedido. Verifique os registos para detalhes."
 
-#: documents/views.py:5074
+#: documents/views.py:5075
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "Permissões insuficientes para partilhar o documento %(id)s."
 
-#: documents/views.py:5123
+#: documents/views.py:5124
 msgid "Insufficient permissions to rebuild this bundle."
-msgstr ""
+msgstr "Permissões insuficientes para reconstruir este pacote."
 
-#: documents/views.py:5127
+#: documents/views.py:5128
 msgid "Bundle is already being processed."
 msgstr "O pacote já está a ser processado."
 
-#: documents/views.py:5193
+#: documents/views.py:5194
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "O pacote do link de partilha ainda está a ser preparado. Por favor, tente novamente mais tarde."
 
-#: documents/views.py:5207
+#: documents/views.py:5208
 msgid "The share link bundle is unavailable."
 msgstr "O conjunto de links de partilha não está disponível."
 
@@ -2479,159 +2479,159 @@ msgstr "Define o tempo limite da LLM em segundos"
 msgid "paperless application settings"
 msgstr "configurações do paperless"
 
-#: paperless/settings/__init__.py:596
+#: paperless/settings/__init__.py:597
 msgid "English (US)"
 msgstr "Inglês (EUA)"
 
-#: paperless/settings/__init__.py:597
+#: paperless/settings/__init__.py:598
 msgid "Arabic"
 msgstr "Árabe"
 
-#: paperless/settings/__init__.py:598
+#: paperless/settings/__init__.py:599
 msgid "Afrikaans"
 msgstr "Africano"
 
-#: paperless/settings/__init__.py:599
+#: paperless/settings/__init__.py:600
 msgid "Belarusian"
 msgstr "Bielorrusso"
 
-#: paperless/settings/__init__.py:600
+#: paperless/settings/__init__.py:601
 msgid "Bulgarian"
 msgstr "Búlgaro"
 
-#: paperless/settings/__init__.py:601
+#: paperless/settings/__init__.py:602
 msgid "Catalan"
 msgstr "Catalão"
 
-#: paperless/settings/__init__.py:602
+#: paperless/settings/__init__.py:603
 msgid "Czech"
 msgstr "Checo"
 
-#: paperless/settings/__init__.py:603
+#: paperless/settings/__init__.py:604
 msgid "Danish"
 msgstr "Dinamarquês"
 
-#: paperless/settings/__init__.py:604
+#: paperless/settings/__init__.py:605
 msgid "German"
 msgstr "Deutsch"
 
-#: paperless/settings/__init__.py:605
+#: paperless/settings/__init__.py:606
 msgid "Greek"
 msgstr "Grego"
 
-#: paperless/settings/__init__.py:606
+#: paperless/settings/__init__.py:607
 msgid "English (GB)"
 msgstr "Inglês (GB)"
 
-#: paperless/settings/__init__.py:607
+#: paperless/settings/__init__.py:608
 msgid "Spanish"
 msgstr "Espanhol"
 
-#: paperless/settings/__init__.py:608
+#: paperless/settings/__init__.py:609
 msgid "Persian"
 msgstr "Persa"
 
-#: paperless/settings/__init__.py:609
+#: paperless/settings/__init__.py:610
 msgid "Finnish"
 msgstr "Finlandês"
 
-#: paperless/settings/__init__.py:610
+#: paperless/settings/__init__.py:611
 msgid "French"
 msgstr "Français"
 
-#: paperless/settings/__init__.py:611
+#: paperless/settings/__init__.py:612
 msgid "Croatian"
 msgstr "Croata"
 
-#: paperless/settings/__init__.py:612
+#: paperless/settings/__init__.py:613
 msgid "Hungarian"
 msgstr "Húngaro"
 
-#: paperless/settings/__init__.py:613
+#: paperless/settings/__init__.py:614
 msgid "Indonesian"
 msgstr "Indonésio"
 
-#: paperless/settings/__init__.py:614
+#: paperless/settings/__init__.py:615
 msgid "Italian"
 msgstr "Italiano"
 
-#: paperless/settings/__init__.py:615
+#: paperless/settings/__init__.py:616
 msgid "Japanese"
 msgstr "Japonês"
 
-#: paperless/settings/__init__.py:616
+#: paperless/settings/__init__.py:617
 msgid "Korean"
 msgstr "Coreano"
 
-#: paperless/settings/__init__.py:617
+#: paperless/settings/__init__.py:618
 msgid "Luxembourgish"
 msgstr "Luxemburguês"
 
-#: paperless/settings/__init__.py:618
+#: paperless/settings/__init__.py:619
 msgid "Norwegian"
 msgstr "Norueguês"
 
-#: paperless/settings/__init__.py:619
+#: paperless/settings/__init__.py:620
 msgid "Dutch"
 msgstr "Nederlandse"
 
-#: paperless/settings/__init__.py:620
+#: paperless/settings/__init__.py:621
 msgid "Polish"
 msgstr "Polaco"
 
-#: paperless/settings/__init__.py:621
+#: paperless/settings/__init__.py:622
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
 
-#: paperless/settings/__init__.py:622
+#: paperless/settings/__init__.py:623
 msgid "Portuguese"
 msgstr "Português"
 
-#: paperless/settings/__init__.py:623
+#: paperless/settings/__init__.py:624
 msgid "Romanian"
 msgstr "Romeno"
 
-#: paperless/settings/__init__.py:624
+#: paperless/settings/__init__.py:625
 msgid "Russian"
 msgstr "Russo"
 
-#: paperless/settings/__init__.py:625
+#: paperless/settings/__init__.py:626
 msgid "Slovak"
 msgstr "Eslovaco"
 
-#: paperless/settings/__init__.py:626
+#: paperless/settings/__init__.py:627
 msgid "Slovenian"
 msgstr "Esloveno"
 
-#: paperless/settings/__init__.py:627
+#: paperless/settings/__init__.py:628
 msgid "Serbian"
 msgstr "Sérvio"
 
-#: paperless/settings/__init__.py:628
+#: paperless/settings/__init__.py:629
 msgid "Swedish"
 msgstr "Sueco"
 
-#: paperless/settings/__init__.py:629
+#: paperless/settings/__init__.py:630
 msgid "Turkish"
 msgstr "Turco"
 
-#: paperless/settings/__init__.py:630
+#: paperless/settings/__init__.py:631
 msgid "Ukrainian"
 msgstr "Ucraniano"
 
-#: paperless/settings/__init__.py:631
+#: paperless/settings/__init__.py:632
 msgid "Vietnamese"
 msgstr "Vietnamita"
 
-#: paperless/settings/__init__.py:632
+#: paperless/settings/__init__.py:633
 msgid "Chinese Simplified"
 msgstr "Chinês Simplificado"
 
-#: paperless/settings/__init__.py:633
+#: paperless/settings/__init__.py:634
 msgid "Chinese Traditional"
 msgstr "Chinês Tradicional"
 
-#: paperless/urls.py:455
+#: paperless/urls.py:462
 msgid "Paperless-ngx administration"
 msgstr "Administração do Paperless-ngx"
 
@@ -2765,7 +2765,7 @@ msgstr "Processar anexos apenas."
 
 #: paperless_mail/models.py:105
 msgid "Process full Mail (with embedded attachments in file) as .eml"
-msgstr "Processar email completo (com anexos incorporados no arquivo) como .eml"
+msgstr "Processar email completo (com anexos incorporados no ficheiro) como .eml"
 
 #: paperless_mail/models.py:109
 msgid "Process full Mail (with embedded attachments in file) as .eml + process attachments as separate documents"
@@ -2873,11 +2873,11 @@ msgstr "filtrar corpo"
 
 #: paperless_mail/models.py:195
 msgid "filter attachment filename inclusive"
-msgstr "filtrar nome do arquivo anexo"
+msgstr "filtrar nome do ficheiro anexo"
 
 #: paperless_mail/models.py:207
 msgid "filter attachment filename exclusive"
-msgstr "filtrar nome do arquivo anexo"
+msgstr "filtrar nome do ficheiro anexo"
 
 #: paperless_mail/models.py:212
 msgid "Do not consume documents which entirely match this filename if specified. Wildcards such as *.pdf or *invoice* are allowed. Case insensitive."

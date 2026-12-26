@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:30+0000\n"
-"PO-Revision-Date: 2026-12-21 06:32\n"
+"POT-Creation-Date: 2026-12-25 22:38+0000\n"
+"PO-Revision-Date: 2026-12-25 22:40\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
@@ -1850,8 +1850,8 @@ msgstr ""
 msgid "OCR template zones"
 msgstr ""
 
-#: documents/serialisers.py:509 documents/serialisers.py:833
-#: documents/serialisers.py:2973 documents/views.py:376 documents/views.py:641
+#: documents/serialisers.py:509 documents/serialisers.py:838
+#: documents/serialisers.py:2983 documents/views.py:376 documents/views.py:641
 #: documents/views.py:2869 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr "權限不足。"
@@ -1860,38 +1860,38 @@ msgstr "權限不足。"
 msgid "Invalid color."
 msgstr "無效的顏色。"
 
-#: documents/serialisers.py:2440
+#: documents/serialisers.py:2450
 #, python-format
 msgid "File type %(type)s not supported"
 msgstr "不支援檔案類型 %(type)s"
 
-#: documents/serialisers.py:2484
+#: documents/serialisers.py:2494
 #, python-format
 msgid "Custom field id must be an integer: %(id)s"
 msgstr "自定欄位 ID 必須是整數：%(id)s"
 
-#: documents/serialisers.py:2491
+#: documents/serialisers.py:2501
 #, python-format
 msgid "Custom field with id %(id)s does not exist"
 msgstr "自定欄位 ID %(id)s 不存在"
 
-#: documents/serialisers.py:2508 documents/serialisers.py:2518
+#: documents/serialisers.py:2518 documents/serialisers.py:2528
 msgid "Custom fields must be a list of integers or an object mapping ids to values."
 msgstr "自定欄位必須為整數列表，或是將 ID 對應到參數值的物件。"
 
-#: documents/serialisers.py:2513
+#: documents/serialisers.py:2523
 msgid "Some custom fields don't exist or were specified twice."
 msgstr "部分自定欄位不存在或重復指定。"
 
-#: documents/serialisers.py:2660
+#: documents/serialisers.py:2670
 msgid "Invalid variable detected."
 msgstr "偵測到無效的變數。"
 
-#: documents/serialisers.py:3029
+#: documents/serialisers.py:3039
 msgid "Duplicate document identifiers are not allowed."
 msgstr "文件識別碼不得重複。"
 
-#: documents/serialisers.py:3059 documents/views.py:5058
+#: documents/serialisers.py:3069 documents/views.py:5059
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr "找不到文件：%(ids)s"
@@ -2168,24 +2168,24 @@ msgstr "AI 後端請求逾時。"
 msgid "AI backend rejected the request. Check logs for details."
 msgstr "AI 後端拒絕了請求。請檢查日誌以取得詳細資訊。"
 
-#: documents/views.py:5074
+#: documents/views.py:5075
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr "權限不足，無法共用文件：%(id)s"
 
-#: documents/views.py:5123
+#: documents/views.py:5124
 msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/views.py:5127
+#: documents/views.py:5128
 msgid "Bundle is already being processed."
 msgstr "組合已在處理中。"
 
-#: documents/views.py:5193
+#: documents/views.py:5194
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr "共用連結組合仍在準備中，請稍後再試。"
 
-#: documents/views.py:5207
+#: documents/views.py:5208
 msgid "The share link bundle is unavailable."
 msgstr "共用連結組合無法使用。"
 
@@ -2477,159 +2477,159 @@ msgstr "設定 LLM 逾時秒數"
 msgid "paperless application settings"
 msgstr "Paperless 應用程式設定"
 
-#: paperless/settings/__init__.py:596
+#: paperless/settings/__init__.py:597
 msgid "English (US)"
 msgstr "英文（美國）"
 
-#: paperless/settings/__init__.py:597
+#: paperless/settings/__init__.py:598
 msgid "Arabic"
 msgstr "阿拉伯文"
 
-#: paperless/settings/__init__.py:598
+#: paperless/settings/__init__.py:599
 msgid "Afrikaans"
 msgstr "南非荷蘭文"
 
-#: paperless/settings/__init__.py:599
+#: paperless/settings/__init__.py:600
 msgid "Belarusian"
 msgstr "白俄羅斯文"
 
-#: paperless/settings/__init__.py:600
+#: paperless/settings/__init__.py:601
 msgid "Bulgarian"
 msgstr "保加利亞文"
 
-#: paperless/settings/__init__.py:601
+#: paperless/settings/__init__.py:602
 msgid "Catalan"
 msgstr "加泰羅尼亞文"
 
-#: paperless/settings/__init__.py:602
+#: paperless/settings/__init__.py:603
 msgid "Czech"
 msgstr "捷克文"
 
-#: paperless/settings/__init__.py:603
+#: paperless/settings/__init__.py:604
 msgid "Danish"
 msgstr "丹麥文"
 
-#: paperless/settings/__init__.py:604
+#: paperless/settings/__init__.py:605
 msgid "German"
 msgstr "德文"
 
-#: paperless/settings/__init__.py:605
+#: paperless/settings/__init__.py:606
 msgid "Greek"
 msgstr "希臘文"
 
-#: paperless/settings/__init__.py:606
+#: paperless/settings/__init__.py:607
 msgid "English (GB)"
 msgstr "英文（英國）"
 
-#: paperless/settings/__init__.py:607
+#: paperless/settings/__init__.py:608
 msgid "Spanish"
 msgstr "西班牙文"
 
-#: paperless/settings/__init__.py:608
+#: paperless/settings/__init__.py:609
 msgid "Persian"
 msgstr "波斯文"
 
-#: paperless/settings/__init__.py:609
+#: paperless/settings/__init__.py:610
 msgid "Finnish"
 msgstr "芬蘭文"
 
-#: paperless/settings/__init__.py:610
+#: paperless/settings/__init__.py:611
 msgid "French"
 msgstr "法文"
 
-#: paperless/settings/__init__.py:611
+#: paperless/settings/__init__.py:612
 msgid "Croatian"
 msgstr ""
 
-#: paperless/settings/__init__.py:612
+#: paperless/settings/__init__.py:613
 msgid "Hungarian"
 msgstr "匈牙利文"
 
-#: paperless/settings/__init__.py:613
+#: paperless/settings/__init__.py:614
 msgid "Indonesian"
 msgstr "印尼文"
 
-#: paperless/settings/__init__.py:614
+#: paperless/settings/__init__.py:615
 msgid "Italian"
 msgstr "義大利文"
 
-#: paperless/settings/__init__.py:615
+#: paperless/settings/__init__.py:616
 msgid "Japanese"
 msgstr "日文"
 
-#: paperless/settings/__init__.py:616
+#: paperless/settings/__init__.py:617
 msgid "Korean"
 msgstr "韓文"
 
-#: paperless/settings/__init__.py:617
+#: paperless/settings/__init__.py:618
 msgid "Luxembourgish"
 msgstr "盧森堡文"
 
-#: paperless/settings/__init__.py:618
+#: paperless/settings/__init__.py:619
 msgid "Norwegian"
 msgstr "挪威文"
 
-#: paperless/settings/__init__.py:619
+#: paperless/settings/__init__.py:620
 msgid "Dutch"
 msgstr "荷蘭文"
 
-#: paperless/settings/__init__.py:620
+#: paperless/settings/__init__.py:621
 msgid "Polish"
 msgstr "波蘭文"
 
-#: paperless/settings/__init__.py:621
+#: paperless/settings/__init__.py:622
 msgid "Portuguese (Brazil)"
 msgstr "葡萄牙文（巴西）"
 
-#: paperless/settings/__init__.py:622
+#: paperless/settings/__init__.py:623
 msgid "Portuguese"
 msgstr "葡萄牙文"
 
-#: paperless/settings/__init__.py:623
+#: paperless/settings/__init__.py:624
 msgid "Romanian"
 msgstr "羅馬尼亞文"
 
-#: paperless/settings/__init__.py:624
+#: paperless/settings/__init__.py:625
 msgid "Russian"
 msgstr "俄文"
 
-#: paperless/settings/__init__.py:625
+#: paperless/settings/__init__.py:626
 msgid "Slovak"
 msgstr "斯洛伐克文"
 
-#: paperless/settings/__init__.py:626
+#: paperless/settings/__init__.py:627
 msgid "Slovenian"
 msgstr "斯洛維尼亞文"
 
-#: paperless/settings/__init__.py:627
+#: paperless/settings/__init__.py:628
 msgid "Serbian"
 msgstr "塞爾維亞文"
 
-#: paperless/settings/__init__.py:628
+#: paperless/settings/__init__.py:629
 msgid "Swedish"
 msgstr "瑞典文"
 
-#: paperless/settings/__init__.py:629
+#: paperless/settings/__init__.py:630
 msgid "Turkish"
 msgstr "土耳其文"
 
-#: paperless/settings/__init__.py:630
+#: paperless/settings/__init__.py:631
 msgid "Ukrainian"
 msgstr "烏克蘭文"
 
-#: paperless/settings/__init__.py:631
+#: paperless/settings/__init__.py:632
 msgid "Vietnamese"
 msgstr "越南文"
 
-#: paperless/settings/__init__.py:632
+#: paperless/settings/__init__.py:633
 msgid "Chinese Simplified"
 msgstr "簡體中文"
 
-#: paperless/settings/__init__.py:633
+#: paperless/settings/__init__.py:634
 msgid "Chinese Traditional"
 msgstr "繁體中文"
 
-#: paperless/urls.py:455
+#: paperless/urls.py:462
 msgid "Paperless-ngx administration"
 msgstr "Paperless-ngx 系統管理"
 
