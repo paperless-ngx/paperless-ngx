@@ -7,12 +7,15 @@
 #  - Does PNPM stuff with Typescript and such
 FROM --platform=$BUILDPLATFORM docker.io/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS compile-frontend
 
-COPY ./src-ui /src/src-ui
-
 WORKDIR /src/src-ui
+
+# Manifests only, so source changes don't invalidate the dependency layer
+COPY ./src-ui/package.json ./src-ui/pnpm-lock.yaml ./src-ui/pnpm-workspace.yaml ./
 RUN set -eux \
   && corepack enable \
   && pnpm install --frozen-lockfile
+
+COPY ./src-ui ./
 
 ARG PNGX_TAG_VERSION=
 # Add the tag to the environment file if its a tagged dev build
