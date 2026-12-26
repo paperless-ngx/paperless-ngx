@@ -54,7 +54,7 @@ class DateParserPluginBase(ABC):
         """
         return self
 
-    def __exit__(
+    def __exit__(  # noqa: B027 - optional hook for subclasses
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
