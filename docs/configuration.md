@@ -189,13 +189,17 @@ dictionaries; for example, `pool.max_size=20` sets
     If your system has limited RAM, consider using a dedicated broker instance for the read cache, with a memory limit and the
     [eviction policy](https://redis.io/docs/latest/develop/reference/eviction/) set to `allkeys-lru`.
 
-## Optional Services
+## Office documents and email {#office-email}
 
-### Office documents and email {#office-email}
+!!! warning "Breaking change"
 
-Paperless runs LibreOffice and WeasyPrint locally. Docker includes both.
-Existing deployments can remove the Tika and Gotenberg services, their
-Compose dependencies and the `PAPERLESS_TIKA_*` settings.
+    Paperless now always processes Office documents and email locally.
+    Support is built in and requires no configuration.
+
+    Docker images include LibreOffice and WeasyPrint. Remove the Tika and
+    Gotenberg services from your Compose file, along with their `depends_on`
+    entries and `PAPERLESS_TIKA_*` settings. For bare-metal installations,
+    install the [required dependencies](bare-metal.md#installation) before upgrading.
 
 Office search indexes text visible in the PDF. Cells outside print areas
 and speaker notes may be missing. Email search uses the headers and body.
