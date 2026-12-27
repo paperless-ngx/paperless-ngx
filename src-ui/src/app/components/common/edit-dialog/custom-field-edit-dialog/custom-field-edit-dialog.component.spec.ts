@@ -74,7 +74,7 @@ describe('CustomFieldEditDialogComponent', () => {
     fixture.detectChanges()
     expect(toggle()).toBeTruthy()
     const suggestions = component.objectForm.get('ai_suggestions')
-    const hint = 'Recommended when using AI suggestions.'
+    const hint = 'Recommended when AI suggestions are enabled.'
     expect(suggestions.value).toBe(false)
     expect(fixture.nativeElement.textContent).not.toContain(hint)
 
