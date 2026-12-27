@@ -118,8 +118,9 @@ def _normalize_money(field: CustomField, value: str, quote: str) -> str:
     value = re.sub(r"^([A-Z]{3})\s+", r"\1", value)
     currency = _default_currency(field)
     if not is_currency(currency) or not re.fullmatch(
-        r"-?[0-9]{1,10}(?:\.[0-9]{1,2})?",
+        r"-?\d{1,10}(?:\.\d{1,2})?",
         value,
+        flags=re.ASCII,
     ):
         return value
     symbol = get_currency_symbol(currency, locale="en")
@@ -142,17 +143,17 @@ def _convert(kind: str, value: str) -> str | int | float | None:
         return text
     if (
         kind == Type.MONETARY
-        and re.fullmatch(r"[A-Z]{3}-?[0-9]{1,10}\.[0-9]{2}", text)
+        and re.fullmatch(r"[A-Z]{3}-?\d{1,10}\.\d{2}", text, flags=re.ASCII)
         and is_currency(text[:3])
     ):
         return text
-    if kind == Type.INT and re.fullmatch(r"-?[0-9]+", text):
+    if kind == Type.INT and re.fullmatch(r"-?\d+", text, flags=re.ASCII):
         number = int(text)
         if -(2**31) <= number < 2**31:
             return number
     if (
         kind == Type.FLOAT
-        and re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", text)
+        and re.fullmatch(r"-?\d+(?:\.\d+)?", text, flags=re.ASCII)
         and math.isfinite(float(text))
     ):
         return float(text)
