@@ -7,14 +7,16 @@ files are provided by session-scoped fixtures defined in conftest.py.
 
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from paperless.parsers import ParserContext
 from paperless.parsers import ParserProtocol
 from paperless.parsers.text import TextDocumentParser
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class TestTextParserProtocol:
@@ -161,6 +163,7 @@ class TestTextParserThumbnail:
     def test_thumbnail_large_file_does_not_read_all(
         self,
         text_parser: TextDocumentParser,
+        tmp_path: Path,
     ) -> None:
         """
         GIVEN:
@@ -170,21 +173,12 @@ class TestTextParserThumbnail:
         THEN:
             - The thumbnail is generated without loading the full file
         """
-        with tempfile.NamedTemporaryFile(
-            delete=False,
-            mode="w",
-            encoding="utf-8",
-            suffix=".txt",
-        ) as tmp:
-            tmp.write("A" * (51 * 1024 * 1024))
-            large_file = Path(tmp.name)
+        large_file = tmp_path / "large.txt"
+        large_file.write_text("A" * (51 * 1024 * 1024), encoding="utf-8")
 
-        try:
-            thumb = text_parser.get_thumbnail(large_file, "text/plain")
-            assert thumb.exists()
-            assert thumb.is_file()
-        finally:
-            large_file.unlink(missing_ok=True)
+        thumb = text_parser.get_thumbnail(large_file, "text/plain")
+        assert thumb.exists()
+        assert thumb.is_file()
 
     def test_get_page_count_returns_none(
         self,
