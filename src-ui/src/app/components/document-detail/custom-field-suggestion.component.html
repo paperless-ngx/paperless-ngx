@@ -1,5 +1,8 @@
-@let value = suggestion().value.toString();
-@let formatted = field().data_type === CustomFieldDataType.Monetary
-  ? (value.slice(3) | currency: value.slice(0, 3) : 'symbol' : '1.2-2')
-  : field().data_type === CustomFieldDataType.Date ? (value | customDate) : value;
-<a class="text-break" [routerLink]="[]" [ngbTooltip]="suggestion().quote" container="body" (click)="accepted.emit()">{{ add() ? field().name + ' (' + formatted + ')' : formatted }}</a>
+<button type="button" class="btn btn-sm btn-link p-0 border-0 align-baseline text-break"
+  [ngbTooltip]="suggestion().quote" container="body" (click)="accepted.emit()">
+  @if (add()) {
+    {{ field().name }} ({{ formattedValue() }})
+  } @else {
+    {{ formattedValue() }}
+  }
+</button>
