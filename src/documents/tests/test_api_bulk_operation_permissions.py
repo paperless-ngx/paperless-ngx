@@ -3,7 +3,9 @@
 from typing import Any
 
 import pytest
+from django.contrib.auth.models import User
 from pytest_mock import MockerFixture
+from rest_framework.response import Response
 from rest_framework.test import APIClient
 
 from documents.models import Workflow
@@ -119,6 +121,32 @@ def _bulk_edit_parameters(method: str) -> dict[str, Any]:
     }[method]
 
 
+def _post_as(user: User, owner: User, case: Case) -> Response:
+    """Post the case's request as user, for documents belonging to owner."""
+    endpoint, body, _ = case
+    documents = DocumentFactory.create_batch(
+        2 if endpoint in ("merge", "merge_as_versions") else 1,
+        owner=owner,
+        mime_type="application/pdf",
+        page_count=2,
+    )
+    if owner != user:
+        for document in documents:
+            grant_object(user, document, "view_document", "change_document")
+
+    data = {**body, "documents": [document.pk for document in documents]}
+    if method := body.get("method"):
+        data["parameters"] = {
+            **_bulk_edit_parameters(method),
+            **body.get("parameters", {}),
+        }
+    if endpoint == "merge_as_versions":
+        data["root_document_id"] = documents[0].pk
+    client = APIClient()
+    client.force_authenticate(user)
+    return client.post(f"/api/documents/{endpoint}/", data, format="json")
+
+
 @pytest.fixture
 def enqueue(mocker: MockerFixture) -> None:
     """Accept queued operations without running them."""
@@ -139,7 +167,7 @@ def test_bulk_operation_permissions(case: Case) -> None:
     THEN:
         - Only the first request is accepted
     """
-    endpoint, body, required = case
+    required = case[2]
     for missing in [None, *sorted(required)]:
         held = required - {missing}
         user = UserFactory()
@@ -147,28 +175,8 @@ def test_bulk_operation_permissions(case: Case) -> None:
         # For the missing-ownership request the user may still view and change
         # the documents, so only ownership is missing
         owner = UserFactory() if missing == OWNER else user
-        documents = DocumentFactory.create_batch(
-            2 if endpoint in ("merge", "merge_as_versions") else 1,
-            owner=owner,
-            mime_type="application/pdf",
-            page_count=2,
-        )
-        if owner != user:
-            for document in documents:
-                grant_object(user, document, "view_document", "change_document")
 
-        data = {**body, "documents": [document.pk for document in documents]}
-        if method := body.get("method"):
-            data["parameters"] = {
-                **_bulk_edit_parameters(method),
-                **body.get("parameters", {}),
-            }
-        if endpoint == "merge_as_versions":
-            data["root_document_id"] = documents[0].pk
-        client = APIClient()
-        client.force_authenticate(user)
-
-        response = client.post(f"/api/documents/{endpoint}/", data, format="json")
+        response = _post_as(user, owner, case)
 
         expected = 200 if missing is None else 403
         assert response.status_code == expected, (missing, response.content)
@@ -176,27 +184,23 @@ def test_bulk_operation_permissions(case: Case) -> None:
 
 @pytest.mark.django_db
 @pytest.mark.usefixtures("enqueue")
-@pytest.mark.parametrize("endpoint", ["run_zone_ocr", "reprocess"])
-def test_bulk_operation_does_not_require_ownership(endpoint: str) -> None:
+@pytest.mark.parametrize(
+    "case",
+    [case for case in CASES if OWNER not in case[2]],
+    ids=_case_id,
+)
+def test_bulk_operation_does_not_require_ownership(case: Case) -> None:
     """
     GIVEN:
-        - A user with change permission on a document owned by someone else
+        - A user with change permission on documents owned by someone else
     WHEN:
-        - They request an operation that leaves the original file alone
+        - They request an operation that leaves the original files alone
     THEN:
         - The request is accepted
     """
     user = UserFactory()
-    grant_global(user, "documents.change_document")
-    document = DocumentFactory(owner=UserFactory())
-    grant_object(user, document, "view_document", "change_document")
-    client = APIClient()
-    client.force_authenticate(user)
+    grant_global(user, *(f"documents.{perm}" for perm in case[2]))
 
-    response = client.post(
-        f"/api/documents/{endpoint}/",
-        {"documents": [document.pk]},
-        format="json",
-    )
+    response = _post_as(user, UserFactory(), case)
 
     assert response.status_code == 200, response.content
