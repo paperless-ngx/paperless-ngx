@@ -97,8 +97,7 @@ first-time setup.
     - install a Redis-compatible broker (e.g. Valkey or Redis) or
 
     - use the included `scripts/start_services.sh` to use Docker to fire
-      up a broker instance (and some other services such as Tika,
-      Gotenberg and a database server) or
+      up a broker and database server or
 
     - spin up a bare broker container
 

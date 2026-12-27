@@ -1,19 +1,14 @@
 import datetime
 import logging
-import re
 from pathlib import Path
 from unittest import mock
 
-import httpx
 import pytest
 from django.test.html import parse_html
 from django.utils import timezone
-from pytest_django.fixtures import Settings
-from pytest_httpx import HTTPXMock
 from pytest_mock import MockerFixture
 
 from documents.parsers import ParseError
-from paperless.parsers import ParserContext
 from paperless.parsers import ParserProtocol
 from paperless.parsers.mail import MailDocumentParser
 
@@ -359,119 +354,6 @@ class TestEmailThumbnailGenerate:
         assert mocked_return == thumb
 
 
-class TestTikaHtmlParse:
-    def test_tika_parse_unsuccessful(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-    ) -> None:
-        """
-        GIVEN:
-            - Fresh start
-        WHEN:
-            - tika parsing fails
-        THEN:
-            - the parser should return an empty string
-        """
-        # Check unsuccessful parsing
-        httpx_mock.add_response(
-            json={"Content-Type": "text/html", "tk:parsed-by": []},
-        )
-        parsed = mail_parser.tika_parse("None")
-        assert parsed == ""
-
-    def test_tika_parse(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-    ) -> None:
-        """
-        GIVEN:
-            - Fresh start
-        WHEN:
-            - tika parsing is called
-        THEN:
-            - a web request to tika shall be done and the reply es returned
-        """
-        html = '<html><head><meta http-equiv="content-type" content="text/html; charset=UTF-8"></head><body><p>Some Text</p></body></html>'
-        expected_text = "Some Text"
-
-        httpx_mock.add_response(
-            json={
-                "Content-Type": "text/html",
-                "tk:parsed-by": [],
-                "tk:content": expected_text,
-            },
-        )
-        parsed = mail_parser.tika_parse(html)
-        assert expected_text == parsed.strip()
-        assert "http://localhost:9998" in str(httpx_mock.get_request().url)
-
-    def test_tika_parse_partial_keeps_text(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """
-        GIVEN:
-            - Tika can only parse part of an HTML body
-        WHEN:
-            - tika parsing is called
-        THEN:
-            - The extracted text is kept and a warning is logged
-        """
-        httpx_mock.add_response(
-            json={
-                "tk:content": "partial text",
-                "tk:exception:embedded-exception": "boom",
-            },
-        )
-
-        assert mail_parser.tika_parse("<p>partial text</p>") == "partial text"
-        assert any(r.levelname == "WARNING" for r in caplog.records)
-
-    def test_tika_parse_exception(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-    ) -> None:
-        """
-        GIVEN:
-            - Fresh start
-        WHEN:
-            - tika parsing is called and an exception is thrown on the request
-        THEN:
-            - a ParseError Exception is thrown
-        """
-        html = '<html><head><meta http-equiv="content-type" content="text/html; charset=UTF-8"></head><body><p>Some Text</p></body></html>'
-
-        httpx_mock.add_response(status_code=httpx.codes.INTERNAL_SERVER_ERROR)
-
-        with pytest.raises(ParseError):
-            mail_parser.tika_parse(html)
-
-    def test_tika_parse_unreachable(
-        self,
-        settings: Settings,
-        mail_parser: MailDocumentParser,
-    ) -> None:
-        """
-        GIVEN:
-            - Fresh start
-        WHEN:
-            - tika parsing is called but tika is not available
-        THEN:
-            - a ParseError Exception is thrown
-        """
-        html = '<html><head><meta http-equiv="content-type" content="text/html; charset=UTF-8"></head><body><p>Some Text</p></body></html>'
-
-        # Check if exception is raised when Tika cannot be reached.
-        with pytest.raises(ParseError):
-            settings.TIKA_ENDPOINT = "http://does-not-exist:9998"
-            mail_parser.tika_parse(html)
-
-
 class TestParser:
     def test_parse_eml_simple(
         self,
@@ -521,7 +403,6 @@ class TestParser:
     def test_parse_eml_html(
         self,
         mocker: MockerFixture,
-        httpx_mock: HTTPXMock,
         mail_parser: MailDocumentParser,
         html_email_file: Path,
     ) -> None:
@@ -531,7 +412,7 @@ class TestParser:
         WHEN:
             - parsing is done with html mail
         THEN:
-            - Tika is called, parsed information from non html parts is available
+            - HTML and plain text are both indexed
         """
 
         mock_generate_pdf = mocker.patch(
@@ -544,16 +425,8 @@ class TestParser:
             "From: Name <someone@example.de>\n\n"
             "To: someone@example.de\n\n"
             "Attachments: IntM6gnXFm00FEV5.png (6.89 KiB), 600+kbfile.txt (600.24 KiB)\n\n"
-            "HTML content: tika return\n\n"
+            "HTML content: Some Text and an embedded image. Paragraph unchanged.\n\n"
             "Some Text and an embedded image."
-        )
-
-        httpx_mock.add_response(
-            json={
-                "Content-Type": "text/html",
-                "tk:parsed-by": [],
-                "tk:content": "tika return",
-            },
         )
 
         mail_parser.parse(html_email_file, "message/rfc822")
@@ -572,201 +445,6 @@ class TestParser:
             )
             == mail_parser.get_date()
         )
-
-    def test_generate_pdf_parse_error(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        simple_txt_email_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - Fresh start
-        WHEN:
-            - pdf generation is requested but gotenberg fails
-        THEN:
-            - a ParseError Exception is thrown
-        """
-        httpx_mock.add_response(status_code=httpx.codes.INTERNAL_SERVER_ERROR)
-
-        with pytest.raises(ParseError):
-            mail_parser.parse(simple_txt_email_file, "message/rfc822")
-
-    def test_generate_pdf_simple_email(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        simple_txt_email_file: Path,
-        simple_txt_email_pdf_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - Simple text email with no HTML content
-        WHEN:
-            - Email is parsed
-        THEN:
-            - Gotenberg is called to generate a PDF from HTML
-            - Archive file is generated
-        """
-
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/chromium/convert/html",
-            method="POST",
-            content=simple_txt_email_pdf_file.read_bytes(),
-        )
-
-        mail_parser.parse(simple_txt_email_file, "message/rfc822")
-
-        assert mail_parser.get_archive_path() is not None
-
-    def test_generate_pdf_from_html_with_pdfa(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        html_email_pdf_file: Path,
-    ) -> None:
-        url = "http://localhost:3000/forms/chromium/convert/html"
-        pdf_content = html_email_pdf_file.read_bytes()
-        httpx_mock.add_response(url=url, method="POST", content=pdf_content)
-
-        archive = mail_parser.generate_pdf_from_html("<p>Email body</p>", [])
-
-        assert archive.read_bytes() == pdf_content
-        request = httpx_mock.get_request(url=url)
-        assert request is not None
-        assert b'{"op": "remediate", "profile": "PDF/A-2b"}' in request.content
-
-    @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
-    def test_generate_pdf_html_email(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        html_email_file: Path,
-        html_email_pdf_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - email with HTML content
-        WHEN:
-            - Email is parsed
-        THEN:
-            - Gotenberg is called to generate a PDF from HTML
-            - Gotenberg is used to merge the two PDFs
-            - Archive file is generated
-        """
-        httpx_mock.add_response(
-            url="http://localhost:9998/tika/json/body",
-            method="PUT",
-            json={
-                "Content-Type": "text/html",
-                "tk:parsed-by": [],
-                "tk:content": "This is some Tika HTML text",
-            },
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/chromium/convert/html",
-            method="POST",
-            content=html_email_pdf_file.read_bytes(),
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdf/pipe",
-            method="POST",
-            content=b"Pretend merged PDF content",
-        )
-        mail_parser.parse(html_email_file, "message/rfc822")
-
-        assert mail_parser.get_archive_path() is not None
-
-        chromium_requests = httpx_mock.get_requests(
-            url="http://localhost:3000/forms/chromium/convert/html",
-        )
-        assert len(chromium_requests) == 2
-        assert all(
-            b'"remediate"' not in request.content for request in chromium_requests
-        )
-
-        merge_request = httpx_mock.get_request(
-            url="http://localhost:3000/forms/pdf/pipe",
-        )
-        assert merge_request is not None
-        assert b'{"op": "remediate", "profile": "PDF/A-2b"}' in merge_request.content
-
-    def test_generate_pdf_html_email_html_to_pdf_failure(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        html_email_file: Path,
-        html_email_pdf_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - email with HTML content
-        WHEN:
-            - Email is parsed
-            - Conversion of email HTML content to PDF fails
-        THEN:
-            - ParseError is raised
-        """
-        httpx_mock.add_response(
-            url="http://localhost:9998/tika/json/body",
-            method="PUT",
-            json={
-                "Content-Type": "text/html",
-                "tk:parsed-by": [],
-                "tk:content": "This is some Tika HTML text",
-            },
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/chromium/convert/html",
-            method="POST",
-            content=html_email_pdf_file.read_bytes(),
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/chromium/convert/html",
-            method="POST",
-            status_code=httpx.codes.INTERNAL_SERVER_ERROR,
-        )
-        with pytest.raises(ParseError):
-            mail_parser.parse(html_email_file, "message/rfc822")
-
-    @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
-    def test_generate_pdf_html_email_merge_failure(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        html_email_file: Path,
-        html_email_pdf_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - email with HTML content
-        WHEN:
-            - Email is parsed
-            - Merging of PDFs fails
-        THEN:
-            - ParseError is raised
-        """
-        httpx_mock.add_response(
-            url="http://localhost:9998/tika/json/body",
-            method="PUT",
-            json={
-                "Content-Type": "text/html",
-                "tk:parsed-by": [],
-                "tk:content": "This is some Tika HTML text",
-            },
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/chromium/convert/html",
-            method="POST",
-            content=html_email_pdf_file.read_bytes(),
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdf/pipe",
-            method="POST",
-            status_code=httpx.codes.INTERNAL_SERVER_ERROR,
-        )
-        with pytest.raises(ParseError):
-            mail_parser.parse(html_email_file, "message/rfc822")
 
     def test_mail_to_html(
         self,
@@ -809,107 +487,3 @@ class TestParser:
         html_file = mail_parser.mail_to_html(mail)
 
         assert 'href="mailto:sender@example.com"' in html_file.read_text()
-
-    def test_generate_pdf_from_mail(
-        self,
-        httpx_mock: HTTPXMock,
-        mail_parser: MailDocumentParser,
-        html_email_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - Email message with HTML content
-        WHEN:
-            - Email is parsed
-        THEN:
-            - Gotenberg is used to convert HTML to PDF
-        """
-
-        httpx_mock.add_response(content=b"Content")
-
-        mail = mail_parser.parse_file_to_message(html_email_file)
-
-        retval = mail_parser.generate_pdf_from_mail(mail)
-        assert retval.read_bytes() == b"Content"
-
-        request = httpx_mock.get_request()
-
-        assert str(request.url) == "http://localhost:3000/forms/chromium/convert/html"
-
-    @pytest.mark.httpx_mock(can_send_already_matched_responses=True)
-    @mock.patch("paperless_mail.models.MailRule.objects.get")
-    def test_generate_pdf_layout_options(
-        self,
-        mock_mailrule_get: mock.Mock,
-        httpx_mock: HTTPXMock,
-        settings: Settings,
-        mail_parser: MailDocumentParser,
-        html_email_file: Path,
-        html_email_pdf_file: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - Email message
-        WHEN:
-            - Email is parsed with different layout options
-        THEN:
-            - Gotenberg is called with the correct layout option
-        """
-        settings.EMAIL_PARSE_DEFAULT_LAYOUT = 3
-        httpx_mock.add_response(
-            url="http://localhost:9998/tika/json/body",
-            method="PUT",
-            json={
-                "Content-Type": "text/html",
-                "tk:parsed-by": [],
-                "tk:content": "This is some Tika HTML text",
-            },
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/chromium/convert/html",
-            method="POST",
-            content=html_email_pdf_file.read_bytes(),
-        )
-        httpx_mock.add_response(
-            url="http://localhost:3000/forms/pdf/pipe",
-            method="POST",
-            content=b"Pretend merged PDF content",
-        )
-
-        def test_layout_option(
-            layout_option,
-            expected_calls,
-            expected_pdf_names,
-        ) -> None:
-            mock_mailrule_get.return_value = mock.Mock(pdf_layout=layout_option)
-            mail_parser.configure(ParserContext(mailrule_id=1))
-            mail_parser.parse(
-                document_path=html_email_file,
-                mime_type="message/rfc822",
-            )
-            body = [
-                request
-                for request in httpx_mock.get_requests()
-                if request.url.path == "/forms/pdf/pipe"
-            ][-1].read()
-            names = re.findall(rb'filename="([^"]+)"', body)
-            assert len(names) == expected_calls
-            assert [name.decode() for name in sorted(names)] == [
-                f"{index}-{pdf}"
-                for index, pdf in enumerate(expected_pdf_names, start=1)
-            ]
-
-        # 0 = MailRule.PdfLayout.DEFAULT
-        test_layout_option(0, 1, ["html.pdf"])
-
-        # 1 = MailRule.PdfLayout.TEXT_HTML
-        test_layout_option(1, 2, ["email_as_pdf.pdf", "html.pdf"])
-
-        # 2 = MailRule.PdfLayout.HTML_TEXT
-        test_layout_option(2, 2, ["html.pdf", "email_as_pdf.pdf"])
-
-        # 3 = MailRule.PdfLayout.HTML_ONLY
-        test_layout_option(3, 1, ["html.pdf"])
-
-        # 4 = MailRule.PdfLayout.TEXT_ONLY
-        test_layout_option(4, 1, ["email_as_pdf.pdf"])

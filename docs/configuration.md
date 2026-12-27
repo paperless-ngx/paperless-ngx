@@ -191,48 +191,20 @@ dictionaries; for example, `pool.max_size=20` sets
 
 ## Optional Services
 
-### Tika {#tika}
+### Office documents and email {#office-email}
 
-Paperless can make use of [Tika](https://tika.apache.org/) and
-[Gotenberg](https://gotenberg.dev/) for parsing and converting
-"Office" documents (such as ".doc", ".xlsx" and ".odt").
-Tika and Gotenberg are also needed to allow parsing of E-Mails (.eml).
+Paperless runs LibreOffice and WeasyPrint locally. Docker includes both.
+Existing deployments can remove the Tika and Gotenberg services, their
+Compose dependencies and the `PAPERLESS_TIKA_*` settings.
 
-If you wish to use this, you must provide a Tika server and a Gotenberg server,
-configure their endpoints, and enable the feature. If you run paperless on docker, see the provided
-[`docker-compose.sqlite-tika.yml`](https://github.com/paperless-ngx/paperless-ngx/blob/main/docker/compose/docker-compose.sqlite-tika.yml)
-file for reference.
+Office search indexes text visible in the PDF. Cells outside print areas
+and speaker notes may be missing. Email search uses the headers and body.
+Only embedded CID images are loaded when rendering email.
 
-!!! warning
-
-    Paperless-ngx requires Apache Tika 4.x. Tika 3.x servers are not supported,
-    and documents sent to one will fail to consume. If you maintain your own
-    Docker Compose file, update the Tika image when you upgrade Paperless-ngx.
-
-!!! warning
-
-    Paperless requires Gotenberg 9. Gotenberg 8 and older are not supported.
-    If you are upgrading, update your Gotenberg image along with Paperless.
-    See the [Gotenberg upgrade guide](https://gotenberg.dev/docs/getting-started/upgrade)
-    if you pass your own flags to the Gotenberg server.
-
-#### [`PAPERLESS_TIKA_ENABLED=<bool>`](#PAPERLESS_TIKA_ENABLED) {#PAPERLESS_TIKA_ENABLED}
-
-: Enable (or disable) the Tika parser.
-
-    Defaults to `false`.
-
-#### [`PAPERLESS_TIKA_ENDPOINT=<url>`](#PAPERLESS_TIKA_ENDPOINT) {#PAPERLESS_TIKA_ENDPOINT}
-
-: Set the endpoint URL where Paperless can reach your Tika server.
-
-    Defaults to "<http://localhost:9998>".
-
-#### [`PAPERLESS_TIKA_GOTENBERG_ENDPOINT=<url>`](#PAPERLESS_TIKA_GOTENBERG_ENDPOINT) {#PAPERLESS_TIKA_GOTENBERG_ENDPOINT}
-
-: Set the endpoint URL where Paperless can reach your Gotenberg server.
-
-    Defaults to "<http://localhost:3000>".
+Conversion runs with the worker's filesystem and network permissions.
+Restrict access to untrusted documents and allow memory for each concurrent
+worker. Each conversion has a two-minute timeout or less if the worker
+timeout is shorter.
 
 ## Paths and folders
 
@@ -874,17 +846,16 @@ for display in the web interface.
     | Scanned image (TIFF, JPEG) | No      | **Yes**                    | Yes      |
     | Image-based PDF            | No      | **Yes** (no embedded text) | Yes |
     | Born-digital PDF           | No      | No (has embedded text, optionally confirmed by tag) | Yes |
-    | Plain text, email, HTML    | No      | No                         | No       |
-    | DOCX / ODT (via Tika)      | Yes\*   | Yes\*                      | Yes\*    |
+    | Plain text, HTML           | No      | No                         | No       |
+    | Office documents and email | Yes\*   | Yes\*                      | Yes\*    |
 
-    \* Tika always produces a PDF rendition for display; this counts as
-    the archive regardless of the setting.
+    \* Paperless always saves a PDF for display as the archive.
 
     !!! note
 
         This setting applies to the built-in Tesseract parser. Parsers
         that must always convert documents to PDF for display (e.g. DOCX,
-        ODT via Tika) will produce a PDF regardless of this setting.
+        ODT or EML) will produce a PDF regardless of this setting.
 
     !!! note
 

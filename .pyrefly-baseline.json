@@ -4705,34 +4705,6 @@
       "severity": "error"
     },
     {
-      "column": 47,
-      "path": "src/paperless/tests/parsers/test_mail_parser.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `url`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "src/paperless/tests/parsers/test_mail_parser.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `url`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "src/paperless/tests/parsers/test_mail_parser_live.py",
-      "name": "no-matching-overload",
-      "concise_description": "No matching overload found for function `subprocess.run` called with arguments: (list[str | None], check=Literal[True])",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "src/paperless/tests/parsers/test_mail_parser_live.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Path | None` is not assignable to parameter `pdf_path` with type `Path` in function `extract_text`",
-      "severity": "error"
-    },
-    {
       "column": 42,
       "path": "src/paperless/tests/parsers/test_parse_modes.py",
       "name": "bad-assignment",
@@ -4905,13 +4877,6 @@
       "path": "src/paperless/tests/parsers/test_tesseract_parser.py",
       "name": "bad-context-manager",
       "concise_description": "Cannot use `Generator[RasterisedDocumentParser]` as a context manager",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "src/paperless/tests/parsers/test_tika_parser.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Path | None` is not assignable to parameter `*args` with type `PathLike[str] | str` in function `pathlib.Path.__new__`",
       "severity": "error"
     },
     {

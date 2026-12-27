@@ -73,21 +73,6 @@ OCRmyPDF will fail if it encounters errors during processing. This is intentiona
 unexpected or undesired ways from the original. You can set
 `PAPERLESS_OCR_USER_ARGS: '{"continue_on_soft_render_error": true}'` to try to 'force' processing documents with this issue.
 
-### 504 Gateway Timeout when adding Office documents {#504-server-error-gateway-timeout-when-adding-office-documents}
-
-Gotenberg, which converts Office documents into PDF documents, has a default timeout of 30 seconds. You can increase it with
-a [command flag](https://gotenberg.dev/docs/modules/api#properties), for example in the `docker-compose.yml` file:
-
-```yaml
-# The gotenberg chromium route is used to convert .eml files. We do not
-# want to allow external content like tracking pixels or even javascript.
-command:
-  - 'gotenberg'
-  - '--chromium-disable-javascript=true'
-  - '--chromium-allow-list=^file:///tmp/.*'
-  - '--api-timeout=60s'
-```
-
 ### Automatic matching reports "No training data available" {#classifier-error-no-training-data-available}
 
 The Auto matching algorithm found no documents to learn from. It excludes documents with inbox tags, so verify that there are

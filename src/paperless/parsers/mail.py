@@ -3,8 +3,8 @@ Built-in mail document parser.
 
 Handles message/rfc822 (EML) MIME type by:
 - Parsing the email using imap_tools
-- Generating a PDF via Gotenberg (for display and archive)
-- Extracting text via Tika for HTML content
+- Generating a PDF via WeasyPrint (for display and archive)
+- Extracting text via lxml for HTML content
 - Extracting metadata from email headers
 
 The parser always produces a PDF because EML files cannot be rendered
@@ -13,9 +13,11 @@ natively in a browser (requires_pdf_rendition=True).
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import shutil
+import sys
 import tempfile
 from html import escape
 from pathlib import Path
@@ -26,23 +28,15 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.timezone import is_naive
 from django.utils.timezone import make_aware
-from gotenberg_client import GotenbergClient
-from gotenberg_client.constants import A4
-from gotenberg_client.options import Measurement
-from gotenberg_client.options import MeasurementUnitType
-from gotenberg_client.options import PageMarginsType
-from gotenberg_client.options import PdfAFormat
-from gotenberg_client.stages import Merge
-from gotenberg_client.stages import Remediate
 from humanize import naturalsize
-from imap_tools import MailAttachment
 from imap_tools import MailMessage
-from tika_client import TikaClient
+from lxml import etree
+from lxml import html
 
 from documents.parsers import ParseError
 from documents.parsers import make_thumbnail_from_pdf
-from paperless.models import OutputTypeChoices
-from paperless.parsers.utils import tika_response_or_partial
+from paperless.parsers.utils import pdfa_level
+from paperless.parsers.utils import run_pdf_converter
 from paperless.version import __full_version_str__
 from paperless_mail.models import MailRule
 
@@ -60,11 +54,25 @@ _SUPPORTED_MIME_TYPES: dict[str, str] = {
 }
 
 
+def html_text(source: str) -> str:
+    try:
+        tree = html.document_fromstring(source, parser=html.HTMLParser(no_network=True))
+    except (etree.ParserError, ValueError):
+        return ""
+    for node in list(tree.iterdescendants()):
+        if isinstance(node, html.HtmlElement) and (
+            node.tag in {"head", "script", "style", "template", "noscript"}
+            or "hidden" in node.attrib
+        ):
+            node.drop_tree()
+    return " ".join(map(str, tree.itertext()))
+
+
 class MailDocumentParser:
     """Parse .eml email files for Paperless-ngx.
 
-    Uses imap_tools to parse .eml files, generates a PDF using Gotenberg,
-    and sends the HTML part to a Tika server for text extraction.  Because
+    Uses imap_tools to parse .eml files, generates a PDF using WeasyPrint,
+    and extracts the HTML body text locally.  Because
     EML files cannot be rendered natively in a browser, the parser always
     produces a PDF rendition (requires_pdf_rendition=True).
 
@@ -255,7 +263,7 @@ class MailDocumentParser:
                 fmt_text += f"Attachments: {', '.join(att)}\n\n"
 
             if mail.html:
-                fmt_text += "HTML content: " + strip_text(self.tika_parse(mail.html))
+                fmt_text += "HTML content: " + strip_text(html_text(mail.html))
 
             fmt_text += f"\n\n{strip_text(mail.text)}"
 
@@ -309,7 +317,7 @@ class MailDocumentParser:
         Returns
         -------
         Path | None
-            Path to the PDF produced by Gotenberg, or None if parse has not
+            Path to the PDF produced by WeasyPrint, or None if parse has not
             been called yet.
         """
         return self._archive_path
@@ -447,22 +455,6 @@ class MailDocumentParser:
     # Email-specific methods
     # ------------------------------------------------------------------
 
-    def _settings_to_gotenberg_pdfa(self) -> PdfAFormat | None:
-        """Convert the OCR output type setting to a Gotenberg PdfAFormat."""
-        if settings.OCR_OUTPUT_TYPE in {
-            OutputTypeChoices.PDF_A,
-            OutputTypeChoices.PDF_A2,
-        }:
-            return PdfAFormat.A2b
-        elif settings.OCR_OUTPUT_TYPE == OutputTypeChoices.PDF_A1:  # pragma: no cover
-            logger.warning(
-                "Gotenberg does not support PDF/A-1a, choosing PDF/A-2b instead",
-            )
-            return PdfAFormat.A2b
-        elif settings.OCR_OUTPUT_TYPE == OutputTypeChoices.PDF_A3:  # pragma: no cover
-            return PdfAFormat.A3b
-        return None
-
     @staticmethod
     def parse_file_to_message(filepath: Path) -> MailMessage:
         """Parse the given .eml file into a MailMessage object.
@@ -499,123 +491,44 @@ class MailDocumentParser:
 
         return parsed
 
-    def tika_parse(self, html: str) -> str:
-        """Send HTML content to the Tika server for text extraction.
-
-        Parameters
-        ----------
-        html:
-            HTML string to parse.
-
-        Returns
-        -------
-        str
-            Extracted plain text.
-
-        Raises
-        ------
-        documents.parsers.ParseError
-            If the Tika server cannot be reached or returns an error.
-        """
-        logger.info("Sending content to Tika server")
-
-        try:
-            with TikaClient(tika_url=settings.TIKA_ENDPOINT) as client:
-                parsed = tika_response_or_partial(
-                    lambda: client.tika.as_text.from_buffer(html, "text/html"),
-                    source="email HTML content",
-                    log=logger,
-                )
-
-                if parsed.content is not None:
-                    return parsed.content.strip()
-                return ""
-        except Exception as err:
-            raise ParseError(
-                f"Could not parse content with tika server at "
-                f"{settings.TIKA_ENDPOINT}: {err}",
-            ) from err
-
     def generate_pdf(
         self,
-        mail_message: MailMessage,
+        mail: MailMessage,
         pdf_layout: MailRule.PdfLayout | None = None,
     ) -> Path:
-        """Generate a PDF from the email message.
-
-        Creates separate PDFs for the email body and HTML content, then
-        merges them according to the requested layout.
-
-        Parameters
-        ----------
-        mail_message:
-            Parsed email message.
-        pdf_layout:
-            Layout option for the PDF. Falls back to the
-            EMAIL_PARSE_DEFAULT_LAYOUT setting if omitted or set to System default.
-
-        Returns
-        -------
-        Path
-            Path to the generated PDF inside the temporary directory.
-        """
-        archive_path = Path(self._tempdir) / "merged.pdf"
-
-        # Apply PDF/A conversion once, when producing the final archive.
-        mail_pdf_file = self.generate_pdf_from_mail(
-            mail_message,
-            convert_to_pdfa=not mail_message.html,
+        """Render selected parts into one PDF, sharing only inline images."""
+        layout = pdf_layout or MailRule.PdfLayout(settings.EMAIL_PARSE_DEFAULT_LAYOUT)
+        summary = self.mail_to_html(mail)
+        work = summary.parent
+        parts = [summary.name]
+        images = {}
+        if mail.html and layout != MailRule.PdfLayout.TEXT_ONLY:
+            body = work / "body.html"
+            body.write_text(mail.html, encoding="utf-8")
+            if layout == MailRule.PdfLayout.HTML_ONLY:
+                parts = [body.name]
+            elif layout == MailRule.PdfLayout.HTML_TEXT:
+                parts.insert(0, body.name)
+            else:
+                parts.append(body.name)
+            for i, attachment in enumerate(mail.attachments):
+                if attachment.content_id and attachment.content_type in {
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif",
+                    "image/webp",
+                }:
+                    image = work / f"image-{i}"
+                    image.write_bytes(attachment.payload)
+                    images[f"cid:{attachment.content_id}"] = (
+                        image.name,
+                        attachment.content_type,
+                    )
+        (work / "mail.json").write_text(json.dumps([parts, images, pdfa_level()]))
+        return run_pdf_converter(
+            [sys.executable, str(Path(__file__).with_name("render_mail.py").resolve())],
+            work / "mail.pdf",
         )
-
-        if pdf_layout in (None, MailRule.PdfLayout.DEFAULT):
-            pdf_layout = MailRule.PdfLayout(settings.EMAIL_PARSE_DEFAULT_LAYOUT)
-
-        # If no HTML content, create the PDF from the message.
-        # Otherwise, create 2 PDFs and merge them with Gotenberg.
-        if not mail_message.html:
-            shutil.copyfile(mail_pdf_file, archive_path)
-        else:
-            pdf_of_html_content = self.generate_pdf_from_html(
-                mail_message.html,
-                mail_message.attachments,
-                convert_to_pdfa=False,
-            )
-
-            logger.debug("Merging email text and HTML content into single PDF")
-
-            match pdf_layout:
-                case MailRule.PdfLayout.HTML_TEXT:
-                    sources = [pdf_of_html_content, mail_pdf_file]
-                case MailRule.PdfLayout.HTML_ONLY:
-                    sources = [pdf_of_html_content]
-                case MailRule.PdfLayout.TEXT_ONLY:
-                    sources = [mail_pdf_file]
-                case MailRule.PdfLayout.TEXT_HTML | _:
-                    sources = [mail_pdf_file, pdf_of_html_content]
-
-            with GotenbergClient(
-                host=settings.TIKA_GOTENBERG_ENDPOINT,
-                timeout=settings.CELERY_TASK_TIME_LIMIT,
-            ) as client:
-                route = client.pdf.pipe()
-                # Gotenberg merges in the alphanumeric order of the upload names
-                for index, source in enumerate(sources, start=1):
-                    route.add_file(source, name=f"{index}-{source.name}")
-                route.add_stage(Merge())
-
-                # Configure requested PDF/A formatting, if any
-                pdf_a_format = self._settings_to_gotenberg_pdfa()
-                if pdf_a_format is not None:
-                    route.add_stage(Remediate(pdf_a_format))
-
-                try:
-                    route.run().to_file(archive_path)
-                except Exception as err:
-                    raise ParseError(
-                        f"Error while merging email HTML into PDF: {err}",
-                    ) from err
-
-        return archive_path
 
     def mail_to_html(self, mail: MailMessage) -> Path:
         """Convert the given email into an HTML file using a template.
@@ -685,173 +598,3 @@ class MailDocumentParser:
         html_file.write_text(render_to_string("email_msg_template.html", context=data))
 
         return html_file
-
-    def generate_pdf_from_mail(
-        self,
-        mail: MailMessage,
-        *,
-        convert_to_pdfa: bool = True,
-    ) -> Path:
-        """Create a PDF from the email body using an HTML template and Gotenberg.
-
-        Parameters
-        ----------
-        mail:
-            Parsed mail message.
-        convert_to_pdfa:
-            Apply the configured PDF/A format to this output.
-
-        Returns
-        -------
-        Path
-            Path to the generated PDF inside the temporary directory.
-
-        Raises
-        ------
-        documents.parsers.ParseError
-            If Gotenberg returns an error.
-        """
-        logger.info("Converting mail to PDF")
-
-        css_file = (
-            Path(__file__).parent.parent.parent
-            / "paperless_mail"
-            / "templates"
-            / "output.css"
-        )
-        email_html_file = self.mail_to_html(mail)
-
-        with GotenbergClient(
-            host=settings.TIKA_GOTENBERG_ENDPOINT,
-            timeout=settings.CELERY_TASK_TIME_LIMIT,
-        ) as client:
-            route = client.chromium.html_to_pdf()
-            if convert_to_pdfa:
-                pdf_a_format = self._settings_to_gotenberg_pdfa()
-                if pdf_a_format is not None:
-                    route.add_stage(Remediate(pdf_a_format))
-
-            try:
-                response = (
-                    route.index(email_html_file)
-                    .resource(css_file)
-                    .margins(
-                        PageMarginsType(
-                            top=Measurement(0.1, MeasurementUnitType.Inches),
-                            bottom=Measurement(0.1, MeasurementUnitType.Inches),
-                            left=Measurement(0.1, MeasurementUnitType.Inches),
-                            right=Measurement(0.1, MeasurementUnitType.Inches),
-                        ),
-                    )
-                    .size(A4)
-                    .scale(1.0)
-                    .run()
-                )
-            except Exception as err:
-                raise ParseError(
-                    f"Error while converting email to PDF: {err}",
-                ) from err
-
-        email_as_pdf_file = Path(self._tempdir) / "email_as_pdf.pdf"
-        email_as_pdf_file.write_bytes(response.single())
-
-        return email_as_pdf_file
-
-    def generate_pdf_from_html(
-        self,
-        orig_html: str,
-        attachments: list[MailAttachment],
-        *,
-        convert_to_pdfa: bool = True,
-    ) -> Path:
-        """Generate a PDF from the HTML content of the email.
-
-        Parameters
-        ----------
-        orig_html:
-            Raw HTML string from the email body.
-        attachments:
-            List of email attachments (used as inline resources).
-        convert_to_pdfa:
-            Apply the configured PDF/A format to this output.
-
-        Returns
-        -------
-        Path
-            Path to the generated PDF inside the temporary directory.
-
-        Raises
-        ------
-        documents.parsers.ParseError
-            If Gotenberg returns an error.
-        """
-
-        def clean_html_script(text: str) -> str:
-            compiled_open = re.compile(re.escape("<script"), re.IGNORECASE)
-            text = compiled_open.sub("<div hidden ", text)
-
-            compiled_close = re.compile(re.escape("</script"), re.IGNORECASE)
-            text = compiled_close.sub("</div", text)
-            return text
-
-        logger.info("Converting message html to PDF")
-
-        tempdir = Path(self._tempdir)
-
-        html_clean = clean_html_script(orig_html)
-        html_clean_file = tempdir / "index.html"
-        html_clean_file.write_text(html_clean)
-
-        with GotenbergClient(
-            host=settings.TIKA_GOTENBERG_ENDPOINT,
-            timeout=settings.CELERY_TASK_TIME_LIMIT,
-        ) as client:
-            route = client.chromium.html_to_pdf()
-            if convert_to_pdfa:
-                pdf_a_format = self._settings_to_gotenberg_pdfa()
-                if pdf_a_format is not None:
-                    route.add_stage(Remediate(pdf_a_format))
-
-            # Add attachments as resources, cleaning the filename and replacing
-            # it in the index file for inclusion
-            for attachment in attachments:
-                # Clean the attachment name to be valid
-                name_cid = f"cid:{attachment.content_id}"
-                name_clean = "".join(e for e in name_cid if e.isalnum())
-
-                # Write attachment payload to a temp file
-                temp_file = tempdir / name_clean
-                temp_file.write_bytes(attachment.payload)
-
-                route.resource(temp_file)
-
-                # Replace as needed the name with the clean name
-                html_clean = html_clean.replace(name_cid, name_clean)
-
-            # Now store the cleaned up HTML version
-            html_clean_file = tempdir / "index.html"
-            html_clean_file.write_text(html_clean)
-            # This is our index file, the main page basically
-            route.index(html_clean_file)
-
-            # Set page size, margins
-            route.margins(
-                PageMarginsType(
-                    top=Measurement(0.1, MeasurementUnitType.Inches),
-                    bottom=Measurement(0.1, MeasurementUnitType.Inches),
-                    left=Measurement(0.1, MeasurementUnitType.Inches),
-                    right=Measurement(0.1, MeasurementUnitType.Inches),
-                ),
-            ).size(A4).scale(1.0)
-
-            try:
-                response = route.run()
-
-            except Exception as err:
-                raise ParseError(
-                    f"Error while converting document to PDF: {err}",
-                ) from err
-
-        html_pdf = tempdir / "html.pdf"
-        html_pdf.write_bytes(response.single())
-        return html_pdf

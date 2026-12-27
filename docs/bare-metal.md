@@ -19,6 +19,8 @@ The bare metal route gives you more control, but it requires manual installation
     ```shell-session
     apt install python3 python3-pip python3-dev python3-setuptools python3-wheel build-essential \
       pkg-config fonts-liberation gnupg libmagic-dev poppler-utils \
+      libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui libreoffice-draw-nogui \
+      libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
       unpaper ghostscript icc-profiles-free qpdf libxml2 pngquant zlib1g tesseract-ocr
     ```
 

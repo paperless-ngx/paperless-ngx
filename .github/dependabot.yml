@@ -71,8 +71,7 @@ updates:
           - "ocrmypdf"
           - "pdf2image"
           - "zxing-cpp"
-          - "tika-client"
-          - "gotenberg-client"
+          - "weasyprint"
           - "python-magic"
           - "python-gnupg"
       # Data, NLP, and Search
@@ -138,12 +137,6 @@ updates:
       include: "scope"
     groups:
       # Individual groups for each image
-      gotenberg:
-        patterns:
-          - "docker.io/gotenberg/gotenberg*"
-      tika:
-        patterns:
-          - "docker.io/apache/tika*"
       redis:
         patterns:
           - "docker.io/library/redis*"

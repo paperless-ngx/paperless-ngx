@@ -69,7 +69,7 @@ for details.
 
 - PDF documents and PNG, JPEG, TIFF, GIF, BMP, WebP and HEIC images are processed with OCR.
 - Plain text and CSV files are added as they are.
-- With the optional [Tika integration](configuration.md#tika), Paperless also supports Office documents (.docx, .doc, .odt, .rtf, .ppt,
+- Paperless also supports [Office documents](configuration.md#office-email) (.docx, .doc, .odt, .rtf, .ppt,
   .pptx, .odp, .xls, .xlsx, .ods) and emails (.eml).
 
 ### Duplicate documents

@@ -17,11 +17,7 @@ DevContainers are a feature in VSCode that allows you to develop within a Docker
 
 ## DevContainer Setup
 
-The DevContainer configuration provides up all the necessary services for Paperless-ngx, including:
-
-- Redis
-- Gotenberg
-- Tika
+The DevContainer includes Redis and the dependencies for Office and email conversion.
 
 Data is stored using Docker volumes to ensure persistence across container restarts.
 

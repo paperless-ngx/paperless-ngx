@@ -12,19 +12,21 @@ import codecs
 import logging
 import os
 import re
+import signal
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Final
 
-from tika_client.exceptions import TikaEmbeddedParseError
+import pikepdf
+from django.conf import settings
+
+from documents.parsers import ParseError
+from paperless.config import OutputTypeConfig
+from paperless.models import OutputTypeChoices
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
-    from tika_client import TikaResponse
-
     from paperless.parsers import MetadataEntry
 
 logger = logging.getLogger("paperless.parsers.utils")
@@ -412,42 +414,43 @@ def extract_pdf_metadata(
     return result
 
 
-def tika_response_or_partial(
-    request: Callable[[], TikaResponse],
-    *,
-    source: str,
-    log: logging.Logger,
-) -> TikaResponse:
-    """Run a Tika request, accepting a parse which only partly succeeded.
+def pdfa_level() -> int:
+    output = OutputTypeConfig().output_type
+    if output == OutputTypeChoices.PDF:
+        return 0
+    return 3 if output == OutputTypeChoices.PDF_A3 else 2
 
-    Parameters
-    ----------
-    request:
-        Performs the Tika request and returns its response.
-    source:
-        Names what was sent to Tika, for the log messages.
-    log:
-        Logger for the warnings.
 
-    Returns
-    -------
-    TikaResponse
-        The response, which may be missing the content of an embedded
-        document or content past Tika's time limit.
-    """
+def run_pdf_converter(args: list[str], output: Path) -> Path:
+    work = output.parent.resolve()
+    env = {
+        k: os.environ[k]
+        for k in ("PATH", "LANG", "LC_ALL", "DYLD_FALLBACK_LIBRARY_PATH", "PYTHONPATH")
+        if k in os.environ
+    }
+    env.update(HOME=str(work), TMPDIR=str(work), SAL_USE_VCLPLUGIN="svp")
     try:
-        response = request()
-    except TikaEmbeddedParseError as err:
-        log.warning(
-            "Tika could not parse an embedded document in %s, "
-            "its content is missing: %s",
-            source,
-            err,
-        )
-        response = err.partial
-    if response.truncated:
-        log.warning(
-            "Tika reached its time limit parsing %s, the content is incomplete",
-            source,
-        )
-    return response
+        with subprocess.Popen(
+            args,
+            cwd=work,
+            env=env,
+            start_new_session=True,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        ) as proc:
+            try:
+                status = proc.wait(
+                    timeout=max(1, min(120, settings.CELERY_TASK_TIME_LIMIT - 5)),
+                )
+            except subprocess.TimeoutExpired as exc:
+                os.killpg(proc.pid, signal.SIGKILL)
+                raise ParseError("Local document conversion timed out") from exc
+        if status or not output.is_file():
+            raise ParseError(f"Local converter failed to produce a PDF (exit {status})")
+        with pikepdf.open(output, attempt_recovery=False) as pdf:
+            if not pdf.pages:
+                raise ParseError("Local converter returned an empty PDF")
+    except (OSError, pikepdf.PdfError) as exc:
+        raise ParseError(f"Local conversion failed: {exc}") from exc
+    return output

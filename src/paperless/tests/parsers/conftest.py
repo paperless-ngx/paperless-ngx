@@ -16,7 +16,6 @@ from paperless.parsers.mail import MailDocumentParser
 from paperless.parsers.remote import RemoteDocumentParser
 from paperless.parsers.tesseract import RasterisedDocumentParser
 from paperless.parsers.text import TextDocumentParser
-from paperless.parsers.tika import TikaDocumentParser
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -170,89 +169,6 @@ def no_engine_settings(
 
 
 # ------------------------------------------------------------------
-# Tika parser sample files
-# ------------------------------------------------------------------
-
-
-@pytest.fixture(scope="session")
-def tika_samples_dir(parser_samples_dir: Path) -> Path:
-    """Absolute path to the Tika parser sample files directory.
-
-    Returns
-    -------
-    Path
-        ``<parser_samples_dir>/tika/``
-    """
-    return parser_samples_dir / "tika"
-
-
-@pytest.fixture(scope="session")
-def sample_odt_file(tika_samples_dir: Path) -> Path:
-    """Path to a sample ODT file.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``tika/sample.odt``.
-    """
-    return tika_samples_dir / "sample.odt"
-
-
-@pytest.fixture(scope="session")
-def sample_docx_file(tika_samples_dir: Path) -> Path:
-    """Path to a sample DOCX file.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``tika/sample.docx``.
-    """
-    return tika_samples_dir / "sample.docx"
-
-
-@pytest.fixture(scope="session")
-def sample_doc_file(tika_samples_dir: Path) -> Path:
-    """Path to a sample DOC file.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``tika/sample.doc``.
-    """
-    return tika_samples_dir / "sample.doc"
-
-
-@pytest.fixture(scope="session")
-def sample_broken_odt(tika_samples_dir: Path) -> Path:
-    """Path to a broken ODT file that triggers the multi-part fallback.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``tika/multi-part-broken.odt``.
-    """
-    return tika_samples_dir / "multi-part-broken.odt"
-
-
-# ------------------------------------------------------------------
-# Tika parser instance
-# ------------------------------------------------------------------
-
-
-@pytest.fixture()
-def tika_parser() -> Generator[TikaDocumentParser, None, None]:
-    """Yield a TikaDocumentParser and clean up its temporary directory afterwards.
-
-    Yields
-    ------
-    TikaDocumentParser
-        A ready-to-use parser instance.
-    """
-    with TikaDocumentParser() as parser:
-        yield parser
-
-
-# ------------------------------------------------------------------
 # Mail parser sample files
 # ------------------------------------------------------------------
 
@@ -330,30 +246,6 @@ def html_email_file(mail_samples_dir: Path) -> Path:
 
 
 @pytest.fixture(scope="session")
-def html_email_pdf_file(mail_samples_dir: Path) -> Path:
-    """Path to the expected PDF rendition of the HTML email.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``mail/html.eml.pdf``.
-    """
-    return mail_samples_dir / "html.eml.pdf"
-
-
-@pytest.fixture(scope="session")
-def html_email_thumbnail_file(mail_samples_dir: Path) -> Path:
-    """Path to the expected thumbnail for the HTML email.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``mail/html.eml.pdf.webp``.
-    """
-    return mail_samples_dir / "html.eml.pdf.webp"
-
-
-@pytest.fixture(scope="session")
 def html_email_html_file(mail_samples_dir: Path) -> Path:
     """Path to the HTML body of the HTML email sample.
 
@@ -363,30 +255,6 @@ def html_email_html_file(mail_samples_dir: Path) -> Path:
         Absolute path to ``mail/html.eml.html``.
     """
     return mail_samples_dir / "html.eml.html"
-
-
-@pytest.fixture(scope="session")
-def merged_pdf_first(mail_samples_dir: Path) -> Path:
-    """Path to the first PDF used in PDF-merge tests.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``mail/first.pdf``.
-    """
-    return mail_samples_dir / "first.pdf"
-
-
-@pytest.fixture(scope="session")
-def merged_pdf_second(mail_samples_dir: Path) -> Path:
-    """Path to the second PDF used in PDF-merge tests.
-
-    Returns
-    -------
-    Path
-        Absolute path to ``mail/second.pdf``.
-    """
-    return mail_samples_dir / "second.pdf"
 
 
 # ------------------------------------------------------------------
@@ -405,14 +273,6 @@ def mail_parser() -> Generator[MailDocumentParser, None, None]:
     """
     with MailDocumentParser() as parser:
         yield parser
-
-
-@pytest.fixture(scope="session")
-def nginx_base_url() -> Generator[str, None, None]:
-    """
-    The base URL for the nginx HTTP server we expect to be alive
-    """
-    yield "http://localhost:8080"
 
 
 # ------------------------------------------------------------------

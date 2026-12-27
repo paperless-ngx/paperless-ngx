@@ -127,6 +127,15 @@ ARG RUNTIME_PACKAGES="\
   fonts-liberation \
   gettext \
   ghostscript \
+  libreoffice-writer-nogui \
+  libreoffice-calc-nogui \
+  libreoffice-impress-nogui \
+  libreoffice-draw-nogui \
+  libpango-1.0-0 \
+  libpangoft2-1.0-0 \
+  libharfbuzz-subset0 \
+  fonts-crosextra-carlito \
+  fonts-crosextra-caladea \
   gnupg \
   icc-profiles-free \
   # PostgreSQL

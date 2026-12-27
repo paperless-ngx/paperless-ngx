@@ -54,9 +54,6 @@ credentials you provided during the installation script.
     database backend. Save it in a local directory as `docker-compose.yml`.
     Also download `docker-compose.env` and `.env` into that same directory.
 
-    If you want to enable optional support for Office and other documents, download a
-    file with `-tika` in the file name.
-
     !!! tip
 
         For new installations, it is recommended to use PostgreSQL as the

@@ -134,15 +134,6 @@ ask "Database backend" "postgres" "postgres sqlite mariadb"
 DATABASE_BACKEND=$ask_result
 
 echo ""
-echo "Paperless is able to use Apache Tika to support Office documents such as"
-echo "Word, Excel, PowerPoint, and LibreOffice equivalents. This feature"
-echo "requires more resources due to the required services."
-echo ""
-
-ask "Enable Apache Tika?" "no" "yes no"
-TIKA_ENABLED=$ask_result
-
-echo ""
 echo "Specify the default language that most of your documents are written in."
 echo "Use ISO 639-2, (T) variant language codes: "
 echo "https://www.loc.gov/standards/iso639-2/php/code_list.php"
@@ -297,7 +288,6 @@ echo ""
 echo "URL: $URL"
 echo "Port: $PORT"
 echo "Database: $DATABASE_BACKEND"
-echo "Tika enabled: $TIKA_ENABLED"
 echo "OCR language: $OCR_LANGUAGE"
 echo "User id: $USERMAP_UID"
 echo "Group id: $USERMAP_GID"
@@ -316,13 +306,7 @@ mkdir -p "$TARGET_FOLDER"
 
 cd "$TARGET_FOLDER"
 
-DOCKER_COMPOSE_VERSION=$DATABASE_BACKEND
-
-if [[ $TIKA_ENABLED == "yes" ]] ; then
-	DOCKER_COMPOSE_VERSION="$DOCKER_COMPOSE_VERSION-tika"
-fi
-
-wget "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/main/docker/compose/docker-compose.$DOCKER_COMPOSE_VERSION.yml" -O docker-compose.yml
+wget "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/main/docker/compose/docker-compose.$DATABASE_BACKEND.yml" -O docker-compose.yml
 wget "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/main/docker/compose/.env" -O .env
 
 SECRET_KEY=$(LC_ALL=C tr -dc 'a-zA-Z0-9!#$%&()*+,-./:;<=>?@[\]^_`{|}~' < /dev/urandom | dd bs=1 count=64 2>/dev/null)

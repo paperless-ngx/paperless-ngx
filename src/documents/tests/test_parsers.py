@@ -1,11 +1,9 @@
 import subprocess
-from collections.abc import Generator
 from pathlib import Path
 
 import pikepdf
 import pytest
 from PIL import Image
-from pytest_django.fixtures import Settings
 from pytest_mock import MockerFixture
 
 from documents.parsers import PageImageFormat
@@ -17,24 +15,10 @@ from documents.parsers import get_default_thumbnail
 from documents.parsers import get_supported_file_extensions
 from documents.parsers import make_thumbnail_from_pdf
 from documents.parsers import rasterize_pdf_page
+from paperless.parsers.office import OfficeDocumentParser
 from paperless.parsers.registry import get_parser_registry
-from paperless.parsers.registry import reset_parser_registry
 from paperless.parsers.tesseract import RasterisedDocumentParser
 from paperless.parsers.text import TextDocumentParser
-from paperless.parsers.tika import TikaDocumentParser
-
-
-@pytest.fixture()
-def _tika_registry(settings: Settings) -> Generator[None, None, None]:
-    """
-    Rebuild the parser registry with Tika enabled for the duration of the
-    test, then reset on exit so other tests see the default (Tika-disabled)
-    registry.
-    """
-    settings.TIKA_ENABLED = True
-    reset_parser_registry()
-    yield
-    reset_parser_registry()
 
 
 @pytest.mark.django_db
@@ -88,7 +72,6 @@ class TestParserAvailability:
             TextDocumentParser,
         )
 
-    @pytest.mark.usefixtures("_tika_registry")
     @pytest.mark.parametrize(
         ("mime_type", "ext"),
         [
@@ -106,20 +89,20 @@ class TestParserAvailability:
             ),
         ],
     )
-    def test_tika_parser(self, mime_type: str, ext: str) -> None:
+    def test_office_parser(self, mime_type: str, ext: str) -> None:
         """
         GIVEN:
             - Various mime types of an office document form
         WHEN:
             - The parser class is instantiated
         THEN:
-            - The Tika/Gotenberg based parser is returned
+            - The Office parser is returned
         """
         assert ext in get_supported_file_extensions()
         assert get_default_file_extension(mime_type) == ext
         assert isinstance(
             get_parser_registry().get_parser_for_file(mime_type, "")(),
-            TikaDocumentParser,
+            OfficeDocumentParser,
         )
 
     def test_no_parser_for_mime(self) -> None:

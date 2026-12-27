@@ -1,6 +1,6 @@
 {
     "name": "Paperless Development",
-    "dockerComposeFile": "docker-compose.devcontainer.sqlite-tika.yml",
+    "dockerComposeFile": "docker-compose.devcontainer.sqlite.yml",
     "service": "paperless-development",
     "workspaceFolder": "/usr/src/paperless/paperless-ngx",
     "forwardPorts": [4200, 8000],

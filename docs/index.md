@@ -202,7 +202,7 @@ Paperless-ngx also includes:
 - Parallel processing of documents on multi core systems.
 - A sanity checker that makes sure your document archive is in good health.
 
-[^1]: Office document and email consumption support is optional and provided by Apache Tika (see [configuration](configuration.md#tika))
+[^1]: [Office documents and email](configuration.md#office-email) are converted locally.
 
 ## Ecosystem { .home-heading }
 
