@@ -41,12 +41,14 @@ class LocalizationPromptContext(PromptContext):
 class ChatQaPromptContext(PromptContext):
     template_name: ClassVar[PromptName] = PromptName.CHAT_QA
     output_language: str | None
+    additional_instructions: str = ""
 
 
 @dataclass(frozen=True, slots=True)
 class ChatRefinePromptContext(PromptContext):
     template_name: ClassVar[PromptName] = PromptName.CHAT_REFINE
     output_language: str | None
+    additional_instructions: str = ""
 
 
 @dataclass(frozen=True, slots=True)

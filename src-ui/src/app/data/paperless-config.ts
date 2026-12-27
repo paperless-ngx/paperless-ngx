@@ -443,6 +443,22 @@ export const PaperlessConfigOptions: ConfigOption[] = [
     category: ConfigCategory.AI,
     note: $localize`Applies to manual and workflow suggestions. For example, “Keep titles short and omit dates.”`,
   },
+  {
+    key: 'llm_chat_instructions',
+    title: $localize`Additional instructions for AI chat`,
+    type: ConfigOptionType.TextArea,
+    config_key: 'PAPERLESS_AI_LLM_CHAT_INSTRUCTIONS',
+    category: ConfigCategory.AI,
+    note: $localize`For example, “Answer briefly and list amounts in a table.”`,
+  },
+  {
+    key: 'llm_chat_context_chars',
+    title: $localize`AI chat context budget`,
+    type: ConfigOptionType.Number,
+    config_key: 'PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS',
+    category: ConfigCategory.AI,
+    note: $localize`Maximum characters of document text sent for a chat question. Leave empty to use the best matching passages only.`,
+  },
 ]
 
 export interface PaperlessConfig extends ObjectWithId {
@@ -492,5 +508,7 @@ export interface PaperlessConfig extends ObjectWithId {
   llm_endpoint: string
   llm_output_language: string
   llm_additional_instructions: string
+  llm_chat_instructions: string
+  llm_chat_context_chars: number
   llm_request_timeout: number
 }

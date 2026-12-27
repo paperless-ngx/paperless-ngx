@@ -8,6 +8,7 @@ from typing import Literal
 from typing import NamedTuple
 
 from asgiref.sync import sync_to_async
+from django.conf import settings
 from django.db import connections
 from django.db.models import QuerySet
 
@@ -44,15 +45,30 @@ MAX_CHAT_REFERENCES = CHAT_RETRIEVER_TOP_K
 CONDENSE_ASSISTANT_MESSAGE_LENGTH = 500
 # Room left for the rewritten question, which is one short line.
 CONDENSE_NUM_OUTPUT = 256
+# Used instead of the above when a chat context budget is configured
+CHAT_BUDGET_CANDIDATES = 400
+CHAT_BUDGET_MAX_REFERENCES = 30
+CHAT_WHOLE_DOCUMENT_CHARS = 10_000
+CHAT_MAX_LONG_DOCUMENTS = 4
+CHAT_PASSAGES_PER_LONG_DOCUMENT = 1
+CHAT_PASSAGES_SINGLE_DOCUMENT = 20
 
 
-def _build_chat_prompt(output_language: str | None) -> str:
-    return render_prompt(ChatQaPromptContext(output_language=output_language))
-
-
-def _build_refine_prompt(output_language: str | None) -> str:
+def _build_chat_prompt(output_language: str | None, instructions: str = "") -> str:
     return render_prompt(
-        ChatRefinePromptContext(output_language=output_language),
+        ChatQaPromptContext(
+            output_language=output_language,
+            additional_instructions=instructions,
+        ),
+    )
+
+
+def _build_refine_prompt(output_language: str | None, instructions: str = "") -> str:
+    return render_prompt(
+        ChatRefinePromptContext(
+            output_language=output_language,
+            additional_instructions=instructions,
+        ),
     )
 
 
@@ -146,9 +162,64 @@ def _permitted_documents_filter(store, permitted_ids: set[int]):
     return exclude_document_ids_filter(str(pk) for pk in denied_ids)
 
 
+def _fill_context(
+    documents: QuerySet[Document],
+    nodes: list["NodeWithScore"],
+    budget: int,
+) -> list["NodeWithScore"]:
+    """Fill a character budget document by document, best match first."""
+    from llama_index.core.schema import NodeWithScore
+    from llama_index.core.schema import TextNode
+
+    by_document: dict[int, list[NodeWithScore]] = {}
+    for node in nodes:
+        by_document.setdefault(int(node.metadata["document_id"]), []).append(node)
+
+    contents = dict(
+        documents.filter(pk__in=by_document).values_list("pk", "content"),
+    )
+    passages = (
+        CHAT_PASSAGES_PER_LONG_DOCUMENT
+        if documents.count() > 1
+        else CHAT_PASSAGES_SINGLE_DOCUMENT
+    )
+    long_documents = 0
+    selected: list[NodeWithScore] = []
+    for document_id, document_nodes in by_document.items():
+        if document_id not in contents:
+            continue
+        content = contents[document_id] or ""
+        is_long = len(content) > CHAT_WHOLE_DOCUMENT_CHARS
+        if is_long and long_documents >= CHAT_MAX_LONG_DOCUMENTS:
+            continue
+        if content and not is_long:
+            best = document_nodes[0]
+            chosen = [
+                NodeWithScore(
+                    node=TextNode(
+                        text=content,
+                        metadata=best.metadata,
+                        excluded_llm_metadata_keys=["document_id"],
+                    ),
+                    score=best.score,
+                ),
+            ]
+        else:
+            chosen = document_nodes[:passages]
+        size = sum(len(node.get_content()) for node in chosen)
+        if size > budget:
+            continue
+        budget -= size
+        long_documents += is_long
+        selected.extend(chosen)
+    # A budget too small for any document must not turn into "no content"
+    return selected or nodes[:CHAT_RETRIEVER_TOP_K]
+
+
 def _get_document_references(
     documents: QuerySet[Document],
     top_nodes: list,
+    max_references: int = MAX_CHAT_REFERENCES,
 ) -> list[dict[str, int | str]]:
     candidate_ids: set[int] = set()
     for node in top_nodes:
@@ -180,7 +251,7 @@ def _get_document_references(
             _build_document_reference(document, node.metadata.get("title")),
         )
 
-        if len(references) >= MAX_CHAT_REFERENCES:  # pragma: no cover
+        if len(references) >= max_references:  # pragma: no cover
             break
 
     return references
@@ -324,9 +395,17 @@ def _build_synthesizer(
             chunk_size=chunk_size,
             context_size=config.llm_context_size,
         ),
-        text_qa_template=PromptTemplate(template=_build_chat_prompt(output_language)),
+        text_qa_template=PromptTemplate(
+            template=_build_chat_prompt(
+                output_language,
+                config.llm_chat_instructions,
+            ),
+        ),
         refine_template=PromptTemplate(
-            template=_build_refine_prompt(output_language),
+            template=_build_refine_prompt(
+                output_language,
+                config.llm_chat_instructions,
+            ),
         ),
         streaming=True,
     )
@@ -362,6 +441,7 @@ def _prepare_chat(
     from llama_index.core.retrievers import VectorIndexRetriever
 
     config = AIConfig()
+    context_chars = config.llm_chat_context_chars
     permitted_ids: set[int] | None = None
     if unrestricted:
         # Exclude trashed ids (usually few) rather than send every permitted
@@ -380,7 +460,9 @@ def _prepare_chat(
         index = load_or_build_index(config, store)
         retriever = VectorIndexRetriever(
             index=index,
-            similarity_top_k=CHAT_RETRIEVER_TOP_K,
+            similarity_top_k=(
+                CHAT_BUDGET_CANDIDATES if context_chars else CHAT_RETRIEVER_TOP_K
+            ),
             filters=filters,
         )
 
@@ -388,7 +470,9 @@ def _prepare_chat(
         # during it, so release the pooled DB connection for its duration. See
         # #12976.
         with db_connection_released():
-            top_nodes = retriever.retrieve(query_str)
+            top_nodes = retriever.retrieve(
+                settings.LLM_EMBEDDING_QUERY_PREFIX + query_str,
+            )
 
     if permitted_ids is not None:
         # An exclusion filter fails open for a document indexed after the
@@ -399,11 +483,18 @@ def _prepare_chat(
             if int(node.metadata["document_id"]) in permitted_ids
         ]
 
+    if context_chars:
+        top_nodes = _fill_context(documents, top_nodes, context_chars)
+
     if not top_nodes:
         logger.warning("No nodes found for the given documents.")
         return None
 
-    references = _get_document_references(documents, top_nodes)
+    references = _get_document_references(
+        documents,
+        top_nodes,
+        CHAT_BUDGET_MAX_REFERENCES if context_chars else MAX_CHAT_REFERENCES,
+    )
 
     client = client or AIClient()
     # Chunk size limit equal to the context size lets llama_index pack the retrieved

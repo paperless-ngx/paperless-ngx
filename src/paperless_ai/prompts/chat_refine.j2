@@ -16,4 +16,8 @@ Using the existing answer and the new context above, refine the answer to better
 {% if output_language %}
 Respond in {{ output_language | replace("{", "{{") | replace("}", "}}") }}.
 {% endif %}
+{% if additional_instructions %}
+Additional instructions:
+{{ additional_instructions | replace("{", "{{") | replace("}", "}}") }}
+{% endif %}
 Refined Answer:

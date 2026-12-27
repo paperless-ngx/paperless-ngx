@@ -309,10 +309,11 @@ def test_stream_chat_empty_document_list() -> None:
 
 def test_stream_chat_no_matching_nodes() -> None:
     with (
-        patch("paperless_ai.chat.AIConfig"),
+        patch("paperless_ai.chat.AIConfig") as mock_config_cls,
         patch("paperless_ai.chat.AIClient") as mock_client_cls,
         patch("paperless_ai.chat.load_or_build_index") as mock_load_index,
     ):
+        mock_config_cls.return_value.llm_chat_context_chars = 0
         mock_client = MagicMock()
         mock_client_cls.return_value = mock_client
         mock_client.llm = MagicMock()

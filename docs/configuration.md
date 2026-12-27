@@ -1154,6 +1154,24 @@ context by default.
 
     Defaults to 8192.
 
+#### [`PAPERLESS_AI_LLM_CHAT_INSTRUCTIONS=<str>`](#PAPERLESS_AI_LLM_CHAT_INSTRUCTIONS) {#PAPERLESS_AI_LLM_CHAT_INSTRUCTIONS}
+
+: Optional plain-text guidance for [document chat](ai.md#document-chat) answers, e.g.
+"Answer briefly and list amounts in a table." It does not affect AI suggestions, see
+[`PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS`](#PAPERLESS_AI_LLM_ADDITIONAL_INSTRUCTIONS).
+
+    Defaults to empty.
+
+#### [`PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS=<int>`](#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS) {#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS}
+
+: The maximum number of characters of document text sent to the LLM for a chat question. By default,
+chat uses the five best matching passages. If set, many more passages are considered and the budget
+is filled document by document, best match first: documents of up to 10,000 characters are sent
+whole, longer ones as their best passages. Larger values take longer to answer. Choose a value that
+fits [`PAPERLESS_AI_LLM_CONTEXT_SIZE`](#PAPERLESS_AI_LLM_CONTEXT_SIZE), which is in tokens.
+
+    Defaults to 0, which disables the budget.
+
 #### [`PAPERLESS_AI_LLM_REQUEST_TIMEOUT=<int>`](#PAPERLESS_AI_LLM_REQUEST_TIMEOUT) {#PAPERLESS_AI_LLM_REQUEST_TIMEOUT}
 
 : The timeout, in seconds, for requests to the configured AI backend. Increase this when using
@@ -1197,6 +1215,14 @@ See [choosing AI models](https://github.com/paperless-ngx/paperless-ngx/wiki/AI-
 for language and resource considerations.
 
     Defaults to none.
+
+#### [`PAPERLESS_AI_LLM_EMBEDDING_QUERY_PREFIX=<str>`](#PAPERLESS_AI_LLM_EMBEDDING_QUERY_PREFIX) {#PAPERLESS_AI_LLM_EMBEDDING_QUERY_PREFIX}
+
+: Text placed before a chat question when it is embedded to search the index. It is not sent to the
+LLM. Some embedding models expect one, e.g. `task: search result | query: ` for EmbeddingGemma
+(including the trailing space). Changing it does not require rebuilding the index.
+
+    Defaults to empty.
 
 #### [`PAPERLESS_AI_LLM_EMBEDDING_API_KEY=<str>`](#PAPERLESS_AI_LLM_EMBEDDING_API_KEY) {#PAPERLESS_AI_LLM_EMBEDDING_API_KEY}
 

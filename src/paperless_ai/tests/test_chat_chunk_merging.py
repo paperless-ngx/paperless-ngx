@@ -138,6 +138,8 @@ def run_chat(
             return_value=SimpleNamespace(
                 llm_context_size=context_size,
                 llm_embedding_chunk_size=1024,
+                llm_chat_instructions="",
+                llm_chat_context_chars=0,
             ),
         )
         mocker.patch("paperless_ai.chat.AIClient").return_value.llm = llm

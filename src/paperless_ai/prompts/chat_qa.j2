@@ -14,5 +14,9 @@ Using only the context above, answer the query. Do not use prior knowledge.
 {% if output_language %}
 Respond in {{ output_language | replace("{", "{{") | replace("}", "}}") }}.
 {% endif %}
+{% if additional_instructions %}
+Additional instructions:
+{{ additional_instructions | replace("{", "{{") | replace("}", "}}") }}
+{% endif %}
 Query: {query_str}
 Answer:

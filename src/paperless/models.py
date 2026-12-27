@@ -439,6 +439,17 @@ class ApplicationConfiguration(AbstractSingletonModel):
         null=True,
     )
 
+    llm_chat_instructions = models.TextField(
+        verbose_name=_("Additional instructions for AI chat"),
+        blank=True,
+        null=True,
+    )
+
+    llm_chat_context_chars = models.PositiveIntegerField(
+        verbose_name=_("Sets the AI chat context budget in characters"),
+        null=True,
+    )
+
     llm_request_timeout = models.PositiveSmallIntegerField(
         verbose_name=_("Sets the LLM timeout in seconds"),
         null=True,

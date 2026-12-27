@@ -95,6 +95,11 @@ Follow-up questions work too: ask "Who fixed the car?" and then just "How much w
 Opening a different document or clicking "New chat" starts over. Your earlier chats stay in
 the list to look back at, but they aren't saved, so they're gone once you reload the page.
 
+By default the LLM sees the five best matching passages. If answers miss details that are in your
+documents, set a [chat context budget](configuration.md#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS) to
+send more text, including short documents as a whole. You can also add
+[instructions for chat answers](configuration.md#PAPERLESS_AI_LLM_CHAT_INSTRUCTIONS).
+
 ## AI Security notes
 
 - Document content is passed to the LLM as **untrusted data**.

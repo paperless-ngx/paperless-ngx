@@ -157,6 +157,8 @@ class TestApiAppConfig(DirectoriesMixin, APITestCase):
                 "llm_endpoint": None,
                 "llm_output_language": None,
                 "llm_additional_instructions": None,
+                "llm_chat_instructions": None,
+                "llm_chat_context_chars": None,
                 "llm_request_timeout": None,
             },
         )
@@ -1062,6 +1064,27 @@ class TestApiAppConfig(DirectoriesMixin, APITestCase):
                 AIConfig().llm_additional_instructions,
                 value or "Use short titles.",
             )
+
+    @override_settings(LLM_CHAT_INSTRUCTIONS="Be brief.", LLM_CHAT_CONTEXT_CHARS=5000)
+    def test_ai_chat_settings_override_and_reset(self) -> None:
+        for instructions, budget in (("List amounts.", 20000), ("", None)):
+            response = self.client.patch(
+                f"{self.ENDPOINT}1/",
+                {
+                    "llm_chat_instructions": instructions,
+                    "llm_chat_context_chars": budget,
+                },
+                format="json",
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(
+                response.data["llm_chat_instructions"],
+                instructions or None,
+            )
+            self.assertEqual(response.data["llm_chat_context_chars"], budget)
+            config = AIConfig()
+            self.assertEqual(config.llm_chat_instructions, instructions or "Be brief.")
+            self.assertEqual(config.llm_chat_context_chars, budget or 5000)
 
     def test_update_llm_embedding_api_key(self) -> None:
         """

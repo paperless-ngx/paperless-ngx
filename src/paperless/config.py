@@ -273,6 +273,8 @@ class AIConfig(BaseConfig):
     llm_endpoint: str = dataclasses.field(init=False)
     llm_output_language: str = dataclasses.field(init=False)
     llm_additional_instructions: str = dataclasses.field(init=False)
+    llm_chat_instructions: str = dataclasses.field(init=False)
+    llm_chat_context_chars: int = dataclasses.field(init=False)
     llm_allow_internal_endpoints: bool = dataclasses.field(init=False)
     llm_extra_params: dict[str, Any] = dataclasses.field(init=False)
 
@@ -314,6 +316,12 @@ class AIConfig(BaseConfig):
             app_config.llm_additional_instructions
             or settings.LLM_ADDITIONAL_INSTRUCTIONS
         ).strip()
+        self.llm_chat_instructions = (
+            app_config.llm_chat_instructions or settings.LLM_CHAT_INSTRUCTIONS
+        ).strip()
+        self.llm_chat_context_chars = (
+            app_config.llm_chat_context_chars or settings.LLM_CHAT_CONTEXT_CHARS
+        )
         self.llm_allow_internal_endpoints = settings.LLM_ALLOW_INTERNAL_ENDPOINTS
         self.llm_extra_params = settings.LLM_EXTRA_PARAMS
 
