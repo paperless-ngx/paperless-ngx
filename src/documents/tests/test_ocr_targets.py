@@ -584,6 +584,20 @@ class TestEvaluateTarget:
             ),
             pytest.param(
                 TargetType.TITLE,
+                '{{ zones["A"]|localize_date("short", "en_US") }}',
+                [EMPTY_A],
+                ZoneOcrReason.NO_VALUE,
+                id="empty-zone-passed-to-localize-date",
+            ),
+            pytest.param(
+                TargetType.TITLE,
+                '{{ zones["A"]|round }}',
+                [EMPTY_A],
+                ZoneOcrReason.NO_VALUE,
+                id="empty-zone-passed-to-round",
+            ),
+            pytest.param(
+                TargetType.TITLE,
                 '{% if zones["K"] == "Y" %}x{% endif %}',
                 [_reading("K", "X")],
                 ZoneOcrReason.NO_VALUE,
@@ -690,6 +704,11 @@ class TestEvaluateTarget:
                 id="filter-error",
             ),
             pytest.param("{{ 1 / 0 }}", [], id="arithmetic-error"),
+            pytest.param(
+                '{{ zones["A"] }}{{ 1 / 0 }}',
+                [EMPTY_A],
+                id="arithmetic-error-beside-an-empty-zone",
+            ),
             pytest.param('{{ zones["Gone"] }}', [], id="unknown-zone"),
             pytest.param("{{ zones.A }}", [], id="does-not-compile"),
         ],

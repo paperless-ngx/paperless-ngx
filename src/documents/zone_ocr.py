@@ -35,6 +35,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Field
 from django.utils import timezone
+from jinja2 import UndefinedError
 from PIL import Image
 from PIL import ImageOps
 
@@ -1131,7 +1132,11 @@ def evaluate_target(
             },
         )
     except Exception as e:
-        if any(reading.value is None for reading in referenced):
+        # Using an empty zone as a value raises UndefinedError, or TypeError from
+        # filters such as round. Anything else is a broken template.
+        if isinstance(e, (UndefinedError, TypeError)) and any(
+            reading.value is None for reading in referenced
+        ):
             # Missing data, not a broken template
             return TargetEvaluation(reason=ZoneOcrReason.NO_VALUE)
         return TargetEvaluation(
