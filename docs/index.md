@@ -37,8 +37,8 @@ physical documents into a searchable online archive so you can keep, well, _less
 
 <div class="home-stats">
   <a href="#paperless-a-history"><strong>10+</strong> Years in development</a>
-  <a href="https://hub.docker.com/r/paperlessngx/paperless-ngx"><strong>43M+</strong> Docker pulls</a>
-  <a href="https://github.com/paperless-ngx/paperless-ngx"><strong>49k+</strong> GitHub stars</a>
+  <a href="https://github.com/paperless-ngx/paperless-ngx/pkgs/container/paperless-ngx"><strong>240M+</strong> Image downloads</a>
+  <a href="https://github.com/paperless-ngx/paperless-ngx"><strong>50k+</strong> GitHub stars</a>
   <a href="https://github.com/paperless-ngx/paperless-ngx/graphs/contributors"><strong>450+</strong> Contributors</a>
 </div>
 

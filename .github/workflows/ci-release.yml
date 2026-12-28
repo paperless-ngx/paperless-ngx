@@ -218,6 +218,32 @@ jobs:
           version: ${{ env.DEFAULT_UV_VERSION }}
           enable-cache: false
           python-version: ${{ env.DEFAULT_PYTHON_VERSION }}
+      - name: Update homepage numbers
+        # Committed with the changelog below, failed fetch just leaves the numbers unchanged
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stars=$(gh api repos/paperless-ngx/paperless-ngx --jq .stargazers_count || true)
+          if [[ "${stars}" =~ ^[0-9]+$ ]]; then
+            sed -i -r "s|[0-9]+k\+(</strong> GitHub stars)|$((stars / 1000))k+\1|" docs/index.md
+          else
+            echo "::warning::Could not get the GitHub star count"
+          fi
+
+          # Read downloads from package page
+          ghcr=$(curl -fsSL --max-time 30 https://github.com/paperless-ngx/paperless-ngx/pkgs/container/paperless-ngx \
+            | grep -A1 'Total downloads' | sed -nr 's|.*title="([0-9]+)".*|\1|p' || true)
+          dockerhub=$(curl -fsSL --max-time 30 https://hub.docker.com/v2/repositories/paperlessngx/paperless-ngx/ \
+            | jq -r .pull_count || true)
+          if [[ "${ghcr}" =~ ^[0-9]+$ && "${dockerhub}" =~ ^[0-9]+$ ]]; then
+            downloads=$(((ghcr + dockerhub) / 10000000 * 10))
+            sed -i -r "s|[0-9]+M\+(</strong> Image downloads)|${downloads}M+\1|" docs/index.md
+          else
+            echo "::warning::Could not get the image download counts"
+          fi
+
+          git diff -- docs/index.md
       - name: Update changelog
         working-directory: docs
         env:
