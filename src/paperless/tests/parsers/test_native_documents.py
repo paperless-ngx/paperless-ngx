@@ -204,6 +204,53 @@ def test_office_image_links(tmp_path: Path, *, external: bool) -> None:
             )
 
 
+@pytest.mark.django_db
+def test_docx_blocks_linked_local_image(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    source = SAMPLES / "office" / "sample.docx"
+    image = SAMPLES / "tesseract" / "simple.png"
+    document = tmp_path / "linked.docx"
+    relationship = (
+        '<Relationship Id="rId6" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
+        f'Target="{image.as_uri()}" TargetMode="External"/>'
+    )
+    drawing = (
+        '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1524000" cy="1524000"/>'
+        '<wp:docPr id="1" name="Picture 1"/><a:graphic><a:graphicData '
+        'uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        '<pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="Picture 1"/>'
+        '<pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:link="rId6"/>'
+        "<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>"
+        '<a:xfrm><a:off x="0" y="0"/><a:ext cx="1524000" cy="1524000"/>'
+        "</a:xfrm>"
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"
+    )
+    with ZipFile(source) as original, ZipFile(document, "w") as modified:
+        for member in original.infolist():
+            data = original.read(member.filename)
+            if member.filename == "word/document.xml":
+                data = data.replace(b"</w:body>", drawing.encode() + b"</w:body>")
+            elif member.filename == "word/_rels/document.xml.rels":
+                data = data.replace(
+                    b"</Relationships>",
+                    relationship.encode() + b"</Relationships>",
+                )
+            modified.writestr(member, data)
+
+    with OfficeDocumentParser() as parser:
+        parser.parse(
+            document,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+        archive = parser.get_archive_path()
+        assert archive is not None
+        with pikepdf.open(archive) as pdf:
+            assert all(not page.get_images() for page in pdf.pages)
+
+
 @pytest.mark.parametrize(
     "url",
     [
