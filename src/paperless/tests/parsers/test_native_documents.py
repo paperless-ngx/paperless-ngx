@@ -20,6 +20,17 @@ def test_html_text() -> None:
     ).split() == ["One", "two", "&", "three"]
 
 
+def test_html_text_does_not_expand_external_entity(tmp_path: Path) -> None:
+    secret = tmp_path / "secret.txt"
+    secret.write_text("LOCAL_SECRET")
+    source = (
+        '<!DOCTYPE html [<!ENTITY secret SYSTEM "'
+        + secret.as_uri()
+        + '">]><html><body>&secret;</body></html>'
+    )
+    assert "LOCAL_SECRET" not in html_text(source)
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("filename", "expected"),
@@ -127,6 +138,72 @@ def test_ooxml_metadata(tmp_path: Path) -> None:
         ]
 
 
+def test_ooxml_metadata_does_not_expand_external_entity(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    secret = tmp_path / "secret.txt"
+    secret.write_text("LOCAL_SECRET")
+    document = tmp_path / "test.docx"
+    with ZipFile(document, "w") as source:
+        source.writestr(
+            "docProps/core.xml",
+            '<!DOCTYPE root [<!ENTITY secret SYSTEM "'
+            + secret.as_uri()
+            + '">]><root><created>&secret;</created></root>',
+        )
+    with OfficeDocumentParser() as parser:
+        assert (
+            parser.extract_metadata(
+                document,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+            == []
+        )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("external", [True, False])
+def test_office_image_links(tmp_path: Path, *, external: bool) -> None:
+    from zipfile import ZipFile
+
+    source = SAMPLES / "office" / "sample.odt"
+    image = SAMPLES / "tesseract" / "simple.png"
+    document = tmp_path / "linked.odt"
+    image_url = image.as_uri() if external else "Pictures/test.png"
+    linked_image = (
+        '<text:p><draw:frame svg:width="4cm" svg:height="4cm">'
+        f'<draw:image xlink:href="{image_url}" '
+        'xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>'
+        "</draw:frame></text:p>"
+    )
+    with ZipFile(source) as original, ZipFile(document, "w") as modified:
+        for member in original.infolist():
+            data = original.read(member.filename)
+            if member.filename == "content.xml":
+                data = data.replace(
+                    b"</office:text>",
+                    linked_image.encode() + b"</office:text>",
+                )
+            elif member.filename == "META-INF/manifest.xml" and not external:
+                data = data.replace(
+                    b"</manifest:manifest>",
+                    b'<manifest:file-entry manifest:full-path="Pictures/test.png" '
+                    b'manifest:media-type="image/png"/></manifest:manifest>',
+                )
+            modified.writestr(member, data)
+        if not external:
+            modified.writestr("Pictures/test.png", image.read_bytes())
+
+    with OfficeDocumentParser() as parser:
+        parser.parse(document, "application/vnd.oasis.opendocument.text")
+        archive = parser.get_archive_path()
+        assert archive is not None
+        with pikepdf.open(archive) as pdf:
+            assert sum(len(page.get_images()) for page in pdf.pages) == int(
+                not external,
+            )
+
+
 @pytest.mark.parametrize(
     "url",
     [
@@ -151,6 +228,49 @@ def test_invalid_conversion(tmp_path: Path) -> None:
 
     with pytest.raises(ParseError, match="failed to produce"):
         run_pdf_converter([sys.executable, "-c", "pass"], tmp_path / "missing.pdf")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '<img src="{url}">',
+        '<style>body {{ background-image: url("{url}") }}</style>',
+    ],
+)
+def test_email_render_does_not_read_local_image(tmp_path: Path, body: str) -> None:
+    import json
+    import subprocess
+    import sys
+
+    from paperless.parsers import render_mail
+
+    image = SAMPLES / "tesseract" / "simple.png"
+    (tmp_path / "body.html").write_text(
+        f"<html><body>{body.format(url=image.as_uri())}Safe text</body></html>",
+    )
+    (tmp_path / "mail.json").write_text(json.dumps([["body.html"], {}, 0]))
+    subprocess.run(
+        [sys.executable, str(Path(render_mail.__file__))],
+        cwd=tmp_path,
+        check=True,
+        timeout=30,
+    )
+    with pikepdf.open(tmp_path / "mail.pdf") as pdf:
+        assert all(not page.get_images() for page in pdf.pages)
+
+
+def test_conversion_timeout(tmp_path: Path, settings: Settings) -> None:
+    import sys
+
+    from documents.parsers import ParseError
+    from paperless.parsers.utils import run_pdf_converter
+
+    settings.CELERY_TASK_TIME_LIMIT = 1
+    with pytest.raises(ParseError, match="timed out"):
+        run_pdf_converter(
+            [sys.executable, "-c", "import time; time.sleep(10)"],
+            tmp_path / "mail.pdf",
+        )
 
 
 @pytest.mark.django_db

@@ -195,6 +195,8 @@ class OfficeDocumentParser:
             '<oor:items xmlns:oor="http://openoffice.org/2001/registry">'
             '<item oor:path="/org.openoffice.Office.Common/Security/Scripting">'
             '<prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop>'
+            '<prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse">'
+            "<value>true</value></prop>"
             "</item></oor:items>",
         )
         options = json.dumps(
