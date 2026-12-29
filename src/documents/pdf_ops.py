@@ -1,5 +1,6 @@
 """
-Pure PDF page operations used by documents.bulk_edit.
+Pure PDF page operations used by bulk editing, barcode splitting and
+double-sided collation.
 
 This module deliberately knows nothing about Django, Celery or the documents
 app: callers resolve documents, choose output paths and queue work. Every
