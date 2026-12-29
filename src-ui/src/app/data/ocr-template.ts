@@ -74,6 +74,16 @@ export interface OcrTemplateZone {
   zone_source_height?: number
 }
 
+export interface OcrTemplateTarget {
+  id?: number
+  target: OcrZoneTarget
+  custom_field: number | null
+  source_zones: string[]
+  combine_format: string
+  template_text: string
+  order: number
+}
+
 export interface OcrTemplate extends MatchingModel, ObjectWithPermissions {
   name: string
   sample_document: number | null
@@ -84,6 +94,7 @@ export interface OcrTemplate extends MatchingModel, ObjectWithPermissions {
   created?: string
   updated?: string
   zones: OcrTemplateZone[]
+  targets: OcrTemplateTarget[]
 }
 
 export interface ZoneTestRequest {

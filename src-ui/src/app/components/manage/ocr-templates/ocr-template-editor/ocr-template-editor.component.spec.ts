@@ -534,6 +534,35 @@ describe('OcrTemplateEditorComponent', () => {
     expect(original.combine_formats['1']).toEqual('{Invoice number}')
   })
 
+  it('loads independent copies of assignments and tracks source changes', () => {
+    const original: OcrTemplate = {
+      ...component.template,
+      id: 3,
+      zones: [zone({ name: 'First' }), zone({ name: 'Second' })],
+      targets: [
+        {
+          target: OcrZoneTarget.Title,
+          custom_field: null,
+          source_zones: ['Second', 'First'],
+          combine_format: '{Second} - {First}',
+          template_text: '',
+          order: 0,
+        },
+      ],
+    }
+    component.object = original
+    fixture.detectChanges()
+
+    expect(component.template.targets).toEqual(original.targets)
+    expect(component.isDirty).toBe(false)
+    const target = component.template.targets[0]
+    target.source_zones.reverse()
+    expect(component.isDirty).toBe(true)
+    expect(original.targets[0].source_zones).toEqual(['Second', 'First'])
+    target.combine_format = ''
+    expect(original.targets[0].combine_format).toBe('{Second} - {First}')
+  })
+
   it('should offer every matching algorithm except automatic', () => {
     expect(component.matchingAlgorithms.map((a) => a.id)).not.toContain(
       MATCH_AUTO

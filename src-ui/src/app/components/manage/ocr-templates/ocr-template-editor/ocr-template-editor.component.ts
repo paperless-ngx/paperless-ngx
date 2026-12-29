@@ -210,6 +210,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     enabled: true,
     combine_formats: {},
     zones: [],
+    targets: [],
   }
 
   public readonly customFields = signal<CustomField[]>([])
@@ -340,6 +341,10 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
       this.template = {
         ...this.object,
         zones: this.object.zones.map((zone) => ({ ...zone })),
+        targets: this.object.targets.map((target) => ({
+          ...target,
+          source_zones: [...target.source_zones],
+        })),
         combine_formats: { ...this.object.combine_formats },
       }
       if (this.template.sample_document) {

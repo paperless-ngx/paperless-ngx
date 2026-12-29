@@ -28,6 +28,7 @@ const templates: OcrTemplate[] = [
     source_height: 0,
     enabled: true,
     zones: [],
+    targets: [],
   },
 ]
 
