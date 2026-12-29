@@ -1166,6 +1166,17 @@ context by default.
 
     Defaults to 8192.
 
+#### [`PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS=<int>`](#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS) {#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS}
+
+: The maximum number of characters of document text sent to the LLM for a chat question. By default,
+chat uses the five best matching passages. If set, many more passages are considered and the budget
+is filled document by document, best match first: documents of up to 10,000 characters are sent
+whole, longer ones as their best passage. Any budget left goes to further passages of the longer
+documents. Larger values take longer to answer. Choose a value that fits
+[`PAPERLESS_AI_LLM_CONTEXT_SIZE`](#PAPERLESS_AI_LLM_CONTEXT_SIZE), which is in tokens.
+
+    Defaults to 0, which disables the budget.
+
 #### [`PAPERLESS_AI_LLM_REQUEST_TIMEOUT=<int>`](#PAPERLESS_AI_LLM_REQUEST_TIMEOUT) {#PAPERLESS_AI_LLM_REQUEST_TIMEOUT}
 
 : The timeout, in seconds, for requests to the configured AI backend. Increase this when using
