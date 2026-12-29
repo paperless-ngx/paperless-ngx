@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 from unittest import mock
 
+import pikepdf
 import pytest
 from django.test import TestCase
 from django.test import override_settings
@@ -165,7 +166,7 @@ class TestDoubleSided(
               from the cleanup
         """
         self.create_staging_file("simple.pdf")
-        real_open = Pdf.open
+        real_open = pikepdf.open
 
         def open_then_remove_staging(path, *args, **kwargs):
             pdf = real_open(path, *args, **kwargs)
@@ -173,7 +174,7 @@ class TestDoubleSided(
                 self.staging_file.unlink()
             return pdf
 
-        with mock.patch.object(Pdf, "open", side_effect=open_then_remove_staging):
+        with mock.patch.object(pikepdf, "open", side_effect=open_then_remove_staging):
             with pytest.raises(ConsumerError, match="contains more pages"):
                 self.consume_file("double-sided-even.pdf")
 

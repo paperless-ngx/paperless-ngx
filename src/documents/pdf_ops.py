@@ -111,6 +111,37 @@ def build_pdfs(
     return written
 
 
+def collate_pdfs(
+    odd: Path,
+    even_reversed: Path,
+    make_dst: Callable[[], Path],
+) -> Path:
+    """
+    Interleave the pages of a double sided scan and return the written path.
+
+    ``even_reversed`` holds the even pages last first, so its pages are taken
+    in reverse. They are inserted into the opened ``odd`` document, not a
+    rebuild, so its Info, XMP and outlines are kept. Neither input is modified.
+
+    Raises ``IndexError``, without calling ``make_dst``, if there are more even
+    pages than odd pages.
+    """
+    import pikepdf
+
+    with pikepdf.open(odd) as pdf, pikepdf.open(even_reversed) as even:
+        if len(even.pages) > len(pdf.pages):
+            raise IndexError(
+                f"{len(even.pages)} even pages for {len(pdf.pages)} odd pages",
+            )
+        even.pages.reverse()
+        for i, page in enumerate(even.pages):
+            pdf.pages.insert(2 * i + 1, page)
+        pdf.remove_unreferenced_resources()
+        dst = make_dst()
+        pdf.save(dst)
+    return dst
+
+
 def validate_page_operations(
     operations: Sequence[Mapping[str, int]],
     *,

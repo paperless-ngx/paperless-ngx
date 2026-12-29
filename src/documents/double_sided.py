@@ -9,6 +9,7 @@ from django.conf import settings
 
 from documents.consumer import ConsumerError
 from documents.converters import convert_from_tiff_to_pdf
+from documents.pdf_ops import collate_pdfs
 from documents.plugins.base import ConsumeTaskPlugin
 from documents.plugins.base import NoCleanupPluginMixin
 from documents.plugins.base import NoSetupPluginMixin
@@ -84,40 +85,36 @@ class CollatePlugin(NoCleanupPluginMixin, NoSetupPluginMixin, ConsumeTaskPlugin)
                 valid_staging_exists = True
 
         if valid_staging_exists:
-            from pikepdf import Pdf
+            # Merged file has the same path, but without the
+            # double-sided subdir. Therefore, it is also in the
+            # consumption dir and will be picked up for processing
+            old_file = self.input_doc.original_file
+            new_file = Path(
+                *(
+                    part
+                    for part in old_file.with_name(
+                        f"{old_file.stem}-collated.pdf",
+                    ).parts
+                    if part != settings.CONSUMER_COLLATE_DOUBLE_SIDED_SUBDIR_NAME
+                ),
+            )
+
+            def make_dst() -> Path:
+                # If the user didn't create the subdirs yet, do it for them
+                new_file.parent.mkdir(parents=True, exist_ok=True)
+                return new_file
 
             try:
-                # Collate pages from second PDF in reverse order
-                with Pdf.open(staging) as pdf1, Pdf.open(pdf_file) as pdf2:
-                    pdf2.pages.reverse()
-                    try:
-                        for i, page in enumerate(pdf2.pages):
-                            pdf1.pages.insert(2 * i + 1, page)
-                    except IndexError:
-                        raise ConsumerError(
-                            "This second file (even numbered pages) contains more "
-                            "pages than the first/odd numbered one. This means the "
-                            "two uploaded files don't belong to the same double-"
-                            "sided scan. Please retry, starting with the odd "
-                            "numbered pages again.",
-                        )
-                    # Merged file has the same path, but without the
-                    # double-sided subdir. Therefore, it is also in the
-                    # consumption dir and will be picked up for processing
-                    old_file = self.input_doc.original_file
-                    new_file = Path(
-                        *(
-                            part
-                            for part in old_file.with_name(
-                                f"{old_file.stem}-collated.pdf",
-                            ).parts
-                            if part
-                            != settings.CONSUMER_COLLATE_DOUBLE_SIDED_SUBDIR_NAME
-                        ),
+                try:
+                    collate_pdfs(staging, pdf_file, make_dst)
+                except IndexError:
+                    raise ConsumerError(
+                        "This second file (even numbered pages) contains more "
+                        "pages than the first/odd numbered one. This means the "
+                        "two uploaded files don't belong to the same double-"
+                        "sided scan. Please retry, starting with the odd "
+                        "numbered pages again.",
                     )
-                    # If the user didn't create the subdirs yet, do it for them
-                    new_file.parent.mkdir(parents=True, exist_ok=True)
-                    pdf1.save(new_file)
                 logger.info("Collated documents into new file %s", new_file)
                 raise StopConsumeTaskError(
                     "Success. Even numbered pages of double sided scan collated "

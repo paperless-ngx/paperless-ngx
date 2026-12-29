@@ -51,6 +51,17 @@ def constant(path: Path) -> Callable[[], Path]:
     return lambda: path
 
 
+def _rotated_copy(tmp_path: Path, name: str, pages: list[tuple[int, int]]) -> Path:
+    path = tmp_path / name
+    specs = [PageSpec(page, rotate) for page, rotate in pages]
+    pdf_ops.build_pdfs(THREE_PAGES, [(specs, constant(path))])
+    return path
+
+
+def _unexpected_destination() -> Path:
+    pytest.fail("destination must not be requested")
+
+
 @pytest.fixture
 def source_fingerprints() -> list[str]:
     fps = fingerprints(THREE_PAGES)
@@ -316,6 +327,86 @@ class TestBuildPdfs:
             )
 
         assert requested == []
+
+
+class TestCollatePdfs:
+    @pytest.mark.parametrize(
+        ("even_pages", "order", "expected_rotations"),
+        [
+            pytest.param(
+                [(1, 90), (2, 180), (3, 270)],
+                [0, 2, 1, 1, 2, 0],
+                [0, 270, 0, 180, 0, 90],
+                id="equal-counts",
+            ),
+            pytest.param(
+                [(1, 90), (2, 180)],
+                [0, 1, 1, 0, 2],
+                [0, 180, 0, 90, 0],
+                id="one-fewer-even-page",
+            ),
+        ],
+    )
+    def test_interleaves_the_even_pages_last_first(
+        self,
+        tmp_path: Path,
+        source_fingerprints: list[str],
+        even_pages: list[tuple[int, int]],
+        order: list[int],
+        expected_rotations: list[int],
+    ) -> None:
+        """
+        GIVEN:
+            - The odd pages of a scan, and the even pages scanned back to front
+        WHEN:
+            - They are collated
+        THEN:
+            - The even pages are interleaved last first, keeping their rotation
+            - The document info of the odd file is kept
+            - Neither input is modified
+        """
+        even = _rotated_copy(tmp_path, "even.pdf", even_pages)
+        even_before = even.read_bytes()
+        odd_before = THREE_PAGES.read_bytes()
+        dst = tmp_path / "out.pdf"
+
+        result = pdf_ops.collate_pdfs(THREE_PAGES, even, constant(dst))
+
+        assert result == dst
+        assert fingerprints(dst) == [source_fingerprints[i] for i in order]
+        assert rotations(dst) == expected_rotations
+        assert "/Creator" in docinfo_keys(dst)
+        assert even.read_bytes() == even_before
+        assert THREE_PAGES.read_bytes() == odd_before
+
+    def test_more_even_than_odd_pages_is_rejected(self, tmp_path: Path) -> None:
+        """
+        GIVEN:
+            - An even pages file with more pages than the odd pages file
+        WHEN:
+            - They are collated
+        THEN:
+            - An IndexError is raised and no destination is requested
+        """
+        odd = _rotated_copy(tmp_path, "odd.pdf", [(1, 0), (2, 0)])
+
+        with pytest.raises(IndexError):
+            pdf_ops.collate_pdfs(odd, THREE_PAGES, _unexpected_destination)
+
+    def test_unreadable_even_file_is_rejected(self, tmp_path: Path) -> None:
+        """
+        GIVEN:
+            - An even pages file which is not a PDF
+        WHEN:
+            - The files are collated
+        THEN:
+            - The error propagates and no destination is requested
+        """
+        even = tmp_path / "even.pdf"
+        even.write_bytes(b"not a pdf")
+
+        with pytest.raises(pikepdf.PdfError):
+            pdf_ops.collate_pdfs(THREE_PAGES, even, _unexpected_destination)
 
 
 class TestValidatePageOperations:
