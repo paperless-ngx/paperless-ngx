@@ -136,10 +136,14 @@ class TestParserLive:
 
     @classmethod
     def assert_thumbnails_similar(cls, generated: Path, expected: Path) -> None:
-        distance = average_hash(Image.open(generated), 18) - average_hash(
-            Image.open(expected),
-            18,
-        )
+        with (
+            Image.open(generated) as generated_image,
+            Image.open(expected) as expected_image,
+        ):
+            distance = average_hash(generated_image, 18) - average_hash(
+                expected_image,
+                18,
+            )
         assert distance <= cls.MAX_HASH_DISTANCE, (
             f"Thumbnail {generated} differs from {expected} by {distance} bits "
             f"(max {cls.MAX_HASH_DISTANCE})"

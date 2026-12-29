@@ -48,9 +48,9 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         self.group1 = Group.objects.create(name="group1")
         self.group2 = Group.objects.create(name="group2")
 
-        patcher = mock.patch("documents.bulk_edit.bulk_update_documents.apply_async")
-        self.async_task = patcher.start()
-        self.addCleanup(patcher.stop)
+        self.async_task = self.enterContext(
+            mock.patch("documents.bulk_edit.bulk_update_documents.apply_async"),
+        )
         self.c1 = Correspondent.objects.create(name="c1")
         self.c2 = Correspondent.objects.create(name="c2")
         self.dt1 = DocumentType.objects.create(name="dt1")

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:38+0000\n"
+"POT-Creation-Date: 2026-12-26 22:38+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1880,8 +1880,8 @@ msgid "OCR template zones"
 msgstr ""
 
 #: documents/serialisers.py:509 documents/serialisers.py:838
-#: documents/serialisers.py:2983 documents/views.py:376 documents/views.py:641
-#: documents/views.py:2869 paperless_mail/serialisers.py:146
+#: documents/serialisers.py:2983 documents/views.py:377 documents/views.py:642
+#: documents/views.py:2870 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -1921,7 +1921,7 @@ msgstr ""
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3069 documents/views.py:5059
+#: documents/serialisers.py:3069 documents/views.py:5064
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
@@ -2188,44 +2188,44 @@ msgstr ""
 msgid "Unable to parse URI %(value)s"
 msgstr ""
 
-#: documents/views.py:331
+#: documents/views.py:332
 msgid "Specify only one of text, title_search, query, or more_like_id."
 msgstr ""
 
-#: documents/views.py:369 documents/views.py:2866
+#: documents/views.py:370 documents/views.py:2867
 msgid "Invalid more_like_id"
 msgstr ""
 
-#: documents/views.py:1701
+#: documents/views.py:1702
 msgid "Invalid AI configuration."
 msgstr ""
 
-#: documents/views.py:1712
+#: documents/views.py:1713
 msgid "AI backend request timed out."
 msgstr ""
 
-#: documents/views.py:1724
+#: documents/views.py:1725
 msgid "AI backend rejected the request. Check logs for details."
 msgstr ""
 
-#: documents/views.py:5075
+#: documents/views.py:5080
 #, python-format
 msgid "Insufficient permissions to share document %(id)s."
 msgstr ""
 
-#: documents/views.py:5124
+#: documents/views.py:5129
 msgid "Insufficient permissions to rebuild this bundle."
 msgstr ""
 
-#: documents/views.py:5128
+#: documents/views.py:5133
 msgid "Bundle is already being processed."
 msgstr ""
 
-#: documents/views.py:5194
+#: documents/views.py:5199
 msgid "The share link bundle is still being prepared. Please try again later."
 msgstr ""
 
-#: documents/views.py:5208
+#: documents/views.py:5213
 msgid "The share link bundle is unavailable."
 msgstr ""
 

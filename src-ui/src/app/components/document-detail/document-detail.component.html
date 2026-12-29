@@ -134,6 +134,7 @@
               [loading]="suggestionsLoading()"
               [suggestions]="suggestions()"
               [aiEnabled]="aiEnabled"
+              [viewingOlderVersion]="getSelectedNonLatestVersionId() !== null"
               [source]="suggestionSource"
               [defaultSource]="defaultSuggestionSource"
               [fetchedSources]="fetchedSuggestionSources()"

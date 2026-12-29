@@ -40,17 +40,17 @@ class TestBulkEditAPI(DirectoriesMixin, APITestCase):
         self.user = user
         self.client.force_authenticate(user=user)
 
-        patcher = mock.patch("documents.bulk_operations.bulk_update_documents")
-        self.async_task = patcher.start()
-        self.addCleanup(patcher.stop)
+        self.async_task = self.enterContext(
+            mock.patch("documents.bulk_operations.bulk_update_documents"),
+        )
         # Exercise accepted requests and worker execution together in these
         # operation/validation tests. Queue-only behavior is tested separately.
-        enqueue = mock.patch(
-            "documents.views.execute_bulk_operation.apply_async",
-            side_effect=lambda *, kwargs, headers: self.run_operation(kwargs),
+        self.enterContext(
+            mock.patch(
+                "documents.views.execute_bulk_operation.apply_async",
+                side_effect=lambda *, kwargs, headers: self.run_operation(kwargs),
+            ),
         )
-        enqueue.start()
-        self.addCleanup(enqueue.stop)
 
         self.c1 = Correspondent.objects.create(name="c1")
         self.c2 = Correspondent.objects.create(name="c2")

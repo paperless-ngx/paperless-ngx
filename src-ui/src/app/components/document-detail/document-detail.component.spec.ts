@@ -21,6 +21,7 @@ import {
   NgbDateStruct,
   NgbModal,
   NgbModalRef,
+  NgbTooltip,
 } from '@ng-bootstrap/ng-bootstrap'
 import { DeviceDetectorService } from 'ngx-device-detector'
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs'
@@ -1640,6 +1641,30 @@ describe('DocumentDetailComponent', () => {
       suggested_document_types: [],
       suggested_correspondents: [],
     })
+  })
+
+  it('explains the source of AI suggestions only on older versions', () => {
+    jest.spyOn(component, 'aiEnabled', 'get').mockReturnValue(true)
+    initNormally()
+    component.document().versions = docVersions
+    component.suggestionSourceOverride.set(SuggestionSource.AI)
+    const tooltip = () => {
+      fixture.detectChanges()
+      return fixture.debugElement
+        .query(By.css('pngx-suggestions-dropdown button'))
+        .injector.get(NgbTooltip)
+    }
+    component.selectedVersionId.set(12)
+    expect(tooltip().disableTooltip).toBe(true)
+    component.selectedVersionId.set(10)
+    expect(tooltip().disableTooltip).toBe(false)
+    expect(tooltip().ngbTooltip).toBe('AI suggestions use the latest version.')
+    component.suggestionSourceOverride.set(SuggestionSource.ML)
+    expect(tooltip().disableTooltip).toBe(true)
+    component.fetchedSuggestionSources.set([SuggestionSource.AI])
+    expect(tooltip().disableTooltip).toBe(false)
+    component.selectedVersionId.set(12)
+    expect(tooltip().disableTooltip).toBe(true)
   })
 
   it('should get AI suggestions when AI is enabled', () => {

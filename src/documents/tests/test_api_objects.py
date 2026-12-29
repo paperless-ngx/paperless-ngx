@@ -453,10 +453,28 @@ class TestApiStoragePaths(DirectoriesMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data, "folder/Something.pdf")
 
+    def test_test_storage_path_requires_add_or_change_permission(self) -> None:
+        document = Document.objects.create(mime_type="application/pdf", checksum="123")
+        for permission, expected in (
+            ("view_storagepath", status.HTTP_403_FORBIDDEN),
+            ("add_storagepath", status.HTTP_200_OK),
+            ("change_storagepath", status.HTTP_200_OK),
+        ):
+            with self.subTest(permission=permission):
+                user = UserFactory(username=permission)
+                grant_global(user, "view_document", permission)
+                self.client.force_authenticate(user=user)
+                response = self.client.post(
+                    f"{self.ENDPOINT}test/",
+                    {"document": document.id, "path": "path/{{ title }}"},
+                    format="json",
+                )
+                self.assertEqual(response.status_code, expected)
+
     def test_test_storage_path_requires_document_view_permission(self) -> None:
         owner = UserFactory(username="owner")
         unprivileged = UserFactory(username="unprivileged")
-        grant_global(unprivileged, "view_document")
+        grant_global(unprivileged, "view_document", "change_storagepath")
         document = Document.objects.create(
             mime_type="application/pdf",
             owner=owner,
@@ -480,6 +498,7 @@ class TestApiStoragePaths(DirectoriesMixin, APITestCase):
     def test_test_storage_path_allows_shared_document_view_permission(self) -> None:
         owner = UserFactory(username="owner")
         viewer = UserFactory(username="viewer")
+        grant_global(viewer, "add_storagepath")
         document = Document.objects.create(
             mime_type="application/pdf",
             owner=owner,
@@ -545,7 +564,7 @@ class TestApiStoragePaths(DirectoriesMixin, APITestCase):
             password="password",
             email="owner@example.com",
         )
-        grant_global(owner, "view_document")
+        grant_global(owner, "view_document", "change_storagepath")
         document = Document.objects.create(
             mime_type="application/pdf",
             owner=owner,
@@ -621,7 +640,7 @@ class TestApiStoragePaths(DirectoriesMixin, APITestCase):
             checksum="123",
         )
         grant_object(viewer, document, "view_document")
-        grant_global(viewer, "view_document")
+        grant_global(viewer, "view_document", "change_storagepath")
 
         self.client.force_authenticate(user=viewer)
         response = self.client.post(
@@ -709,7 +728,7 @@ class TestApiStoragePaths(DirectoriesMixin, APITestCase):
         )
         document.tags.add(private_tag)
         grant_object(viewer, document, "view_document")
-        grant_global(viewer, "view_document")
+        grant_global(viewer, "view_document", "change_storagepath")
 
         self.client.force_authenticate(user=viewer)
         response = self.client.post(
@@ -763,7 +782,7 @@ class TestApiStoragePaths(DirectoriesMixin, APITestCase):
             value_int=42,
         )
         grant_object(viewer, document, "view_document")
-        grant_global(viewer, "view_document")
+        grant_global(viewer, "view_document", "change_storagepath")
 
         self.client.force_authenticate(user=viewer)
         response = self.client.post(
