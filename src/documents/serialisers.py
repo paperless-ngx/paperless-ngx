@@ -2947,6 +2947,9 @@ class AcknowledgeTasksViewSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class ShareLinkSerializer(OwnedObjectSerializer):
+    document = serializers.PrimaryKeyRelatedField(
+        queryset=Document.objects.none(),
+    )
     document_title = serializers.CharField(
         source="document.title",
         read_only=True,
@@ -2963,6 +2966,16 @@ class ShareLinkSerializer(OwnedObjectSerializer):
             "document_title",
             "file_version",
         )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        user = getattr(self.context.get("request"), "user", None)
+        if user is not None and user.has_perm("documents.view_document"):
+            document_field = self.fields["document"]
+            if isinstance(document_field, serializers.PrimaryKeyRelatedField):
+                document_field.queryset = Document.objects.filter(
+                    id__in=permitted_document_ids(user),
+                )
 
     def create(self, validated_data):
         validated_data["slug"] = get_random_string(50)
