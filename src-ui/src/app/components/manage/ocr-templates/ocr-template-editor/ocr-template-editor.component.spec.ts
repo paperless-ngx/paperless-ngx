@@ -21,6 +21,7 @@ import {
   OcrZoneTarget,
   OcrZoneTestResult,
   OcrZoneTransform,
+  OcrZoneValueType,
 } from 'src/app/data/ocr-template'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { User } from 'src/app/data/user'
@@ -438,7 +439,7 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.zoneTesting).toBe(false)
     expect(templateService.testZone).toHaveBeenCalledWith(
       5,
-      expect.objectContaining({ page: 1 })
+      expect.objectContaining({ page: 1, value_type: OcrZoneValueType.Text })
     )
   })
 
@@ -904,6 +905,25 @@ describe('OcrTemplateEditorComponent', () => {
       .query(By.css('pngx-input-select[title="Transform"]'))
       .triggerEventHandler('ngModelChange', OcrZoneTransform.None)
     expect(component.selectedZone.date_format).toBe('')
+  })
+
+  it('previews the saved value type and invalidates the result when it changes', () => {
+    const selected = zone({ value_type: OcrZoneValueType.Number })
+    component.template.zones = [selected]
+    component.selectZone(0)
+    component.setSampleDocument([5])
+    jest
+      .spyOn(templateService, 'testZone')
+      .mockReturnValue(of({ value: '001', typed_value: '1' }))
+
+    component.testZone()
+    expect(templateService.testZone).toHaveBeenCalledWith(
+      5,
+      expect.objectContaining({ value_type: OcrZoneValueType.Number })
+    )
+    expect(component.zoneTestResult.value).toBe('001')
+    selected.value_type = OcrZoneValueType.Text
+    expect(component.zoneTestResult).toBeNull()
   })
 
   it('should hide a test result once the zone changes', () => {

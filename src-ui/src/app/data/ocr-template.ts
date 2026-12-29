@@ -20,6 +20,14 @@ export enum OcrZoneTransform {
   QrCode = 'qr_code',
 }
 
+export enum OcrZoneValueType {
+  Text = 'text',
+  Date = 'date',
+  Number = 'number',
+  Money = 'money',
+  Boolean = 'boolean',
+}
+
 export const DEFAULT_OCR_ZONE_LANGUAGE = 'eng'
 
 /** The field a zone writes to, keyed by OcrTemplate.combine_formats. */
@@ -49,6 +57,7 @@ export const OCR_BUILTIN_TARGETS = [
 export interface OcrTemplateZone {
   id?: number
   name: string
+  value_type?: OcrZoneValueType
   target: OcrZoneTarget
   custom_field: number | null
   page?: number
@@ -79,6 +88,7 @@ export interface OcrTemplate extends MatchingModel, ObjectWithPermissions {
 
 export interface ZoneTestRequest {
   name: string
+  value_type: OcrZoneValueType
   x: number
   y: number
   width: number
@@ -95,6 +105,7 @@ export interface ZoneTestRequest {
 export interface OcrZoneTestResult {
   raw_text?: string | null
   value?: string | null
+  typed_value?: string | null
   regex?: string
   regex_match?: boolean | null
   error?: string

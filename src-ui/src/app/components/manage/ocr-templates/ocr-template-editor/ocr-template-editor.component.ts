@@ -50,6 +50,7 @@ import {
   OcrZoneTarget,
   OcrZoneTestResult,
   OcrZoneTransform,
+  OcrZoneValueType,
   ZoneTestRequest,
 } from 'src/app/data/ocr-template'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
@@ -796,6 +797,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   private zoneTestRequest(zone: OcrTemplateZone): ZoneTestRequest {
     return {
       name: zone.name,
+      value_type: zone.value_type ?? OcrZoneValueType.Text,
       x: zone.x,
       y: zone.y,
       width: zone.width,
