@@ -19,6 +19,8 @@ from documents.data_models import StoredBarcode
 from documents.models import Document
 from documents.models import PaperlessTask
 from documents.models import Tag
+from documents.pdf_ops import PageSpec
+from documents.pdf_ops import build_pdfs
 from documents.plugins.base import ConsumeTaskPlugin
 from documents.plugins.base import StopConsumeTaskError
 from documents.plugins.helpers import ProgressManager
@@ -31,7 +33,6 @@ from documents.utils import maybe_override_pixel_limit
 from paperless.config import BarcodeConfig
 
 if TYPE_CHECKING:
-    from pikepdf import Page
     from PIL import Image
 
 logger = logging.getLogger("paperless.barcodes")
@@ -431,55 +432,51 @@ class BarcodePlugin(ConsumeTaskPlugin):
         These will need to be deleted later.
         """
 
-        document_paths = []
         fname: str = self.input_doc.original_file.stem
-        from pikepdf import Pdf
+        import pikepdf
 
-        with Pdf.open(self.pdf_file) as input_pdf:
-            # Start with an empty document
-            current_document: list[Page] = []
-            # A list of documents, ie a list of lists of pages
-            documents: list[list[Page]] = [current_document]
+        with pikepdf.open(self.pdf_file) as input_pdf:
+            page_count = len(input_pdf.pages)
 
-            for idx, page in enumerate(input_pdf.pages):
-                # Keep building the new PDF as long as it is not a
-                # separator index
-                if idx not in pages_to_split_on:
-                    current_document.append(page)
-                    continue
+        # A list of documents, ie a list of lists of pages
+        current_document: list[PageSpec] = []
+        documents: list[list[PageSpec]] = [current_document]
 
-                # This is a split index
-                # Start a new destination page listing
-                logger.debug(f"Starting new document at idx {idx}")
-                current_document = []
-                documents.append(current_document)
-                keep_page: bool = pages_to_split_on[idx]
-                if keep_page:
-                    # Keep the page
-                    # (new document is started by asn barcode)
-                    current_document.append(page)
+        for idx in range(page_count):
+            # Keep building the new document as long as it is not a
+            # separator index
+            if idx not in pages_to_split_on:
+                current_document.append(PageSpec(idx + 1))
+                continue
 
-            documents = [x for x in documents if len(x)]
+            # This is a split index
+            # Start a new destination page listing
+            logger.debug(f"Starting new document at idx {idx}")
+            current_document = []
+            documents.append(current_document)
+            keep_page: bool = pages_to_split_on[idx]
+            if keep_page:
+                # Keep the page
+                # (new document is started by asn barcode)
+                current_document.append(PageSpec(idx + 1))
 
-            logger.debug(f"Split into {len(documents)} new documents")
+        documents = [x for x in documents if len(x)]
 
-            # Write the new documents out
-            for doc_idx, document in enumerate(documents):
-                dst = Pdf.new()
-                dst.pages.extend(document)
+        logger.debug(f"Split into {len(documents)} new documents")
 
-                output_filename = f"{fname}_document_{doc_idx}.pdf"
+        outputs = []
+        for doc_idx, document in enumerate(documents):
+            logger.debug(f"pdf no:{doc_idx} has {len(document)} pages")
+            savepath = Path(self.temp_dir.name) / f"{fname}_document_{doc_idx}.pdf"
+            outputs.append((document, lambda path=savepath: path))
 
-                logger.debug(f"pdf no:{doc_idx} has {len(dst.pages)} pages")
-                savepath = Path(self.temp_dir.name) / output_filename
-                with savepath.open("wb") as out:
-                    dst.save(out)
+        # Write the new documents out
+        document_paths = build_pdfs(self.pdf_file, outputs)
 
-                copy_basic_file_stats(self.input_doc.original_file, savepath)
+        for path in document_paths:
+            copy_basic_file_stats(self.input_doc.original_file, path)
 
-                document_paths.append(savepath)
-
-            return document_paths
+        return document_paths
 
 
 def scannable_mime_types(settings: BarcodeConfig) -> set[str]:

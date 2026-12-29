@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+import pikepdf
 import pytest
 import zxingcpp
 from django.conf import settings
@@ -434,6 +435,44 @@ class TestBarcode(
 
             self.assertEqual(reader.pdf_file, test_file)
             self.assertEqual(len(documents), 2)
+
+    def test_separate_pages_every_page_is_a_separator(self) -> None:
+        """
+        GIVEN:
+            - A three page PDF
+        WHEN:
+            - Every page is a separator which is not retained
+        THEN:
+            - No documents are produced or written
+        """
+        test_file = self.BARCODE_SAMPLE_DIR / "patch-code-t-middle.pdf"
+
+        with self.get_reader(test_file) as reader:
+            documents = reader.separate_pages({0: False, 1: False, 2: False})
+
+            self.assertEqual(documents, [])
+            self.assertEqual(list(Path(reader.temp_dir.name).glob("*_document_*")), [])
+
+    def test_separate_pages_separators_at_both_ends(self) -> None:
+        """
+        GIVEN:
+            - A three page PDF
+        WHEN:
+            - The first and last pages are separators which are not retained
+        THEN:
+            - Only the middle page is written, as one document
+        """
+        test_file = self.BARCODE_SAMPLE_DIR / "patch-code-t-middle.pdf"
+
+        with self.get_reader(test_file) as reader:
+            documents = reader.separate_pages({0: False, 2: False})
+
+            self.assertEqual(
+                [path.name for path in documents],
+                ["patch-code-t-middle_document_0.pdf"],
+            )
+            with pikepdf.open(documents[0]) as pdf:
+                self.assertEqual(len(pdf.pages), 1)
 
     def test_separate_pages_double_code(self) -> None:
         """
