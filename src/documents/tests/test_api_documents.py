@@ -4422,14 +4422,14 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             - Share link creation is denied until view permission is granted
         """
         user1 = UserFactory(username="test1")
-        grant_global(user1, "add_sharelink")
+        grant_global(user1, "add_sharelink", "view_sharelink")
         user1.save()
 
         user2 = UserFactory(username="test2")
         user2.save()
 
         doc = Document.objects.create(
-            title="test",
+            title="SharedChoice",
             mime_type="application/pdf",
             content="this is a document which will be protected",
             owner=user2,
@@ -4445,7 +4445,7 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             },
             format="json",
         )
-        self.assertEqual(create_resp.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(create_resp.status_code, status.HTTP_400_BAD_REQUEST)
 
         grant_object(user1, doc, "view_document")
 
@@ -4457,11 +4457,16 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             },
             format="json",
         )
-        self.assertEqual(create_resp.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(create_resp.status_code, status.HTTP_400_BAD_REQUEST)
 
         grant_global(user1, "view_document")
         user1 = User.objects.get(pk=user1.pk)
         self.client.force_authenticate(user1)
+        DocumentFactory(owner=user2, title="PrivateChoice")
+        response = self.client.get("/api/share_links/", HTTP_ACCEPT="text/html")
+        self.assertContains(response, "SharedChoice")
+        self.assertNotContains(response, "PrivateChoice")
+
         create_resp = self.client.post(
             "/api/share_links/",
             data={

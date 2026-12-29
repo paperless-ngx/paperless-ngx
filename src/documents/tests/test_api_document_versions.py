@@ -1096,7 +1096,7 @@ class TestVersionActionPermissions(DirectoriesMixin, APITestCase):
                 "/api/share_links/",
                 {"document": self.version.pk, "file_version": "original"},
             )
-            self.assertEqual(response.status_code, 403)
+            self.assertEqual(response.status_code, 400)
             response = self.client.post(
                 "/api/share_link_bundles/",
                 {"document_ids": [self.version.pk], "file_version": "original"},
