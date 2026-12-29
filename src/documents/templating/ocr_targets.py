@@ -6,6 +6,7 @@ This module must not import models or zone_ocr, as zone_ocr imports it.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -240,6 +241,23 @@ def _check_no_loading(ast: nodes.Template) -> None:
     loading = (nodes.Include, nodes.Import, nodes.FromImport, nodes.Extends)
     if next(ast.find_all(loading), None) is not None:
         raise TargetTemplateError("Templates cannot include or import other templates")
+
+
+def direct_template_text(source_zones: list[str], combine_format: str) -> str:
+    """
+    The template of a target which names its zones: the value of a lone zone, else
+    the zones combined.
+    """
+
+    def literal(value: str) -> str:
+        # ASCII output would write emoji as surrogate pairs, which Jinja does not
+        # join
+        return json.dumps(value, ensure_ascii=False)
+
+    if len(source_zones) == 1 and not combine_format:
+        return f"{{{{ zones[{literal(source_zones[0])}] }}}}"
+    names = ", ".join(literal(name) for name in source_zones)
+    return f"{{{{ combine({literal(combine_format)}, [{names}]) }}}}"
 
 
 def compile_target_template(source: str) -> TargetTemplate:

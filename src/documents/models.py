@@ -2450,7 +2450,10 @@ class OcrTemplateZone(models.Model):
 
 
 class OcrTemplateTarget(models.Model):
-    """A document field and the Jinja template which produces its value."""
+    """
+    A document field and where its value comes from: either the named zones or a
+    Jinja template.
+    """
 
     template = models.ForeignKey(
         OcrTemplate,
@@ -2486,8 +2489,24 @@ class OcrTemplateTarget(models.Model):
         help_text=_("Target custom field (only used when target is 'custom_field')"),
     )
 
+    source_zones = models.JSONField(
+        _("source zones"),
+        default=list,
+        blank=True,
+        help_text=_("Names of the zones whose values are written"),
+    )
+
+    combine_format = models.TextField(
+        _("combine format"),
+        blank=True,
+        default="",
+        help_text=_("How the source zones are combined, e.g. '{Start} - {End}'"),
+    )
+
     template_text = models.TextField(
         _("template text"),
+        blank=True,
+        default="",
         help_text=_("Jinja template which renders the value from the zones"),
     )
 

@@ -790,3 +790,98 @@ class TestEvaluateTarget:
 
         assert evaluation.update is None
         assert evaluation.reason == ZoneOcrReason.UNASSIGNED
+
+
+def _direct_target(
+    source_zones: list[str],
+    combine_format: str = "",
+    field: str = TargetType.TITLE,
+) -> OcrTemplateTarget:
+    """An unsaved target naming its zones instead of having a template."""
+    target = _target(field, "")
+    target.source_zones = source_zones
+    target.combine_format = combine_format
+    return target
+
+
+class TestEvaluateDirectTarget:
+    """Targets which name their zones instead of having a template."""
+
+    @pytest.mark.parametrize(
+        ("target", "readings", "expected"),
+        [
+            pytest.param(
+                _direct_target(["A"], field=FieldType.INT),
+                [_reading("A", "1.234")],
+                1234,
+                id="raw-text-uses-the-zone-locale",
+            ),
+            pytest.param(
+                _direct_target(["A", "B"]),
+                [_reading("A", "a"), _reading("B", "b")],
+                "a b",
+                id="several-zones",
+            ),
+            pytest.param(
+                _direct_target(["A", "B"], "{B} - {A}"),
+                [_reading("A", "a"), _reading("B", "b")],
+                "b - a",
+                id="combine-format",
+            ),
+            pytest.param(
+                _direct_target(['Q"\\\U0001f600'], 'a\r\n"{Q"\\\U0001f600}"'),
+                [_reading('Q"\\\U0001f600', "x")],
+                'a\r\n"x"',
+                id="special-characters",
+            ),
+        ],
+    )
+    def test_evaluates_to(
+        self,
+        target: OcrTemplateTarget,
+        readings: list[ZoneReading],
+        expected: object,
+    ) -> None:
+        """
+        GIVEN:
+            - An unsaved direct target and zone readings
+        WHEN:
+            - The target is evaluated
+        THEN:
+            - The update holds the zone text converted to the field's type
+        """
+        evaluation = evaluate_target(target, readings)
+
+        assert evaluation.reason is None
+        assert evaluation.update is not None
+        assert evaluation.update.value == expected
+
+    @pytest.mark.parametrize(
+        ("readings", "reason"),
+        [
+            pytest.param([EMPTY_A], ZoneOcrReason.NO_VALUE, id="empty-zone"),
+            pytest.param(
+                [_reading("A", None, ZoneOcrReason.REGEX_MISMATCH)],
+                ZoneOcrReason.INCOMPLETE,
+                id="failed-zone",
+            ),
+            pytest.param([], ZoneOcrReason.TEMPLATE_FAILED, id="unknown-zone"),
+        ],
+    )
+    def test_reports_reason(
+        self,
+        readings: list[ZoneReading],
+        reason: ZoneOcrReason,
+    ) -> None:
+        """
+        GIVEN:
+            - A direct target whose zone cannot provide a value
+        WHEN:
+            - The target is evaluated
+        THEN:
+            - There is no update and the reason says why
+        """
+        evaluation = evaluate_target(_direct_target(["A"]), readings)
+
+        assert evaluation.update is None
+        assert evaluation.reason == reason

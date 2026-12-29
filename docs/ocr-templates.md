@@ -60,31 +60,32 @@ with a digit in it, can make the value unreadable.
 
 ## Filling fields {#ocr-template-targets}
 
-A target fills one field, and each field can have one target per template. What it writes is set by a short
-[Jinja template](https://jinja.palletsprojects.com/en/3.1.x/templates/), which is plain text with placeholders
-in double curly braces. Most targets need a single placeholder. This one writes the value of the zone named
-"Invoice date":
+A target fills one field, and each field can have one target per template. A target gets its value in one of
+two ways:
 
-```jinja
-{{ zones["Invoice date"] }}
-```
+- **Zones**: the value of one zone, or of several zones combined, is written as it is. This needs no
+  templating. See [Combining zones](#combining-zones).
+- **Jinja template**: a short [Jinja template](https://jinja.palletsprojects.com/en/3.1.x/templates/) writes
+  the value. Use this to add fixed text or to change a value on the way.
 
-The name in quotes must match the zone's name exactly.
+In the API, a target sets either `source_zones` (and optionally `combine_format`) or `template_text`, never
+both.
 
 Targets can fill custom fields of type text, long text, URL, date, integer, number, monetary or boolean.
 Document link and select fields are not supported.
 
 ### Using a zone in several fields
 
-Any number of targets can use the same zone. For example, the target above can fill the created date while a
-second target uses the same zone in the title. For an invoice dated April 13, 2026, this writes
-`Statement 2026-04`:
+Any number of targets can use the same zone. For example, a target can write the zone "Invoice date" to the
+created date while a second target uses the same zone in the title. For an invoice dated April 13, 2026, this
+template writes `Statement 2026-04`:
 
 ```jinja
 Statement {{ zones["Invoice date"]|datetime("%Y-%m") }}
 ```
 
-The part after the `|` is a filter, which changes a value before it is written. Use the Date value
+A Jinja template is plain text with placeholders in double curly braces. The name in quotes must match the
+zone's name exactly. The part after the `|` is a filter, which changes a value before it is written. Use the Date value
 type for zones you want to format with `datetime`, so that the filter gets a date it can read.
 
 ### More examples
@@ -125,19 +126,20 @@ Dates are written as `2026-04-13`. Numbers use `.` as the decimal separator and 
 example `1234.56`. Amounts are written the same way after their currency code, if they have one, for example
 `EUR1234.56`.
 
-What a target writes to a date, number or monetary field must be in these formats too. If a target for a date
+What a Jinja template writes to a date, number or monetary field must be in these formats too. If a target for a date
 field changes the date to `13.04.2026` with a filter, the field is not filled. Use filters like `datetime` for
 titles and text fields, and write the zone's value unchanged to a date field. To write a Money zone to a number
 field, use `.amount`.
 
-The exception is a target that is only the placeholder of a Text zone, or only a
-[`combine`](#combining-zones) of Text zones, with nothing around it and no filter. Its text is read with
-the zone's OCR language and date format, so `1.234,56` from a German zone fills a number field. With `combine`,
-the settings of whichever listed zone comes first in the template's zones are used.
+The exception is a target that names only Text zones, or whose template is only the placeholder of a Text
+zone, or only a [`combine`](#combining-zones) of Text zones, with nothing around it and no filter. Its text is
+read with the zone's OCR language and date format, so `1.234,56` from a German zone fills a number field. With
+several zones, the settings of whichever one comes first in the template's zones are used.
 
 ### When a zone is empty
 
-If no text is found in a zone, the target's Jinja template decides what happens. Text around the zone is still
+A target that names zones writes nothing for an empty zone, see [Combining zones](#combining-zones) for
+several of them. In a Jinja template, the template decides what happens. Text around the zone is still
 written, so `Invoice {{ zones["Number"] }}` writes the word `Invoice` without a number. To write something else
 instead of the missing value:
 
@@ -159,17 +161,20 @@ transform finds nothing usable in the text (such as no date or no digit), its te
 validation regex or its value cannot be read as the chosen type. No target that uses a failed zone writes
 anything, even with `default`. Other targets are not affected.
 
-### Combined values from earlier versions {#combining-zones}
+### Combining zones {#combining-zones}
 
-Templates that used the **Combined value** setting, or had several zones filling one field, were converted
-automatically and now use `combine`:
+A target can name several zones. Their values are joined by spaces, or put in place of the `{Zone name}`
+tokens of a combine format such as `{Start} - {End}`. If a zone is empty, the separator next to it is left
+out.
+
+Templates from earlier versions that used the **Combined value** setting, or had several zones filling one
+field, were converted to such targets and work as before.
+
+A Jinja template can do the same with `combine`, which takes the format and the list of zones:
 
 ```jinja
 {{ combine("{Start} - {End}", ["Start", "End"]) }}
 ```
-
-This puts the values of the listed zones in place of the `{Zone name}` tokens. If a zone is empty, the
-separator next to it is left out. These targets keep working and do not need to be changed.
 
 ## When templates run
 

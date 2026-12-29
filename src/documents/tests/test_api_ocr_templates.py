@@ -420,12 +420,16 @@ class TestOcrTemplateCreate:
             {
                 "target": "custom_field",
                 "custom_field": text_field.pk,
+                "source_zones": [],
+                "combine_format": "",
                 "template_text": '{{ zones["Invoice Number"] }}',
                 "order": 0,
             },
             {
                 "target": "title",
                 "custom_field": None,
+                "source_zones": [],
+                "combine_format": "",
                 "template_text": 'Invoice {{ zones["Invoice Number"] }} ',
                 "order": 1,
             },
@@ -1305,6 +1309,26 @@ class TestOcrTemplateValidation:
                 "One target per field",
                 id="same-custom-field-twice",
             ),
+            pytest.param(
+                [target_payload("x", source_zones=["A"])],
+                "either source_zones or template_text",
+                id="source-zones-and-template",
+            ),
+            pytest.param(
+                [{"target": "title"}],
+                "either source_zones or template_text",
+                id="neither-source-zones-nor-template",
+            ),
+            pytest.param(
+                [target_payload("x", combine_format="{A}")],
+                "needs source_zones",
+                id="format-without-source-zones",
+            ),
+            pytest.param(
+                [{"target": "title", "source_zones": ["Missing"]}],
+                "unknown zones: Missing",
+                id="unknown-source-zone",
+            ),
         ],
     )
     def test_rejects_invalid_targets(
@@ -1370,7 +1394,7 @@ class TestOcrTemplateValidation:
         GIVEN:
             - A template with one target
         WHEN:
-            - A PATCH replaces targets with one that has no template text
+            - A PATCH replaces targets with one that has no zones or template
         THEN:
             - The request is rejected and the original target is kept
         """
@@ -1383,7 +1407,7 @@ class TestOcrTemplateValidation:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "template_text" in response.json()["targets"]["0"]
+        assert "non_field_errors" in response.json()["targets"]["0"]
         assert list(target.template.targets.all()) == [target]
 
 
@@ -1632,6 +1656,45 @@ class TestOcrTemplateUpdate:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "unknown zones: Zone 1" in str(response.json()["targets"])
         assert list(template.zones.values_list("pk", "name")) == [(zone.pk, "Zone 1")]
+
+    def test_direct_target_is_saved_and_guards_its_zones(
+        self,
+        admin_client: APIClient,
+    ) -> None:
+        """
+        GIVEN:
+            - A template created with a target naming two zones
+        WHEN:
+            - PATCH of only the zones, dropping one of them
+        THEN:
+            - The target round trips, and the PATCH is rejected naming the zone
+        """
+        target = {
+            "target": "title",
+            "source_zones": ["Start", "End"],
+            "combine_format": "{Start} - {End}",
+        }
+        created = admin_client.post(
+            ENDPOINT,
+            template_payload(
+                zones=[zone_payload(name="Start"), zone_payload(name="End")],
+                targets=[target],
+            ),
+            format="json",
+        )
+        assert created.status_code == status.HTTP_201_CREATED
+        [saved] = created.json()["targets"]
+        assert {key: saved[key] for key in target} == target
+        assert saved["template_text"] == ""
+
+        response = admin_client.patch(
+            detail_url(created.json()["id"]),
+            {"zones": [zone_payload(name="Start")]},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "unknown zones: End" in str(response.json()["targets"])
 
     def test_patching_zones_and_targets_together_can_rename(
         self,
@@ -2521,6 +2584,31 @@ class TestZonePreview:
 @pytest.mark.django_db
 class TestOcrTemplateTargetPreview:
     """Previewing a target template through the test-target endpoint."""
+
+    def test_previews_a_direct_target(self, admin_client: APIClient) -> None:
+        """
+        GIVEN:
+            - A target combining two zones
+        WHEN:
+            - A target preview is requested
+        THEN:
+            - The combined text is returned
+        """
+        response = admin_client.post(
+            PREVIEW_TARGET_URL,
+            {
+                "target": {
+                    "target": "title",
+                    "source_zones": ["A", "B"],
+                    "combine_format": "{A}/{B}",
+                },
+                "zones": [{"name": "A", "value": "1"}, {"name": "B", "value": "2"}],
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["value"] == "1/2"
 
     def test_previews_a_target(self, admin_client: APIClient) -> None:
         """

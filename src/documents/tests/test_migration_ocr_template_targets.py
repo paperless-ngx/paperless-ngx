@@ -5,7 +5,6 @@ from dataclasses import field
 from typing import TYPE_CHECKING
 from typing import Any
 
-from documents.templating.ocr_targets import compile_target_template
 from paperless_testing.migrations import TestMigrations
 
 if TYPE_CHECKING:
@@ -28,11 +27,9 @@ class ExactCase:
     # The data type of the custom field, for custom field targets
     data_type: str | None = None
     combine_formats: dict[str, str] = field(default_factory=dict)
-    template_text: str
-    value_type: str
+    source_zones: tuple[str, ...] = ("N",)
+    combine_format: str = ""
 
-
-PLAIN = '{{ zones["N"] }}'
 
 EXACT_CASES = [
     *(
@@ -40,56 +37,40 @@ EXACT_CASES = [
             label=f"{data_type} custom field",
             target="custom_field",
             data_type=data_type,
-            template_text=PLAIN,
-            value_type=value_type,
         )
-        for data_type, value_type in (
-            ("date", "date"),
-            ("integer", "number"),
-            ("float", "number"),
-            ("monetary", "money"),
-            ("boolean", "boolean"),
-            ("string", "text"),
-            ("url", "text"),
-            ("longtext", "text"),
+        for data_type in (
+            "date",
+            "integer",
+            "float",
+            "monetary",
+            "boolean",
+            "string",
+            "url",
+            "longtext",
         )
     ),
-    *(
-        ExactCase(
-            label=target,
-            target=target,
-            template_text=PLAIN,
-            value_type=value_type,
-        )
-        for target, value_type in (
-            ("title", "text"),
-            ("asn", "text"),
-            ("created", "date"),
-        )
-    ),
+    *(ExactCase(label=target, target=target) for target in ("title", "asn", "created")),
     ExactCase(
         label="lone zone with a format",
         target="created",
         zones=(OldZone(name="D"),),
         combine_formats={"created": "{D}.2026"},
-        template_text='{{ combine("{D}.2026", ["D"]) }}',
-        value_type="text",
+        source_zones=("D",),
+        combine_format="{D}.2026",
     ),
     ExactCase(
         label="several zones without a format",
         target="custom_field",
         zones=(OldZone(name="B", order=1), OldZone(name="A", order=0)),
         data_type="integer",
-        template_text='{{ combine("", ["A", "B"]) }}',
-        value_type="text",
+        source_zones=("A", "B"),
     ),
     ExactCase(
         label="duplicate order and an empty format",
         target="title",
         zones=(OldZone(name="First", order=2), OldZone(name="Second", order=2)),
         combine_formats={"title": ""},
-        template_text='{{ combine("", ["First", "Second"]) }}',
-        value_type="text",
+        source_zones=("First", "Second"),
     ),
 ]
 
@@ -221,49 +202,46 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
         WHEN:
             - The templates are migrated
         THEN:
-            - Each written field has a target reading the same zones
-            - Only zones which fill a field on their own are typed
+            - Each written field has a target naming the same zones, without Jinja
+            - The zones stay text, so their values are read as before
         """
         for case, template_id, custom_field_id in self.exact:
             with self.subTest(case.label):
                 [target] = self.targets(template_id)
-                self.assertEqual(target.template_text, case.template_text)
+                self.assertEqual(target.source_zones, list(case.source_zones))
+                self.assertEqual(target.combine_format, case.combine_format)
+                self.assertEqual(target.template_text, "")
                 self.assertEqual(target.target, case.target)
                 self.assertEqual(target.custom_field_id, custom_field_id)
-                self.assertEqual(self.value_types(template_id), {case.value_type})
+                self.assertEqual(self.value_types(template_id), {"text"})
 
         with self.subTest("format for a custom field"):
             [target] = self.targets(self.custom_field_format_id)
-            self.assertEqual(target.template_text, '{{ combine("1{N}", ["N"]) }}')
-            self.assertEqual(self.value_types(self.custom_field_format_id), {"text"})
+            self.assertEqual(target.source_zones, ["N"])
+            self.assertEqual(target.combine_format, "1{N}")
 
         with self.subTest("built-in target with a stale custom field"):
             self.assertEqual(
                 [
-                    (t.target, t.custom_field_id, t.template_text)
+                    (t.target, t.custom_field_id, t.source_zones)
                     for t in self.targets(self.stale_template_id)
                 ],
                 [
-                    ("title", None, '{{ zones["Name"] }}'),
-                    ("custom_field", self.stale_field.pk, '{{ zones["Ref"] }}'),
+                    ("title", None, ["Name"]),
+                    ("custom_field", self.stale_field.pk, ["Ref"]),
                 ],
             )
 
         with self.subTest("custom field zone without a field"):
             self.assertEqual(self.targets(self.unassigned_id), [])
-            self.assertEqual(self.value_types(self.unassigned_id), {"text"})
 
         with self.subTest("name with special characters"):
             [target] = self.targets(self.quoted_name_id)
-            compiled = compile_target_template(target.template_text)
-            self.assertEqual(compiled.references, (QUOTED_NAME,))
-            self.assertEqual(self.value_types(self.quoted_name_id), {"text"})
+            self.assertEqual(target.source_zones, [QUOTED_NAME])
 
         with self.subTest("format with special characters"):
             [target] = self.targets(self.quoted_format_id)
-            compiled = compile_target_template(target.template_text)
-            self.assertEqual(compiled.render({"N": "x"}), 'a\r\n"x"')
-            self.assertEqual(self.value_types(self.quoted_format_id), {"text"})
+            self.assertEqual(target.combine_format, 'a\r\n"{N}"')
 
     def test_target_order_follows_first_zone(self) -> None:
         """
