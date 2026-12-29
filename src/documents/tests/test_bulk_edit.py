@@ -48,9 +48,6 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         self.group1 = Group.objects.create(name="group1")
         self.group2 = Group.objects.create(name="group2")
 
-        self.async_task = self.enterContext(
-            mock.patch("documents.bulk_edit.bulk_update_documents.apply_async"),
-        )
         self.c1 = Correspondent.objects.create(name="c1")
         self.c2 = Correspondent.objects.create(name="c2")
         self.dt1 = DocumentType.objects.create(name="dt1")
@@ -83,43 +80,50 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         self.doc4.tags.add(self.t1, self.t2)
         self.sp1 = StoragePath.objects.create(name="sp1", path="Something/{checksum}")
 
+    def test_unchanged_selection_returns_nothing(self) -> None:
+        assert bulk_edit.set_correspondent([self.doc2.id], self.c1.id) == []
+        assert bulk_edit.set_document_type([self.doc2.id], self.dt1.id) == []
+        assert bulk_edit.add_tag([self.doc2.id], self.t1.id) == []
+        assert bulk_edit.remove_tag([self.doc1.id], self.t1.id) == []
+
+    def test_modify_tags_without_changes_returns_selection(self) -> None:
+        assert bulk_edit.modify_tags([self.doc1.id], [], []) == [self.doc1.id]
+
     def test_set_correspondent(self) -> None:
         self.assertEqual(Document.objects.filter(correspondent=self.c2).count(), 1)
-        bulk_edit.set_correspondent(
+        result = bulk_edit.set_correspondent(
             [self.doc1.id, self.doc2.id, self.doc3.id],
             self.c2.id,
         )
         self.assertEqual(Document.objects.filter(correspondent=self.c2).count(), 3)
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id, self.doc2.id])
+        self.assertCountEqual(result, [self.doc1.id, self.doc2.id])
 
     def test_unset_correspondent(self) -> None:
         self.assertEqual(Document.objects.filter(correspondent=self.c2).count(), 1)
-        bulk_edit.set_correspondent([self.doc1.id, self.doc2.id, self.doc3.id], None)
+        result = bulk_edit.set_correspondent(
+            [self.doc1.id, self.doc2.id, self.doc3.id],
+            None,
+        )
         self.assertEqual(Document.objects.filter(correspondent=self.c2).count(), 0)
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc2.id, self.doc3.id])
+        self.assertCountEqual(result, [self.doc2.id, self.doc3.id])
 
     def test_set_document_type(self) -> None:
         self.assertEqual(Document.objects.filter(document_type=self.dt2).count(), 1)
-        bulk_edit.set_document_type(
+        result = bulk_edit.set_document_type(
             [self.doc1.id, self.doc2.id, self.doc3.id],
             self.dt2.id,
         )
         self.assertEqual(Document.objects.filter(document_type=self.dt2).count(), 3)
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id, self.doc2.id])
+        self.assertCountEqual(result, [self.doc1.id, self.doc2.id])
 
     def test_unset_document_type(self) -> None:
         self.assertEqual(Document.objects.filter(document_type=self.dt2).count(), 1)
-        bulk_edit.set_document_type([self.doc1.id, self.doc2.id, self.doc3.id], None)
+        result = bulk_edit.set_document_type(
+            [self.doc1.id, self.doc2.id, self.doc3.id],
+            None,
+        )
         self.assertEqual(Document.objects.filter(document_type=self.dt2).count(), 0)
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc2.id, self.doc3.id])
+        self.assertCountEqual(result, [self.doc2.id, self.doc3.id])
 
     def test_set_document_storage_path(self) -> None:
         """
@@ -132,17 +136,14 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         """
         self.assertEqual(Document.objects.filter(storage_path=None).count(), 5)
 
-        bulk_edit.set_storage_path(
+        result = bulk_edit.set_storage_path(
             [self.doc1.id],
             self.sp1.id,
         )
 
         self.assertEqual(Document.objects.filter(storage_path=None).count(), 4)
 
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id])
+        self.assertCountEqual(result, [self.doc1.id])
 
     def test_unset_document_storage_path(self) -> None:
         """
@@ -163,42 +164,38 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
 
         self.assertEqual(Document.objects.filter(storage_path=None).count(), 4)
 
-        bulk_edit.set_storage_path(
+        result = bulk_edit.set_storage_path(
             [self.doc1.id],
             None,
         )
 
         self.assertEqual(Document.objects.filter(storage_path=None).count(), 5)
 
-        self.async_task.assert_called()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id])
+        self.assertCountEqual(result, [self.doc1.id])
 
     def test_add_tag(self) -> None:
         self.assertEqual(Document.objects.filter(tags__id=self.t1.id).count(), 2)
-        bulk_edit.add_tag(
+        result = bulk_edit.add_tag(
             [self.doc1.id, self.doc2.id, self.doc3.id, self.doc4.id],
             self.t1.id,
         )
         self.assertEqual(Document.objects.filter(tags__id=self.t1.id).count(), 4)
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id, self.doc3.id])
+        self.assertCountEqual(result, [self.doc1.id, self.doc3.id])
 
     def test_remove_tag(self) -> None:
         self.assertEqual(Document.objects.filter(tags__id=self.t1.id).count(), 2)
-        bulk_edit.remove_tag([self.doc1.id, self.doc3.id, self.doc4.id], self.t1.id)
+        result = bulk_edit.remove_tag(
+            [self.doc1.id, self.doc3.id, self.doc4.id],
+            self.t1.id,
+        )
         self.assertEqual(Document.objects.filter(tags__id=self.t1.id).count(), 1)
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc4.id])
+        self.assertCountEqual(result, [self.doc4.id])
 
     def test_modify_tags(self) -> None:
         tag_unrelated = Tag.objects.create(name="unrelated")
         self.doc2.tags.add(tag_unrelated)
         self.doc3.tags.add(tag_unrelated)
-        bulk_edit.modify_tags(
+        result = bulk_edit.modify_tags(
             [self.doc2.id, self.doc3.id],
             add_tags=[self.t2.id],
             remove_tags=[self.t1.id],
@@ -207,10 +204,8 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         self.assertCountEqual(list(self.doc2.tags.all()), [self.t2, tag_unrelated])
         self.assertCountEqual(list(self.doc3.tags.all()), [self.t2, tag_unrelated])
 
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
         # TODO: doc3 should not be affected, but the query for that is rather complicated
-        self.assertCountEqual(kwargs["document_ids"], [self.doc2.id, self.doc3.id])
+        self.assertCountEqual(result, [self.doc2.id, self.doc3.id])
 
     def test_modify_custom_fields(self) -> None:
         """
@@ -246,7 +241,7 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
             document=self.doc2,
             field=cf3,
         )
-        bulk_edit.modify_custom_fields(
+        result = bulk_edit.modify_custom_fields(
             [self.doc1.id, self.doc2.id],
             add_custom_fields=[cf2.id],
             remove_custom_fields=[cf.id],
@@ -264,9 +259,7 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
             2,
         )
 
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id, self.doc2.id])
+        self.assertCountEqual(result, [self.doc1.id, self.doc2.id])
 
     def test_modify_custom_fields_with_values(self) -> None:
         """
@@ -306,7 +299,7 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
             document=self.doc2,
             field=cf3,
         )
-        bulk_edit.modify_custom_fields(
+        result = bulk_edit.modify_custom_fields(
             [self.doc1.id, self.doc2.id],
             add_custom_fields={cf2.id: None, cf3.id: [self.doc3.id]},
             remove_custom_fields=[cf.id],
@@ -343,9 +336,7 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
             [self.doc2.id, self.doc1.id],
         )
 
-        self.async_task.assert_called_once()
-        kwargs = self.async_task.call_args.kwargs["kwargs"]
-        self.assertCountEqual(kwargs["document_ids"], [self.doc1.id, self.doc2.id])
+        self.assertCountEqual(result, [self.doc1.id, self.doc2.id])
 
         # removal of document link cf, should also remove symmetric link
         bulk_edit.modify_custom_fields(
@@ -514,8 +505,7 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         self.assertEqual(source_doc.id, version2.id)
         self.assertNotEqual(source_doc.id, version1.id)
 
-    @mock.patch("documents.tasks.bulk_update_documents.apply_async")
-    def test_set_permissions(self, m) -> None:
+    def test_set_permissions(self) -> None:
         doc_ids = [self.doc1.id, self.doc2.id, self.doc3.id]
 
         grant_object(self.group1, self.doc1, "view_document")
@@ -531,13 +521,13 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
             },
         }
 
-        bulk_edit.set_permissions(
+        result = bulk_edit.set_permissions(
             doc_ids,
             set_permissions=permissions,
             owner=self.owner,
             merge=False,
         )
-        m.assert_called_once()
+        self.assertCountEqual(result, doc_ids)
 
         self.assertEqual(Document.objects.filter(owner=self.owner).count(), 3)
         self.assertEqual(Document.objects.filter(id__in=doc_ids).count(), 3)
@@ -553,8 +543,7 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         )
         self.assertEqual(groups_with_perms.count(), 1)
 
-    @mock.patch("documents.tasks.bulk_update_documents.apply_async")
-    def test_set_permissions_merge(self, m) -> None:
+    def test_set_permissions_merge(self) -> None:
         doc_ids = [self.doc1.id, self.doc2.id, self.doc3.id]
 
         self.doc1.owner = self.user1
@@ -573,13 +562,13 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
                 "groups": [self.group2.id],
             },
         }
-        bulk_edit.set_permissions(
+        result = bulk_edit.set_permissions(
             doc_ids,
             set_permissions=permissions,
             owner=self.owner,
             merge=True,
         )
-        m.assert_called_once()
+        self.assertCountEqual(result, doc_ids)
 
         # when merge is true owner doesn't get replaced if its not empty
         self.assertEqual(Document.objects.filter(owner=self.owner).count(), 2)
@@ -597,10 +586,8 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         )
         self.assertEqual(groups_with_perms.count(), 2)
 
-    @mock.patch("documents.tasks.bulk_update_documents.apply_async")
     def test_set_permissions_batched_across_document_count(
         self,
-        m,
     ) -> None:
         """
         GIVEN:
@@ -659,10 +646,8 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
             f"{large_batch_queries} for 50",
         )
 
-    @mock.patch("documents.tasks.bulk_update_documents.apply_async")
     def test_set_permissions_grants_direct_perm_even_if_already_granted_via_group(
         self,
-        m,
     ) -> None:
         """
         GIVEN:

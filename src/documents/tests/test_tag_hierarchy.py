@@ -208,21 +208,29 @@ class TestTagHierarchy(DirectoriesMixin, APITestCase):
         assert tags == {inbox.pk, nested.pk}
 
     def test_bulk_edit_respects_hierarchy(self) -> None:
-        bulk_edit.add_tag([self.document.pk], self.child.pk)
+        assert bulk_edit.add_tag([self.document.pk], self.child.pk) == [
+            self.document.pk,
+        ]
         self.document.refresh_from_db()
         tags = set(self.document.tags.values_list("pk", flat=True))
         assert tags == {self.parent.pk, self.child.pk}
 
-        bulk_edit.remove_tag([self.document.pk], self.parent.pk)
+        assert bulk_edit.remove_tag([self.document.pk], self.parent.pk) == [
+            self.document.pk,
+        ]
         self.document.refresh_from_db()
         assert self.document.tags.count() == 0
 
-        bulk_edit.modify_tags([self.document.pk], [self.child.pk], [])
+        assert bulk_edit.modify_tags([self.document.pk], [self.child.pk], []) == [
+            self.document.pk,
+        ]
         self.document.refresh_from_db()
         tags = set(self.document.tags.values_list("pk", flat=True))
         assert tags == {self.parent.pk, self.child.pk}
 
-        bulk_edit.modify_tags([self.document.pk], [], [self.parent.pk])
+        assert bulk_edit.modify_tags([self.document.pk], [], [self.parent.pk]) == [
+            self.document.pk,
+        ]
         self.document.refresh_from_db()
         assert self.document.tags.count() == 0
 

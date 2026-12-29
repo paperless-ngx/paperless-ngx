@@ -262,6 +262,43 @@ def test_metadata_task_includes_audit_and_followup(bulk_setup, settings):
 
 
 @pytest.mark.django_db
+def test_metadata_task_without_changes_runs_no_followup(bulk_setup):
+    user, _, doc, correspondent = bulk_setup
+    Document.objects.filter(pk=doc.pk).update(correspondent=correspondent)
+    with mock.patch("documents.bulk_operations.bulk_update_documents") as followup:
+        execute_bulk_operation(
+            "set_correspondent",
+            [doc.pk],
+            {"correspondent": correspondent.pk},
+            user.pk,
+        )
+    followup.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_failed_metadata_task_rolls_back_without_followup(bulk_setup):
+    user, _, doc, _ = bulk_setup
+    Document.objects.filter(pk=doc.pk).update(owner=None)
+    with (
+        mock.patch("documents.bulk_operations.bulk_update_documents") as followup,
+        mock.patch(
+            "documents.bulk_edit.set_permissions_for_objects",
+            side_effect=RuntimeError("boom"),
+        ),
+        pytest.raises(RuntimeError, match="boom"),
+    ):
+        execute_bulk_operation(
+            "set_permissions",
+            [doc.pk],
+            {"set_permissions": {}, "owner": user},
+            user.pk,
+        )
+    doc.refresh_from_db()
+    assert doc.owner is None
+    followup.assert_not_called()
+
+
+@pytest.mark.django_db
 def test_permissions_rechecked_on_worker(bulk_setup):
     user, _, doc, correspondent = bulk_setup
     User.objects.filter(pk=user.pk).update(is_superuser=False)

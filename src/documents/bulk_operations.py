@@ -106,10 +106,7 @@ def execute_bulk_operation(
             raise PermissionDenied("Insufficient permissions to run this OCR template")
 
     audit_field = op.audit_field if settings.AUDIT_LOG_ENABLED else None
-    affected_ids: list[int] = []
     kwargs = op.call_kwargs(parameters, user=user, trigger_source=trigger_source)
-    if op.metadata_edit:
-        kwargs["update_callback"] = affected_ids.extend
 
     # Metadata writes and their audit entries are kept together. Follow-up
     # processing runs after commit, within this same tracked task.
@@ -118,9 +115,9 @@ def execute_bulk_operation(
         transaction.atomic() if op.metadata_edit else nullcontext(),
     ):
         old_values = snapshot_field(document_ids, audit_field) if audit_field else {}
-        getattr(bulk_edit, op.name)(document_ids, **kwargs)
+        result = getattr(bulk_edit, op.name)(document_ids, **kwargs)
         if audit_field:
             _write_audit_entries(op, user, document_ids, audit_field, old_values)
-    if affected_ids:
-        bulk_update_documents(list(dict.fromkeys(affected_ids)))
+    if op.metadata_edit and result:
+        bulk_update_documents(list(dict.fromkeys(result)))
     return {"operation": operation, "document_count": len(document_ids)}

@@ -54,7 +54,6 @@ from documents.zone_ocr import run_zone_extraction
 from documents.zone_ocr import zone_results_written
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from collections.abc import Mapping
 
     from django.contrib.auth.models import User
@@ -138,25 +137,10 @@ def _scratch_path(name: str) -> Path:
     return Path(tempfile.mkdtemp(dir=settings.SCRATCH_DIR)) / name
 
 
-def _finish_metadata_edit(
-    document_ids: list[int],
-    update_callback: Callable[[list[int]], None] | None,
-) -> None:
-    if update_callback is not None:
-        update_callback(document_ids)
-    else:
-        bulk_update_documents.apply_async(
-            kwargs={"document_ids": document_ids},
-            headers={"trigger_source": PaperlessTask.TriggerSource.SYSTEM},
-        )
-
-
 def set_correspondent(
     doc_ids: list[int],
     correspondent: Correspondent,
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     if correspondent:
         correspondent = Correspondent.objects.only("pk").get(id=correspondent)
 
@@ -168,17 +152,13 @@ def set_correspondent(
     affected_docs = list(qs.values_list("pk", flat=True))
     qs.update(correspondent=correspondent)
 
-    _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 def set_storage_path(
     doc_ids: list[int],
     storage_path: StoragePath,
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     if storage_path:
         storage_path = StoragePath.objects.only("pk").get(id=storage_path)
 
@@ -192,17 +172,13 @@ def set_storage_path(
     affected_docs = list(qs.values_list("pk", flat=True))
     qs.update(storage_path=storage_path)
 
-    _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 def set_document_type(
     doc_ids: list[int],
     document_type: DocumentType,
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     if document_type:
         document_type = DocumentType.objects.only("pk").get(id=document_type)
 
@@ -214,17 +190,13 @@ def set_document_type(
     affected_docs = list(qs.values_list("pk", flat=True))
     qs.update(document_type=document_type)
 
-    _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 def add_tag(
     doc_ids: list[int],
     tag: int,
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     tag_obj = Tag.objects.get(pk=tag)
     tags_to_add = [tag_obj, *tag_obj.get_ancestors()]
 
@@ -244,18 +216,13 @@ def add_tag(
     if to_create:
         DocumentTagRelationship.objects.bulk_create(to_create)
 
-    if affected_docs:
-        _finish_metadata_edit(list(affected_docs), update_callback)
-
-    return "OK"
+    return list(affected_docs)
 
 
 def remove_tag(
     doc_ids: list[int],
     tag: int,
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     tag_obj = Tag.objects.get(pk=tag)
     tag_ids = [tag_obj.id, *tag_obj.get_descendants_pks()]
 
@@ -267,19 +234,14 @@ def remove_tag(
     affected_docs = list(qs.values_list("document_id", flat=True).distinct())
     qs.delete()
 
-    if affected_docs:
-        _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 def modify_tags(
     doc_ids: list[int],
     add_tags: list[int],
     remove_tags: list[int],
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     qs = Document.objects.filter(id__in=doc_ids).only("pk")
     affected_docs = list(qs.values_list("pk", flat=True))
     DocumentTagRelationship = Document.tags.through
@@ -321,19 +283,14 @@ def modify_tags(
                     ignore_conflicts=True,
                 )
 
-    if affected_docs:
-        _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 def modify_custom_fields(
     doc_ids: list[int],
     add_custom_fields: list[int] | dict,
     remove_custom_fields: list[int],
-    *,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     qs = Document.objects.filter(id__in=doc_ids).only("pk")
     affected_docs = list(qs.values_list("pk", flat=True))
     # Ensure add_custom_fields is a list of (int, value) tuples, supports old API
@@ -396,9 +353,7 @@ def modify_custom_fields(
         field_id__in=remove_custom_fields,
     ).hard_delete()
 
-    _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 @shared_task
@@ -497,8 +452,7 @@ def set_permissions(
     *,
     owner: User | None = None,
     merge: bool = False,
-    update_callback: Callable[[list[int]], None] | None = None,
-) -> Literal["OK"]:
+) -> list[int]:
     qs = Document.objects.filter(id__in=doc_ids).select_related("owner")
 
     if merge:
@@ -515,9 +469,7 @@ def set_permissions(
         merge=merge,
     )
 
-    _finish_metadata_edit(affected_docs, update_callback)
-
-    return "OK"
+    return affected_docs
 
 
 def rotate(

@@ -3097,8 +3097,6 @@ def queue_bulk_operation(
     Validate the parameters against the operation's function, queue it as a tracked
     bulk operation task and return the task id.
     """
-    if "update_callback" in parameters:
-        raise ValueError("Unsupported bulk operation parameter: update_callback")
     trigger_source = (
         PaperlessTask.TriggerSource.WEB_UI
         if from_webui
