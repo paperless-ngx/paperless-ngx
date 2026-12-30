@@ -88,12 +88,12 @@ A request authenticated by an `ApiToken` of any kind gets a 403 from:
 
 - the token management endpoints below
 - `POST /api/profile/generate_auth_token/`
-- `PATCH /api/profile/` when it sets a new password
+- `PATCH /api/profile/` when it sets a new password or changes the email address
 - the TOTP endpoints under `/api/profile/`
 
-Otherwise a leaked token with an expiry could create a permanent one, either directly or by setting a new password and logging in with it. Session, basic, and remote-user authentication are unaffected.
+Otherwise a leaked token with an expiry could create a permanent one, either directly or by setting a new password and logging in with it. Changing the email address counts too, because whoever controls it can reset the password. Sending the current address back unchanged is allowed, so a script can still update other profile fields. Session, basic, and remote-user authentication are unaffected.
 
-This does not cover user administration. A writable token belonging to someone who can edit users can still change passwords through `/api/users/`. Blocking that would break legitimate automation.
+This does not cover user administration. A writable token belonging to someone who can edit users can still change passwords and email addresses, including their own, through `/api/users/`. Blocking that would break legitimate automation.
 
 ### Management API
 
@@ -161,7 +161,7 @@ There is no reverse data migration. `rest_framework.authtoken` stays in `INSTALL
 
 - `docs/api.md`: the token section, read-only behavior, the new endpoints, and an API changelog note.
 - `docs/configuration.md`: the new cron setting.
-- Release notes: `/api/token/` returns a new token each time, existing keys can no longer be viewed, and scripts that call it on every run should use a token created by hand.
+- Release notes: tokens can no longer change the password, email address, or TOTP through the profile endpoints, `/api/token/` returns a new token each time, existing keys can no longer be viewed, and scripts that call it on every run should use a token created by hand.
 
 The exporter already leaves tokens out, so it does not change.
 
@@ -171,7 +171,7 @@ Tests cover our own logic, not knox's:
 
 - Migration: a legacy key still authenticates as its owner, including two keys that share their first 15 characters, and no DRF rows remain.
 - Read-only: writes are refused, the three opted-in views work, and the OAuth callback is refused.
-- Credential rule: each listed endpoint refuses a token and accepts a session.
+- Credential rule: each listed endpoint refuses a token and accepts a session. A token can still `PATCH` the profile with an unchanged email address.
 - Management API: the key appears only on creation, and other users' tokens return 404.
 - Login tokens: a new token per call, pruning by age and by count, no effect on other client names or on manual and legacy tokens.
 - Expired tokens get a 401 and keep their row. `last_used` is written at most once an hour.
@@ -202,7 +202,7 @@ Nothing in `src-ui` changes here. This is a rough guide, and the design is up to
 These were not discussed, or differ from what was:
 
 - The cap of 20 login tokens is per client name instead of per user, for the reason above.
-- Tokens cannot change the user's own password or TOTP. This could affect a script that does that today.
+- Tokens cannot change the user's own password, email address, or TOTP through the profile endpoints. This could affect a script that does that today.
 - Login tokens are named from the `User-Agent`.
 - Token permissions and expiry are fixed at creation.
 - The limits are constants instead of settings.
