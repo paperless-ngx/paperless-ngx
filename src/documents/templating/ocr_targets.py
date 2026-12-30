@@ -9,10 +9,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from datetime import date
-from decimal import Decimal
 from typing import TYPE_CHECKING
-from typing import TypeAlias
 
 from django.utils.text import slugify as django_slugify
 from jinja2 import StrictUndefined
@@ -35,17 +32,6 @@ if TYPE_CHECKING:
 # Literal text made only of whitespace and separator punctuation.
 SEPARATOR_ONLY_RE = re.compile(r"[\s\-/.,;:|]*")
 
-
-@dataclass(frozen=True, slots=True)
-class Money:
-    amount: Decimal
-    currency: str = ""
-
-    def __str__(self) -> str:
-        return f"{self.currency}{self.amount:f}"
-
-
-ZoneContextValue: TypeAlias = str | date | Decimal | Money | bool
 
 # The context value of an empty zone. The plain Undefined, not StrictUndefined,
 # so it renders and filters as an empty string but cannot be used as a value.
@@ -117,31 +103,13 @@ def combine_field_value(
     return "".join(text for _, text in kept).strip()
 
 
-class OcrTargetEnvironment(JinjaEnvironment):
-    intercepted_binops = frozenset({"+", "-", "*", "/", "//", "%", "**"})
-
-    def call_binop(
-        self,
-        context: Context,
-        operator: str,
-        left: object,
-        right: object,
-    ) -> object:
-        # Number literals in a template are floats, which Decimal refuses to mix with
-        if isinstance(left, Decimal) and isinstance(right, float):
-            right = Decimal(str(right))
-        elif isinstance(right, Decimal) and isinstance(left, float):
-            left = Decimal(str(left))
-        return super().call_binop(context, operator, left, right)
-
-
 @pass_context
 def _combine(context: Context, fmt: str, names: list[str]) -> str:
     zones = context["zones"]
     return combine_field_value(fmt, [(name, str(zones[name])) for name in names])
 
 
-_target_environment = OcrTargetEnvironment(
+_target_environment = JinjaEnvironment(
     undefined=StrictUndefined,
     finalize=lambda value: "" if value is None else value,
     trim_blocks=True,
@@ -161,7 +129,7 @@ class TargetTemplate:
     is_passthrough: bool
     _template: Template
 
-    def render(self, zones: Mapping[str, ZoneContextValue | Undefined]) -> str:
+    def render(self, zones: Mapping[str, str | Undefined]) -> str:
         return self._template.render(zones=zones)
 
 

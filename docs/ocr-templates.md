@@ -38,25 +38,16 @@ layout.
   installed, see [`PAPERLESS_OCR_LANGUAGES`](configuration.md#PAPERLESS_OCR_LANGUAGES).
 - **Transform**: post-processing applied to the text, such as stripping whitespace, keeping only numbers,
   parsing a date or reading a QR code or barcode instead of text.
-- **Date format**: for the "Parse date" transform and the Date value type, the format of the date using
+- **Date format**: for the "Parse date" transform, the format of the date using
   [Python date codes](https://docs.python.org/3/library/datetime.html#format-codes), e.g. `%d.%m.%Y`.
   Leave it empty to detect the format automatically. Numeric dates such as `08.06.2026` are then read in
   the order set by [`PAPERLESS_DATE_ORDER`](configuration.md#PAPERLESS_DATE_ORDER).
 - **Validation regex**: a regular expression the whole text must match after the transform. Text that does not
   match is not used.
-- **Value type**: what kind of value the zone holds, one of the types below.
-
-The value types are:
-
-- **Text**: the text as it is after the transform.
-- **Date**: a calendar date.
-- **Number**: a number, with or without decimals.
-- **Money**: an amount with at most two decimals, and its currency if the zone shows one.
-- **Boolean**: a yes or no value, such as `yes`, `no`, `true`, `false`, `1`, `0` or `x`.
 
 Numbers and amounts are read in the format of the zone's first OCR language, so `1.234,56` needs a language
-such as German. Draw number and money zones around the value only. Extra text in the zone, such as a label
-with a digit in it, can make the value unreadable.
+such as German. Draw zones for numbers and amounts around the value only. Extra text in the zone, such as a
+label with a digit in it, can make the value unreadable.
 
 ## Filling fields {#ocr-template-targets}
 
@@ -85,17 +76,10 @@ Statement {{ zones["Invoice date"]|datetime("%Y-%m") }}
 ```
 
 A Jinja template is plain text with placeholders in double curly braces. The name in quotes must match the
-zone's name exactly. The part after the `|` is a filter, which changes a value before it is written. Use the Date value
-type for zones you want to format with `datetime`, so that the filter gets a date it can read.
+zone's name exactly. The part after the `|` is a filter, which changes a value before it is written. Give zones you want to format
+with `datetime` the "Parse date" transform, so that the filter gets a date it can read.
 
 ### More examples
-
-Always use the same currency, even if the zone shows none or a different one. "Total" is a Money zone,
-`.amount` is its number without the currency, and the result is for example `EUR1234.56`:
-
-```jinja
-EUR{{ zones["Total"].amount }}
-```
 
 Write the same text to every document, without using a zone:
 
@@ -128,11 +112,10 @@ example `1234.56`. Amounts are written the same way after their currency code, i
 
 What a Jinja template writes to a date, number or monetary field must be in these formats too. If a target for a date
 field changes the date to `13.04.2026` with a filter, the field is not filled. Use filters like `datetime` for
-titles and text fields, and write the zone's value unchanged to a date field. To write a Money zone to a number
-field, use `.amount`.
+titles and text fields, and write the zone's value unchanged to a date field.
 
-The exception is a target that names only Text zones, or whose template is only the placeholder of a Text
-zone, or only a [`combine`](#combining-zones) of Text zones, with nothing around it and no filter. Its text is
+The exception is a target that names zones, or whose template is only the placeholder of a
+zone, or only a [`combine`](#combining-zones) of zones, with nothing around it and no filter. Its text is
 read with the zone's OCR language and date format, so `1.234,56` from a German zone fills a number field. With
 several zones, the settings of whichever one comes first in the template's zones are used.
 
@@ -154,12 +137,11 @@ To write the surrounding text only when the zone has a value:
 ```
 
 A target that produces nothing leaves its field unchanged. The field is also left unchanged when the Jinja
-template needs an actual value from the empty zone, as with `.amount` or the `datetime` filter.
+template needs an actual value from the empty zone, as with the `datetime` filter.
 
 An empty zone is different from a zone that fails. A zone fails when its page does not exist, its
-transform finds nothing usable in the text (such as no date or no digit), its text does not match the
-validation regex or its value cannot be read as the chosen type. No target that uses a failed zone writes
-anything, even with `default`. Other targets are not affected.
+transform finds nothing usable in the text (such as no date or no digit) or its text does not match the
+validation regex. No target that uses a failed zone writes anything, even with `default`. Other targets are not affected.
 
 ### Combining zones {#combining-zones}
 

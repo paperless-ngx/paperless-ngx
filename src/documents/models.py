@@ -2423,21 +2423,6 @@ class OcrTemplateZone(models.Model):
         ),
     )
 
-    class ValueType(models.TextChoices):
-        TEXT = ("text", _("Text"))
-        DATE = ("date", _("Date"))
-        NUMBER = ("number", _("Number"))
-        MONEY = ("money", _("Money"))
-        BOOLEAN = ("boolean", _("Boolean"))
-
-    value_type = models.CharField(
-        _("value type"),
-        max_length=20,
-        choices=ValueType.choices,
-        default=ValueType.TEXT,
-        help_text=_("How the extracted text is read before targets use it"),
-    )
-
     order = models.PositiveIntegerField(_("order"), default=0)
 
     class Meta:

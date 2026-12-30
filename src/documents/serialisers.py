@@ -3831,7 +3831,6 @@ class ZoneData(TypedDict):
     zone_source_width: NotRequired[int | None]
     zone_source_height: NotRequired[int | None]
     validation_regex: NotRequired[str]
-    value_type: NotRequired[str]
 
 
 class TargetData(TypedDict):
@@ -3914,7 +3913,6 @@ class OcrTemplateZoneSerializer(serializers.ModelSerializer[OcrTemplateZone]):
             "zone_source_width",
             "zone_source_height",
             "validation_regex",
-            "value_type",
         ]
 
     def validate_ocr_language(self, value: str) -> str:
@@ -4065,7 +4063,6 @@ class OcrTemplateZoneTestSerializer(OcrTemplateZoneSerializer):
             "transform",
             "date_format",
             "validation_regex",
-            "value_type",
             "zone_source_width",
             "zone_source_height",
         ]
@@ -4104,14 +4101,6 @@ class OcrTemplateTestResultSerializer(serializers.Serializer[dict[str, Any]]):
 
     raw_text = serializers.CharField(read_only=True, allow_null=True)
     value = serializers.CharField(read_only=True, allow_null=True)
-    typed_value = serializers.CharField(
-        read_only=True,
-        allow_null=True,
-        help_text=(
-            "The value read as the zone's value type, as a target template renders "
-            "it, or null when there is no value or it does not parse."
-        ),
-    )
     regex = serializers.CharField(read_only=True, allow_null=True)
     regex_match = serializers.BooleanField(
         read_only=True,
@@ -4121,7 +4110,7 @@ class OcrTemplateTestResultSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class OcrTemplateZoneValueSerializer(OcrTemplateZoneSerializer):
-    """A zone as the target preview needs it: how to type its text, and the text."""
+    """A zone as the target preview needs it: how to read its text, and the text."""
 
     value = serializers.CharField(
         allow_null=True,
@@ -4142,7 +4131,6 @@ class OcrTemplateZoneValueSerializer(OcrTemplateZoneSerializer):
     class Meta(OcrTemplateZoneSerializer.Meta):
         fields = [
             "name",
-            "value_type",
             "ocr_language",
             "date_format",
             "order",

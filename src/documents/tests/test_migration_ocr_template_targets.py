@@ -188,13 +188,6 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
             .order_by("order"),
         )
 
-    def value_types(self, template_id: int) -> set[str]:
-        return set(
-            self.apps.get_model("documents", "OcrTemplateZone")
-            .objects.filter(template_id=template_id)
-            .values_list("value_type", flat=True),
-        )
-
     def test_zones_become_targets(self) -> None:
         """
         GIVEN:
@@ -203,7 +196,6 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
             - The templates are migrated
         THEN:
             - Each written field has a target naming the same zones, without Jinja
-            - The zones stay text, so their values are read as before
         """
         for case, template_id, custom_field_id in self.exact:
             with self.subTest(case.label):
@@ -213,7 +205,6 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
                 self.assertEqual(target.template_text, "")
                 self.assertEqual(target.target, case.target)
                 self.assertEqual(target.custom_field_id, custom_field_id)
-                self.assertEqual(self.value_types(template_id), {"text"})
 
         with self.subTest("format for a custom field"):
             [target] = self.targets(self.custom_field_format_id)

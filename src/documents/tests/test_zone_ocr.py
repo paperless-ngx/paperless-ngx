@@ -700,13 +700,12 @@ class TestSavedZoneExtraction:
         field = CustomFieldFactory(name="Paid", data_type="boolean")
         make_filled_target(template, "Title")
         make_filled_target(template, "ASN", "asn")
-        make_filled_target(template, "Created", "created", value_type="date")
+        make_filled_target(template, "Created", "created")
         make_filled_target(
             template,
             "Paid",
             "custom_field",
             custom_field=field,
-            value_type="boolean",
         )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
@@ -752,13 +751,12 @@ class TestSavedZoneExtraction:
         )
         make_filled_target(template, "Title")
         make_filled_target(template, "ASN", "asn")
-        make_filled_target(template, "Created", "created", value_type="date")
+        make_filled_target(template, "Created", "created")
         make_filled_target(
             template,
             "Number",
             "custom_field",
             custom_field=field,
-            value_type="number",
         )
         make_zone(template, "Unused")
         original_created = document.created
@@ -812,7 +810,6 @@ class TestSavedZoneExtraction:
             "Number",
             "custom_field",
             custom_field=field,
-            value_type="number",
         )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(
@@ -3704,7 +3701,7 @@ class TestRunZoneExtraction:
             - Both fields are written from a single OCR run of the zone
         """
         template = make_template("Statement")
-        make_zone(template, "Date", value_type="date", ocr_language="deu")
+        make_zone(template, "Date", transform="date", ocr_language="deu")
         make_target(template, "created", '{{ zones["Date"] }}')
         make_target(
             template,
@@ -3838,35 +3835,6 @@ class TestRunZoneExtraction:
         ]
         document.refresh_from_db()
         assert document.title == "extracted"
-
-    def test_zone_text_that_does_not_parse_fails_the_zone(
-        self,
-        mock_zone_ocr_run: MagicMock,
-        source: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - A number zone whose text holds no number
-        WHEN:
-            - Extraction is planned
-        THEN:
-            - The zone reading has no value and is reported as parse_failed
-        """
-        template = make_template("Number")
-        make_zone(template, "Amount", value_type="number")
-        mock_zone_ocr_run.side_effect = ocr_outputs("abc")
-
-        [plan] = plan_zone_extraction(
-            source,
-            1,
-            [template],
-            label="test",
-            is_image=True,
-        )
-
-        assert [(r.value, r.reason) for r in plan.readings] == [
-            (None, ZoneOcrReason.PARSE_FAILED),
-        ]
 
 
 @pytest.mark.django_db

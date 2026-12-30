@@ -53,9 +53,7 @@ from documents.permissions import has_perms_owner_aware
 from documents.permissions import permitted_object_ids
 from documents.regex import safe_regex_fullmatch
 from documents.templating.ocr_targets import EMPTY_ZONE
-from documents.templating.ocr_targets import Money
 from documents.templating.ocr_targets import TargetTemplateError
-from documents.templating.ocr_targets import ZoneContextValue
 from documents.templating.ocr_targets import compile_target_template
 from documents.templating.ocr_targets import direct_template_text
 from documents.validators import monetary_validator
@@ -160,7 +158,6 @@ class ZoneOcrReason(StrEnum):
     MISSING_PAGE = "missing_page"
     NO_VALUE = "no_value"
     TRANSFORM_FAILED = "transform_failed"
-    PARSE_FAILED = "parse_failed"
     REGEX_MISMATCH = "regex_mismatch"
     INCOMPLETE = "incomplete"
     DUPLICATE_ASN = "duplicate_asn"
@@ -195,12 +192,12 @@ class TargetOcrResult:
 @dataclass(frozen=True, kw_only=True, slots=True)
 class ZoneReading:
     """
-    A zone's typed value, or why it has none. NO_VALUE means the zone is empty,
+    A zone's text, or why it has none. NO_VALUE means the zone is empty,
     any other reason means it failed.
     """
 
     zone: OcrTemplateZone
-    value: ZoneContextValue | None = None
+    value: str | None = None
     reason: ZoneOcrReason | None = None
 
     @property
@@ -660,7 +657,7 @@ def _read_zone(
         )
     if zone.validation_regex and not safe_regex_fullmatch(zone.validation_regex, text):
         return ZoneReading(zone=zone, reason=ZoneOcrReason.REGEX_MISMATCH)
-    return read_zone_text(text, zone)
+    return ZoneReading(zone=zone, value=text)
 
 
 def _apply_template_updates(
@@ -1061,37 +1058,6 @@ def _apply_transform(
             assert_never(unreachable)
 
 
-def type_zone_value(text: str, zone: OcrTemplateZone) -> ZoneContextValue | None:
-    """
-    Read a zone's transformed text as its value type, with the number format and
-    date rules of the zone. Returns None when the text does not parse.
-    """
-    value_type = OcrTemplateZone.ValueType(zone.value_type)
-    match value_type:
-        case OcrTemplateZone.ValueType.TEXT:
-            return text or None
-        case OcrTemplateZone.ValueType.DATE:
-            return _parse_date(text, _date_rules(zone.ocr_language, zone.date_format))
-        case OcrTemplateZone.ValueType.NUMBER:
-            return _parse_number(text, _number_locale(zone.ocr_language))
-        case OcrTemplateZone.ValueType.MONEY:
-            return _parse_money(text, _number_locale(zone.ocr_language))
-        case OcrTemplateZone.ValueType.BOOLEAN:
-            return _parse_bool(text)
-        case unreachable:  # pragma: no cover
-            assert_never(unreachable)
-
-
-def read_zone_text(text: str, zone: OcrTemplateZone) -> ZoneReading:
-    """Type a zone's transformed, non-empty text as its reading."""
-    value = type_zone_value(text, zone)
-    return ZoneReading(
-        zone=zone,
-        value=value,
-        reason=ZoneOcrReason.PARSE_FAILED if value is None else None,
-    )
-
-
 def evaluate_target(
     target: OcrTemplateTarget,
     readings: Sequence[ZoneReading],
@@ -1152,14 +1118,7 @@ def evaluate_target(
         return TargetEvaluation(rendered=rendered, reason=ZoneOcrReason.NO_VALUE)
 
     source_zone = None
-    if (
-        referenced
-        and template.is_passthrough
-        and all(
-            reading.zone.value_type == OcrTemplateZone.ValueType.TEXT
-            for reading in referenced
-        )
-    ):
+    if referenced and template.is_passthrough:
         source_zone = referenced[0].zone
         # 3.6.x stripped the text of all zones once joined, not each zone's
         rendered = rendered.strip()
@@ -1395,17 +1354,7 @@ def _parse_monetary(value: str, locale: Locale) -> str | None:
     """Parse OCR text as a monetary value in the stored custom field format.
 
     The result is the amount with exactly two decimals, prefixed by the
-    currency code when the text names one ("USD12.50", "-12.50"). See
-    _parse_money for the rules.
-    """
-    money = _parse_money(value, locale)
-    return None if money is None else str(money)
-
-
-def _parse_money(value: str, locale: Locale) -> Money | None:
-    """Parse OCR text as an amount with exactly two decimals and its currency.
-
-    The rules are:
+    currency code when the text names one ("USD12.50", "-12.50"). The rules are:
 
     - The currency is an ISO 4217 code written as an uppercase word, or else a
       currency symbol of the locale that belongs to a single currency. Text
@@ -1459,19 +1408,15 @@ def _parse_money(value: str, locale: Locale) -> Money | None:
         return None
     if rounded != amount or len(rounded.as_tuple().digits) > 12:
         return None
-    return _validated_money(rounded, next(iter(currencies), ""))
+    if rounded.is_zero():
+        rounded = abs(rounded)
 
-
-def _validated_money(amount: Decimal, currency: str) -> Money | None:
-    """The money value without a negative zero, if a monetary field accepts it."""
-    if amount.is_zero():
-        amount = abs(amount)
-    money = Money(amount, currency)
+    result = f"{next(iter(currencies), '')}{rounded:f}"
     try:
-        monetary_validator(str(money))
-    except ValidationError:
+        monetary_validator(result)
+    except ValidationError:  # pragma: no cover
         return None
-    return money
+    return result
 
 
 def _parse_bool(value: str) -> bool | None:
@@ -1512,8 +1457,14 @@ def _parse_canonical_monetary(value: str) -> str | None:
         amount = number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except InvalidOperation:
         return None
-    money = _validated_money(amount, currency)
-    return None if money is None else str(money)
+    if amount.is_zero():
+        amount = abs(amount)
+    result = f"{currency}{amount:f}"
+    try:
+        monetary_validator(result)
+    except ValidationError:
+        return None
+    return result
 
 
 def _read_number(value: str, locale: Locale | None) -> Decimal | None:

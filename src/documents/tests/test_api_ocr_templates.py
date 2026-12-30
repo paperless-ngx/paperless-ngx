@@ -391,7 +391,6 @@ class TestOcrTemplateCreate:
                     y=200,
                     width=800,
                     height=100,
-                    value_type="number",
                 ),
             ],
             targets=[
@@ -413,7 +412,6 @@ class TestOcrTemplateCreate:
         assert result["matching_algorithm"] == MatchingModel.MATCH_ANY
         assert len(result["zones"]) == 1
         assert result["zones"][0]["name"] == "Invoice Number"
-        assert result["zones"][0]["value_type"] == "number"
         ids = [target.pop("id") for target in result["targets"]]
         assert ids == [target.pk for target in OcrTemplateTarget.objects.all()]
         assert result["targets"] == [
@@ -2454,7 +2452,6 @@ class TestZonePreview:
         assert response.json() == {
             "raw_text": " 123 ",
             "value": "123",
-            "typed_value": "123",
             "regex": r"\d+",
             "regex_match": True,
         }
@@ -2498,7 +2495,6 @@ class TestZonePreview:
             - The preview is requested
         THEN:
             - regex_match reflects the outcome
-            - The typed value is reported even when the regex does not match
         """
         mock_preview.return_value = ZoneExtraction(raw_text=value, value=value)
 
@@ -2510,45 +2506,6 @@ class TestZonePreview:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["regex_match"] == expected
-        assert response.json()["typed_value"] == value
-
-    @pytest.mark.parametrize(
-        ("value_type", "value", "typed_value"),
-        [
-            pytest.param("money", "1.234,56 EUR", "EUR1234.56", id="money"),
-            pytest.param("number", "abc", None, id="does-not-parse"),
-            pytest.param("text", None, None, id="no-value"),
-        ],
-    )
-    def test_returns_the_typed_value(
-        self,
-        preview_client: APIClient,
-        preview_document: Document,
-        mock_preview: MagicMock,
-        value_type: str,
-        value: str | None,
-        typed_value: str | None,
-    ) -> None:
-        """
-        GIVEN:
-            - A German zone with a value type, whose text parses, does not
-              parse or is missing
-        WHEN:
-            - The preview is requested
-        THEN:
-            - typed_value is the value as a target template renders it, or null
-        """
-        mock_preview.return_value = ZoneExtraction(raw_text=value, value=value)
-
-        response = preview_zone(
-            preview_client,
-            preview_document,
-            value_type=value_type,
-            ocr_language="deu",
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        assert response.json()["typed_value"] == typed_value
 
     @pytest.mark.parametrize(
         "zone",
@@ -2613,7 +2570,7 @@ class TestOcrTemplateTargetPreview:
     def test_previews_a_target(self, admin_client: APIClient) -> None:
         """
         GIVEN:
-            - A German date zone and a title template formatting it
+            - A zone read as a date and a title template formatting it
         WHEN:
             - A target preview is requested
         THEN:
@@ -2625,9 +2582,8 @@ class TestOcrTemplateTargetPreview:
                 'Statement {{ zones["Date"]|datetime("%Y-%m") }}',
                 {
                     "name": "Date",
-                    "value_type": "date",
                     "ocr_language": "deu",
-                    "value": "13.04.2026",
+                    "value": "2026-04-13",
                 },
             ),
             format="json",
@@ -2657,12 +2613,6 @@ class TestOcrTemplateTargetPreview:
                 id="failed-zone",
             ),
             pytest.param(
-                {"value": "abc", "value_type": "number"},
-                '{{ zones["A"] }}',
-                "incomplete",
-                id="unparseable-zone",
-            ),
-            pytest.param(
                 {"value": "abc"},
                 '{{ zones["A"]|datetime("%Y") }}',
                 "template_failed",
@@ -2679,8 +2629,8 @@ class TestOcrTemplateTargetPreview:
     ) -> None:
         """
         GIVEN:
-            - A zone which is empty, failed or unparsable, or a template which
-              cannot render its value
+            - A zone which is empty or failed, or a template which cannot render
+              its value
         WHEN:
             - A target preview is requested
         THEN:

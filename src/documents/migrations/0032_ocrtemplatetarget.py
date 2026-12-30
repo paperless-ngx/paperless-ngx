@@ -55,23 +55,6 @@ class Migration(migrations.Migration):
                 "verbose_name_plural": "OCR template zones",
             },
         ),
-        migrations.AddField(
-            model_name="ocrtemplatezone",
-            name="value_type",
-            field=models.CharField(
-                choices=[
-                    ("text", "Text"),
-                    ("date", "Date"),
-                    ("number", "Number"),
-                    ("money", "Money"),
-                    ("boolean", "Boolean"),
-                ],
-                default="text",
-                help_text="How the extracted text is read before targets use it",
-                max_length=20,
-                verbose_name="value type",
-            ),
-        ),
         migrations.CreateModel(
             name="OcrTemplateTarget",
             fields=[

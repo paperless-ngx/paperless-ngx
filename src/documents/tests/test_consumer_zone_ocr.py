@@ -243,7 +243,6 @@ def make_template(
         OcrTemplateZoneFactory(
             template=template,
             name=zone_name,
-            value_type="date" if zone_name == "Created" else "text",
             y=order * 20,
             width=50,
             height=20,

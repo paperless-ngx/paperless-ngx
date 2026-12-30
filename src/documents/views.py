@@ -6174,7 +6174,6 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
         """Extract an ad-hoc zone without changing the document."""
         from documents.zone_ocr import extract_zone_preview
         from documents.zone_ocr import resolve_zone_source
-        from documents.zone_ocr import type_zone_value
 
         serializer = OcrTemplateTestSerializer(
             data=request.data,
@@ -6203,8 +6202,6 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
             is_image=source.is_image,
         )
 
-        typed_value = type_zone_value(result.value, zone) if result.value else None
-
         regex_match = None
         if zone.validation_regex and result.value is not None:
             regex_match = (
@@ -6215,7 +6212,6 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
             {
                 "raw_text": result.raw_text,
                 "value": result.value,
-                "typed_value": None if typed_value is None else str(typed_value),
                 "regex": zone.validation_regex,
                 "regex_match": regex_match,
             },
@@ -6231,7 +6227,6 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
         from documents.zone_ocr import ZoneOcrReason
         from documents.zone_ocr import ZoneReading
         from documents.zone_ocr import evaluate_target
-        from documents.zone_ocr import read_zone_text
 
         serializer = OcrTemplateTargetTestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -6250,7 +6245,7 @@ class OcrTemplateViewSet(BulkPermissionMixin, PassUserMixin, ModelViewSet[OcrTem
             elif not text:
                 reading = ZoneReading(zone=zone, reason=ZoneOcrReason.NO_VALUE)
             else:
-                reading = read_zone_text(text, zone)
+                reading = ZoneReading(zone=zone, value=text)
             readings.append(reading)
 
         result = evaluate_target(
