@@ -168,17 +168,17 @@
                         @if (target.advanced) {
                           <textarea rows="2" class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [ngModel]="target.template_text" (ngModelChange)="setFieldText(target, $event)" autocomplete="off" spellcheck="false"></textarea>
                         } @else {
-                          <input type="text" class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [ngModel]="target.combine_format" (ngModelChange)="setFieldText(target, $event)" autocomplete="off" />
+                          <pngx-ocr-template-zone-input class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [attr.aria-label]="name" [ngModel]="target.combine_format" (ngModelChange)="setFieldText(target, $event)" [zones]="template.zones"></pngx-ocr-template-zone-input>
                         }
                         <button type="button" class="btn btn-outline-secondary" ngbDropdownToggle [disabled]="!template.zones.length" title="Insert zone" i18n-title aria-label="Insert zone" i18n-aria-label>
                           <pngx-bs-icon name="plus"></pngx-bs-icon>
                         </button>
                         <div ngbDropdownMenu>
                           @for (zone of template.zones; track zone) {
-                            <button type="button" ngbDropdownItem (click)="insertZone(target, zone, group.querySelector('input, textarea'))">{{ zone.name }}</button>
+                            <button type="button" ngbDropdownItem (click)="insertZone(target, zone, group)">{{ zone.name }}</button>
                           }
                         </div>
-                        <button type="button" class="btn" [class.btn-primary]="target.advanced" [class.btn-outline-secondary]="!target.advanced" [attr.aria-pressed]="target.advanced" [disabled]="target.advanced ? toBasicText(target.template_text) === null : !!error" (click)="setAdvanced(target, !target.advanced)" title="Advanced" i18n-title aria-label="Advanced" i18n-aria-label>
+                        <button type="button" class="btn rounded-end-1" [class.btn-primary]="target.advanced" [class.btn-outline-secondary]="!target.advanced" [attr.aria-pressed]="target.advanced" [disabled]="target.advanced ? toBasicText(target.template_text) === null : !!error" (click)="setAdvanced(target, !target.advanced)" title="Advanced" i18n-title aria-label="Advanced" i18n-aria-label>
                           <pngx-bs-icon name="braces"></pngx-bs-icon>
                         </button>
                       </div>

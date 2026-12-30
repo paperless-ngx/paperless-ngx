@@ -14,6 +14,7 @@ import {
   Output,
   signal,
   ViewChild,
+  viewChildren,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import {
@@ -84,6 +85,7 @@ import {
   FieldItem,
   OcrTemplateEditorFieldMenuComponent,
 } from './ocr-template-editor-field-menu/ocr-template-editor-field-menu.component'
+import { OcrTemplateEditorZoneInputComponent } from './ocr-template-editor-zone-input/ocr-template-editor-zone-input.component'
 import { OcrTemplateEditorZoneListComponent } from './ocr-template-editor-zone-list/ocr-template-editor-zone-list.component'
 import {
   DisplayRect,
@@ -177,6 +179,7 @@ const RESIZE_CURSOR: Record<ResizeHandle, string> = {
     NgbNavModule,
     BootstrapIconComponent,
     OcrTemplateEditorFieldMenuComponent,
+    OcrTemplateEditorZoneInputComponent,
     OcrTemplateEditorZoneListComponent,
     PermissionsFormComponent,
     IfOwnerDirective,
@@ -750,7 +753,8 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   removeZone(index: number) {
     this.stopOverlayInteraction()
     this.clearZoneTest()
-    const [zone] = this.template.zones.splice(index, 1)
+    const zone = this.template.zones[index]
+    this.template.zones = this.template.zones.filter((z) => z !== zone)
     this.duplicateNames.delete(zone)
     this.template.targets = this.template.targets.filter(
       (target) => target.combine_format.trim() !== `{${zone.name}}`
@@ -931,10 +935,9 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     )
   }
 
-  // replaces the target so that the zone list updates too
   private updateField(target: EditorTarget, changes: Partial<EditorTarget>) {
     this.template.targets = this.template.targets.map((t) =>
-      t === target ? { ...t, ...changes } : t
+      this.fieldId(t) === this.fieldId(target) ? { ...t, ...changes } : t
     )
   }
 
@@ -960,16 +963,20 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.template.targets = this.template.targets.filter((t) => t !== target)
   }
 
-  insertZone(
-    target: EditorTarget,
-    zone: OcrTemplateZone,
-    input: HTMLInputElement | HTMLTextAreaElement
-  ) {
-    const { value, selectionStart, selectionEnd } = input
-    const followsWord = /[\p{L}\p{N}]$/u.test(value.slice(0, selectionStart))
-    const text = target.advanced
-      ? getZonePlaceholder(zone.name)
-      : `${followsWord ? ' ' : ''}{${zone.name}}`
+  private readonly zoneInputs = viewChildren(
+    OcrTemplateEditorZoneInputComponent
+  )
+
+  insertZone(target: EditorTarget, zone: OcrTemplateZone, group: HTMLElement) {
+    if (!target.advanced) {
+      this.zoneInputs()
+        .find((zoneInput) => group.contains(zoneInput.element))
+        .insertZone(zone.name)
+      return
+    }
+    const input = group.querySelector('textarea')
+    const { selectionStart, selectionEnd } = input
+    const text = getZonePlaceholder(zone.name)
     input.setRangeText(text, selectionStart, selectionEnd, 'end')
     input.dispatchEvent(new Event('input'))
     input.focus()

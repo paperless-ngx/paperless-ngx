@@ -561,23 +561,32 @@ describe('OcrTemplateEditorComponent', () => {
     component.activeTab = 'zones'
     fixture.detectChanges()
     await fixture.whenStable()
-    const title = fixture.nativeElement.querySelector('.input-group > input')
+    const title = fixture.nativeElement.querySelector(
+      '.input-group > pngx-ocr-template-zone-input'
+    )
     const asn = fixture.nativeElement.querySelector('.input-group > textarea')
-    expect(title.value).toBe('Statement')
+    expect(title.textContent).toBe('Statement')
     expect(asn.value).toBe('{{ 1 }}')
     const [first, second] = component.template.targets
     asn.setSelectionRange(3, 4)
-    component.insertZone(second, date, asn)
+    component.insertZone(second, date, asn.parentElement)
     expect(component.template.targets[1].template_text).toBe(
       '{{ {{ zones["Date"] }} }}'
     )
-    title.setSelectionRange(9, 9)
-    component.insertZone(first, date, title)
+    component.insertZone(first, date, title.parentElement)
     expect(component.template.targets[0].combine_format).toBe(
       'Statement {Date}'
     )
-    expect(title.selectionStart).toBe(16)
+    expect(title.querySelector('.badge').textContent).toBe('{Date}')
     expect(document.activeElement).toBe(title)
+  })
+
+  it('keeps every keystroke when typing faster than the view updates', () => {
+    component.template.targets = [field({ combine_format: 'Bill' })]
+    const target = component.template.targets[0]
+    component.setFieldText(target, 'Bil')
+    component.setFieldText(target, 'Bi')
+    expect(component.template.targets[0].combine_format).toBe('Bi')
   })
 
   it('switches between basic and advanced without losing text', () => {

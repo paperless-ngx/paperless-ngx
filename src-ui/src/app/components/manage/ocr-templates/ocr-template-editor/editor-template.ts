@@ -13,7 +13,7 @@ export interface EditorTemplate extends OcrTemplate {
   targets: EditorTarget[]
 }
 
-const ZONE_TOKEN = /\{([^{}]+)\}/g
+export const ZONE_TOKEN = /\{([^{}]+)\}/g
 
 export function getTextZoneNames(text: string): string[] {
   const names = Array.from(text.matchAll(ZONE_TOKEN), (match) =>
