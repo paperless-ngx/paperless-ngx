@@ -542,13 +542,20 @@ def get_document_count_filter_for_user(user, related_name: str = "documents"):
     ``related_name`` is the ORM path from the annotated model to Document (e.g.
     ``"documents"`` for Tag's direct M2M, or ``"fields__document"`` for CustomField,
     which only reaches Document via the CustomFieldInstance through-model).
+
+    Only root documents are counted, since versions are never listed themselves.
     """
 
     if getattr(user, "is_superuser", False):
         # Superuser: no permission filtering needed
-        return Q(**{f"{related_name}__deleted_at__isnull": True})
+        return Q(
+            **{
+                f"{related_name}__deleted_at__isnull": True,
+                f"{related_name}__root_document__isnull": True,
+            },
+        )
 
-    permitted_ids = permitted_document_ids(user)
+    permitted_ids = permitted_document_ids(user).filter(root_document__isnull=True)
     return Q(**{f"{related_name}__id__in": permitted_ids})
 
 
@@ -630,13 +637,14 @@ def annotate_document_count_for_related_queryset(
     """
     Same as ``annotate_document_count_by_ids``, but resolves the document ids
     from the given user's view permissions rather than taking them directly.
+    Only root documents are counted, since versions are never listed themselves.
     """
 
     return annotate_document_count_by_ids(
         queryset,
         through_model=through_model,
         related_object_field=related_object_field,
-        document_ids=permitted_document_ids(user),
+        document_ids=permitted_document_ids(user).filter(root_document__isnull=True),
         target_field=target_field,
     )
 
