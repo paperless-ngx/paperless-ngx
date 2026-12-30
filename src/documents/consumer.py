@@ -1237,7 +1237,8 @@ class ConsumerPreflightPlugin(
                 )
                 status_msg = ConsumerStatusShortMessage.DOCUMENT_ALREADY_EXISTS
 
-                if duplicates_in_trash.exists():
+                in_trash = duplicate.deleted_at is not None
+                if in_trash:
                     status_msg = (
                         ConsumerStatusShortMessage.DOCUMENT_ALREADY_EXISTS_IN_TRASH
                     )
@@ -1245,7 +1246,6 @@ class ConsumerPreflightPlugin(
 
                 self._send_progress(100, 100, ProgressStatusOptions.FAILED, status_msg)
                 self.log.error(failure_msg)
-                in_trash = duplicates_in_trash.exists()
                 raise ConsumeFileDuplicateError(
                     f"{self.filename}: {failure_msg}",
                     duplicate.pk,
