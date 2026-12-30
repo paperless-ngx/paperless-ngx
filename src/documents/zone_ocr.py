@@ -54,8 +54,7 @@ from documents.permissions import permitted_object_ids
 from documents.regex import safe_regex_fullmatch
 from documents.templating.ocr_targets import EMPTY_ZONE
 from documents.templating.ocr_targets import TargetTemplateError
-from documents.templating.ocr_targets import compile_target_template
-from documents.templating.ocr_targets import direct_template_text
+from documents.templating.ocr_targets import compile_target
 from documents.validators import monetary_validator
 from documents.versioning import get_root_document
 from paperless.parsers.utils import get_page_count_for_pdf
@@ -1063,7 +1062,7 @@ def evaluate_target(
     readings: Sequence[ZoneReading],
 ) -> TargetEvaluation:
     """
-    Render a target's template, or that of its source zones, with the zone readings, given in zone order, and
+    Render a target's template with the zone readings, given in zone order, and
     convert the output to the type of the target's field. Nothing is written,
     and the target and zones may be unsaved.
     """
@@ -1074,18 +1073,15 @@ def evaluate_target(
         return TargetEvaluation(reason=ZoneOcrReason.UNASSIGNED)
 
     try:
-        template = compile_target_template(
-            direct_template_text(target.source_zones, target.combine_format)
-            if target.source_zones
-            else target.template_text,
-        )
+        template = compile_target(target.template_text, advanced=target.advanced)
     except TargetTemplateError as e:
         return TargetEvaluation(reason=ZoneOcrReason.TEMPLATE_FAILED, error=str(e))
     referenced = [
         reading for reading in readings if reading.zone.name in template.references
     ]
     unknown = set(template.references) - {reading.zone.name for reading in referenced}
-    if unknown:
+    # A basic text reads an unknown token as empty
+    if unknown and target.advanced:
         return TargetEvaluation(
             reason=ZoneOcrReason.TEMPLATE_FAILED,
             error=f"Unknown zones: {', '.join(sorted(unknown))}",
@@ -1117,11 +1113,11 @@ def evaluate_target(
     if not rendered.strip():
         return TargetEvaluation(rendered=rendered, reason=ZoneOcrReason.NO_VALUE)
 
+    # A basic text holds raw zone text, read with the zone's number format and
+    # date rules. Jinja output must be in canonical form.
     source_zone = None
-    if referenced and template.is_passthrough:
+    if referenced and not target.advanced:
         source_zone = referenced[0].zone
-        # 3.6.x stripped the text of all zones once joined, not each zone's
-        rendered = rendered.strip()
     try:
         update = _prepare_target_update(target, rendered, source_zone)
     except ValueError:

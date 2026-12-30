@@ -1,23 +1,21 @@
 """
-Jinja templates which feed document fields from OCR template zone values.
+Templates which feed document fields from OCR template zone values: text naming
+zones as {Zone name}, or Jinja.
 
 This module must not import models or zone_ocr, as zone_ocr imports it.
 """
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from django.utils.text import slugify as django_slugify
 from jinja2 import StrictUndefined
-from jinja2 import Template
 from jinja2 import TemplateSyntaxError
 from jinja2 import Undefined
 from jinja2 import nodes
-from jinja2 import pass_context
 from jinja2.meta import find_undeclared_variables
 
 from documents.templating.environment import JinjaEnvironment
@@ -25,9 +23,11 @@ from documents.templating.filters import format_datetime
 from documents.templating.filters import localize_date
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from collections.abc import Mapping
 
-    from jinja2.runtime import Context
+# A {Zone name} token. Zone names cannot contain braces.
+TOKEN_RE = re.compile(r"\{([^{}]+)\}")
 
 # Literal text made only of whitespace and separator punctuation.
 SEPARATOR_ONLY_RE = re.compile(r"[\s\-/.,;:|]*")
@@ -46,33 +46,32 @@ def combine_field_value(
     fmt: str,
     field_zones: list[tuple[str, str | None]],
 ) -> str:
-    """Combine the OCR values of several zones into one string.
+    """Put the OCR values of zones into a text naming them.
 
-    With a format string, `{Zone Name}` tokens are replaced by that zone's value
-    and literal text is kept. Values are inserted verbatim (only surrounding
-    whitespace is removed), so punctuation inside an OCR value is never altered.
-    Unknown token names count as empty. Tidying only touches the format's own
-    literal text: a separator-only literal following an empty token is dropped
-    (for a trailing empty token, the nearest preceding kept separator is
-    dropped instead), as is a leading separator-only literal in front of an
-    empty first token. Other literal text, such as brackets around an empty
-    token ("{A}, {B} ({C})" gives "a, b ()"), is kept as long as at least one
-    token has a value; when every token is empty the result is an empty
-    string. Without a format, the non-empty zone values are joined in order by
-    a space.
+    `{Zone Name}` tokens are replaced by that zone's value and literal text is
+    kept. Values are inserted verbatim (only surrounding whitespace is removed),
+    so punctuation inside an OCR value is never altered. Unknown token names
+    count as empty. Tidying only touches the text's own literal parts: a
+    separator-only literal following an empty token is dropped (for a trailing
+    empty token, the nearest preceding kept separator is dropped instead), as is
+    a leading separator-only literal in front of an empty first token. Other
+    literal text, such as brackets around an empty token ("{A}, {B} ({C})" gives
+    "a, b ()"), is kept as long as at least one token has a value; when every
+    token is empty the result is an empty string. Text without any token is
+    returned as it is.
     """
-    if not fmt:
-        return " ".join(value for _, value in field_zones if value).strip()
+    if not TOKEN_RE.search(fmt):
+        return fmt.strip()
 
     values = {name.strip(): (value or "").strip() for name, value in field_zones}
 
     # Pairs of (is_token, text); tokens carry their value.
     parts: list[tuple[bool, str]] = []
-    for index, piece in enumerate(re.split(r"(\{[^{}]+\})", fmt)):
+    for index, piece in enumerate(TOKEN_RE.split(fmt)):
         if not piece:
             continue
         if index % 2:
-            parts.append((True, values.get(piece[1:-1].strip(), "")))
+            parts.append((True, values.get(piece.strip(), "")))
         else:
             parts.append((False, piece))
 
@@ -103,12 +102,6 @@ def combine_field_value(
     return "".join(text for _, text in kept).strip()
 
 
-@pass_context
-def _combine(context: Context, fmt: str, names: list[str]) -> str:
-    zones = context["zones"]
-    return combine_field_value(fmt, [(name, str(zones[name])) for name in names])
-
-
 _target_environment = JinjaEnvironment(
     undefined=StrictUndefined,
     finalize=lambda value: "" if value is None else value,
@@ -120,17 +113,12 @@ _target_environment = JinjaEnvironment(
 _target_environment.filters["datetime"] = format_datetime
 _target_environment.filters["localize_date"] = localize_date
 _target_environment.filters["slugify"] = django_slugify
-_target_environment.globals["combine"] = _combine
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class TargetTemplate:
     references: tuple[str, ...]
-    is_passthrough: bool
-    _template: Template
-
-    def render(self, zones: Mapping[str, str | Undefined]) -> str:
-        return self._template.render(zones=zones)
+    render: Callable[[Mapping[str, str | Undefined]], str]
 
 
 def _is_zone_lookup(node: nodes.Node) -> bool:
@@ -141,48 +129,27 @@ def _is_zone_lookup(node: nodes.Node) -> bool:
     )
 
 
-def _is_combine_call(node: nodes.Node) -> bool:
-    return (
-        isinstance(node, nodes.Call)
-        and isinstance(node.node, nodes.Name)
-        and node.node.name == "combine"
-    )
-
-
 def _const_str(node: nodes.Node) -> str:
     if isinstance(node, nodes.Const) and isinstance(node.value, str):
         return node.value
-    raise TargetTemplateError("Zone names and combine formats must be literal strings")
+    raise TargetTemplateError("Zone names must be literal strings")
 
 
 def _find_references(node: nodes.Node) -> list[str]:
     """
     Return the zone names a template reads, in order of use.
 
-    Every use of `zones` and `combine` must name its zones literally, so the
-    references are known without rendering.
+    Every use of `zones` must name its zone literally, so the references are
+    known without rendering.
     """
     if _is_zone_lookup(node):
         return [_const_str(node.arg)]
-    if _is_combine_call(node):
-        if (
-            len(node.args) != 2
-            or node.kwargs
-            or node.dyn_args
-            or node.dyn_kwargs
-            or not isinstance(node.args[1], nodes.List)
-        ):
-            raise TargetTemplateError("Use combine as combine(format, [zone names])")
-        _const_str(node.args[0])
-        return [_const_str(item) for item in node.args[1].items]
     # NSRef is the target of `{% set zones.a = 1 %}`
-    if isinstance(node, (nodes.Name, nodes.NSRef, nodes.Macro)) and node.name in {
-        "zones",
-        "combine",
-    }:
-        raise TargetTemplateError(
-            'Zones can only be used as zones["name"] or in combine(...)',
-        )
+    if (
+        isinstance(node, (nodes.Name, nodes.NSRef, nodes.Macro))
+        and node.name == "zones"
+    ):
+        raise TargetTemplateError('Zones can only be used as zones["name"]')
     return [
         name for child in node.iter_child_nodes() for name in _find_references(child)
     ]
@@ -211,27 +178,30 @@ def _check_no_loading(ast: nodes.Template) -> None:
         raise TargetTemplateError("Templates cannot include or import other templates")
 
 
-def direct_template_text(source_zones: list[str], combine_format: str) -> str:
-    """
-    The template of a target which names its zones: the value of a lone zone, else
-    the zones combined.
-    """
+def compile_basic_template(source: str) -> TargetTemplate:
+    """Compile a text which names zones as {Zone name}."""
+    references = tuple(dict.fromkeys(name.strip() for name in TOKEN_RE.findall(source)))
 
-    def literal(value: str) -> str:
-        # ASCII output would write emoji as surrogate pairs, which Jinja does not
-        # join
-        return json.dumps(value, ensure_ascii=False)
+    def render(zones: Mapping[str, str | Undefined]) -> str:
+        return combine_field_value(
+            source,
+            [(name, str(value)) for name, value in zones.items()],
+        )
 
-    if len(source_zones) == 1 and not combine_format:
-        return f"{{{{ zones[{literal(source_zones[0])}] }}}}"
-    names = ", ".join(literal(name) for name in source_zones)
-    return f"{{{{ combine({literal(combine_format)}, [{names}]) }}}}"
+    return TargetTemplate(references=references, render=render)
+
+
+def compile_target(source: str, *, advanced: bool) -> TargetTemplate:
+    """Compile a target's template text, as Jinja when it is advanced."""
+    if advanced:
+        return compile_target_template(source)
+    return compile_basic_template(source)
 
 
 def compile_target_template(source: str) -> TargetTemplate:
     """
-    Compile a target template, rejecting anything which is invalid before it
-    can be rendered against a document.
+    Compile a Jinja target template, rejecting anything which is invalid before
+    it can be rendered against a document.
     """
     try:
         ast = _target_environment.parse(source)
@@ -259,13 +229,7 @@ def compile_target_template(source: str) -> TargetTemplate:
     if unknown:
         raise TargetTemplateError(f"Unknown variables: {', '.join(sorted(unknown))}")
 
-    is_passthrough = False
-    match ast.body:
-        case [nodes.Output(nodes=[node])]:
-            is_passthrough = _is_zone_lookup(node) or _is_combine_call(node)
-
     return TargetTemplate(
         references=tuple(dict.fromkeys(references)),
-        is_passthrough=is_passthrough,
-        _template=template,
+        render=lambda zones: template.render(zones=zones),
     )

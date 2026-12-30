@@ -445,14 +445,13 @@ class TestExportImport(
             template=template,
             target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
             custom_field=self.cf1,
-            template_text="",
-            source_zones=["Number"],
-            combine_format="INV-{Number}",
+            template_text="INV-{Number}",
             order=0,
         )
         title_target = OcrTemplateTargetFactory(
             template=template,
             template_text="Invoice {{ zones['Number'] }}",
+            advanced=True,
             order=1,
         )
 
@@ -485,8 +484,7 @@ class TestExportImport(
                         "target",
                         "custom_field_id",
                         "template_text",
-                        "source_zones",
-                        "combine_format",
+                        "advanced",
                     ),
                 ),
                 [
@@ -494,17 +492,15 @@ class TestExportImport(
                         cf_target.pk,
                         OcrTemplateTarget.TargetType.CUSTOM_FIELD,
                         self.cf1.pk,
-                        "",
-                        ["Number"],
                         "INV-{Number}",
+                        False,
                     ),
                     (
                         title_target.pk,
                         OcrTemplateTarget.TargetType.TITLE,
                         None,
                         "Invoice {{ zones['Number'] }}",
-                        [],
-                        "",
+                        True,
                     ),
                 ],
             )

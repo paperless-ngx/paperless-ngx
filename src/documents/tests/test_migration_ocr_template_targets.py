@@ -27,8 +27,7 @@ class ExactCase:
     # The data type of the custom field, for custom field targets
     data_type: str | None = None
     combine_formats: dict[str, str] = field(default_factory=dict)
-    source_zones: tuple[str, ...] = ("N",)
-    combine_format: str = ""
+    template_text: str = "{N}"
 
 
 EXACT_CASES = [
@@ -55,22 +54,21 @@ EXACT_CASES = [
         target="created",
         zones=(OldZone(name="D"),),
         combine_formats={"created": "{D}.2026"},
-        source_zones=("D",),
-        combine_format="{D}.2026",
+        template_text="{D}.2026",
     ),
     ExactCase(
         label="several zones without a format",
         target="custom_field",
         zones=(OldZone(name="B", order=1), OldZone(name="A", order=0)),
         data_type="integer",
-        source_zones=("A", "B"),
+        template_text="{A} {B}",
     ),
     ExactCase(
         label="duplicate order and an empty format",
         target="title",
         zones=(OldZone(name="First", order=2), OldZone(name="Second", order=2)),
         combine_formats={"title": ""},
-        source_zones=("First", "Second"),
+        template_text="{First} {Second}",
     ),
 ]
 
@@ -166,6 +164,20 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
             "quoted name",
             [{"name": QUOTED_NAME, "target": "title"}],
         )
+        self.brace_clash_id = create_template(
+            apps,
+            "brace clash",
+            [
+                {"name": "A{1}", "target": "title", "order": 0},
+                {"name": "A(1)", "target": "asn", "order": 1},
+            ],
+        )
+        self.no_token_format_id = create_template(
+            apps,
+            "format without tokens",
+            [{"name": "N", "target": "title"}],
+            {"title": "Fixed"},
+        )
         self.quoted_format_id = create_template(
             apps,
             "quoted format",
@@ -188,6 +200,14 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
             .order_by("order"),
         )
 
+    def zone_names(self, template_id: int) -> list[str]:
+        return list(
+            self.apps.get_model("documents", "OcrTemplateZone")
+            .objects.filter(template_id=template_id)
+            .order_by("order", "pk")
+            .values_list("name", flat=True),
+        )
+
     def test_zones_become_targets(self) -> None:
         """
         GIVEN:
@@ -195,44 +215,57 @@ class TestMigrateOcrTemplateTargets(TestMigrations):
         WHEN:
             - The templates are migrated
         THEN:
-            - Each written field has a target naming the same zones, without Jinja
+            - Each written field has a basic target naming the same zones
+            - Braces in zone names become parentheses, keeping names unique
         """
         for case, template_id, custom_field_id in self.exact:
             with self.subTest(case.label):
                 [target] = self.targets(template_id)
-                self.assertEqual(target.source_zones, list(case.source_zones))
-                self.assertEqual(target.combine_format, case.combine_format)
-                self.assertEqual(target.template_text, "")
+                self.assertEqual(target.template_text, case.template_text)
+                self.assertFalse(target.advanced)
                 self.assertEqual(target.target, case.target)
                 self.assertEqual(target.custom_field_id, custom_field_id)
 
         with self.subTest("format for a custom field"):
             [target] = self.targets(self.custom_field_format_id)
-            self.assertEqual(target.source_zones, ["N"])
-            self.assertEqual(target.combine_format, "1{N}")
+            self.assertEqual(target.template_text, "1{N}")
 
         with self.subTest("built-in target with a stale custom field"):
             self.assertEqual(
                 [
-                    (t.target, t.custom_field_id, t.source_zones)
+                    (t.target, t.custom_field_id, t.template_text)
                     for t in self.targets(self.stale_template_id)
                 ],
                 [
-                    ("title", None, ["Name"]),
-                    ("custom_field", self.stale_field.pk, ["Ref"]),
+                    ("title", None, "{Name}"),
+                    ("custom_field", self.stale_field.pk, "{Ref}"),
                 ],
             )
 
         with self.subTest("custom field zone without a field"):
             self.assertEqual(self.targets(self.unassigned_id), [])
 
-        with self.subTest("name with special characters"):
+        with self.subTest("format which never wrote anything"):
+            self.assertEqual(self.targets(self.no_token_format_id), [])
+
+        with self.subTest("name with braces"):
             [target] = self.targets(self.quoted_name_id)
-            self.assertEqual(target.source_zones, [QUOTED_NAME])
+            self.assertEqual(self.zone_names(self.quoted_name_id), ['Q"))\\😀'])
+            self.assertEqual(target.template_text, '{Q"))\\😀}')
+
+        with self.subTest("renaming onto an existing name"):
+            self.assertEqual(
+                self.zone_names(self.brace_clash_id),
+                ["A(1) 2", "A(1)"],
+            )
+            self.assertEqual(
+                [t.template_text for t in self.targets(self.brace_clash_id)],
+                ["{A(1) 2}", "{A(1)}"],
+            )
 
         with self.subTest("format with special characters"):
             [target] = self.targets(self.quoted_format_id)
-            self.assertEqual(target.combine_format, 'a\r\n"{N}"')
+            self.assertEqual(target.template_text, 'a\r\n"{N}"')
 
     def test_target_order_follows_first_zone(self) -> None:
         """

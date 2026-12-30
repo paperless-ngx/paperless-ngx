@@ -34,12 +34,6 @@ class TestCombineFieldValue:
         ("fmt", "zones", "expected"),
         [
             pytest.param(
-                "",
-                [("Same", "one"), ("Same", None), ("Same", "two")],
-                "one two",
-                id="default-format-preserves-zone-order-and-duplicate-names",
-            ),
-            pytest.param(
                 "{ First } / {Second} / {Unknown}",
                 [("First", "one"), ("Second", None)],
                 "one",
@@ -157,10 +151,6 @@ class TestTargetTemplate:
             ('{{ "Inv " ~ zones["Empty"] }}', "Inv "),
             ('{{ zones["Empty"]|default("X") }}', "X"),
             ('{% if zones["Empty"] %}Inv {{ zones["Empty"] }}{% endif %}', ""),
-            ('{{ combine("{Name} - {Empty}", ["Name", "Empty"]) }}', "KONTOÜBERSICHT"),
-            ('{{ combine("", ["Net", "Name"]) }}', "12.50 KONTOÜBERSICHT"),
-            # A token outside the listed names is empty
-            ('{{ combine("{Net} {Name}", ["Net"]) }}', "12.50"),
         ],
     )
     def test_renders(self, source: str, expected: str) -> None:
@@ -188,35 +178,20 @@ class TestTargetTemplate:
         with pytest.raises(UndefinedError):
             template.render(ZONES)
 
-    @pytest.mark.parametrize(
-        ("source", "references", "is_passthrough"),
-        [
-            ('{{ zones["B"] }}{{ zones["A"] }}{{ zones["B"] }}', ("B", "A"), False),
-            ('{{ zones["A"] }}', ("A",), True),
-            ('{{ zones["A"] }} ', ("A",), False),
-            ('{{ zones["A"]|upper }}', ("A",), False),
-            ('{{ combine("{A}", ["A", "B"]) }}', ("A", "B"), True),
-            ("Static", (), False),
-        ],
-    )
-    def test_references(
-        self,
-        source: str,
-        references: tuple[str, ...],
-        is_passthrough: bool,  # noqa: FBT001
-    ) -> None:
+    def test_references(self) -> None:
         """
         GIVEN:
-            - A target template
+            - A target template reading zones repeatedly
         WHEN:
             - The template is compiled
         THEN:
-            - The referenced zone names and the passthrough flag are reported
+            - Each referenced zone name is reported once, in order of use
         """
-        template = compile_target_template(source)
+        template = compile_target_template(
+            '{{ zones["B"] }}{{ zones["A"] }}{{ zones["B"] }}',
+        )
 
-        assert template.references == references
-        assert template.is_passthrough is is_passthrough
+        assert template.references == ("B", "A")
 
     @pytest.mark.parametrize(
         "source",
@@ -231,16 +206,12 @@ class TestTargetTemplate:
             "{% break %}",
             "{% macro m(a, a) %}{% endmacro %}",
             pytest.param("{{ " + "(" * 5000 + "1" + ")" * 5000 + " }}", id="too-deep"),
-            "{% macro combine(a, b) %}{% endmacro %}",
             "{% macro zones() %}{% endmacro %}",
             '{% include "other" %}',
             '{% import "other" as other %}',
             '{% if zones["A"] %}{{ zones["A"]|captialize }}{% endif %}',  # codespell:ignore
             '{% if zones["A"] is nosuchtest %}x{% endif %}',
             "{{ title }}",
-            '{{ combine("{A}", names) }}',
-            '{{ combine("{A}", ["A", 1]) }}',
-            "{% set c = combine %}",
         ],
     )
     def test_rejected_at_compile(self, source: str) -> None:
@@ -303,19 +274,26 @@ def _reading(
     return ZoneReading(zone=zone, value=value, reason=reason)
 
 
-def _target(field: str, template_text: str) -> OcrTemplateTarget:
+def _target(
+    field: str,
+    template_text: str,
+    *,
+    advanced: bool = True,
+) -> OcrTemplateTarget:
     """An unsaved target without an OCR template, as a preview builds it."""
     if field in TargetType.values:
         return OcrTemplateTargetFactory.build(
             template=None,
             target=field,
             template_text=template_text,
+            advanced=advanced,
         )
     return OcrTemplateTargetFactory.build(
         template=None,
         target=TargetType.CUSTOM_FIELD,
         custom_field=CustomFieldFactory.build(data_type=field),
         template_text=template_text,
+        advanced=advanced,
     )
 
 
@@ -329,20 +307,6 @@ class TestEvaluateTarget:
         ("field", "template_text", "readings", "expected"),
         [
             pytest.param(
-                FieldType.INT,
-                '{{ zones["A"] }}',
-                [_reading("A", "1.234")],
-                1234,
-                id="int-raw-text-uses-the-zone-locale",
-            ),
-            pytest.param(
-                FieldType.INT,
-                '{{ combine("", ["A"]) }}',
-                [_reading("A", "1.234")],
-                1234,
-                id="int-combined-raw-text-uses-the-zone-locale",
-            ),
-            pytest.param(
                 FieldType.FLOAT,
                 "1.500",
                 [],
@@ -355,13 +319,6 @@ class TestEvaluateTarget:
                 [_reading("K", "X")],
                 19.5,
                 id="float-literal-in-a-condition",
-            ),
-            pytest.param(
-                FieldType.FLOAT,
-                '{{ zones["A"] }}',
-                [_reading("A", "1.234,56")],
-                1234.56,
-                id="float-raw-text",
             ),
             pytest.param(
                 FieldType.MONETARY,
@@ -392,34 +349,6 @@ class TestEvaluateTarget:
                 id="monetary-has-no-negative-zero",
             ),
             pytest.param(
-                FieldType.MONETARY,
-                '{{ zones["A"] }}',
-                [_reading("A", "1.234,56 EUR")],
-                "EUR1234.56",
-                id="monetary-raw-text",
-            ),
-            pytest.param(
-                FieldType.DATE,
-                '{{ zones["A"] }}',
-                [_reading("A", "2026-04-13")],
-                date(2026, 4, 13),
-                id="date-transformed-text",
-            ),
-            pytest.param(
-                TargetType.CREATED,
-                '{{ zones["A"] }}',
-                [_reading("A", "13. April 2026")],
-                date(2026, 4, 13),
-                id="created-raw-text",
-            ),
-            pytest.param(
-                FieldType.BOOL,
-                '{{ zones["A"] }}',
-                [_reading("A", "Ja")],
-                True,
-                id="boolean-raw-text",
-            ),
-            pytest.param(
                 TargetType.ASN,
                 'ASN {{ zones["A"] }}',
                 [_reading("A", "42")],
@@ -439,13 +368,6 @@ class TestEvaluateTarget:
                 [],
                 "x" * 128,
                 id="title-is-cut",
-            ),
-            pytest.param(
-                TargetType.TITLE,
-                '{{ zones["A"] }}',
-                [_reading("A", "\u00a0foo")],
-                "foo",
-                id="title-raw-text-is-stripped",
             ),
             pytest.param(
                 TargetType.TITLE,
@@ -489,10 +411,10 @@ class TestEvaluateTarget:
             ),
             pytest.param(
                 TargetType.TITLE,
-                '{{ combine("{A}", ["A", "B"]) }}',
+                '{{ zones["A"] }}{% if false %}{{ zones["B"] }}{% endif %}',
                 [_reading("A", "a"), _reading("B", None, ZoneOcrReason.REGEX_MISMATCH)],
                 ZoneOcrReason.INCOMPLETE,
-                id="failed-zone-which-is-listed-but-not-in-the-format",
+                id="failed-zone-which-is-referenced-but-not-rendered",
             ),
             pytest.param(
                 TargetType.TITLE,
@@ -579,6 +501,13 @@ class TestEvaluateTarget:
                 id="date-literal-must-be-iso",
             ),
             pytest.param(
+                FieldType.MONETARY,
+                '{{ zones["A"] }}',
+                [_reading("A", "1.234,56 EUR")],
+                ZoneOcrReason.INVALID_VALUE,
+                id="jinja-output-must-be-canonical",
+            ),
+            pytest.param(
                 TargetType.ASN,
                 '{{ "1" * 5000 }}',
                 [],
@@ -658,47 +587,6 @@ class TestEvaluateTarget:
         assert evaluation.reason == ZoneOcrReason.TEMPLATE_FAILED
         assert evaluation.error
 
-    def test_raw_text_locale_comes_from_the_first_zone_in_zone_order(self) -> None:
-        """
-        GIVEN:
-            - A German zone followed by an English zone
-            - An integer target which combines them, naming the English one first
-        WHEN:
-            - The target is evaluated
-        THEN:
-            - The combined text is read with the German number format
-        """
-        target = _target(FieldType.INT, '{{ combine("{B}{A}", ["B", "A"]) }}')
-        readings = [
-            _reading("A", "1.234"),
-            _reading("B", reason=ZoneOcrReason.NO_VALUE, ocr_language="eng"),
-        ]
-
-        evaluation = evaluate_target(target, readings)
-
-        assert evaluation.update is not None
-        assert evaluation.update.value == 1234
-
-    def test_joined_raw_text_is_stripped_only_at_the_ends(self) -> None:
-        """
-        GIVEN:
-            - Two text zones whose texts start with a no-break space
-            - A title target which joins them without a format
-        WHEN:
-            - The target is evaluated
-        THEN:
-            - Only the ends of the joined text are stripped, as in 3.6.x
-        """
-        readings = [_reading(name, "\u00a0foo") for name in ("A", "B")]
-
-        evaluation = evaluate_target(
-            _target(TargetType.TITLE, '{{ combine("", ["A", "B"]) }}'),
-            readings,
-        )
-
-        assert evaluation.update is not None
-        assert evaluation.update.value == "foo \u00a0foo"
-
     def test_target_without_a_custom_field_is_unassigned(self) -> None:
         """
         GIVEN:
@@ -714,47 +602,91 @@ class TestEvaluateTarget:
         assert evaluation.reason == ZoneOcrReason.UNASSIGNED
 
 
-def _direct_target(
-    source_zones: list[str],
-    combine_format: str = "",
-    field: str = TargetType.TITLE,
-) -> OcrTemplateTarget:
-    """An unsaved target naming its zones instead of having a template."""
-    target = _target(field, "")
-    target.source_zones = source_zones
-    target.combine_format = combine_format
-    return target
+def _basic(template_text: str, field: str = TargetType.TITLE) -> OcrTemplateTarget:
+    """An unsaved target whose text names zones as {Zone name}."""
+    return _target(field, template_text, advanced=False)
 
 
-class TestEvaluateDirectTarget:
-    """Targets which name their zones instead of having a template."""
+class TestEvaluateBasicTarget:
+    """Targets whose text names zones without using Jinja."""
 
     @pytest.mark.parametrize(
         ("target", "readings", "expected"),
         [
             pytest.param(
-                _direct_target(["A"], field=FieldType.INT),
+                _basic("{A}", FieldType.INT),
                 [_reading("A", "1.234")],
                 1234,
-                id="raw-text-uses-the-zone-locale",
+                id="int-uses-the-zone-locale",
             ),
             pytest.param(
-                _direct_target(["A", "B"]),
+                _basic("{A}", FieldType.FLOAT),
+                [_reading("A", "1.234,56")],
+                1234.56,
+                id="float",
+            ),
+            pytest.param(
+                _basic("{A}", FieldType.MONETARY),
+                [_reading("A", "1.234,56 EUR")],
+                "EUR1234.56",
+                id="monetary",
+            ),
+            pytest.param(
+                _basic("EUR{A}", FieldType.MONETARY),
+                [_reading("A", "1.234,56")],
+                "EUR1234.56",
+                id="fixed-text-beside-a-zone",
+            ),
+            pytest.param(
+                _basic("{A}", FieldType.BOOL),
+                [_reading("A", "Ja")],
+                True,
+                id="boolean",
+            ),
+            pytest.param(
+                _basic("{A}", TargetType.CREATED),
+                [_reading("A", "13. April 2026")],
+                date(2026, 4, 13),
+                id="created",
+            ),
+            pytest.param(
+                _basic("{A}"),
+                [_reading("A", "\u00a0foo")],
+                "foo",
+                id="stripped",
+            ),
+            pytest.param(
+                _basic("{ B } - {A}"),
                 [_reading("A", "a"), _reading("B", "b")],
-                "a b",
+                "b - a",
                 id="several-zones",
             ),
             pytest.param(
-                _direct_target(["A", "B"], "{B} - {A}"),
-                [_reading("A", "a"), _reading("B", "b")],
-                "b - a",
-                id="combine-format",
+                _basic("{B}{A}", FieldType.INT),
+                [
+                    _reading("A", "1.234"),
+                    _reading("B", reason=ZoneOcrReason.NO_VALUE, ocr_language="eng"),
+                ],
+                1234,
+                id="locale-comes-from-the-first-zone-in-zone-order",
             ),
             pytest.param(
-                _direct_target(['Q"\\\U0001f600'], 'a\r\n"{Q"\\\U0001f600}"'),
-                [_reading('Q"\\\U0001f600', "x")],
-                'a\r\n"x"',
-                id="special-characters",
+                _basic("{A} {Gone}"),
+                [_reading("A", "a")],
+                "a",
+                id="unknown-token-is-empty",
+            ),
+            pytest.param(
+                _basic("Monthly Statement"),
+                [],
+                "Monthly Statement",
+                id="static",
+            ),
+            pytest.param(
+                _basic("EUR12", FieldType.MONETARY),
+                [],
+                "EUR12.00",
+                id="static-money",
             ),
         ],
     )
@@ -766,11 +698,11 @@ class TestEvaluateDirectTarget:
     ) -> None:
         """
         GIVEN:
-            - An unsaved direct target and zone readings
+            - An unsaved basic target and zone readings
         WHEN:
             - The target is evaluated
         THEN:
-            - The update holds the zone text converted to the field's type
+            - The update holds the text converted to the field's type
         """
         evaluation = evaluate_target(target, readings)
 
@@ -779,31 +711,39 @@ class TestEvaluateDirectTarget:
         assert evaluation.update.value == expected
 
     @pytest.mark.parametrize(
-        ("readings", "reason"),
+        ("template_text", "readings", "reason"),
         [
-            pytest.param([EMPTY_A], ZoneOcrReason.NO_VALUE, id="empty-zone"),
+            pytest.param("{A}", [EMPTY_A], ZoneOcrReason.NO_VALUE, id="empty-zone"),
             pytest.param(
+                "Invoice {A}",
+                [EMPTY_A],
+                ZoneOcrReason.NO_VALUE,
+                id="fixed-text-beside-an-empty-zone",
+            ),
+            pytest.param(
+                "{A}",
                 [_reading("A", None, ZoneOcrReason.REGEX_MISMATCH)],
                 ZoneOcrReason.INCOMPLETE,
                 id="failed-zone",
             ),
-            pytest.param([], ZoneOcrReason.TEMPLATE_FAILED, id="unknown-zone"),
+            pytest.param("{Gone}", [], ZoneOcrReason.NO_VALUE, id="only-unknown"),
         ],
     )
     def test_reports_reason(
         self,
+        template_text: str,
         readings: list[ZoneReading],
         reason: ZoneOcrReason,
     ) -> None:
         """
         GIVEN:
-            - A direct target whose zone cannot provide a value
+            - A basic target which cannot produce a value
         WHEN:
             - The target is evaluated
         THEN:
             - There is no update and the reason says why
         """
-        evaluation = evaluate_target(_direct_target(["A"]), readings)
+        evaluation = evaluate_target(_basic(template_text), readings)
 
         assert evaluation.update is None
         assert evaluation.reason == reason

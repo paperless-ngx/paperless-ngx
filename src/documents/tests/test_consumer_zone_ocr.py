@@ -252,7 +252,7 @@ def make_template(
             template=template,
             target=target_types[zone_name],
             custom_field=custom_field if zone_name == "Code" else None,
-            template_text=f'{{{{ zones["{zone_name}"] }}}}',
+            template_text=f"{{{zone_name}}}",
             order=order,
         )
     return template
