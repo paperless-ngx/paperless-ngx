@@ -149,7 +149,7 @@
               <div class="col col-md-4">
                 <pngx-input-color i18n-title formControlName="themeColor" [error]="error?.color"></pngx-input-color>
               </div>
-              <div class="col-2">
+              <div class="col-auto">
                 <button class="btn btn-link btn-sm pt-2 ps-0" [disabled]="!this.settingsForm.get('themeColor').value" (click)="clearThemeColor()">
                   <pngx-bs-icon width="1em" height="1em" name="x"></pngx-bs-icon><ng-container i18n>Reset</ng-container>
                 </button>
