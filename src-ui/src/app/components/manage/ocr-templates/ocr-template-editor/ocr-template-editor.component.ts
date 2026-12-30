@@ -68,6 +68,7 @@ import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import {
   getTextZoneNames,
+  hasInvalidBraces,
   isZoneUsed,
   toApiTemplate,
   toEditorTemplate,
@@ -944,12 +945,10 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   }
 
   fieldError(target: OcrTemplateTarget): string | null {
-    const names = getTextZoneNames(target.combine_format)
-    // would be saved as a Jinja template
-    if (!names.length && target.combine_format.includes('{')) {
+    if (hasInvalidBraces(target.combine_format)) {
       return $localize`Braces can only be used around zone names.`
     }
-    const unknown = names.find(
+    const unknown = getTextZoneNames(target.combine_format).find(
       (name) => !this.template.zones.some((zone) => zone.name.trim() === name)
     )
     return unknown ? $localize`There is no zone named "${unknown}".` : null

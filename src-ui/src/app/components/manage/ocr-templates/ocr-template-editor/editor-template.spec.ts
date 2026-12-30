@@ -90,6 +90,45 @@ describe('OCR editor template conversions', () => {
     expect(isZoneUsed(vendor, editor.targets)).toBe(true)
   })
 
+  it.each([
+    '{{ zones["Account Number"] }}',
+    'Number: {{ zones["Vendor"] }}',
+    '{{ combine("", ["Account Number", "Vendor"]) }}',
+  ])('does not count a partial or literal name in %s', (template_text) => {
+    const { zones, targets } = template()
+    const target = {
+      ...targets[0],
+      source_zones: [],
+      combine_format: '',
+      template_text,
+    }
+    expect(isZoneUsed(zones[1], [target])).toBe(false)
+  })
+
+  it.each([
+    "{{ zones['Number'] }}",
+    '{{ zones[ "Number" ] }}',
+    '{{ combine("", ["Vendor", "Number"]) }}',
+  ])('recognizes an exact zone name in %s', (template_text) => {
+    const { zones, targets } = template()
+    const target = {
+      ...targets[0],
+      source_zones: [],
+      combine_format: '',
+      template_text,
+    }
+    expect(isZoneUsed(zones[1], [target])).toBe(true)
+  })
+
+  it('preserves literal braces in API text without turning them into zone references', () => {
+    const original = template()
+    original.targets[1].source_zones = []
+    original.targets[1].template_text = 'Statement {Vendor}'
+    const editor = toEditorTemplate(original)
+    expect(editor.targets[1].combine_format).toBe('')
+    expect(toApiTemplate(editor)).toEqual(original)
+  })
+
   it('round-trips source order, combined values and template text', () => {
     const original = template()
     original.targets[1].source_zones = []

@@ -580,10 +580,12 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.selectedZone).toBeNull()
     expect(component.fieldError(target)).toBe('There is no zone named "Dat".')
 
-    target.combine_format = 'Statement {'
-    component.save()
-    expect(create).not.toHaveBeenCalled()
-    expect(component.fieldError(target)).toContain('Braces')
+    for (const text of ['Statement {', '{Date}}', '{{Date}}', '{Date} { }']) {
+      target.combine_format = text
+      component.save()
+      expect(create).not.toHaveBeenCalled()
+      expect(component.fieldError(target)).toContain('Braces')
+    }
 
     target.combine_format = 'Statement {Date}'
     component.save()
