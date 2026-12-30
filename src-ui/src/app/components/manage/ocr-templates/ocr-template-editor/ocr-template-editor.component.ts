@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common'
 import {
+  afterNextRender,
   Component,
   computed,
   ElementRef,
   EventEmitter,
   HostListener,
   inject,
+  Injector,
   Input,
   OnDestroy,
   OnInit,
@@ -16,6 +18,7 @@ import {
 import { FormsModule } from '@angular/forms'
 import {
   NgbActiveModal,
+  NgbDropdownModule,
   NgbModal,
   NgbNavModule,
 } from '@ng-bootstrap/ng-bootstrap'
@@ -45,6 +48,7 @@ import {
   OCR_BUILTIN_TARGETS,
   OCR_SUPPORTED_FIELD_TYPES,
   OcrTemplate,
+  OcrTemplateTarget,
   OcrTemplateZone,
   OcrZoneTarget,
   OcrZoneTestResult,
@@ -63,13 +67,17 @@ import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import {
-  EditorTarget,
-  EditorTemplate,
-  getZoneTarget,
-  getZoneTargets,
+  getTextZoneNames,
+  isZoneUsed,
   toApiTemplate,
   toEditorTemplate,
 } from './editor-template'
+import {
+  AvailableFields,
+  FieldId,
+  FieldItem,
+  OcrTemplateEditorFieldMenuComponent,
+} from './ocr-template-editor-field-menu/ocr-template-editor-field-menu.component'
 import { OcrTemplateEditorZoneListComponent } from './ocr-template-editor-zone-list/ocr-template-editor-zone-list.component'
 import {
   DisplayRect,
@@ -91,7 +99,6 @@ import {
 } from './zone-geometry'
 
 type ActiveTab = 'template' | 'zones'
-type ZoneFieldSelection = OcrZoneTarget | number | null
 type OverlayInteraction =
   | { kind: 'idle' }
   | { kind: 'drawing'; pointerId: number; rect: DrawingRect }
@@ -160,8 +167,10 @@ const RESIZE_CURSOR: Record<ResizeHandle, string> = {
     SwitchComponent,
     CommonModule,
     FormsModule,
+    NgbDropdownModule,
     NgbNavModule,
     BootstrapIconComponent,
+    OcrTemplateEditorFieldMenuComponent,
     OcrTemplateEditorZoneListComponent,
     PermissionsFormComponent,
     IfOwnerDirective,
@@ -179,6 +188,8 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   private readonly userService = inject(UserService)
   private readonly settingsService = inject(SettingsService)
   private readonly permissionsService = inject(PermissionsService)
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly injector = inject(Injector)
   private readonly destroy$ = new Subject<void>()
   private readonly cancelZoneTest$ = new Subject<void>()
 
@@ -205,7 +216,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.previewResizeObserver.observe(ref.nativeElement)
   }
 
-  template: EditorTemplate = {
+  template: OcrTemplate = {
     id: null,
     name: '',
     match: '',
@@ -220,21 +231,12 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   }
 
   public readonly customFields = signal<CustomField[]>([])
-  public readonly fieldItems = computed<
-    { id: ZoneFieldSelection; name: string }[]
-  >(() => {
-    const reserved = new Set(
-      this.template.targets
-        .filter((target) => target.template_text)
-        .map((target) => this.fieldValue(target))
-    )
-    return [
-      ...OCR_BUILTIN_TARGETS,
-      ...this.customFields()
-        .filter((field) => OCR_SUPPORTED_FIELD_TYPES.includes(field.data_type))
-        .map((field) => ({ id: field.id, name: field.name })),
-    ].filter((item) => !reserved.has(item.id))
-  })
+  public readonly fieldItems = computed<FieldItem[]>(() => [
+    ...OCR_BUILTIN_TARGETS,
+    ...this.customFields()
+      .filter((field) => OCR_SUPPORTED_FIELD_TYPES.includes(field.data_type))
+      .map((field) => ({ id: field.id, name: field.name })),
+  ])
   public readonly users = signal<User[]>([])
   permissionsForm: PermissionsFormObject = {}
   public readonly OcrZoneTransform = OcrZoneTransform
@@ -744,9 +746,9 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.clearZoneTest()
     const [zone] = this.template.zones.splice(index, 1)
     this.duplicateNames.delete(zone)
-    for (const target of getZoneTargets(zone, this.template.targets)) {
-      this.detachZone(target, zone)
-    }
+    this.template.targets = this.template.targets.filter(
+      (target) => target.combine_format.trim() !== `{${zone.name}}`
+    )
     if (this.selectedZoneIndex === index) {
       this.selectedZoneIndex = null
     } else if (this.selectedZoneIndex > index) {
@@ -826,6 +828,11 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
 
   save() {
     if (this.saving() || this.duplicateNames.size) return
+    if (this.template.targets.some((target) => this.fieldError(target))) {
+      this.selectedZoneIndex = null
+      this.activeTab = 'zones'
+      return
+    }
     this.stopOverlayInteraction()
     this.saving.set(true)
     this.template.sample_document = this.previewDocId
@@ -869,58 +876,84 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     zone.ocr_language = (langs ?? []).join('+')
   }
 
-  private fieldValue(target: EditorTarget): ZoneFieldSelection {
+  protected fieldId(target: OcrTemplateTarget): FieldId {
     return target.target === OcrZoneTarget.CustomField
       ? target.custom_field
       : target.target
   }
 
-  zoneFieldValue(zone: OcrTemplateZone): ZoneFieldSelection {
-    const target = getZoneTarget(zone, this.template.targets)
-    return target ? this.fieldValue(target) : null
+  fieldName(target: OcrTemplateTarget): string {
+    const id = this.fieldId(target)
+    return this.fieldItems().find((field) => field.id === id)?.name ?? ''
   }
 
-  private detachZone(target: EditorTarget, zone: OcrTemplateZone) {
-    target.source_zones = target.source_zones.filter(
-      (source) => source !== zone
+  protected readonly isZoneUsed = isZoneUsed
+
+  availableFields(): AvailableFields {
+    const used = new Set(this.template.targets.map((t) => this.fieldId(t)))
+    const fields = this.fieldItems().filter((field) => !used.has(field.id))
+    return {
+      builtin: fields.filter((field) => typeof field.id === 'string'),
+      custom: fields.filter((field) => typeof field.id === 'number'),
+    }
+  }
+
+  private onlyUnusedZone(): OcrTemplateZone | undefined {
+    const unused = this.template.zones.filter(
+      (zone) => !isZoneUsed(zone, this.template.targets)
     )
-    if (!target.source_zones.length && !target.combine_format) {
-      this.template.targets.splice(this.template.targets.indexOf(target), 1)
-    }
+    return unused.length === 1 ? unused[0] : undefined
   }
 
-  setZoneField(
-    zone: OcrTemplateZone,
-    value: ZoneFieldSelection,
-    previous: EditorTarget | null = getZoneTarget(zone, this.template.targets)
-  ) {
-    const { targets, zones } = this.template
-    if (previous && !previous.source_zones.includes(zone)) return
-    const next = targets.find((target) => this.fieldValue(target) === value)
-    if (next?.template_text || next?.source_zones.includes(zone)) return
-    if (previous) this.detachZone(previous, zone)
-    if (value == null) return
-    if (next) {
-      const sources = next.source_zones
-      // insert without reordering existing sources
-      const index = zones.indexOf(zone)
-      const before = sources.findIndex(
-        (source) => zones.indexOf(source) > index
-      )
-      sources.splice(before === -1 ? sources.length : before, 0, zone)
-    } else {
-      targets.push({
-        target: typeof value === 'string' ? value : OcrZoneTarget.CustomField,
-        custom_field: typeof value === 'number' ? value : null,
-        source_zones: [zone],
-        combine_format: '',
-        template_text: '',
-        order: (targets.at(-1)?.order ?? -1) + 1,
-      })
+  addField(id: FieldId, zone = this.onlyUnusedZone()) {
+    const { targets } = this.template
+    const target: OcrTemplateTarget = {
+      target: typeof id === 'string' ? id : OcrZoneTarget.CustomField,
+      custom_field: typeof id === 'number' ? id : null,
+      source_zones: [],
+      combine_format: zone ? `{${zone.name}}` : '',
+      template_text: '',
+      order: (targets.at(-1)?.order ?? -1) + 1,
     }
+    this.template.targets = [...targets, target]
+    this.deselectZone()
+    afterNextRender(
+      () =>
+        this.elementRef.nativeElement
+          .querySelector<HTMLInputElement>(`#field-text-${targets.length}`)
+          ?.focus(),
+      { injector: this.injector }
+    )
   }
 
-  protected readonly getZoneTarget = getZoneTarget
+  // replaces the target so that the zone list updates too
+  setFieldText(target: OcrTemplateTarget, combine_format: string) {
+    this.template.targets = this.template.targets.map((t) =>
+      t === target ? { ...t, combine_format } : t
+    )
+  }
+
+  removeField(target: OcrTemplateTarget) {
+    this.template.targets = this.template.targets.filter((t) => t !== target)
+  }
+
+  insertZone(target: OcrTemplateTarget, zone: OcrTemplateZone) {
+    const text = target.combine_format
+    const sep = text && !text.endsWith(' ') ? ' ' : ''
+    this.setFieldText(target, `${text}${sep}{${zone.name}}`)
+  }
+
+  fieldError(target: OcrTemplateTarget): string | null {
+    const names = getTextZoneNames(target.combine_format)
+    // would be saved as a Jinja template
+    if (!names.length && target.combine_format.includes('{')) {
+      return $localize`Braces can only be used around zone names.`
+    }
+    const unknown = names.find(
+      (name) => !this.template.zones.some((zone) => zone.name.trim() === name)
+    )
+    return unknown ? $localize`There is no zone named "${unknown}".` : null
+  }
 
   // A partial name can match another zone while typing. Keep format tokens distinct.
   readonly duplicateNameError = $localize`Zone names must be unique.`
@@ -936,7 +969,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
       return
     }
     this.duplicateNames.delete(zone)
-    for (const target of getZoneTargets(zone, this.template.targets)) {
+    for (const target of this.template.targets) {
       target.combine_format = target.combine_format.replace(
         /\{([^{}]*)\}/g,
         (token, tokenName: string) =>
@@ -946,21 +979,10 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     zone.name = name
   }
 
-  defaultCombineFormat(target: EditorTarget): string {
-    return target.source_zones.map((zone) => `{${zone.name}}`).join(' ')
-  }
-
-  insertCombineToken(target: EditorTarget, zone: OcrTemplateZone) {
-    const current = target.combine_format
-    const sep = current && !current.endsWith(' ') ? ' ' : ''
-    target.combine_format = `${current}${sep}{${zone.name}}`
-  }
-
-  createField(name?: string, previous?: EditorTarget | null) {
-    const zone = this.selectedZone
+  createField(zone = this.onlyUnusedZone()) {
     const modal = this.modalService.open(CustomFieldEditDialogComponent)
     modal.componentInstance.dialogMode.set(EditDialogMode.CREATE)
-    modal.componentInstance.object = { name: name || zone?.name }
+    modal.componentInstance.object = { name: zone?.name }
     modal.componentInstance.succeeded
       .pipe(takeUntil(this.destroy$))
       .subscribe((field: CustomField) => {
@@ -970,10 +992,10 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
           .listAll()
           .pipe(takeUntil(this.destroy$))
           .subscribe((r) => {
-            if (zone && OCR_SUPPORTED_FIELD_TYPES.includes(field.data_type)) {
-              this.setZoneField(zone, field.id, previous)
-            }
             this.customFields.set(r.results)
+            if (OCR_SUPPORTED_FIELD_TYPES.includes(field.data_type)) {
+              this.addField(field.id, zone)
+            }
           })
       })
     modal.componentInstance.failed

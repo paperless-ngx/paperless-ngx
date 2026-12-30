@@ -37,13 +37,18 @@
         </li>
 
         <li ngbNavItem="zones">
-          <a ngbNavLink><ng-container i18n>Zones</ng-container> <span class="badge bg-primary ms-2">{{ template.zones.length }}</span></a>
+          <a ngbNavLink><ng-container i18n>Zones & Fields</ng-container> <span class="badge bg-primary ms-2">{{ template.zones.length }}</span></a>
           <ng-template ngbNavContent>
             @if (selectedZone; as zone) {
               <div class="d-flex align-items-center gap-2 mb-3">
                 <button type="button" class="btn btn-sm btn-link px-0 me-auto" (click)="deselectZone()">
                   <pngx-bs-icon name="arrow-left" class="me-1"></pngx-bs-icon><ng-container i18n>All zones</ng-container>
                 </button>
+                @if (!isZoneUsed(zone, template.targets)) {
+                  <pngx-ocr-template-field-menu [fields]="availableFields()" (fieldSelected)="addField($event, zone)" (createField)="createField(zone)">
+                    <pngx-bs-icon name="plus" class="me-1"></pngx-bs-icon><ng-container i18n>Add to field</ng-container>
+                  </pngx-ocr-template-field-menu>
+                }
                 <button type="button" class="btn btn-sm btn-outline-primary" (click)="testZone()" [disabled]="!previewDocId || zoneTesting">
                   @if (zoneTesting) {
                     <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
@@ -100,36 +105,6 @@
                 i18n-title
               ></pngx-input-text>
 
-              <pngx-input-select
-                [items]="fieldItems()"
-                [ngModel]="zoneFieldValue(zone)"
-                (ngModelChange)="setZoneField(zone, $event)"
-                (createNew)="createField($event)"
-                title="Field"
-                i18n-title
-                placeholder="Choose a field"
-                i18n-placeholder
-                hint="Where the extracted value is written."
-                i18n-hint
-              ></pngx-input-select>
-
-              @let target = getZoneTarget(zone, template.targets);
-              @if (target && target.source_zones.length > 1) {
-                <pngx-input-text
-                  [(ngModel)]="target.combine_format"
-                  [placeholder]="defaultCombineFormat(target)"
-                  title="Combined value"
-                  i18n-title
-                  hint="Several zones write to this field. Set the format or leave empty to join them with spaces."
-                  i18n-hint
-                ></pngx-input-text>
-                <div class="d-flex flex-wrap gap-1 mt-n2 mb-3">
-                  @for (z of target.source_zones; track z) {
-                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" (click)="insertCombineToken(target, z)">{{ '{' + z.name + '}' }}</button>
-                  }
-                </div>
-              }
-
               <div class="row align-items-end">
                 <div class="col">
                   @if (!isLastPageZone(zone)) {
@@ -170,13 +145,58 @@
 
               <pngx-input-text [(ngModel)]="zone.validation_regex" title="Validation regex" i18n-title placeholder="\d{2}\.\d{2}\.\d{4}" hint="The value must match this pattern to be applied." i18n-hint></pngx-input-text>
             } @else {
+              <h6 class="mb-3" i18n>Zones</h6>
               <pngx-ocr-template-zone-list
                 [zones]="template.zones"
                 [targets]="template.targets"
-                [customFields]="customFields()"
                 (zoneSelected)="selectZone($event)"
                 (zoneRemoved)="removeZone($event)"
               ></pngx-ocr-template-zone-list>
+
+              <h6 class="border-top pt-3 mt-3 mb-3" i18n>Fields</h6>
+              <div class="list-group mb-3">
+                @for (target of template.targets; track fieldId(target)) {
+                  @let name = fieldName(target);
+                  @let error = fieldError(target);
+                  <div class="list-group-item d-flex align-items-center gap-3">
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-baseline">
+                        <label class="fw-semibold mb-1" [for]="'field-text-' + $index">{{ name }}</label>
+                        @if (target.custom_field) {
+                          <small class="text-muted text-nowrap ms-2"><pngx-bs-icon name="ui-radios" width=".9em" height=".9em" class="me-1" aria-hidden="true"></pngx-bs-icon><ng-container i18n>Custom field</ng-container></small>
+                        }
+                      </div>
+                      <div class="input-group input-group-sm" ngbDropdown container="body" placement="bottom-end">
+                        @if (target.template_text) {
+                          <input type="text" class="form-control font-monospace" [id]="'field-text-' + $index" [value]="target.template_text" disabled />
+                        } @else {
+                          <input type="text" class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [ngModel]="target.combine_format" (ngModelChange)="setFieldText(target, $event)" autocomplete="off" />
+                          <button type="button" class="btn btn-outline-secondary" ngbDropdownToggle [disabled]="!template.zones.length" title="Insert zone" i18n-title aria-label="Insert zone" i18n-aria-label>
+                            <pngx-bs-icon name="braces"></pngx-bs-icon>
+                          </button>
+                          <div ngbDropdownMenu>
+                            @for (zone of template.zones; track zone) {
+                              <button type="button" ngbDropdownItem (click)="insertZone(target, zone)">{{ zone.name }}</button>
+                            }
+                          </div>
+                        }
+                      </div>
+                      @if (error) {
+                        <small class="text-danger" role="alert">{{ error }}</small>
+                      }
+                      @if (target.template_text) {
+                        <small class="form-text text-muted" i18n>Set through the API and can't be edited here.</small>
+                      }
+                    </div>
+                    <button type="button" class="btn btn-sm btn-link text-danger" (click)="removeField(target)" title="Remove field" i18n-title aria-label="Remove field" i18n-aria-label>
+                      <pngx-bs-icon name="trash"></pngx-bs-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+              <pngx-ocr-template-field-menu [fields]="availableFields()" (fieldSelected)="addField($event)" (createField)="createField()">
+                <pngx-bs-icon name="plus" class="me-1"></pngx-bs-icon><ng-container i18n>Add field</ng-container>
+              </pngx-ocr-template-field-menu>
             }
           </ng-template>
         </li>

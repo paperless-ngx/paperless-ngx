@@ -3,7 +3,7 @@ import {
   OcrZoneTarget,
   OcrZoneTransform,
 } from 'src/app/data/ocr-template'
-import { toApiTemplate, toEditorTemplate } from './editor-template'
+import { isZoneUsed, toApiTemplate, toEditorTemplate } from './editor-template'
 
 function template(): OcrTemplate {
   return {
@@ -46,20 +46,48 @@ function template(): OcrTemplate {
 }
 
 describe('OCR editor template conversions', () => {
-  it('shares the editor zone across targets without changing the original', () => {
+  it('shows every field as text without changing the original', () => {
     const original = template()
     const editor = toEditorTemplate(original)
-    const number = editor.zones[1]
-    expect(editor.targets[0].source_zones[0]).toBe(number)
-    expect(editor.targets[1].source_zones[0]).toBe(number)
-
-    number.name = 'Vendor'
+    expect(editor.targets.map((target) => target.combine_format)).toEqual([
+      '{Number} - {Vendor}',
+      '{Number}',
+    ])
     editor.zones[0].name = 'Supplier'
-    number.name = 'Invoice ID'
-    const saved = toApiTemplate(editor)
-    expect(saved.targets[0].source_zones).toEqual(['Invoice ID', 'Supplier'])
-    expect(saved.targets[1].source_zones).toEqual(['Invoice ID'])
+    editor.targets[1].source_zones.push('Supplier')
     expect(original).toEqual(template())
+  })
+
+  it.each([
+    ['No. {Number}', ['Number'], 'No. {Number}', ''],
+    ['{Number}', ['Number'], '', ''],
+    ['{Vendor} {Number}', ['Vendor', 'Number'], '', ''],
+    ['{ Number }/{Number}', ['Number'], '{ Number }/{Number}', ''],
+    ['Monthly Statement', [], '', 'Monthly Statement'],
+  ])(
+    'saves and reloads the text %j',
+    (text, source_zones, combine_format, template_text) => {
+      const editor = toEditorTemplate(template())
+      editor.targets[1].combine_format = text
+      const saved = toApiTemplate(editor)
+      expect(saved.targets[1]).toMatchObject({
+        source_zones,
+        combine_format,
+        template_text,
+      })
+      expect(toEditorTemplate(saved).targets[1].combine_format).toBe(text)
+    }
+  )
+
+  it('drops blank fields and finds zones used in text or templates', () => {
+    const editor = toEditorTemplate(template())
+    const [vendor, number] = editor.zones
+    editor.targets[0].combine_format = ' '
+    expect(toApiTemplate(editor).targets).toHaveLength(1)
+    expect(isZoneUsed(number, editor.targets)).toBe(true)
+    expect(isZoneUsed(vendor, editor.targets)).toBe(false)
+    editor.targets[0].template_text = '{{ zones["Vendor"] }}'
+    expect(isZoneUsed(vendor, editor.targets)).toBe(true)
   })
 
   it('round-trips source order, combined values and template text', () => {
@@ -67,13 +95,5 @@ describe('OCR editor template conversions', () => {
     original.targets[1].source_zones = []
     original.targets[1].template_text = 'Invoice {{ zones["Number"] }}'
     expect(toApiTemplate(toEditorTemplate(original))).toEqual(original)
-  })
-
-  it('rejects missing sources instead of dropping them', () => {
-    const original = template()
-    original.targets[0].source_zones.push('Missing')
-    expect(() => toEditorTemplate(original)).toThrow(
-      'Unknown OCR zone: Missing'
-    )
   })
 })

@@ -7,19 +7,10 @@
         <span class="p-2 rounded flex-shrink-0" [style.background-color]="zoneColor(i)" aria-hidden="true"></span>
         <div class="flex-grow-1 text-truncate">
           <button type="button" class="btn btn-link p-0 fw-semibold text-reset text-decoration-none text-truncate mw-100 stretched-link" (click)="zoneSelected.emit(i)">{{ zone.name }}</button>
-          @if (!hasField(zone)) {
-            <div class="small text-warning text-truncate">
-              <pngx-bs-icon name="exclamation-triangle" class="me-1" aria-hidden="true"></pngx-bs-icon><span i18n>No field selected</span>
-            </div>
-          } @else {
-            <div class="small text-muted text-truncate">
-              {{ getZoneTargetName(zone) }}
-              @if (isCombined(zone)) {
-                <pngx-bs-icon name="braces" class="ms-1" title="Combined with other zones" i18n-title></pngx-bs-icon>
-              }
-            </div>
-          }
         </div>
+        @if (!isZoneUsed(zone, targets)) {
+          <small class="text-warning text-nowrap" i18n>Not used</small>
+        }
         <small class="text-muted text-nowrap">
           @if (zone.page === -1) {
             <ng-container i18n>Last page</ng-container>

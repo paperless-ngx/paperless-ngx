@@ -17,6 +17,7 @@ import {
 } from 'src/app/data/matching-model'
 import {
   OcrTemplate,
+  OcrTemplateTarget,
   OcrTemplateZone,
   OcrZoneTarget,
   OcrZoneTestResult,
@@ -32,7 +33,7 @@ import { OcrTemplateService } from 'src/app/services/rest/ocr-template.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
-import { getZoneTargets, toApiTemplate } from './editor-template'
+import { toApiTemplate } from './editor-template'
 import { OcrTemplateEditorComponent } from './ocr-template-editor.component'
 
 const customFields: CustomField[] = [
@@ -97,6 +98,20 @@ describe('OcrTemplateEditorComponent', () => {
     fixture = TestBed.createComponent(OcrTemplateEditorComponent)
     component = fixture.componentInstance
   })
+
+  function field(
+    overrides: Partial<OcrTemplateTarget> = {}
+  ): OcrTemplateTarget {
+    return {
+      target: OcrZoneTarget.Title,
+      custom_field: null,
+      source_zones: [],
+      combine_format: '',
+      template_text: '',
+      order: 0,
+      ...overrides,
+    }
+  }
 
   function prepareOverlay() {
     const image = document.createElement('img')
@@ -442,102 +457,155 @@ describe('OcrTemplateEditorComponent', () => {
     )
   })
 
-  it('switches between built-in targets, custom fields, and an unassigned field', () => {
-    const selected = zone()
-    component.template.zones = [selected]
-    component.setZoneField(selected, 1)
-    expect(component.zoneFieldValue(selected)).toBe(1)
-    component.setZoneField(selected, OcrZoneTarget.Title)
-    expect(component.zoneFieldValue(selected)).toBe(OcrZoneTarget.Title)
-    expect(component.template.targets[0].custom_field).toBeNull()
-    component.setZoneField(selected, 7)
-    expect(component.template.targets).toMatchObject([
-      {
-        target: OcrZoneTarget.CustomField,
-        custom_field: 7,
-        source_zones: [selected],
-      },
-    ])
-    component.setZoneField(selected, null)
-    expect(component.zoneFieldValue(selected)).toBeNull()
-    expect(getZoneTargets(selected, component.template.targets)).toEqual([])
-    expect(component.template.targets).toEqual([])
-  })
-
-  it('leaves implicit formats alone on rename', () => {
-    const selected = zone()
-    component.template.zones = [selected]
-    component.setZoneField(selected, OcrZoneTarget.Title)
-    component.renameZone(selected, 'Renamed')
-    expect(selected.name).toBe('Renamed')
-    const [target] = component.template.targets
-    expect(target.combine_format).toBe('')
-    target.combine_format = '{Renamed} '
-    component.insertCombineToken(target, selected)
-    expect(target.combine_format).toBe('{Renamed} {Renamed}')
-  })
-
-  it('saves direct assignments without overwriting templated fields', () => {
-    const selected = zone()
-    component.template.zones = [selected]
-    const title = {
-      target: OcrZoneTarget.Title,
-      custom_field: null,
-      source_zones: [],
-      template_text: 'Invoice',
-      combine_format: '',
-      order: 0,
-    }
-    component.template.targets = [title]
+  it('adds fields for zones and removes them', () => {
+    component.template.zones = [zone({ name: 'Date' }), zone({ name: 'Total' })]
+    component.activeTab = 'zones'
     fixture.detectChanges()
-    expect(component.isDirty).toBe(false)
-    expect(component.fieldItems().map((item) => item.id)).not.toContain(
-      OcrZoneTarget.Title
+    const add = (name: string) => {
+      fixture.debugElement
+        .queryAll(By.css('button[ngbDropdownItem]'))
+        .find((item) => item.nativeElement.textContent.trim() === name)
+        .nativeElement.click()
+      fixture.detectChanges()
+    }
+    const unused = () =>
+      fixture.nativeElement.querySelectorAll(
+        'pngx-ocr-template-zone-list .text-warning'
+      )
+    expect(unused()).toHaveLength(2)
+    fixture.nativeElement.querySelector('.stretched-link').click()
+    fixture.detectChanges()
+    expect(unused()).toHaveLength(0)
+    add('Date created')
+    expect(unused()).toHaveLength(1)
+    add('Invoice number')
+    add('Title')
+    expect(component.template.targets).toMatchObject([
+      { target: OcrZoneTarget.Created, combine_format: '{Date}', order: 0 },
+      { custom_field: 1, combine_format: '{Total}', order: 1 },
+      { target: OcrZoneTarget.Title, combine_format: '', order: 2 },
+    ])
+    expect(component.availableFields()).toEqual({
+      builtin: [expect.objectContaining({ id: OcrZoneTarget.Asn })],
+      custom: [],
+    })
+    const labels = [
+      ...fixture.nativeElement.querySelectorAll('label[for^="field-text-"]'),
+    ].map((label) => label.parentElement.textContent)
+    expect(labels[0]).not.toContain('Custom field')
+    expect(labels[1]).toContain('Custom field')
+    expect(labels[2]).not.toContain('Custom field')
+    expect(toApiTemplate(component.template).targets).toHaveLength(2)
+
+    fixture.debugElement
+      .query(By.css('button[title="Remove field"]'))
+      .nativeElement.click()
+    expect(component.template.targets).toHaveLength(2)
+    expect(
+      component.availableFields().builtin.map((item) => item.id)
+    ).toContain(OcrZoneTarget.Created)
+  })
+
+  it('goes from an unused zone to its new field', async () => {
+    const [company, date] = [zone({ name: 'Company' }), zone({ name: 'Date' })]
+    component.template.zones = [company, date]
+    component.selectZone(1)
+    fixture.detectChanges()
+    fixture.debugElement
+      .queryAll(By.css('button[ngbDropdownItem]'))
+      .find((item) => item.nativeElement.textContent.trim() === 'Date created')
+      .nativeElement.click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(component.selectedZone).toBeNull()
+    expect(component.template.targets).toMatchObject([
+      { target: OcrZoneTarget.Created, combine_format: '{Date}' },
+    ])
+
+    component.selectZone(1)
+    fixture.detectChanges()
+    expect(
+      fixture.nativeElement.querySelector('pngx-ocr-template-field-menu')
+    ).toBeNull()
+  })
+
+  it('only fills in a zone by itself when one is unused', () => {
+    component.template.zones = [
+      zone({ name: 'Company' }),
+      zone({ name: 'Date' }),
+    ]
+    component.addField(OcrZoneTarget.Title)
+    expect(component.template.targets[0].combine_format).toBe('')
+    component.setFieldText(component.template.targets[0], '{Company}')
+    component.addField(OcrZoneTarget.Created)
+    expect(component.template.targets[1].combine_format).toBe('{Date}')
+  })
+
+  it('edits field text and inserts zones, but not templates from the API', async () => {
+    const date = zone({ name: 'Date' })
+    component.template.zones = [date]
+    component.template.targets = [
+      field({ combine_format: 'Statement' }),
+      field({ target: OcrZoneTarget.Asn, template_text: '{{ 1 }}' }),
+    ]
+    component.activeTab = 'zones'
+    fixture.detectChanges()
+    await fixture.whenStable()
+    const [title, asn] = fixture.nativeElement.querySelectorAll(
+      '.input-group > input[type="text"]'
     )
-    component.setZoneField(selected, 1)
-    component.setZoneField(selected, OcrZoneTarget.Title)
-    jest
+    expect(title.value).toBe('Statement')
+    expect(asn.value).toBe('{{ 1 }}')
+    expect(asn.disabled).toBe(true)
+
+    title.value = 'Bill'
+    title.dispatchEvent(new Event('input'))
+    component.insertZone(component.template.targets[0], date)
+    expect(component.template.targets[0].combine_format).toBe('Bill {Date}')
+    component.setFieldText(component.template.targets[0], '')
+    component.insertZone(component.template.targets[0], date)
+    expect(component.template.targets[0].combine_format).toBe('{Date}')
+  })
+
+  it('does not save text with unknown zones or stray braces', () => {
+    component.template.zones = [zone({ name: 'Date' })]
+    const target = field({ combine_format: 'Statement {Dat}' })
+    component.template.targets = [target]
+    const create = jest
       .spyOn(templateService, 'create')
       .mockReturnValue(of(toApiTemplate(component.template)))
+    component.selectZone(0)
     component.save()
-    expect(templateService.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        zones: [selected],
-        targets: [
-          title,
-          {
-            target: OcrZoneTarget.CustomField,
-            custom_field: 1,
-            source_zones: [selected.name],
-            combine_format: '',
-            template_text: '',
-            order: 1,
-          },
-        ],
-      })
-    )
+    expect(create).not.toHaveBeenCalled()
+    expect(component.selectedZone).toBeNull()
+    expect(component.fieldError(target)).toBe('There is no zone named "Dat".')
+
+    target.combine_format = 'Statement {'
+    component.save()
+    expect(create).not.toHaveBeenCalled()
+    expect(component.fieldError(target)).toContain('Braces')
+
+    target.combine_format = 'Statement {Date}'
+    component.save()
+    expect(create).toHaveBeenCalled()
   })
 
-  it('does not assign unsupported custom field types and surfaces creation failures', () => {
+  it('adds a new custom field unless its type is unsupported', () => {
     component.template.zones = [zone()]
-    component.selectZone(0)
     const dialog = fieldDialog()
     const error = jest.spyOn(TestBed.inject(ToastService), 'showError')
-    component.createField('Status')
-    expect(dialog.object).toEqual({ name: 'Status' })
+    component.createField()
+    expect(dialog.object).toEqual({ name: 'Invoice number' })
     dialog.succeeded.next(customFields[1])
-    expect(component.zoneFieldValue(component.selectedZone)).toBeNull()
+    expect(component.template.targets).toEqual([])
+    dialog.succeeded.next(customFields[0])
+    expect(component.customFields()).toEqual(customFields)
+    expect(component.template.targets).toMatchObject([
+      { custom_field: 1, combine_format: '{Invoice number}' },
+    ])
     const failure = new Error('Could not save')
     dialog.failed.next(failure)
     expect(error).toHaveBeenCalledWith('Error saving field.', failure)
-  })
-
-  it('refreshes field choices when a field is created without a selected zone', () => {
-    const dialog = fieldDialog()
-    component.createField('Total')
-    dialog.succeeded.next(customFields[0])
-    expect(component.customFields()).toEqual(customFields)
-    expect(component.selectedZone).toBeNull()
   })
 
   it('should edit a copy of the template and load its sample document', () => {
@@ -564,42 +632,21 @@ describe('OcrTemplateEditorComponent', () => {
     expect(original.zones[0].x).toEqual(100)
   })
 
-  it('loads independent copies of assignments and tracks source changes', () => {
+  it('loads independent copies of fields and tracks changes', () => {
     const original: OcrTemplate = {
       ...toApiTemplate(component.template),
       id: 3,
       zones: [zone({ name: 'First' }), zone({ name: 'Second' })],
-      targets: [
-        {
-          target: OcrZoneTarget.Title,
-          custom_field: null,
-          source_zones: ['Second', 'First'],
-          combine_format: '{Second} - {First}',
-          template_text: '',
-          order: 0,
-        },
-      ],
+      targets: [field({ source_zones: ['Second', 'First'] })],
     }
     component.object = original
     fixture.detectChanges()
-
-    expect(toApiTemplate(component.template)).toEqual(original)
-    expect(component.template.targets[0].source_zones[0]).toBe(
-      component.template.zones[1]
-    )
+    const [target] = component.template.targets
+    expect(target.combine_format).toBe('{Second} {First}')
     expect(component.isDirty).toBe(false)
-    expect(component.zoneFieldValue(component.template.zones[0])).toBe(
-      OcrZoneTarget.Title
-    )
-    expect(component.defaultCombineFormat(component.template.targets[0])).toBe(
-      '{Second} {First}'
-    )
-    const target = component.template.targets[0]
-    target.source_zones.reverse()
+    target.combine_format = '{First}'
     expect(component.isDirty).toBe(true)
-    expect(original.targets[0].source_zones).toEqual(['Second', 'First'])
-    target.combine_format = ''
-    expect(original.targets[0].combine_format).toBe('{Second} - {First}')
+    expect(original.targets[0].combine_format).toBe('')
   })
 
   it('should offer every matching algorithm except automatic', () => {
@@ -832,7 +879,7 @@ describe('OcrTemplateEditorComponent', () => {
       width: 900,
       height: 150,
     })
-    expect(component.zoneFieldValue(component.template.zones[0])).toBeNull()
+    expect(component.template.targets).toEqual([])
     expect(component.selectedZoneIndex).toEqual(0)
   })
 
@@ -893,209 +940,35 @@ describe('OcrTemplateEditorComponent', () => {
     ])
   })
 
-  it('should create a custom field and assign it to the zone', () => {
-    const succeeded = new Subject<CustomField>()
-    const dialog = {
-      dialogMode: { set: jest.fn() },
-      object: null,
-      succeeded,
-      failed: new Subject(),
-    }
-    jest
-      .spyOn(modalService, 'open')
-      .mockReturnValue({ componentInstance: dialog } as any)
-    component.template.zones = [zone()]
-    component.selectZone(0)
-
-    component.createField()
-    expect(dialog.object).toEqual({ name: 'Invoice number' })
-    succeeded.next(customFields[0])
-
-    expect(component.zoneFieldValue(component.template.zones[0])).toEqual(1)
-  })
-
-  it('adds, changes and clears a second assignment independently', () => {
-    const selected = zone()
-    component.template.zones = [selected]
-    component.setZoneField(selected, OcrZoneTarget.Title)
-    component.setZoneField(selected, 1, null)
-    const targets = component.template.targets
-    const [title, custom] = getZoneTargets(selected, targets)
-    expect(custom.custom_field).toBe(1)
-
-    component.setZoneField(selected, OcrZoneTarget.Title, custom)
-    component.setZoneField(selected, 1, null)
-    expect(targets).toEqual([title, custom])
-
-    component.setZoneField(selected, 7, custom)
-    expect(targets[1].custom_field).toBe(7)
-    component.setZoneField(selected, null, targets[1])
-    expect(targets).toEqual([title])
-    expect(title.source_zones).toEqual([selected])
-  })
-
-  it('keeps a shared title when adding an inline custom field', () => {
-    const number = zone()
-    const vendor = zone({ name: 'Vendor' })
-    component.template.zones = [number, vendor]
-    component.setZoneField(vendor, OcrZoneTarget.Title)
-    component.setZoneField(number, OcrZoneTarget.Title, null)
-    component.selectZone(0)
-    const dialog = fieldDialog()
-    component.createField('Invoice number', null)
-    dialog.succeeded.next(customFields[0])
-
-    expect(toApiTemplate(component.template).targets).toMatchObject([
-      { target: OcrZoneTarget.Title, source_zones: [number.name, vendor.name] },
-      { custom_field: 1, source_zones: [number.name] },
-    ])
+  it('removes fields that only hold a deleted zone and flags the others', () => {
+    component.template.zones = [zone({ name: 'Date' }), zone({ name: 'Total' })]
+    const title = field({ combine_format: 'Statement {Date}' })
+    component.template.targets = [
+      field({ target: OcrZoneTarget.Created, combine_format: '{Date}' }),
+      title,
+    ]
     component.removeZone(0)
-    expect(component.template.targets).toMatchObject([
-      { target: OcrZoneTarget.Title, source_zones: [vendor] },
-    ])
+    expect(component.template.targets).toEqual([title])
+    expect(component.fieldError(title)).toBe('There is no zone named "Date".')
   })
 
-  it('combines zones in template order even when assigned in reverse', () => {
-    const first = zone({ name: 'First' })
-    const last = zone({ name: 'Last' })
-    component.template.zones = [first, last]
-    component.setZoneField(last, OcrZoneTarget.Title)
-    component.setZoneField(first, OcrZoneTarget.Title)
-
-    expect(component.defaultCombineFormat(component.template.targets[0])).toBe(
-      '{First} {Last}'
-    )
-    expect(toApiTemplate(component.template).targets[0].source_zones).toEqual([
-      'First',
-      'Last',
-    ])
-  })
-
-  it('restores a combined format when a field change is undone before saving', () => {
-    const first = zone({ name: 'First' })
-    const last = zone({ name: 'Last' })
-    component.template.zones = [first, last]
-    component.setZoneField(first, 1)
-    component.setZoneField(last, 1)
-    component.template.targets[0].combine_format = '{Last}, {First}'
-
-    component.setZoneField(last, 2)
-    expect(toApiTemplate(component.template).targets[0].combine_format).toBe('')
-    component.setZoneField(last, 1)
-    expect(component.template.targets[0].combine_format).toBe('{Last}, {First}')
-
-    component.setZoneField(first, null)
-    component.setZoneField(last, null)
-    expect(toApiTemplate(component.template).targets).toEqual([])
-    component.setZoneField(first, 1)
-    component.setZoneField(last, 1)
-    expect(component.template.targets[0].combine_format).toBe('{Last}, {First}')
-  })
-
-  it('keeps formats independent when two combined fields share a zone', () => {
-    const vendor = zone({ name: 'Vendor' })
-    const number = zone({ name: 'Number' })
-    const date = zone({ name: 'Date' })
-    component.template.zones = [vendor, number, date]
-    component.setZoneField(vendor, OcrZoneTarget.Title)
-    component.setZoneField(number, OcrZoneTarget.Title)
-    component.setZoneField(number, 1, null)
-    component.setZoneField(date, 1)
-    const [title, custom] = getZoneTargets(number, component.template.targets)
-
-    expect(component.defaultCombineFormat(title)).toBe('{Vendor} {Number}')
-    expect(component.defaultCombineFormat(custom)).toBe('{Number} {Date}')
-    title.combine_format = '{Vendor} - {Number}'
-    component.insertCombineToken(custom, date)
-    component.insertCombineToken(custom, number)
-    expect(title.combine_format).toBe('{Vendor} - {Number}')
-    expect(custom.combine_format).toBe('{Date} {Number}')
-
-    component.renameZone(number, 'Reference')
-    expect(title.combine_format).toBe('{Vendor} - {Reference}')
-    expect(custom.combine_format).toBe('{Date} {Reference}')
-  })
-
-  it('should build and prune combine formats', () => {
-    const first = zone({ name: 'First' })
-    const second = zone({ name: 'Second' })
-    const other = zone({ name: 'Other' })
-    component.template.zones = [first, second, other]
-    component.setZoneField(first, 1)
-    component.setZoneField(second, 1)
-    component.setZoneField(other, 2)
-
-    const [combined, single] = component.template.targets
-    expect(combined.source_zones).toEqual([first, second])
-    expect(single.source_zones).toEqual([other])
-    expect(component.defaultCombineFormat(combined)).toEqual('{First} {Second}')
-
-    component.insertCombineToken(combined, second)
-    component.insertCombineToken(combined, first)
-    expect(combined.combine_format).toEqual('{Second} {First}')
-
-    component.setZoneField(second, 2)
-    expect(combined.combine_format).toBe('{Second} {First}')
-    expect(toApiTemplate(component.template).targets[0].combine_format).toBe('')
-    expect(combined.source_zones).toEqual([first])
-    expect(single.source_zones).toEqual([second, other])
-    component.removeZone(1)
-    expect(single.source_zones).toEqual([other])
-    component.removeZone(0)
-    expect(toApiTemplate(component.template).targets).toHaveLength(1)
-    expect(component.zoneFieldValue(other)).toBe(2)
-  })
-
-  it('looks up assignments by zone identity even when names match', () => {
-    const first = zone()
-    const second = zone()
-    component.template.zones = [first, second]
-    component.setZoneField(first, 1)
-    component.setZoneField(second, 2)
-    expect(component.zoneFieldValue(first)).toBe(1)
-    expect(component.zoneFieldValue(second)).toBe(2)
-  })
-
-  it('keeps assignments separate when a partial name matches another zone', () => {
+  it('updates exact tokens on rename and ignores partial duplicates', () => {
     const total = zone({ name: 'Total' })
-    const tax = zone({ name: 'Tax' })
+    const tax = zone({ name: 'Tax [value]' })
     component.template.zones = [total, tax]
-    component.setZoneField(total, 1)
-    component.setZoneField(tax, 2)
+    const title = field({
+      combine_format:
+        'Tax [value]: {Tax [value]} / { Tax [value] } / {Total} / {Tax [value] extra}',
+    })
+    component.template.targets = [title]
     component.renameZone(tax, 'Total')
     expect(component.duplicateNames.has(tax)).toBe(true)
-    expect(component.zoneFieldValue(tax)).toBe(2)
+    component.renameZone(tax, '')
     component.renameZone(tax, 'Total tax')
     expect(component.duplicateNames.size).toBe(0)
-    expect(component.zoneFieldValue(total)).toBe(1)
-    expect(component.zoneFieldValue(tax)).toBe(2)
-  })
-
-  it('should update exact tokens when a zone is renamed', () => {
-    const first = zone({ name: 'First [value]' })
-    const second = zone({ name: 'Second' })
-    const other = zone({ name: 'Other' })
-    component.template.zones = [first, second, other]
-    component.setZoneField(first, 1)
-    component.setZoneField(second, 1)
-    component.setZoneField(other, 2)
-    const [combined, single] = component.template.targets
-    combined.combine_format =
-      'First [value]: {First [value]} / { First [value] } / {Second} / {First [value] extra}'
-    single.combine_format = '{First [value]}'
-    component.renameZone(first, '')
-    component.renameZone(first, 'Invoice number')
-
-    expect(first.name).toEqual('Invoice number')
-    expect(component.template.targets[0].source_zones[0]).toBe(first)
-    expect(toApiTemplate(component.template).targets[0].source_zones).toEqual([
-      'Invoice number',
-      'Second',
-    ])
-    expect(combined.combine_format).toBe(
-      'First [value]: {Invoice number} / {Invoice number} / {Second} / {First [value] extra}'
+    expect(title.combine_format).toBe(
+      'Tax [value]: {Total tax} / {Total tax} / {Total} / {Tax [value] extra}'
     )
-    expect(single.combine_format).toBe('{First [value]}')
   })
 
   it('should keep the language array stable until the value changes', () => {

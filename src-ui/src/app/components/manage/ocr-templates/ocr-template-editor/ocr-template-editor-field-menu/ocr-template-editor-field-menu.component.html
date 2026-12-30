@@ -1,0 +1,19 @@
+<div ngbDropdown container="body">
+  <button type="button" class="btn btn-sm btn-outline-primary" ngbDropdownToggle>
+    <ng-content></ng-content>
+  </button>
+  <div ngbDropdownMenu>
+    @if (fields.builtin.length) {
+      <h6 class="dropdown-header" i18n>Document</h6>
+      @for (field of fields.builtin; track field.id) {
+        <button type="button" ngbDropdownItem (click)="fieldSelected.emit(field.id)">{{ field.name }}</button>
+      }
+      <div class="dropdown-divider"></div>
+    }
+    <h6 class="dropdown-header" i18n>Custom fields</h6>
+    @for (field of fields.custom; track field.id) {
+      <button type="button" ngbDropdownItem (click)="fieldSelected.emit(field.id)">{{ field.name }}</button>
+    }
+    <button type="button" ngbDropdownItem (click)="createField.emit()"><pngx-bs-icon name="plus" class="me-1"></pngx-bs-icon><ng-container i18n>Create custom field</ng-container></button>
+  </div>
+</div>

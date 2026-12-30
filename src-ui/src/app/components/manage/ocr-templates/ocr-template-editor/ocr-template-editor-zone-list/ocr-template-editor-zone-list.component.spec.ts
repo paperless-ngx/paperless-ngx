@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
-import { CustomField } from 'src/app/data/custom-field'
 import {
   OcrTemplateZone,
   OcrZoneTarget,
@@ -53,63 +52,16 @@ describe('OcrTemplateEditorZoneListComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('No zones yet')
   })
 
-  it('renders zone name, target, and page', () => {
+  it('renders zone names and pages, and marks unused zones', () => {
     component.zones = [zone(), zone({ name: 'Zone 2', page: -1 })]
-    component.targets[0].source_zones = [...component.zones]
-    component.customFields = [{ id: 7, name: 'Invoice Number' } as CustomField]
+    component.targets[0].combine_format = 'No. {Zone 1}'
     fixture.detectChanges()
 
     const text = fixture.nativeElement.textContent
     expect(text).toContain('Zone 1')
-    expect(text).toContain('Invoice Number')
     expect(text).toContain('Page 1')
     expect(text).toContain('Last page')
-  })
-
-  it('marks zones that share a field', () => {
-    component.zones = [
-      zone(),
-      zone({ name: 'Zone 2' }),
-      zone({ name: 'Zone 3' }),
-    ]
-    component.targets[0].source_zones = component.zones.slice(0, 2)
-    fixture.detectChanges()
-
-    expect(component.isCombined(component.zones[0])).toBe(true)
-    expect(component.isCombined(component.zones[2])).toBe(false)
-    expect(
-      fixture.nativeElement.querySelectorAll(
-        '[title="Combined with other zones"]'
-      )
-    ).toHaveLength(2)
-  })
-
-  it('warns only for zones without a field and clears the warning when assigned', () => {
-    component.zones = [
-      zone({ name: 'Unassigned' }),
-      zone({ name: 'Title' }),
-      zone(),
-    ]
-    component.targets[0].source_zones = [component.zones[2]]
-    component.targets.push({
-      target: OcrZoneTarget.Title,
-      custom_field: null,
-      source_zones: [component.zones[1]],
-      combine_format: '',
-      template_text: '',
-      order: 1,
-    })
-    fixture.detectChanges()
-
-    const warnings = () =>
-      fixture.nativeElement.querySelectorAll('.text-warning')
-    expect(warnings()).toHaveLength(1)
-    expect(warnings()[0].textContent).toContain('No field selected')
-
-    component.targets[0].source_zones.push(component.zones[0])
-    fixture.componentRef.setInput('targets', [...component.targets])
-    fixture.detectChanges()
-    expect(warnings()).toHaveLength(0)
+    expect(text.match(/Not used/g)).toHaveLength(1)
   })
 
   it('emits select and remove events', () => {
@@ -118,18 +70,10 @@ describe('OcrTemplateEditorZoneListComponent', () => {
     const removeSpy = jest.spyOn(component.zoneRemoved, 'emit')
     fixture.detectChanges()
 
-    const buttons = fixture.nativeElement.querySelectorAll('button')
-    buttons[0].click()
-    buttons[1].click()
+    fixture.nativeElement.querySelector('.stretched-link').click()
+    fixture.nativeElement.querySelector('[title="Delete zone"]').click()
 
     expect(selectSpy).toHaveBeenCalledWith(0)
     expect(removeSpy).toHaveBeenCalledWith(0)
-  })
-
-  it('does not label an unknown built-in target', () => {
-    const selected = zone()
-    component.targets[0].source_zones = [selected]
-    component.targets[0].target = 'unknown' as OcrZoneTarget
-    expect(component.getZoneTargetName(selected)).toBe('')
   })
 })

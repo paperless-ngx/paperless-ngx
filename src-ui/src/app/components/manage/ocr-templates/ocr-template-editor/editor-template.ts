@@ -6,61 +6,69 @@ import {
 
 /**
  * Converts between API and editor representations of OCR templates.
- * EditorTemplate uses full zone objects for source_zones instead of just names so
- * that we dont have to track names across rename operations etc.
+ * In the editor combine_format holds the full text of every field and
+ * source_zones is only worked out from it when saving.
  */
 
-export interface EditorTarget extends Omit<OcrTemplateTarget, 'source_zones'> {
-  source_zones: OcrTemplateZone[]
+export function getTextZoneNames(text: string): string[] {
+  const names = (text.match(/\{[^{}]+\}/g) ?? []).map((token) =>
+    token.slice(1, -1).trim()
+  )
+  return [...new Set(names)]
 }
 
-export interface EditorTemplate extends Omit<OcrTemplate, 'targets'> {
-  targets: EditorTarget[]
-}
-
-export function getZoneTargets(
+export function isZoneUsed(
   zone: OcrTemplateZone,
-  targets: EditorTarget[]
-): EditorTarget[] {
-  return targets.filter((target) => target.source_zones.includes(zone))
+  targets: OcrTemplateTarget[]
+): boolean {
+  const name = zone.name.trim()
+  return targets.some(
+    (target) =>
+      getTextZoneNames(target.combine_format).includes(name) ||
+      // good enough for Jinja templates, which can't be edited here
+      target.template_text.includes(name)
+  )
 }
 
-export function getZoneTarget(
-  zone: OcrTemplateZone,
-  targets: EditorTarget[]
-): EditorTarget | undefined {
-  return targets.find((target) => target.source_zones.includes(zone))
+function joinZones(names: string[]): string {
+  return names.map((name) => `{${name}}`).join(' ')
 }
 
-export function toEditorTemplate(template: OcrTemplate): EditorTemplate {
-  const zones = template.zones.map((zone) => ({ ...zone }))
-  const zonesByName = new Map(zones.map((zone) => [zone.name, zone]))
-
+export function toEditorTemplate(template: OcrTemplate): OcrTemplate {
   return {
     ...template,
-    zones,
-    targets: template.targets.map((target) => ({
-      ...target,
-      source_zones: target.source_zones.map((name) => {
-        const zone = zonesByName.get(name)
-        if (!zone) throw new Error(`Unknown OCR zone: ${name}`)
-        return zone
-      }),
-    })),
+    zones: template.zones.map((zone) => ({ ...zone })),
+    targets: template.targets.map((target) => {
+      const isPlainText = !target.template_text.includes('{')
+      return {
+        ...target,
+        source_zones: [...target.source_zones],
+        combine_format:
+          target.combine_format ||
+          joinZones(target.source_zones) ||
+          (isPlainText ? target.template_text : ''),
+        template_text: isPlainText ? '' : target.template_text,
+      }
+    }),
   }
 }
 
-export function toApiTemplate(template: EditorTemplate): OcrTemplate {
+export function toApiTemplate(template: OcrTemplate): OcrTemplate {
   return {
     ...template,
     zones: template.zones.map((zone) => ({ ...zone })),
     targets: template.targets
-      .filter((target) => target.source_zones.length || target.template_text)
-      .map((target) => ({
-        ...target,
-        source_zones: target.source_zones.map((zone) => zone.name),
-        combine_format:
-          target.source_zones.length > 1 ? target.combine_format : '',
-      })),
+      .filter((target) => target.template_text || target.combine_format.trim())
+      .map((target) => {
+        if (target.template_text) return { ...target }
+        const text = target.combine_format
+        const names = getTextZoneNames(text)
+        return {
+          ...target,
+          source_zones: names,
+          combine_format: names.length && text !== joinZones(names) ? text : '',
+          template_text: names.length ? '' : text,
+        }
+      }),
   }
 }
