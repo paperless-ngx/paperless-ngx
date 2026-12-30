@@ -48,7 +48,6 @@ import {
   OCR_BUILTIN_TARGETS,
   OCR_SUPPORTED_FIELD_TYPES,
   OcrTemplate,
-  OcrTemplateTarget,
   OcrTemplateZone,
   OcrZoneTarget,
   OcrZoneTestResult,
@@ -67,10 +66,16 @@ import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import {
+  EditorTarget,
+  EditorTemplate,
+  getTemplateZoneNames,
   getTextZoneNames,
+  getZonePlaceholder,
   hasInvalidBraces,
   isZoneUsed,
+  toAdvancedText,
   toApiTemplate,
+  toBasicText,
   toEditorTemplate,
 } from './editor-template'
 import {
@@ -217,7 +222,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.previewResizeObserver.observe(ref.nativeElement)
   }
 
-  template: OcrTemplate = {
+  template: EditorTemplate = {
     id: null,
     name: '',
     match: '',
@@ -877,13 +882,13 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     zone.ocr_language = (langs ?? []).join('+')
   }
 
-  protected fieldId(target: OcrTemplateTarget): FieldId {
+  protected fieldId(target: EditorTarget): FieldId {
     return target.target === OcrZoneTarget.CustomField
       ? target.custom_field
       : target.target
   }
 
-  fieldName(target: OcrTemplateTarget): string {
+  fieldName(target: EditorTarget): string {
     const id = this.fieldId(target)
     return this.fieldItems().find((field) => field.id === id)?.name ?? ''
   }
@@ -908,12 +913,13 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
 
   addField(id: FieldId, zone = this.onlyUnusedZone()) {
     const { targets } = this.template
-    const target: OcrTemplateTarget = {
+    const target: EditorTarget = {
       target: typeof id === 'string' ? id : OcrZoneTarget.CustomField,
       custom_field: typeof id === 'number' ? id : null,
       source_zones: [],
       combine_format: zone ? `{${zone.name}}` : '',
       template_text: '',
+      advanced: false,
       order: (targets.at(-1)?.order ?? -1) + 1,
     }
     this.template.targets = [...targets, target]
@@ -921,34 +927,64 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     afterNextRender(
       () =>
         this.elementRef.nativeElement
-          .querySelector<HTMLInputElement>(`#field-text-${targets.length}`)
+          .querySelector<HTMLElement>(`#field-text-${targets.length}`)
           ?.focus(),
       { injector: this.injector }
     )
   }
 
   // replaces the target so that the zone list updates too
-  setFieldText(target: OcrTemplateTarget, combine_format: string) {
+  private updateField(target: EditorTarget, changes: Partial<EditorTarget>) {
     this.template.targets = this.template.targets.map((t) =>
-      t === target ? { ...t, combine_format } : t
+      t === target ? { ...t, ...changes } : t
     )
   }
 
-  removeField(target: OcrTemplateTarget) {
+  setFieldText(target: EditorTarget, text: string) {
+    this.updateField(
+      target,
+      target.advanced ? { template_text: text } : { combine_format: text }
+    )
+  }
+
+  protected readonly toBasicText = toBasicText
+
+  setAdvanced(target: EditorTarget, advanced: boolean) {
+    this.updateField(target, {
+      advanced,
+      source_zones: [],
+      template_text: advanced ? toAdvancedText(target.combine_format) : '',
+      combine_format: advanced ? '' : toBasicText(target.template_text),
+    })
+  }
+
+  removeField(target: EditorTarget) {
     this.template.targets = this.template.targets.filter((t) => t !== target)
   }
 
-  insertZone(target: OcrTemplateTarget, zone: OcrTemplateZone) {
-    const text = target.combine_format
-    const sep = text && !text.endsWith(' ') ? ' ' : ''
-    this.setFieldText(target, `${text}${sep}{${zone.name}}`)
+  insertZone(
+    target: EditorTarget,
+    zone: OcrTemplateZone,
+    input: HTMLInputElement | HTMLTextAreaElement
+  ) {
+    const { value, selectionStart, selectionEnd } = input
+    const followsWord = /[\p{L}\p{N}]$/u.test(value.slice(0, selectionStart))
+    const text = target.advanced
+      ? getZonePlaceholder(zone.name)
+      : `${followsWord ? ' ' : ''}{${zone.name}}`
+    input.setRangeText(text, selectionStart, selectionEnd, 'end')
+    input.dispatchEvent(new Event('input'))
+    input.focus()
   }
 
-  fieldError(target: OcrTemplateTarget): string | null {
-    if (hasInvalidBraces(target.combine_format)) {
+  fieldError(target: EditorTarget): string | null {
+    if (!target.advanced && hasInvalidBraces(target.combine_format)) {
       return $localize`Braces can only be used around zone names.`
     }
-    const unknown = getTextZoneNames(target.combine_format).find(
+    const names = target.advanced
+      ? getTemplateZoneNames(target.template_text)
+      : getTextZoneNames(target.combine_format)
+    const unknown = names.find(
       (name) => !this.template.zones.some((zone) => zone.name.trim() === name)
     )
     return unknown ? $localize`There is no zone named "${unknown}".` : null

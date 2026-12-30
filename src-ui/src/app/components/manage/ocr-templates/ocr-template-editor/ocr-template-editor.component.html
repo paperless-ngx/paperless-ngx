@@ -166,26 +166,29 @@
                           <small class="text-muted text-nowrap ms-2"><pngx-bs-icon name="ui-radios" width=".9em" height=".9em" class="me-1" aria-hidden="true"></pngx-bs-icon><ng-container i18n>Custom field</ng-container></small>
                         }
                       </div>
-                      <div class="input-group input-group-sm" ngbDropdown container="body" placement="bottom-end">
-                        @if (target.template_text) {
-                          <input type="text" class="form-control font-monospace" [id]="'field-text-' + $index" [value]="target.template_text" disabled />
+                      <div #group class="input-group input-group-sm" ngbDropdown container="body" placement="bottom-end">
+                        @if (target.advanced) {
+                          <textarea rows="2" class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [ngModel]="target.template_text" (ngModelChange)="setFieldText(target, $event)" autocomplete="off" spellcheck="false"></textarea>
                         } @else {
                           <input type="text" class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [ngModel]="target.combine_format" (ngModelChange)="setFieldText(target, $event)" autocomplete="off" />
-                          <button type="button" class="btn btn-outline-secondary" ngbDropdownToggle [disabled]="!template.zones.length" title="Insert zone" i18n-title aria-label="Insert zone" i18n-aria-label>
-                            <pngx-bs-icon name="braces"></pngx-bs-icon>
-                          </button>
-                          <div ngbDropdownMenu>
-                            @for (zone of template.zones; track zone) {
-                              <button type="button" ngbDropdownItem (click)="insertZone(target, zone)">{{ zone.name }}</button>
-                            }
-                          </div>
                         }
+                        <button type="button" class="btn btn-outline-secondary" ngbDropdownToggle [disabled]="!template.zones.length" title="Insert zone" i18n-title aria-label="Insert zone" i18n-aria-label>
+                          <pngx-bs-icon name="plus"></pngx-bs-icon>
+                        </button>
+                        <div ngbDropdownMenu>
+                          @for (zone of template.zones; track zone) {
+                            <button type="button" ngbDropdownItem (click)="insertZone(target, zone, group.querySelector('input, textarea'))">{{ zone.name }}</button>
+                          }
+                        </div>
+                        <button type="button" class="btn" [class.btn-primary]="target.advanced" [class.btn-outline-secondary]="!target.advanced" [attr.aria-pressed]="target.advanced" [disabled]="target.advanced ? toBasicText(target.template_text) === null : !!error" (click)="setAdvanced(target, !target.advanced)" title="Advanced" i18n-title aria-label="Advanced" i18n-aria-label>
+                          <pngx-bs-icon name="braces"></pngx-bs-icon>
+                        </button>
                       </div>
                       @if (error) {
                         <small class="text-danger" role="alert">{{ error }}</small>
                       }
-                      @if (target.template_text) {
-                        <small class="form-text text-muted" i18n>Set through the API and can't be edited here.</small>
+                      @if (target.advanced) {
+                        <a class="small" target="_blank" rel="noopener noreferrer" href="https://docs.paperless-ngx.com/ocr-templates/#ocr-template-targets"><pngx-bs-icon name="question-circle" width=".9em" height=".9em" class="me-1" aria-hidden="true"></pngx-bs-icon><ng-container i18n>Documentation</ng-container></a>
                       }
                     </div>
                     <button type="button" class="btn btn-sm btn-link text-danger" (click)="removeField(target)" title="Remove field" i18n-title aria-label="Remove field" i18n-aria-label>

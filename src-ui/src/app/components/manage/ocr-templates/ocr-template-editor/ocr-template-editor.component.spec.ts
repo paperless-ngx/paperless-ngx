@@ -17,7 +17,6 @@ import {
 } from 'src/app/data/matching-model'
 import {
   OcrTemplate,
-  OcrTemplateTarget,
   OcrTemplateZone,
   OcrZoneTarget,
   OcrZoneTestResult,
@@ -33,7 +32,7 @@ import { OcrTemplateService } from 'src/app/services/rest/ocr-template.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
-import { toApiTemplate } from './editor-template'
+import { EditorTarget, toApiTemplate } from './editor-template'
 import { OcrTemplateEditorComponent } from './ocr-template-editor.component'
 
 const customFields: CustomField[] = [
@@ -99,15 +98,14 @@ describe('OcrTemplateEditorComponent', () => {
     component = fixture.componentInstance
   })
 
-  function field(
-    overrides: Partial<OcrTemplateTarget> = {}
-  ): OcrTemplateTarget {
+  function field(overrides: Partial<EditorTarget> = {}): EditorTarget {
     return {
       target: OcrZoneTarget.Title,
       custom_field: null,
       source_zones: [],
       combine_format: '',
       template_text: '',
+      advanced: false,
       order: 0,
       ...overrides,
     }
@@ -541,30 +539,67 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.template.targets[1].combine_format).toBe('{Date}')
   })
 
-  it('edits field text and inserts zones, but not templates from the API', async () => {
+  it('edits basic and advanced text and inserts zones', async () => {
     const date = zone({ name: 'Date' })
     component.template.zones = [date]
     component.template.targets = [
       field({ combine_format: 'Statement' }),
-      field({ target: OcrZoneTarget.Asn, template_text: '{{ 1 }}' }),
+      field({
+        target: OcrZoneTarget.Asn,
+        template_text: '{{ 1 }}',
+        advanced: true,
+      }),
     ]
     component.activeTab = 'zones'
     fixture.detectChanges()
     await fixture.whenStable()
-    const [title, asn] = fixture.nativeElement.querySelectorAll(
-      '.input-group > input[type="text"]'
-    )
+    const title = fixture.nativeElement.querySelector('.input-group > input')
+    const asn = fixture.nativeElement.querySelector('.input-group > textarea')
     expect(title.value).toBe('Statement')
     expect(asn.value).toBe('{{ 1 }}')
-    expect(asn.disabled).toBe(true)
+    const [first, second] = component.template.targets
+    asn.setSelectionRange(3, 4)
+    component.insertZone(second, date, asn)
+    expect(component.template.targets[1].template_text).toBe(
+      '{{ {{ zones["Date"] }} }}'
+    )
+    title.setSelectionRange(9, 9)
+    component.insertZone(first, date, title)
+    expect(component.template.targets[0].combine_format).toBe(
+      'Statement {Date}'
+    )
+    expect(title.selectionStart).toBe(16)
+    expect(document.activeElement).toBe(title)
+  })
 
-    title.value = 'Bill'
-    title.dispatchEvent(new Event('input'))
-    component.insertZone(component.template.targets[0], date)
-    expect(component.template.targets[0].combine_format).toBe('Bill {Date}')
-    component.setFieldText(component.template.targets[0], '')
-    component.insertZone(component.template.targets[0], date)
-    expect(component.template.targets[0].combine_format).toBe('{Date}')
+  it('switches between basic and advanced without losing text', () => {
+    component.template.zones = [zone({ name: 'Date' })]
+    component.template.targets = [field({ combine_format: 'Bill {Date}' })]
+    component.activeTab = 'zones'
+    fixture.detectChanges()
+    const current = () => component.template.targets[0]
+    fixture.nativeElement.querySelector('button[title="Advanced"]').click()
+    expect(toApiTemplate(component.template).targets[0]).toEqual({
+      target: OcrZoneTarget.Title,
+      custom_field: null,
+      source_zones: [],
+      combine_format: '',
+      template_text: 'Bill {{ zones["Date"] }}',
+      order: 0,
+    })
+    component.setFieldText(current(), '{{ zones["Dat"]|upper }}')
+    expect(component.fieldError(current())).toBe(
+      'There is no zone named "Dat".'
+    )
+    component.setFieldText(current(), '')
+    expect(current().advanced).toBe(true)
+    component.setFieldText(current(), "{{ zones['Date'] }}!")
+    component.setAdvanced(current(), false)
+    expect(current()).toMatchObject({
+      advanced: false,
+      combine_format: '{Date}!',
+      template_text: '',
+    })
   })
 
   it('does not save text with unknown zones or stray braces', () => {

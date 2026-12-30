@@ -3,7 +3,13 @@ import {
   OcrZoneTarget,
   OcrZoneTransform,
 } from 'src/app/data/ocr-template'
-import { isZoneUsed, toApiTemplate, toEditorTemplate } from './editor-template'
+import {
+  isZoneUsed,
+  toAdvancedText,
+  toApiTemplate,
+  toBasicText,
+  toEditorTemplate,
+} from './editor-template'
 
 function template(): OcrTemplate {
   return {
@@ -98,6 +104,7 @@ describe('OCR editor template conversions', () => {
     ["{{ zones['Number'] }}", true],
     ['{{ zones[ "Number" ] }}', true],
     ['{{ combine("", ["Vendor", "Number"]) }}', true],
+    ['{{ zones["The \\"Number\\""] }}', false],
   ])('checks references to the Number zone in %s', (template_text, used) => {
     const { zones, targets } = template()
     const target = {
@@ -116,6 +123,23 @@ describe('OCR editor template conversions', () => {
     const editor = toEditorTemplate(original)
     expect(editor.targets[1].combine_format).toBe('')
     expect(toApiTemplate(editor)).toEqual(original)
+  })
+
+  it.each([
+    ['No. {Number}', 'No. {{ zones["Number"] }}'],
+    ['{A} - {B}', '{{ zones["A"] }} - {{ zones["B"] }}'],
+    ['Monthly Statement', 'Monthly Statement'],
+  ])('converts %j to advanced text and back', (basic, advanced) => {
+    expect(toAdvancedText(basic)).toBe(advanced)
+    expect(toBasicText(advanced)).toBe(basic)
+  })
+
+  it.each([
+    '{{ zones["Number"]|upper }}',
+    'Statement {Vendor}',
+    '{% if zones["Number"] %}No. {{ zones["Number"] }}{% endif %}',
+  ])('does not simplify %s', (text) => {
+    expect(toBasicText(text)).toBeNull()
   })
 
   it('round-trips source order, combined values and template text', () => {

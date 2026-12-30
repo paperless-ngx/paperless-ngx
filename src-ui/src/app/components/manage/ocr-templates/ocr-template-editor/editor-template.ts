@@ -4,6 +4,15 @@ import {
   OcrTemplateZone,
 } from 'src/app/data/ocr-template'
 
+/** Basic fields keep their full text in combine_format until saved, advanced ones in template_text. */
+export interface EditorTarget extends OcrTemplateTarget {
+  advanced: boolean
+}
+
+export interface EditorTemplate extends OcrTemplate {
+  targets: EditorTarget[]
+}
+
 const ZONE_TOKEN = /\{([^{}]+)\}/g
 
 export function getTextZoneNames(text: string): string[] {
@@ -17,16 +26,42 @@ export function hasInvalidBraces(text: string): boolean {
   return /\{\s*\}/.test(text) || /[{}]/.test(text.replace(ZONE_TOKEN, ''))
 }
 
-function templateUsesZone(text: string, name: string): boolean {
-  // Check the two supported forms without interpreting or rewriting Jinja.
-  for (const match of text.matchAll(/\bzones\s*\[\s*(['"])(.*?)\1\s*\]/g)) {
-    if (match[2] === name) return true
-  }
-  for (const match of text.matchAll(/\bcombine\s*\([^[]*\[([^\]]*)\]/g)) {
-    if (match[1].includes(`"${name}"`) || match[1].includes(`'${name}'`))
-      return true
-  }
-  return false
+/** The zones named in zones["name"] and combine(format, ["name"]). */
+export function getTemplateZoneNames(text: string): string[] {
+  const lists = [
+    ...text.matchAll(/\bzones\s*\[([^\]]*)\]/g),
+    ...text.matchAll(/\bcombine\s*\([^[]*\[([^\]]*)\]/g),
+  ]
+  return lists.flatMap(([, list]) =>
+    Array.from(
+      list.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g),
+      ([, double, single]) => (double ?? single).replace(/\\(.)/g, '$1')
+    )
+  )
+}
+
+export function getZonePlaceholder(name: string): string {
+  return `{{ zones[${JSON.stringify(name)}] }}`
+}
+
+export function toAdvancedText(text: string): string {
+  return text.replace(ZONE_TOKEN, (_, name: string) =>
+    getZonePlaceholder(name.trim())
+  )
+}
+
+/** Returns null if the text does more than insert zones. */
+export function toBasicText(text: string): string | null {
+  const names: string[] = []
+  const rest = text.replace(
+    /\{\{\s*zones\[(?:"([^"\\{}]+)"|'([^'\\{}]+)')\]\s*\}\}/g,
+    (_, double: string, single: string) => {
+      names.push(double ?? single)
+      return '\0'
+    }
+  )
+  if (/[{}]/.test(rest)) return null
+  return rest.replace(/\0/g, () => `{${names.shift()}}`)
 }
 
 export function isZoneUsed(
@@ -38,7 +73,7 @@ export function isZoneUsed(
   return targets.some(
     (target) =>
       getTextZoneNames(target.combine_format).includes(name) ||
-      (target.template_text && templateUsesZone(target.template_text, name))
+      getTemplateZoneNames(target.template_text).includes(name)
   )
 }
 
@@ -46,35 +81,37 @@ function joinZones(names: string[]): string {
   return names.map((name) => `{${name}}`).join(' ')
 }
 
-/** Editable fields store their full text in combine_format until saved. */
-export function toEditorTemplate(template: OcrTemplate): OcrTemplate {
+export function toEditorTemplate(template: OcrTemplate): EditorTemplate {
   return {
     ...template,
     zones: template.zones.map((zone) => ({ ...zone })),
     targets: template.targets.map((target) => {
-      // Keep braced API text read-only so literal {names} never become tokens.
-      const readOnly = /[{}]/.test(target.template_text)
+      // Literal {names} in template text must never become tokens.
+      const advanced = /[{}]/.test(target.template_text)
       return {
         ...target,
         source_zones: [...target.source_zones],
         combine_format:
           target.combine_format ||
           joinZones(target.source_zones) ||
-          (readOnly ? '' : target.template_text),
-        template_text: readOnly ? target.template_text : '',
+          (advanced ? '' : target.template_text),
+        template_text: advanced ? target.template_text : '',
+        advanced,
       }
     }),
   }
 }
 
-export function toApiTemplate(template: OcrTemplate): OcrTemplate {
+export function toApiTemplate(template: EditorTemplate): OcrTemplate {
   return {
     ...template,
     zones: template.zones.map((zone) => ({ ...zone })),
     targets: template.targets
-      .filter((target) => target.template_text || target.combine_format.trim())
-      .map((target) => {
-        if (target.template_text) return { ...target }
+      .filter((target) =>
+        (target.advanced ? target.template_text : target.combine_format).trim()
+      )
+      .map(({ advanced, ...target }) => {
+        if (advanced) return target
         const text = target.combine_format
         const names = getTextZoneNames(text)
         return {
