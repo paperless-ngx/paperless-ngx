@@ -891,16 +891,21 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   }
 
   setZoneField(zone: OcrTemplateZone, value: ZoneFieldSelection) {
-    const { targets } = this.template
+    const { targets, zones } = this.template
     const previous = getZoneTarget(zone, targets)
     const next = targets.find((target) => this.fieldValue(target) === value)
     if (next?.template_text || (previous && previous === next)) return
     if (previous) this.detachZone(previous, zone)
     if (value == null) return
     if (next) {
-      if (!next.source_zones.includes(zone)) {
-        next.source_zones.push(zone)
-      }
+      const sources = next.source_zones
+      if (sources.includes(zone)) return
+      // insert without reordering existing sources
+      const index = zones.indexOf(zone)
+      const before = sources.findIndex(
+        (source) => zones.indexOf(source) > index
+      )
+      sources.splice(before === -1 ? sources.length : before, 0, zone)
     } else {
       targets.push({
         target: typeof value === 'string' ? value : OcrZoneTarget.CustomField,

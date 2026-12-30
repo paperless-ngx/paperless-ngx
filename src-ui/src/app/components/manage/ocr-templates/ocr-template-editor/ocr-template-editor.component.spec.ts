@@ -916,6 +916,20 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.zoneFieldValue(component.template.zones[0])).toEqual(1)
   })
 
+  it('combines zones in template order even when assigned in reverse', () => {
+    const first = zone({ name: 'First' })
+    const last = zone({ name: 'Last' })
+    component.template.zones = [first, last]
+    component.setZoneField(last, OcrZoneTarget.Title)
+    component.setZoneField(first, OcrZoneTarget.Title)
+
+    expect(component.defaultCombineFormat(last)).toBe('{First} {Last}')
+    expect(toApiTemplate(component.template).targets[0].source_zones).toEqual([
+      'First',
+      'Last',
+    ])
+  })
+
   it('should build and prune combine formats', () => {
     const first = zone({ name: 'First' })
     const second = zone({ name: 'Second' })
@@ -936,7 +950,7 @@ describe('OcrTemplateEditorComponent', () => {
     component.setZoneField(second, 2)
     expect(component.getCombineFormat(first)).toBe('')
     expect(component.zonesForField(first)).toEqual([first])
-    expect(component.zonesForField(other)).toEqual([other, second])
+    expect(component.zonesForField(other)).toEqual([second, other])
     component.removeZone(1)
     expect(component.zonesForField(other)).toEqual([other])
     component.removeZone(0)
