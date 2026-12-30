@@ -102,24 +102,33 @@ export function toEditorTemplate(template: OcrTemplate): EditorTemplate {
   }
 }
 
+export function toApiTarget({
+  advanced,
+  ...target
+}: EditorTarget): OcrTemplateTarget {
+  if (advanced) return target
+  const text = target.combine_format
+  const names = getTextZoneNames(text)
+  return {
+    ...target,
+    source_zones: names,
+    combine_format: names.length && text !== joinZones(names) ? text : '',
+    template_text: names.length ? '' : text,
+  }
+}
+
+export function isBlank(target: EditorTarget): boolean {
+  return !(
+    target.advanced ? target.template_text : target.combine_format
+  ).trim()
+}
+
 export function toApiTemplate(template: EditorTemplate): OcrTemplate {
   return {
     ...template,
     zones: template.zones.map((zone) => ({ ...zone })),
     targets: template.targets
-      .filter((target) =>
-        (target.advanced ? target.template_text : target.combine_format).trim()
-      )
-      .map(({ advanced, ...target }) => {
-        if (advanced) return target
-        const text = target.combine_format
-        const names = getTextZoneNames(text)
-        return {
-          ...target,
-          source_zones: names,
-          combine_format: names.length && text !== joinZones(names) ? text : '',
-          template_text: names.length ? '' : text,
-        }
-      }),
+      .filter((target) => !isBlank(target))
+      .map(toApiTarget),
   }
 }

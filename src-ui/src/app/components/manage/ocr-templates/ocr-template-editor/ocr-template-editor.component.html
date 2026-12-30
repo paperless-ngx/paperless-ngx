@@ -151,7 +151,13 @@
                 (zoneRemoved)="removeZone($event)"
               ></pngx-ocr-template-zone-list>
 
-              <h6 class="border-top pt-3 mt-3 mb-3" i18n>Fields</h6>
+              <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3 mb-3">
+                <h6 class="mb-0" i18n>Fields</h6>
+                <div class="form-check form-switch mb-0">
+                  <input type="checkbox" class="form-check-input" id="preview-fields" [checked]="previewing()" [disabled]="!previewDocId || !template.targets.length" (change)="togglePreview()" />
+                  <label class="form-check-label" for="preview-fields" i18n>Preview</label>
+                </div>
+              </div>
               <div class="list-group mb-3">
                 @for (target of template.targets; track fieldId(target)) {
                   @let name = fieldName(target);
@@ -184,6 +190,9 @@
                       </div>
                       @if (error) {
                         <small class="text-danger" role="alert">{{ error }}</small>
+                      }
+                      @if (previewing() && previewDocId && !error && !isBlank(target)) {
+                        <pngx-ocr-template-field-preview class="d-block small mt-1" [target]="target" [zones]="template.zones" [documentId]="previewDocId" [readZone]="readZone"></pngx-ocr-template-field-preview>
                       }
                       @if (target.advanced) {
                         <a class="small" target="_blank" rel="noopener noreferrer" href="https://docs.paperless-ngx.com/ocr-templates/#ocr-template-targets"><pngx-bs-icon name="question-circle" width=".9em" height=".9em" class="me-1" aria-hidden="true"></pngx-bs-icon><ng-container i18n>Documentation</ng-container></a>

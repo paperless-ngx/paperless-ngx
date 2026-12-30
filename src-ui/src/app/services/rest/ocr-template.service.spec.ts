@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import {
+  OcrTemplateTarget,
   OcrZoneTransform,
   OcrZoneValueType,
   ZoneTestRequest,
@@ -66,6 +67,19 @@ describe('OcrTemplateService', () => {
     expect(request.request.body).toEqual({ document: 12, zone })
     request.flush(result)
     expect(next).toHaveBeenCalledWith(result)
+  })
+
+  it('previews a target with the given zone values', () => {
+    const target = { template_text: 'Bill' } as OcrTemplateTarget
+    const next = jest.fn()
+    service.testTarget(target, []).subscribe(next)
+    const request = http.expectOne(
+      `${environment.apiBaseUrl}ocr_templates/test-target/`
+    )
+    expect(request.request.method).toBe('POST')
+    expect(request.request.body).toEqual({ target, zones: [] })
+    request.flush({ value: 'Bill' })
+    expect(next).toHaveBeenCalledWith({ value: 'Bill' })
   })
 
   it('passes zone-test failures to the caller', () => {

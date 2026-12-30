@@ -113,6 +113,23 @@ export interface OcrZoneTestResult {
   error?: string
 }
 
+export interface OcrZoneValue {
+  name: string
+  value_type?: OcrZoneValueType
+  ocr_language: string
+  date_format?: string
+  order: number
+  value: string | null
+  failed: boolean
+}
+
+export interface OcrTargetTestResult {
+  rendered: string | null
+  value: string | null
+  reason: string | null
+  error: string | null
+}
+
 export type OcrZoneRunResponse =
   | { result: 'OK'; task_id: string }
   | { result: 'skipped'; reason: 'no_template' }

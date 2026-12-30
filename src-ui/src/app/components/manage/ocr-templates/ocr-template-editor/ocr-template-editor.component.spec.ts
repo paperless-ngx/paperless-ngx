@@ -589,6 +589,23 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.template.targets[0].combine_format).toBe('Bi')
   })
 
+  it('reads a zone only once for the preview until it changes', () => {
+    component.object = { sample_document: 12 } as OcrTemplate
+    const testZone = jest
+      .spyOn(templateService, 'testZone')
+      .mockReturnValue(of({ value: '5' }))
+    const total = zone({ name: 'Total' })
+    const read = () => component['readZone'](total).subscribe()
+    component.togglePreview()
+    expect(component.previewing()).toBe(true)
+    read()
+    read()
+    expect(testZone).toHaveBeenCalledTimes(1)
+    total.x += 10
+    read()
+    expect(testZone).toHaveBeenCalledTimes(2)
+  })
+
   it('switches between basic and advanced without losing text', () => {
     component.template.zones = [zone({ name: 'Date' })]
     component.template.targets = [field({ combine_format: 'Bill {Date}' })]

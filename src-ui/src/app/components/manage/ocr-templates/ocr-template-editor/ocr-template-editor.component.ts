@@ -24,7 +24,7 @@ import {
   NgbNavModule,
 } from '@ng-bootstrap/ng-bootstrap'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
-import { Subject, takeUntil } from 'rxjs'
+import { Observable, shareReplay, Subject, takeUntil } from 'rxjs'
 import { CustomFieldEditDialogComponent } from 'src/app/components/common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { EditDialogMode } from 'src/app/components/common/edit-dialog/edit-dialog.component'
 import { DocumentLinkComponent } from 'src/app/components/common/input/document-link/document-link.component'
@@ -73,6 +73,7 @@ import {
   getTextZoneNames,
   getZonePlaceholder,
   hasInvalidBraces,
+  isBlank,
   isZoneUsed,
   toAdvancedText,
   toApiTemplate,
@@ -85,6 +86,7 @@ import {
   FieldItem,
   OcrTemplateEditorFieldMenuComponent,
 } from './ocr-template-editor-field-menu/ocr-template-editor-field-menu.component'
+import { OcrTemplateEditorFieldPreviewComponent } from './ocr-template-editor-field-preview/ocr-template-editor-field-preview.component'
 import { OcrTemplateEditorZoneInputComponent } from './ocr-template-editor-zone-input/ocr-template-editor-zone-input.component'
 import { OcrTemplateEditorZoneListComponent } from './ocr-template-editor-zone-list/ocr-template-editor-zone-list.component'
 import {
@@ -179,6 +181,7 @@ const RESIZE_CURSOR: Record<ResizeHandle, string> = {
     NgbNavModule,
     BootstrapIconComponent,
     OcrTemplateEditorFieldMenuComponent,
+    OcrTemplateEditorFieldPreviewComponent,
     OcrTemplateEditorZoneInputComponent,
     OcrTemplateEditorZoneListComponent,
     PermissionsFormComponent,
@@ -800,6 +803,28 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
       })
   }
 
+  readonly previewing = signal(false)
+  private readonly zoneReads = new Map<string, Observable<OcrZoneTestResult>>()
+
+  togglePreview() {
+    this.zoneReads.clear()
+    this.previewing.update((previewing) => !previewing)
+  }
+
+  /** Runs OCR only once until the zone, its settings or the document change. */
+  protected readonly readZone = (zone: OcrTemplateZone) => {
+    const key = this.zoneTestKey(zone)
+    if (!this.zoneReads.has(key)) {
+      this.zoneReads.set(
+        key,
+        this.templateService
+          .testZone(this.previewDocId, this.zoneTestRequest(zone))
+          .pipe(shareReplay(1))
+      )
+    }
+    return this.zoneReads.get(key)
+  }
+
   private clearZoneTest() {
     this.cancelZoneTest$.next()
     this.zoneTest.set(null)
@@ -949,6 +974,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   }
 
   protected readonly toBasicText = toBasicText
+  protected readonly isBlank = isBlank
 
   setAdvanced(target: EditorTarget, advanced: boolean) {
     this.updateField(target, {

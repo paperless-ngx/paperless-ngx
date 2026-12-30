@@ -1,8 +1,11 @@
 import { Injectable } from '@angular/core'
 import { Observable } from 'rxjs'
 import {
+  OcrTargetTestResult,
   OcrTemplate,
+  OcrTemplateTarget,
   OcrZoneTestResult,
+  OcrZoneValue,
   ZoneTestRequest,
 } from '../../data/ocr-template'
 import { AbstractPaperlessService } from './abstract-paperless-service'
@@ -25,6 +28,16 @@ export class OcrTemplateService extends AbstractPaperlessService<OcrTemplate> {
     return this.http.post<OcrZoneTestResult>(
       `${this.baseUrl}${this.resourceName}/test-zone/`,
       { document: docId, zone }
+    )
+  }
+
+  testTarget(
+    target: OcrTemplateTarget,
+    zones: OcrZoneValue[]
+  ): Observable<OcrTargetTestResult> {
+    return this.http.post<OcrTargetTestResult>(
+      `${this.baseUrl}${this.resourceName}/test-target/`,
+      { target, zones }
     )
   }
 }
