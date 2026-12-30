@@ -91,10 +91,14 @@ describe('OCR editor template conversions', () => {
   })
 
   it.each([
-    '{{ zones["Account Number"] }}',
-    'Number: {{ zones["Vendor"] }}',
-    '{{ combine("", ["Account Number", "Vendor"]) }}',
-  ])('does not count a partial or literal name in %s', (template_text) => {
+    ['{{ zones["Account Number"] }}', false],
+    ['Number: {{ zones["Vendor"] }}', false],
+    ['{{ zones["Vendor"]|default("Number") }}', false],
+    ['{{ combine("", ["Account Number", "Vendor"]) }}', false],
+    ["{{ zones['Number'] }}", true],
+    ['{{ zones[ "Number" ] }}', true],
+    ['{{ combine("", ["Vendor", "Number"]) }}', true],
+  ])('checks references to the Number zone in %s', (template_text, used) => {
     const { zones, targets } = template()
     const target = {
       ...targets[0],
@@ -102,22 +106,7 @@ describe('OCR editor template conversions', () => {
       combine_format: '',
       template_text,
     }
-    expect(isZoneUsed(zones[1], [target])).toBe(false)
-  })
-
-  it.each([
-    "{{ zones['Number'] }}",
-    '{{ zones[ "Number" ] }}',
-    '{{ combine("", ["Vendor", "Number"]) }}',
-  ])('recognizes an exact zone name in %s', (template_text) => {
-    const { zones, targets } = template()
-    const target = {
-      ...targets[0],
-      source_zones: [],
-      combine_format: '',
-      template_text,
-    }
-    expect(isZoneUsed(zones[1], [target])).toBe(true)
+    expect(isZoneUsed(zones[1], [target])).toBe(used)
   })
 
   it('preserves literal braces in API text without turning them into zone references', () => {

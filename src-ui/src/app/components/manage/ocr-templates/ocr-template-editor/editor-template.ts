@@ -14,11 +14,19 @@ export function getTextZoneNames(text: string): string[] {
 }
 
 export function hasInvalidBraces(text: string): boolean {
-  return /[{}]/.test(
-    text.replace(ZONE_TOKEN, (token, name: string) =>
-      name.trim() ? '' : token
-    )
-  )
+  return /\{\s*\}/.test(text) || /[{}]/.test(text.replace(ZONE_TOKEN, ''))
+}
+
+function templateUsesZone(text: string, name: string): boolean {
+  // Check the two supported forms without interpreting or rewriting Jinja.
+  for (const match of text.matchAll(/\bzones\s*\[\s*(['"])(.*?)\1\s*\]/g)) {
+    if (match[2] === name) return true
+  }
+  for (const match of text.matchAll(/\bcombine\s*\([^[]*\[([^\]]*)\]/g)) {
+    if (match[1].includes(`"${name}"`) || match[1].includes(`'${name}'`))
+      return true
+  }
+  return false
 }
 
 export function isZoneUsed(
@@ -27,12 +35,10 @@ export function isZoneUsed(
 ): boolean {
   const name = zone.name.trim()
   if (!name) return false
-  // Read-only Jinja targets use quoted names in both zones[...] and combine().
   return targets.some(
     (target) =>
       getTextZoneNames(target.combine_format).includes(name) ||
-      target.template_text.includes(JSON.stringify(name)) ||
-      target.template_text.includes("'" + name.replaceAll("'", "\\'") + "'")
+      (target.template_text && templateUsesZone(target.template_text, name))
   )
 }
 
