@@ -2,11 +2,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core'
 import { BootstrapIconComponent } from 'src/app/components/common/bootstrap-icon/bootstrap-icon.component'
 import { CustomField } from 'src/app/data/custom-field'
 import {
-  getZoneFieldKey,
   OCR_BUILTIN_TARGETS,
   OcrTemplateZone,
   OcrZoneTarget,
 } from 'src/app/data/ocr-template'
+import { EditorTarget, getZoneTarget } from '../editor-template'
 import { getZoneColor } from '../zone-geometry'
 
 @Component({
@@ -16,6 +16,7 @@ import { getZoneColor } from '../zone-geometry'
 })
 export class OcrTemplateEditorZoneListComponent {
   @Input() zones: OcrTemplateZone[] = []
+  @Input() targets: EditorTarget[] = []
   @Input() customFields: CustomField[] = []
 
   @Output() public readonly zoneSelected = new EventEmitter<number>()
@@ -24,27 +25,24 @@ export class OcrTemplateEditorZoneListComponent {
   public readonly zoneColor = getZoneColor
 
   hasField(zone: OcrTemplateZone): boolean {
-    return getZoneFieldKey(zone) !== null
+    return !!getZoneTarget(zone, this.targets)
   }
 
   isCombined(zone: OcrTemplateZone): boolean {
-    const key = getZoneFieldKey(zone)
-    return (
-      key !== null &&
-      this.zones.filter((z) => getZoneFieldKey(z) === key).length > 1
-    )
+    return getZoneTarget(zone, this.targets)?.source_zones.length > 1
   }
 
   getZoneTargetName(zone: OcrTemplateZone): string {
-    if (zone.target === OcrZoneTarget.CustomField) {
+    const assignment = getZoneTarget(zone, this.targets)
+    if (assignment?.target === OcrZoneTarget.CustomField) {
       return (
-        this.customFields.find((field) => field.id === zone.custom_field)
+        this.customFields.find((field) => field.id === assignment.custom_field)
           ?.name ?? ''
       )
     }
     return (
-      OCR_BUILTIN_TARGETS.find((target) => target.id === zone.target)?.name ??
-      ''
+      OCR_BUILTIN_TARGETS.find((target) => target.id === assignment?.target)
+        ?.name ?? ''
     )
   }
 }

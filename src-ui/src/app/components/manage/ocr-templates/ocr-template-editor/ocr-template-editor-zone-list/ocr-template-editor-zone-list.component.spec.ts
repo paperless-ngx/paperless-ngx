@@ -11,8 +11,6 @@ import { OcrTemplateEditorZoneListComponent } from './ocr-template-editor-zone-l
 function zone(overrides: Partial<OcrTemplateZone> = {}): OcrTemplateZone {
   return {
     name: 'Zone 1',
-    target: OcrZoneTarget.CustomField,
-    custom_field: 7,
     x: 10,
     y: 20,
     width: 30,
@@ -37,6 +35,16 @@ describe('OcrTemplateEditorZoneListComponent', () => {
 
     fixture = TestBed.createComponent(OcrTemplateEditorZoneListComponent)
     component = fixture.componentInstance
+    component.targets = [
+      {
+        target: OcrZoneTarget.CustomField,
+        custom_field: 7,
+        source_zones: [],
+        combine_format: '',
+        template_text: '',
+        order: 0,
+      },
+    ]
   })
 
   it('shows empty state when no zones are defined', () => {
@@ -47,6 +55,7 @@ describe('OcrTemplateEditorZoneListComponent', () => {
 
   it('renders zone name, target, and page', () => {
     component.zones = [zone(), zone({ name: 'Zone 2', page: -1 })]
+    component.targets[0].source_zones = [...component.zones]
     component.customFields = [{ id: 7, name: 'Invoice Number' } as CustomField]
     fixture.detectChanges()
 
@@ -61,8 +70,9 @@ describe('OcrTemplateEditorZoneListComponent', () => {
     component.zones = [
       zone(),
       zone({ name: 'Zone 2' }),
-      zone({ name: 'Zone 3', custom_field: 8 }),
+      zone({ name: 'Zone 3' }),
     ]
+    component.targets[0].source_zones = component.zones.slice(0, 2)
     fixture.detectChanges()
 
     expect(component.isCombined(component.zones[0])).toBe(true)
@@ -76,10 +86,19 @@ describe('OcrTemplateEditorZoneListComponent', () => {
 
   it('warns only for zones without a field and clears the warning when assigned', () => {
     component.zones = [
-      zone({ custom_field: null }),
-      zone({ target: OcrZoneTarget.Title, custom_field: null }),
+      zone({ name: 'Unassigned' }),
+      zone({ name: 'Title' }),
       zone(),
     ]
+    component.targets[0].source_zones = [component.zones[2]]
+    component.targets.push({
+      target: OcrZoneTarget.Title,
+      custom_field: null,
+      source_zones: [component.zones[1]],
+      combine_format: '',
+      template_text: '',
+      order: 1,
+    })
     fixture.detectChanges()
 
     const warnings = () =>
@@ -87,8 +106,8 @@ describe('OcrTemplateEditorZoneListComponent', () => {
     expect(warnings()).toHaveLength(1)
     expect(warnings()[0].textContent).toContain('No field selected')
 
-    component.zones[0].custom_field = 7
-    fixture.componentRef.setInput('zones', [...component.zones])
+    component.targets[0].source_zones.push(component.zones[0])
+    fixture.componentRef.setInput('targets', [...component.targets])
     fixture.detectChanges()
     expect(warnings()).toHaveLength(0)
   })
@@ -108,8 +127,9 @@ describe('OcrTemplateEditorZoneListComponent', () => {
   })
 
   it('does not label an unknown built-in target', () => {
-    expect(
-      component.getZoneTargetName(zone({ target: 'unknown' as OcrZoneTarget }))
-    ).toBe('')
+    const selected = zone()
+    component.targets[0].source_zones = [selected]
+    component.targets[0].target = 'unknown' as OcrZoneTarget
+    expect(component.getZoneTargetName(selected)).toBe('')
   })
 })

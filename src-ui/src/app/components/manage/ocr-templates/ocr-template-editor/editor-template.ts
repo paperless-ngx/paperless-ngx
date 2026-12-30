@@ -18,6 +18,13 @@ export interface EditorTemplate extends Omit<OcrTemplate, 'targets'> {
   targets: EditorTarget[]
 }
 
+export function getZoneTarget(
+  zone: OcrTemplateZone,
+  targets: EditorTarget[]
+): EditorTarget | undefined {
+  return targets.find((target) => target.source_zones.includes(zone))
+}
+
 export function toEditorTemplate(template: OcrTemplate): EditorTemplate {
   const zones = template.zones.map((zone) => ({ ...zone }))
   const zonesByName = new Map(zones.map((zone) => [zone.name, zone]))

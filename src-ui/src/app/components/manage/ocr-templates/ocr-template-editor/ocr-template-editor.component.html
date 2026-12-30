@@ -92,7 +92,13 @@
                 }
               }
 
-              <pngx-input-text [ngModel]="zone.name" (ngModelChange)="renameZone(zone, $event)" title="Name" i18n-title></pngx-input-text>
+              <pngx-input-text
+                [ngModel]="duplicateNames.get(zone) ?? zone.name"
+                (ngModelChange)="renameZone(zone, $event)"
+                [error]="duplicateNames.has(zone) ? duplicateNameError : null"
+                title="Name"
+                i18n-title
+              ></pngx-input-text>
 
               <pngx-input-select
                 [items]="fieldItems()"
@@ -166,6 +172,7 @@
             } @else {
               <pngx-ocr-template-zone-list
                 [zones]="template.zones"
+                [targets]="template.targets"
                 [customFields]="customFields()"
                 (zoneSelected)="selectZone($event)"
                 (zoneRemoved)="removeZone($event)"
@@ -306,7 +313,7 @@
 </div>
 <div class="modal-footer">
   <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss()" [disabled]="saving()" i18n>Cancel</button>
-  <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving() || !isDirty">
+  <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving() || duplicateNames.size > 0 || !isDirty">
     @if (saving()) {
       <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
     }

@@ -1,8 +1,4 @@
-import {
-  OcrTemplateZone,
-  OcrZoneTarget,
-  OcrZoneTransform,
-} from 'src/app/data/ocr-template'
+import { OcrTemplateZone, OcrZoneTransform } from 'src/app/data/ocr-template'
 import {
   findHandleAt,
   findZoneAt,
@@ -17,8 +13,6 @@ import {
 function zone(overrides: Partial<OcrTemplateZone> = {}): OcrTemplateZone {
   return {
     name: 'Zone',
-    target: OcrZoneTarget.CustomField,
-    custom_field: 1,
     x: 100,
     y: 200,
     width: 300,

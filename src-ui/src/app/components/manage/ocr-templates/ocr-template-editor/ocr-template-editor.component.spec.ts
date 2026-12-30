@@ -32,6 +32,7 @@ import { OcrTemplateService } from 'src/app/services/rest/ocr-template.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
+import { toApiTemplate } from './editor-template'
 import { OcrTemplateEditorComponent } from './ocr-template-editor.component'
 
 const customFields: CustomField[] = [
@@ -42,8 +43,6 @@ const customFields: CustomField[] = [
 function zone(overrides: Partial<OcrTemplateZone> = {}): OcrTemplateZone {
   return {
     name: 'Invoice number',
-    target: OcrZoneTarget.CustomField,
-    custom_field: 1,
     x: 100,
     y: 100,
     width: 200,
@@ -178,7 +177,7 @@ describe('OcrTemplateEditorComponent', () => {
 
   it('renders loaded image dimensions, zone labels, and selection handles', () => {
     component.object = {
-      ...component.template,
+      ...toApiTemplate(component.template),
       id: 3,
       sample_document: 5,
       zones: [zone()],
@@ -445,55 +444,91 @@ describe('OcrTemplateEditorComponent', () => {
 
   it('switches between built-in targets, custom fields, and an unassigned field', () => {
     const selected = zone()
+    component.template.zones = [selected]
+    component.setZoneField(selected, 1)
     expect(component.zoneFieldValue(selected)).toBe(1)
     component.setZoneField(selected, OcrZoneTarget.Title)
     expect(component.zoneFieldValue(selected)).toBe(OcrZoneTarget.Title)
-    expect(selected.custom_field).toBeNull()
+    expect(component.template.targets[0].custom_field).toBeNull()
     component.setZoneField(selected, 7)
-    expect(selected).toMatchObject({
-      target: OcrZoneTarget.CustomField,
-      custom_field: 7,
-    })
+    expect(component.template.targets).toMatchObject([
+      {
+        target: OcrZoneTarget.CustomField,
+        custom_field: 7,
+        source_zones: [selected],
+      },
+    ])
     component.setZoneField(selected, null)
     expect(component.zoneFieldValue(selected)).toBeNull()
     expect(component.zonesForField(selected)).toEqual([])
     component.setCombineFormat(selected, 'Ignored')
-    expect(component.template.combine_formats).toEqual({})
+    expect(component.template.targets).toEqual([])
   })
 
-  it('creates combine formats when absent and leaves implicit formats alone on rename', () => {
-    const selected = zone({ target: OcrZoneTarget.Title, custom_field: null })
-    component.template.combine_formats = undefined
+  it('leaves implicit formats alone on rename', () => {
+    const selected = zone()
+    component.template.zones = [selected]
+    component.setZoneField(selected, OcrZoneTarget.Title)
     component.renameZone(selected, 'Renamed')
     expect(selected.name).toBe('Renamed')
     expect(component.getCombineFormat(selected)).toBe('')
     component.setCombineFormat(selected, '{Renamed} ')
     component.insertCombineToken(selected, selected)
-    expect(component.template.combine_formats).toEqual({
-      title: '{Renamed} {Renamed}',
-    })
+    expect(component.template.targets[0].combine_format).toBe(
+      '{Renamed} {Renamed}'
+    )
   })
 
-  it('saves templates without combine formats', () => {
-    component.template.combine_formats = undefined
+  it('saves direct assignments without overwriting templated fields', () => {
+    const selected = zone()
+    component.template.zones = [selected]
+    const title = {
+      target: OcrZoneTarget.Title,
+      custom_field: null,
+      source_zones: [],
+      template_text: 'Invoice',
+      combine_format: '',
+      order: 0,
+    }
+    component.template.targets = [title]
     fixture.detectChanges()
     expect(component.isDirty).toBe(false)
+    expect(component.fieldItems().map((item) => item.id)).not.toContain(
+      OcrZoneTarget.Title
+    )
+    component.setZoneField(selected, 1)
+    component.setZoneField(selected, OcrZoneTarget.Title)
     jest
       .spyOn(templateService, 'create')
-      .mockReturnValue(of(component.template))
+      .mockReturnValue(of(toApiTemplate(component.template)))
     component.save()
-    expect(component.template.combine_formats).toBeUndefined()
+    expect(templateService.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        zones: [selected],
+        targets: [
+          title,
+          {
+            target: OcrZoneTarget.CustomField,
+            custom_field: 1,
+            source_zones: [selected.name],
+            combine_format: '',
+            template_text: '',
+            order: 1,
+          },
+        ],
+      })
+    )
   })
 
   it('does not assign unsupported custom field types and surfaces creation failures', () => {
-    component.template.zones = [zone({ custom_field: null })]
+    component.template.zones = [zone()]
     component.selectZone(0)
     const dialog = fieldDialog()
     const error = jest.spyOn(TestBed.inject(ToastService), 'showError')
     component.createField('Status')
     expect(dialog.object).toEqual({ name: 'Status' })
     dialog.succeeded.next(customFields[1])
-    expect(component.selectedZone.custom_field).toBeNull()
+    expect(component.zoneFieldValue(component.selectedZone)).toBeNull()
     const failure = new Error('Could not save')
     dialog.failed.next(failure)
     expect(error).toHaveBeenCalledWith('Error saving field.', failure)
@@ -509,14 +544,13 @@ describe('OcrTemplateEditorComponent', () => {
 
   it('should edit a copy of the template and load its sample document', () => {
     const original: OcrTemplate = {
-      ...component.template,
+      ...toApiTemplate(component.template),
       id: 3,
       name: 'Invoices',
       match: 'Northwind',
       matching_algorithm: MATCH_LITERAL,
       sample_document: 5,
       zones: [zone()],
-      combine_formats: { '1': '{Invoice number}' },
     }
     component.object = original
     fixture.detectChanges()
@@ -529,14 +563,12 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.isDirty).toBeFalsy()
 
     component.template.zones[0].x = 500
-    component.template.combine_formats['1'] = 'Edited'
     expect(original.zones[0].x).toEqual(100)
-    expect(original.combine_formats['1']).toEqual('{Invoice number}')
   })
 
   it('loads independent copies of assignments and tracks source changes', () => {
     const original: OcrTemplate = {
-      ...component.template,
+      ...toApiTemplate(component.template),
       id: 3,
       zones: [zone({ name: 'First' }), zone({ name: 'Second' })],
       targets: [
@@ -553,8 +585,17 @@ describe('OcrTemplateEditorComponent', () => {
     component.object = original
     fixture.detectChanges()
 
-    expect(component.template.targets).toEqual(original.targets)
+    expect(toApiTemplate(component.template)).toEqual(original)
+    expect(component.template.targets[0].source_zones[0]).toBe(
+      component.template.zones[1]
+    )
     expect(component.isDirty).toBe(false)
+    expect(component.zoneFieldValue(component.template.zones[0])).toBe(
+      OcrZoneTarget.Title
+    )
+    expect(component.defaultCombineFormat(component.template.zones[0])).toBe(
+      '{Second} {First}'
+    )
     const target = component.template.targets[0]
     target.source_zones.reverse()
     expect(component.isDirty).toBe(true)
@@ -599,7 +640,7 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.isDirty).toBe(false)
     const create = jest
       .spyOn(templateService, 'create')
-      .mockReturnValue(of({ ...component.template, id: 3 }))
+      .mockReturnValue(of({ ...toApiTemplate(component.template), id: 3 }))
     component.save()
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining(component.permissionsForm)
@@ -608,7 +649,7 @@ describe('OcrTemplateEditorComponent', () => {
 
   it('should copy existing permissions and track changes without mutating the list item', () => {
     component.object = {
-      ...component.template,
+      ...toApiTemplate(component.template),
       id: 3,
       owner: 1,
       permissions: {
@@ -624,7 +665,7 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.object.permissions.view.users).toEqual([2])
     const update = jest
       .spyOn(templateService, 'update')
-      .mockReturnValue(of(component.template))
+      .mockReturnValue(of(toApiTemplate(component.template)))
     component.save()
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -644,7 +685,12 @@ describe('OcrTemplateEditorComponent', () => {
   ])(
     'sets switch permissions for owner $owner and selected owner $selected',
     async ({ owner, selected, disabled }) => {
-      component.object = { ...component.template, id: 3, owner, enabled: true }
+      component.object = {
+        ...toApiTemplate(component.template),
+        id: 3,
+        owner,
+        enabled: true,
+      }
       fixture.detectChanges()
       await fixture.whenStable()
       component.permissionsForm = {
@@ -664,7 +710,7 @@ describe('OcrTemplateEditorComponent', () => {
 
   it('should hide sharing controls and omit permission changes for a shared editor', () => {
     component.object = {
-      ...component.template,
+      ...toApiTemplate(component.template),
       id: 3,
       owner: 2,
       user_can_change: true,
@@ -679,7 +725,7 @@ describe('OcrTemplateEditorComponent', () => {
     }
     const update = jest
       .spyOn(templateService, 'update')
-      .mockReturnValue(of(component.template))
+      .mockReturnValue(of(toApiTemplate(component.template)))
     component.save()
     expect(update.mock.calls[0][0].owner).toBe(2)
     expect(update.mock.calls[0][0]).not.toHaveProperty('set_permissions')
@@ -721,21 +767,24 @@ describe('OcrTemplateEditorComponent', () => {
   it('should support create and update', () => {
     const createSpy = jest
       .spyOn(templateService, 'create')
-      .mockReturnValue(of({ ...component.template, id: 3 }))
+      .mockReturnValue(of({ ...toApiTemplate(component.template), id: 3 }))
     const updateSpy = jest
       .spyOn(templateService, 'update')
-      .mockReturnValue(of(component.template))
+      .mockReturnValue(of(toApiTemplate(component.template)))
     const succeededSpy = jest.spyOn(component.succeeded, 'emit')
 
     component.save()
     expect(createSpy).toHaveBeenCalled()
-    expect(succeededSpy).toHaveBeenCalledWith({ ...component.template, id: 3 })
+    expect(succeededSpy).toHaveBeenCalledWith({
+      ...toApiTemplate(component.template),
+      id: 3,
+    })
     expect(activeModal.close).toHaveBeenCalled()
 
     component.saving.set(false)
     component.template.id = 3
     component.save()
-    expect(updateSpy).toHaveBeenCalledWith(component.template)
+    expect(updateSpy).toHaveBeenCalledWith(toApiTemplate(component.template))
   })
 
   it('should emit failed and allow editing again after a failed save', () => {
@@ -765,9 +814,6 @@ describe('OcrTemplateEditorComponent', () => {
     fixture.detectChanges()
     expect(component.isDirty).toBeFalsy()
 
-    component.template.combine_formats = { '1': '' }
-    expect(component.isDirty).toBeFalsy()
-
     component.template.name = 'Invoices'
     expect(component.isDirty).toBeTruthy()
     component.template.name = ''
@@ -787,8 +833,8 @@ describe('OcrTemplateEditorComponent', () => {
       y: 100,
       width: 900,
       height: 150,
-      custom_field: null,
     })
+    expect(component.zoneFieldValue(component.template.zones[0])).toBeNull()
     expect(component.selectedZoneIndex).toEqual(0)
   })
 
@@ -860,22 +906,24 @@ describe('OcrTemplateEditorComponent', () => {
     jest
       .spyOn(modalService, 'open')
       .mockReturnValue({ componentInstance: dialog } as any)
-    component.template.zones = [zone({ custom_field: null })]
+    component.template.zones = [zone()]
     component.selectZone(0)
 
     component.createField()
     expect(dialog.object).toEqual({ name: 'Invoice number' })
     succeeded.next(customFields[0])
 
-    expect(component.template.zones[0].custom_field).toEqual(1)
+    expect(component.zoneFieldValue(component.template.zones[0])).toEqual(1)
   })
 
   it('should build and prune combine formats', () => {
     const first = zone({ name: 'First' })
     const second = zone({ name: 'Second' })
-    const other = zone({ name: 'Other', custom_field: 2 })
+    const other = zone({ name: 'Other' })
     component.template.zones = [first, second, other]
-    component.template.combine_formats = { '2': '{Other}' }
+    component.setZoneField(first, 1)
+    component.setZoneField(second, 1)
+    component.setZoneField(other, 2)
 
     expect(component.isFieldShared(first)).toBeTruthy()
     expect(component.isFieldShared(other)).toBeFalsy()
@@ -885,29 +933,68 @@ describe('OcrTemplateEditorComponent', () => {
     component.insertCombineToken(first, first)
     expect(component.getCombineFormat(second)).toEqual('{Second} {First}')
 
-    jest.spyOn(templateService, 'create').mockReturnValue(of(null))
-    component.save()
-    expect(component.template.combine_formats).toEqual({
-      '1': '{Second} {First}',
-    })
+    component.setZoneField(second, 2)
+    expect(component.getCombineFormat(first)).toBe('')
+    expect(component.zonesForField(first)).toEqual([first])
+    expect(component.zonesForField(other)).toEqual([other, second])
+    component.removeZone(1)
+    expect(component.zonesForField(other)).toEqual([other])
+    component.removeZone(0)
+    expect(component.template.targets).toHaveLength(1)
+    expect(component.zoneFieldValue(other)).toBe(2)
+  })
+
+  it('looks up assignments by zone identity even when names match', () => {
+    const first = zone()
+    const second = zone()
+    component.template.zones = [first, second]
+    component.setZoneField(first, 1)
+    component.setZoneField(second, 2)
+    expect(component.zoneFieldValue(first)).toBe(1)
+    expect(component.zoneFieldValue(second)).toBe(2)
+  })
+
+  it('keeps assignments separate when a partial name matches another zone', () => {
+    const total = zone({ name: 'Total' })
+    const tax = zone({ name: 'Tax' })
+    component.template.zones = [total, tax]
+    component.setZoneField(total, 1)
+    component.setZoneField(tax, 2)
+    component.renameZone(tax, 'Total')
+    expect(component.duplicateNames.has(tax)).toBe(true)
+    expect(component.zoneFieldValue(tax)).toBe(2)
+    component.renameZone(tax, 'Total tax')
+    expect(component.duplicateNames.size).toBe(0)
+    expect(component.zoneFieldValue(total)).toBe(1)
+    expect(component.zoneFieldValue(tax)).toBe(2)
   })
 
   it('should update exact tokens when a zone is renamed', () => {
     const first = zone({ name: 'First [value]' })
-    component.template.zones = [first, zone({ name: 'Second' })]
-    component.template.combine_formats = {
-      '1': 'First [value]: {First [value]} / { First [value] } / {Second} / {First [value] extra}',
-      '2': '{First [value]}',
-    }
-
+    const second = zone({ name: 'Second' })
+    const other = zone({ name: 'Other' })
+    component.template.zones = [first, second, other]
+    component.setZoneField(first, 1)
+    component.setZoneField(second, 1)
+    component.setZoneField(other, 2)
+    component.setCombineFormat(
+      first,
+      'First [value]: {First [value]} / { First [value] } / {Second} / {First [value] extra}'
+    )
+    component.setCombineFormat(other, '{First [value]}')
     component.renameZone(first, '')
     component.renameZone(first, 'Invoice number')
 
     expect(first.name).toEqual('Invoice number')
-    expect(component.template.combine_formats).toEqual({
-      '1': 'First [value]: {Invoice number} / {Invoice number} / {Second} / {First [value] extra}',
-      '2': '{First [value]}',
-    })
+    expect(component.template.targets[0].source_zones[0]).toBe(first)
+    expect(toApiTemplate(component.template).targets[0].source_zones).toEqual([
+      'Invoice number',
+      'Second',
+    ])
+    expect(component.getCombineFormat(first)).toBe(
+      'First [value]: {Invoice number} / {Invoice number} / {Second} / {First [value] extra}'
+    )
+    expect(component.getCombineFormat(other)).toBe('{First [value]}')
   })
 
   it('should keep the language array stable until the value changes', () => {

@@ -30,12 +30,6 @@ export enum OcrZoneValueType {
 
 export const DEFAULT_OCR_ZONE_LANGUAGE = 'eng'
 
-/** The field a zone writes to, keyed by OcrTemplate.combine_formats. */
-export function getZoneFieldKey(zone: OcrTemplateZone): string | null {
-  if (zone.target !== OcrZoneTarget.CustomField) return zone.target
-  return zone.custom_field === null ? null : String(zone.custom_field)
-}
-
 /** Custom field types zone OCR can write to. See models.py OCR_SUPPORTED_FIELD_TYPES. */
 export const OCR_SUPPORTED_FIELD_TYPES: CustomFieldDataType[] = [
   CustomFieldDataType.String,
@@ -58,8 +52,6 @@ export interface OcrTemplateZone {
   id?: number
   name: string
   value_type?: OcrZoneValueType
-  target: OcrZoneTarget
-  custom_field: number | null
   page?: number
   x: number
   y: number
@@ -90,7 +82,6 @@ export interface OcrTemplate extends MatchingModel, ObjectWithPermissions {
   source_width: number
   source_height: number
   enabled: boolean
-  combine_formats?: Record<string, string>
   created?: string
   updated?: string
   zones: OcrTemplateZone[]
