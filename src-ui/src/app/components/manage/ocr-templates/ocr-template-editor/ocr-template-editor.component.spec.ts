@@ -504,7 +504,7 @@ describe('OcrTemplateEditorComponent', () => {
     ).toContain(OcrZoneTarget.Created)
   })
 
-  it('goes from an unused zone to its new field', async () => {
+  it('can add the same zone to another field without replacing the first', async () => {
     const [company, date] = [zone({ name: 'Company' }), zone({ name: 'Date' })]
     component.template.zones = [company, date]
     component.selectZone(1)
@@ -522,9 +522,17 @@ describe('OcrTemplateEditorComponent', () => {
 
     component.selectZone(1)
     fixture.detectChanges()
-    expect(
-      fixture.nativeElement.querySelector('pngx-ocr-template-field-menu')
-    ).toBeNull()
+    const options = fixture.debugElement.queryAll(
+      By.css('button[ngbDropdownItem]')
+    )
+    const option = (name: string) =>
+      options.find((item) => item.nativeElement.textContent.trim() === name)
+    expect(option('Date created')).toBeUndefined()
+    option('Title').nativeElement.click()
+    expect(component.template.targets).toMatchObject([
+      { target: OcrZoneTarget.Created, combine_format: '{Date}' },
+      { target: OcrZoneTarget.Title, combine_format: '{Date}' },
+    ])
   })
 
   it('only fills in a zone by itself when one is unused', () => {

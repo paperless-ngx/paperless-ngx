@@ -893,8 +893,6 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     return this.fieldItems().find((field) => field.id === id)?.name ?? ''
   }
 
-  protected readonly isZoneUsed = isZoneUsed
-
   availableFields(): AvailableFields {
     const used = new Set(this.template.targets.map((t) => this.fieldId(t)))
     const fields = this.fieldItems().filter((field) => !used.has(field.id))

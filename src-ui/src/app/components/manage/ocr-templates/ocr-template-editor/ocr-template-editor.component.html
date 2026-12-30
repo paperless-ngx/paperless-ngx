@@ -44,11 +44,9 @@
                 <button type="button" class="btn btn-sm btn-link px-0 me-auto" (click)="deselectZone()">
                   <pngx-bs-icon name="arrow-left" class="me-1"></pngx-bs-icon><ng-container i18n>All zones</ng-container>
                 </button>
-                @if (!isZoneUsed(zone, template.targets)) {
-                  <pngx-ocr-template-field-menu [fields]="availableFields()" (fieldSelected)="addField($event, zone)" (createField)="createField(zone)">
-                    <pngx-bs-icon name="plus" class="me-1"></pngx-bs-icon><ng-container i18n>Add to field</ng-container>
-                  </pngx-ocr-template-field-menu>
-                }
+                <pngx-ocr-template-field-menu [fields]="availableFields()" (fieldSelected)="addField($event, zone)" (createField)="createField(zone)">
+                  <pngx-bs-icon name="plus" class="me-1"></pngx-bs-icon><ng-container i18n>Add to field</ng-container>
+                </pngx-ocr-template-field-menu>
                 <button type="button" class="btn btn-sm btn-outline-primary" (click)="testZone()" [disabled]="!previewDocId || zoneTesting">
                   @if (zoneTesting) {
                     <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
