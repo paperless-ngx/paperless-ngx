@@ -883,10 +883,8 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     target.source_zones = target.source_zones.filter(
       (source) => source !== zone
     )
-    if (!target.source_zones.length) {
+    if (!target.source_zones.length && !target.combine_format) {
       this.template.targets.splice(this.template.targets.indexOf(target), 1)
-    } else if (target.source_zones.length === 1) {
-      target.combine_format = ''
     }
   }
 

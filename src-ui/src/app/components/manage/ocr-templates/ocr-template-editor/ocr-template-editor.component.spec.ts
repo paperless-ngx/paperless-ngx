@@ -930,6 +930,27 @@ describe('OcrTemplateEditorComponent', () => {
     ])
   })
 
+  it('restores a combined format when a field change is undone before saving', () => {
+    const first = zone({ name: 'First' })
+    const last = zone({ name: 'Last' })
+    component.template.zones = [first, last]
+    component.setZoneField(first, 1)
+    component.setZoneField(last, 1)
+    component.setCombineFormat(first, '{Last}, {First}')
+
+    component.setZoneField(last, 2)
+    expect(toApiTemplate(component.template).targets[0].combine_format).toBe('')
+    component.setZoneField(last, 1)
+    expect(component.getCombineFormat(first)).toBe('{Last}, {First}')
+
+    component.setZoneField(first, null)
+    component.setZoneField(last, null)
+    expect(toApiTemplate(component.template).targets).toEqual([])
+    component.setZoneField(first, 1)
+    component.setZoneField(last, 1)
+    expect(component.getCombineFormat(last)).toBe('{Last}, {First}')
+  })
+
   it('should build and prune combine formats', () => {
     const first = zone({ name: 'First' })
     const second = zone({ name: 'Second' })
@@ -948,13 +969,14 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.getCombineFormat(second)).toEqual('{Second} {First}')
 
     component.setZoneField(second, 2)
-    expect(component.getCombineFormat(first)).toBe('')
+    expect(component.getCombineFormat(first)).toBe('{Second} {First}')
+    expect(toApiTemplate(component.template).targets[0].combine_format).toBe('')
     expect(component.zonesForField(first)).toEqual([first])
     expect(component.zonesForField(other)).toEqual([second, other])
     component.removeZone(1)
     expect(component.zonesForField(other)).toEqual([other])
     component.removeZone(0)
-    expect(component.template.targets).toHaveLength(1)
+    expect(toApiTemplate(component.template).targets).toHaveLength(1)
     expect(component.zoneFieldValue(other)).toBe(2)
   })
 

@@ -47,9 +47,13 @@ export function toApiTemplate(template: EditorTemplate): OcrTemplate {
   return {
     ...template,
     zones: template.zones.map((zone) => ({ ...zone })),
-    targets: template.targets.map((target) => ({
-      ...target,
-      source_zones: target.source_zones.map((zone) => zone.name),
-    })),
+    targets: template.targets
+      .filter((target) => target.source_zones.length || target.template_text)
+      .map((target) => ({
+        ...target,
+        source_zones: target.source_zones.map((zone) => zone.name),
+        combine_format:
+          target.source_zones.length > 1 ? target.combine_format : '',
+      })),
   }
 }
