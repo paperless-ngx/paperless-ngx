@@ -32,7 +32,7 @@ import { OcrTemplateService } from 'src/app/services/rest/ocr-template.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
-import { toApiTemplate } from './editor-template'
+import { getZoneTargets, toApiTemplate } from './editor-template'
 import { OcrTemplateEditorComponent } from './ocr-template-editor.component'
 
 const customFields: CustomField[] = [
@@ -460,8 +460,7 @@ describe('OcrTemplateEditorComponent', () => {
     ])
     component.setZoneField(selected, null)
     expect(component.zoneFieldValue(selected)).toBeNull()
-    expect(component.zonesForField(selected)).toEqual([])
-    component.setCombineFormat(selected, 'Ignored')
+    expect(getZoneTargets(selected, component.template.targets)).toEqual([])
     expect(component.template.targets).toEqual([])
   })
 
@@ -471,12 +470,11 @@ describe('OcrTemplateEditorComponent', () => {
     component.setZoneField(selected, OcrZoneTarget.Title)
     component.renameZone(selected, 'Renamed')
     expect(selected.name).toBe('Renamed')
-    expect(component.getCombineFormat(selected)).toBe('')
-    component.setCombineFormat(selected, '{Renamed} ')
-    component.insertCombineToken(selected, selected)
-    expect(component.template.targets[0].combine_format).toBe(
-      '{Renamed} {Renamed}'
-    )
+    const [target] = component.template.targets
+    expect(target.combine_format).toBe('')
+    target.combine_format = '{Renamed} '
+    component.insertCombineToken(target, selected)
+    expect(target.combine_format).toBe('{Renamed} {Renamed}')
   })
 
   it('saves direct assignments without overwriting templated fields', () => {
@@ -593,7 +591,7 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.zoneFieldValue(component.template.zones[0])).toBe(
       OcrZoneTarget.Title
     )
-    expect(component.defaultCombineFormat(component.template.zones[0])).toBe(
+    expect(component.defaultCombineFormat(component.template.targets[0])).toBe(
       '{Second} {First}'
     )
     const target = component.template.targets[0]
@@ -916,6 +914,47 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.zoneFieldValue(component.template.zones[0])).toEqual(1)
   })
 
+  it('adds, changes and clears a second assignment independently', () => {
+    const selected = zone()
+    component.template.zones = [selected]
+    component.setZoneField(selected, OcrZoneTarget.Title)
+    component.setZoneField(selected, 1, null)
+    const targets = component.template.targets
+    const [title, custom] = getZoneTargets(selected, targets)
+    expect(custom.custom_field).toBe(1)
+
+    component.setZoneField(selected, OcrZoneTarget.Title, custom)
+    component.setZoneField(selected, 1, null)
+    expect(targets).toEqual([title, custom])
+
+    component.setZoneField(selected, 7, custom)
+    expect(targets[1].custom_field).toBe(7)
+    component.setZoneField(selected, null, targets[1])
+    expect(targets).toEqual([title])
+    expect(title.source_zones).toEqual([selected])
+  })
+
+  it('keeps a shared title when adding an inline custom field', () => {
+    const number = zone()
+    const vendor = zone({ name: 'Vendor' })
+    component.template.zones = [number, vendor]
+    component.setZoneField(vendor, OcrZoneTarget.Title)
+    component.setZoneField(number, OcrZoneTarget.Title, null)
+    component.selectZone(0)
+    const dialog = fieldDialog()
+    component.createField('Invoice number', null)
+    dialog.succeeded.next(customFields[0])
+
+    expect(toApiTemplate(component.template).targets).toMatchObject([
+      { target: OcrZoneTarget.Title, source_zones: [number.name, vendor.name] },
+      { custom_field: 1, source_zones: [number.name] },
+    ])
+    component.removeZone(0)
+    expect(component.template.targets).toMatchObject([
+      { target: OcrZoneTarget.Title, source_zones: [vendor] },
+    ])
+  })
+
   it('combines zones in template order even when assigned in reverse', () => {
     const first = zone({ name: 'First' })
     const last = zone({ name: 'Last' })
@@ -923,7 +962,9 @@ describe('OcrTemplateEditorComponent', () => {
     component.setZoneField(last, OcrZoneTarget.Title)
     component.setZoneField(first, OcrZoneTarget.Title)
 
-    expect(component.defaultCombineFormat(last)).toBe('{First} {Last}')
+    expect(component.defaultCombineFormat(component.template.targets[0])).toBe(
+      '{First} {Last}'
+    )
     expect(toApiTemplate(component.template).targets[0].source_zones).toEqual([
       'First',
       'Last',
@@ -936,19 +977,43 @@ describe('OcrTemplateEditorComponent', () => {
     component.template.zones = [first, last]
     component.setZoneField(first, 1)
     component.setZoneField(last, 1)
-    component.setCombineFormat(first, '{Last}, {First}')
+    component.template.targets[0].combine_format = '{Last}, {First}'
 
     component.setZoneField(last, 2)
     expect(toApiTemplate(component.template).targets[0].combine_format).toBe('')
     component.setZoneField(last, 1)
-    expect(component.getCombineFormat(first)).toBe('{Last}, {First}')
+    expect(component.template.targets[0].combine_format).toBe('{Last}, {First}')
 
     component.setZoneField(first, null)
     component.setZoneField(last, null)
     expect(toApiTemplate(component.template).targets).toEqual([])
     component.setZoneField(first, 1)
     component.setZoneField(last, 1)
-    expect(component.getCombineFormat(last)).toBe('{Last}, {First}')
+    expect(component.template.targets[0].combine_format).toBe('{Last}, {First}')
+  })
+
+  it('keeps formats independent when two combined fields share a zone', () => {
+    const vendor = zone({ name: 'Vendor' })
+    const number = zone({ name: 'Number' })
+    const date = zone({ name: 'Date' })
+    component.template.zones = [vendor, number, date]
+    component.setZoneField(vendor, OcrZoneTarget.Title)
+    component.setZoneField(number, OcrZoneTarget.Title)
+    component.setZoneField(number, 1, null)
+    component.setZoneField(date, 1)
+    const [title, custom] = getZoneTargets(number, component.template.targets)
+
+    expect(component.defaultCombineFormat(title)).toBe('{Vendor} {Number}')
+    expect(component.defaultCombineFormat(custom)).toBe('{Number} {Date}')
+    title.combine_format = '{Vendor} - {Number}'
+    component.insertCombineToken(custom, date)
+    component.insertCombineToken(custom, number)
+    expect(title.combine_format).toBe('{Vendor} - {Number}')
+    expect(custom.combine_format).toBe('{Date} {Number}')
+
+    component.renameZone(number, 'Reference')
+    expect(title.combine_format).toBe('{Vendor} - {Reference}')
+    expect(custom.combine_format).toBe('{Date} {Reference}')
   })
 
   it('should build and prune combine formats', () => {
@@ -960,21 +1025,22 @@ describe('OcrTemplateEditorComponent', () => {
     component.setZoneField(second, 1)
     component.setZoneField(other, 2)
 
-    expect(component.isFieldShared(first)).toBeTruthy()
-    expect(component.isFieldShared(other)).toBeFalsy()
-    expect(component.defaultCombineFormat(first)).toEqual('{First} {Second}')
+    const [combined, single] = component.template.targets
+    expect(combined.source_zones).toEqual([first, second])
+    expect(single.source_zones).toEqual([other])
+    expect(component.defaultCombineFormat(combined)).toEqual('{First} {Second}')
 
-    component.insertCombineToken(first, second)
-    component.insertCombineToken(first, first)
-    expect(component.getCombineFormat(second)).toEqual('{Second} {First}')
+    component.insertCombineToken(combined, second)
+    component.insertCombineToken(combined, first)
+    expect(combined.combine_format).toEqual('{Second} {First}')
 
     component.setZoneField(second, 2)
-    expect(component.getCombineFormat(first)).toBe('{Second} {First}')
+    expect(combined.combine_format).toBe('{Second} {First}')
     expect(toApiTemplate(component.template).targets[0].combine_format).toBe('')
-    expect(component.zonesForField(first)).toEqual([first])
-    expect(component.zonesForField(other)).toEqual([second, other])
+    expect(combined.source_zones).toEqual([first])
+    expect(single.source_zones).toEqual([second, other])
     component.removeZone(1)
-    expect(component.zonesForField(other)).toEqual([other])
+    expect(single.source_zones).toEqual([other])
     component.removeZone(0)
     expect(toApiTemplate(component.template).targets).toHaveLength(1)
     expect(component.zoneFieldValue(other)).toBe(2)
@@ -1013,11 +1079,10 @@ describe('OcrTemplateEditorComponent', () => {
     component.setZoneField(first, 1)
     component.setZoneField(second, 1)
     component.setZoneField(other, 2)
-    component.setCombineFormat(
-      first,
+    const [combined, single] = component.template.targets
+    combined.combine_format =
       'First [value]: {First [value]} / { First [value] } / {Second} / {First [value] extra}'
-    )
-    component.setCombineFormat(other, '{First [value]}')
+    single.combine_format = '{First [value]}'
     component.renameZone(first, '')
     component.renameZone(first, 'Invoice number')
 
@@ -1027,10 +1092,10 @@ describe('OcrTemplateEditorComponent', () => {
       'Invoice number',
       'Second',
     ])
-    expect(component.getCombineFormat(first)).toBe(
+    expect(combined.combine_format).toBe(
       'First [value]: {Invoice number} / {Invoice number} / {Second} / {First [value] extra}'
     )
-    expect(component.getCombineFormat(other)).toBe('{First [value]}')
+    expect(single.combine_format).toBe('{First [value]}')
   })
 
   it('should keep the language array stable until the value changes', () => {

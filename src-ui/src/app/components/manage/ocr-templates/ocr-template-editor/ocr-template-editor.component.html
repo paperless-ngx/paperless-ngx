@@ -113,19 +113,19 @@
                 i18n-hint
               ></pngx-input-select>
 
-              @if (isFieldShared(zone)) {
+              @let target = getZoneTarget(zone, template.targets);
+              @if (target && target.source_zones.length > 1) {
                 <pngx-input-text
-                  [ngModel]="getCombineFormat(zone)"
-                  (ngModelChange)="setCombineFormat(zone, $event)"
-                  [placeholder]="defaultCombineFormat(zone)"
+                  [(ngModel)]="target.combine_format"
+                  [placeholder]="defaultCombineFormat(target)"
                   title="Combined value"
                   i18n-title
                   hint="Several zones write to this field. Set the format or leave empty to join them with spaces."
                   i18n-hint
                 ></pngx-input-text>
                 <div class="d-flex flex-wrap gap-1 mt-n2 mb-3">
-                  @for (z of zonesForField(zone); track z) {
-                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" (click)="insertCombineToken(zone, z)">{{ '{' + z.name + '}' }}</button>
+                  @for (z of target.source_zones; track z) {
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" (click)="insertCombineToken(target, z)">{{ '{' + z.name + '}' }}</button>
                   }
                 </div>
               }

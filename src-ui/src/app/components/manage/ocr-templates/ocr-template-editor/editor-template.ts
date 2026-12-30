@@ -18,6 +18,13 @@ export interface EditorTemplate extends Omit<OcrTemplate, 'targets'> {
   targets: EditorTarget[]
 }
 
+export function getZoneTargets(
+  zone: OcrTemplateZone,
+  targets: EditorTarget[]
+): EditorTarget[] {
+  return targets.filter((target) => target.source_zones.includes(zone))
+}
+
 export function getZoneTarget(
   zone: OcrTemplateZone,
   targets: EditorTarget[]
