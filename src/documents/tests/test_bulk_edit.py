@@ -387,6 +387,72 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         assert _cf_5 is not None
         self.assertEqual(_cf_5.value, [self.doc1.id])
 
+    def test_modify_custom_fields_doclink_replaced_value(self) -> None:
+        """
+        GIVEN:
+            - A doc link field on doc1 linking to doc2, which links back
+        WHEN:
+            - The value on doc1 is cleared or replaced by bulk edit
+        THEN:
+            - The link back to doc1 is removed from doc2, other links are kept
+        """
+        cf = CustomField.objects.create(
+            name="cf",
+            data_type=CustomField.FieldDataType.DOCUMENTLINK,
+        )
+
+        for new_value in (None, [], [self.doc3.id]):
+            with self.subTest(new_value=new_value):
+                for doc_id in (self.doc1.id, self.doc4.id):
+                    bulk_edit.modify_custom_fields(
+                        [doc_id],
+                        add_custom_fields={cf.id: [self.doc2.id]},
+                        remove_custom_fields=[],
+                    )
+
+                bulk_edit.modify_custom_fields(
+                    [self.doc1.id],
+                    add_custom_fields={cf.id: new_value},
+                    remove_custom_fields=[],
+                )
+
+                self.assertEqual(
+                    self.doc1.custom_fields.get(field=cf).value,
+                    new_value,
+                )
+                self.assertEqual(
+                    self.doc2.custom_fields.get(field=cf).value,
+                    [self.doc4.id],
+                )
+
+    def test_modify_custom_fields_doclink_target_without_value(self) -> None:
+        """
+        GIVEN:
+            - A doc link field on doc1 linking to doc2, whose value is empty
+        WHEN:
+            - The value on doc1 is cleared by bulk edit
+        THEN:
+            - The value is cleared
+        """
+        cf = CustomField.objects.create(
+            name="cf",
+            data_type=CustomField.FieldDataType.DOCUMENTLINK,
+        )
+        CustomFieldInstance.objects.create(
+            document=self.doc1,
+            field=cf,
+            value_document_ids=[self.doc2.id],
+        )
+        CustomFieldInstance.objects.create(document=self.doc2, field=cf)
+
+        bulk_edit.modify_custom_fields(
+            [self.doc1.id],
+            add_custom_fields={cf.id: None},
+            remove_custom_fields=[],
+        )
+
+        self.assertIsNone(self.doc1.custom_fields.get(field=cf).value)
+
     def test_delete(self) -> None:
         self.assertEqual(Document.objects.count(), 5)
         bulk_edit.delete([self.doc1.id, self.doc2.id])

@@ -366,13 +366,14 @@ def modify_custom_fields(
             if is_doclink and value and doc_id in value:
                 # Prevent self-linking
                 continue
+            if is_doclink:
+                # Before the update, which overwrites the links being removed
+                reflect_doclinks(docs_by_id[doc_id], custom_field, value)
             CustomFieldInstance.objects.update_or_create(
                 document=docs_by_id[doc_id],
                 field=custom_field,
                 defaults={value_field: value},
             )
-            if is_doclink:
-                reflect_doclinks(docs_by_id[doc_id], custom_field, value)
 
     # For doc link fields that are being removed, remove symmetrical links.
     # select_related avoids a per-instance reload of the document and field.
@@ -1253,9 +1254,8 @@ def remove_doclink(
         .select_related("document", "field")
         .first()
     )
-    if (
-        target_doc_field_instance is not None
-        and document.id in target_doc_field_instance.value
+    if target_doc_field_instance is not None and document.id in (
+        target_doc_field_instance.value or []
     ):
         target_doc_field_instance.value.remove(document.id)
         target_doc_field_instance.save()

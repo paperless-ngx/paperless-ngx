@@ -4,6 +4,7 @@ import datetime
 from typing import TYPE_CHECKING
 from unittest import mock
 
+import pytest
 from auditlog.models import LogEntry  # type: ignore[import-untyped]
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -22,7 +23,13 @@ from documents.models import ShareLink
 from documents.versioning import annotate_effective_content
 from documents.views import DocumentSelectionMixin
 from paperless_testing.dirs import DirectoriesMixin
+from paperless_testing.factories import CorrespondentFactory
+from paperless_testing.factories import CustomFieldFactory
+from paperless_testing.factories import CustomFieldInstanceFactory
 from paperless_testing.factories import DocumentFactory
+from paperless_testing.factories import DocumentTypeFactory
+from paperless_testing.factories import StoragePathFactory
+from paperless_testing.factories import TagFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.http import read_streaming_response
 from paperless_testing.permissions import grant_all_global
@@ -31,6 +38,8 @@ from paperless_testing.permissions import grant_object
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from rest_framework.test import APIClient
 
 
 class TestDocumentVersioningApi(DirectoriesMixin, APITestCase):
@@ -1096,7 +1105,7 @@ class TestVersionActionPermissions(DirectoriesMixin, APITestCase):
                 "/api/share_links/",
                 {"document": self.version.pk, "file_version": "original"},
             )
-            self.assertEqual(response.status_code, 403)
+            self.assertEqual(response.status_code, 400)
             response = self.client.post(
                 "/api/share_link_bundles/",
                 {"document_ids": [self.version.pk], "file_version": "original"},
@@ -1203,3 +1212,59 @@ class TestVersionActionPermissions(DirectoriesMixin, APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
+
+
+@pytest.mark.django_db
+class TestDocumentCountExcludesVersions:
+    @pytest.mark.parametrize("superuser", [True, False])
+    @pytest.mark.parametrize(("on_root", "expected"), [(True, 1), (False, 0)])
+    def test_document_count(
+        self,
+        rest_api_client: APIClient,
+        *,
+        superuser: bool,
+        on_root: bool,
+        expected: int,
+    ) -> None:
+        """
+        GIVEN:
+            - A version with metadata which its root may or may not also have
+        WHEN:
+            - The metadata objects are retrieved
+        THEN:
+            - Only the root is included in the document counts
+        """
+        user = UserFactory(superuser=superuser)
+        grant_all_global(user)
+        rest_api_client.force_authenticate(user=user)
+
+        parent = TagFactory()
+        tag = TagFactory(tn_parent=parent)
+        field = CustomFieldFactory()
+        metadata = {
+            "correspondent": CorrespondentFactory(),
+            "document_type": DocumentTypeFactory(),
+            "storage_path": StoragePathFactory(),
+        }
+        root = DocumentFactory(**(metadata if on_root else {}))
+        version = DocumentFactory(root_document=root, **metadata)
+        for doc in [root, version] if on_root else [version]:
+            doc.tags.add(tag)
+            CustomFieldInstanceFactory(document=doc, field=field)
+
+        for endpoint, obj in (
+            ("tags", tag),
+            ("custom_fields", field),
+            ("correspondents", metadata["correspondent"]),
+            ("document_types", metadata["document_type"]),
+            ("storage_paths", metadata["storage_path"]),
+        ):
+            response = rest_api_client.get(f"/api/{endpoint}/{obj.pk}/")
+            assert response.status_code == status.HTTP_200_OK
+            assert response.data["document_count"] == expected, endpoint
+
+        # Nested children are counted separately, in both list and detail
+        listed = rest_api_client.get("/api/tags/").data["results"]
+        detail = rest_api_client.get(f"/api/tags/{parent.pk}/").data
+        for data in (next(t for t in listed if t["id"] == parent.pk), detail):
+            assert data["children"][0]["document_count"] == expected

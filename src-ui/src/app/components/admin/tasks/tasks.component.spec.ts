@@ -26,7 +26,10 @@ import {
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import { PermissionsGuard } from 'src/app/guards/permissions.guard'
 import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
-import { PermissionsService } from 'src/app/services/permissions.service'
+import {
+  PermissionAction,
+  PermissionsService,
+} from 'src/app/services/permissions.service'
 import { TasksService } from 'src/app/services/tasks.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { environment } from 'src/environments/environment'
@@ -676,6 +679,46 @@ describe('TasksComponent', () => {
     expect(content).toContain('Duplicate')
     expect(content).toContain('Open')
   })
+
+  it.each([true, false])(
+    'handles duplicate trash links when delete permission is %s',
+    (canDelete) => {
+      jest
+        .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+        .mockImplementation(
+          (action) => action !== PermissionAction.Delete || canDelete
+        )
+      const dismissSpy = jest
+        .spyOn(component, 'dismissTask')
+        .mockImplementation()
+      const task = {
+        ...tasks[1],
+        result_data: { duplicate_of: 311, duplicate_in_trash: true },
+        related_document_ids: [311],
+      }
+      component.setSection(TaskSection.NeedsAttention)
+      flushTaskLists(25, 1, [task])
+      component.expandTask(task)
+      fixture.detectChanges()
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Duplicate of document #311 (in trash)'
+      )
+      expect(fixture.nativeElement.textContent).not.toContain('Open Document')
+      const links = fixture.debugElement.queryAll(By.css('a[href="/trash"]'))
+      expect(links).toHaveLength(canDelete ? 2 : 0)
+      for (const link of links) {
+        link.triggerEventHandler(
+          'click',
+          new MouseEvent('click', { ctrlKey: true })
+        )
+      }
+      expect(dismissSpy).toHaveBeenCalledTimes(canDelete ? 1 : 0)
+      if (canDelete) {
+        expect(dismissSpy).toHaveBeenCalledWith(task)
+      }
+    }
+  )
 
   it('should support dismiss single task', () => {
     const dismissSpy = jest.spyOn(tasksService, 'dismissTasks')

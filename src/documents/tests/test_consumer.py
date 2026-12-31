@@ -15,6 +15,7 @@ from django.utils import timezone
 from guardian.core import ObjectPermissionChecker
 
 from documents.barcodes import BarcodePlugin
+from documents.consumer import ConsumeFileDuplicateError
 from documents.consumer import ConsumerError
 from documents.consumer import ConsumerPlugin
 from documents.consumer import ConsumerPreflightPlugin
@@ -1239,6 +1240,25 @@ class TestConsumer(
         self.assertIsNotFile(dst)
         self.assertEqual(Document.global_objects.count(), 1)
         self.assertEqual(Document.objects.count(), 0)
+
+    @override_settings(CONSUMER_DELETE_DUPLICATES=True)
+    def test_duplicate_trash_status_matches_selected_document(self) -> None:
+        with self.get_consumer(self.get_test_file()) as consumer:
+            consumer.run()
+
+        document = Document.objects.get()
+        older = DocumentFactory(
+            checksum=document.checksum,
+            created=document.created - datetime.timedelta(days=1),
+        )
+        older.delete()
+
+        with self.assertRaises(ConsumeFileDuplicateError) as error:
+            with self.get_consumer(self.get_test_file()) as consumer:
+                consumer.run()
+
+        self.assertEqual(error.exception.duplicate_id, document.pk)
+        self.assertFalse(error.exception.in_trash)
 
     @override_settings(CONSUMER_DELETE_DUPLICATES=False)
     def test_no_delete_duplicate(self) -> None:

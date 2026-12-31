@@ -227,13 +227,14 @@
                 <button class="btn btn-sm btn-outline-secondary" (click)="dismissTask(task); $event.stopPropagation();" *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.PaperlessTask }">
                   <pngx-bs-icon name="check" class="me-1"></pngx-bs-icon><ng-container i18n>Dismiss</ng-container>
                 </button>
-                <ng-container *pngxIfPermissions="{ action: PermissionAction.View, type: PermissionType.Document }">
-                  @if (task.related_document_ids?.[0]) {
-                    <a class="btn btn-sm btn-outline-primary" [routerLink]="['/documents', task.related_document_ids[0]]" (click)="dismissTask(task)">
-                      <pngx-bs-icon name="file-text" class="me-1"></pngx-bs-icon><ng-container i18n>Open Document</ng-container>
-                    </a>
-                  }
-                </ng-container>
+                @if (task.result_data?.['duplicate_in_trash']) {
+                  <ng-container *ngTemplateOutlet="openTrash; context: { $implicit: task }"></ng-container>
+                } @else if (task.related_document_ids?.[0]) {
+                  <a *pngxIfPermissions="{ action: PermissionAction.View, type: PermissionType.Document }"
+                    class="btn btn-sm btn-outline-primary" [routerLink]="['/documents', task.related_document_ids[0]]" (click)="dismissTask(task)">
+                    <pngx-bs-icon name="file-text" class="me-1"></pngx-bs-icon><ng-container i18n>Open Document</ng-container>
+                  </a>
+                }
               </div>
             </td>
           </tr>
@@ -254,12 +255,16 @@
                     <div class="detail-block border border-dark bg-body p-3 rounded-2 mb-0">
                       <div class="d-flex align-items-center justify-content-between gap-3">
                         <div class="text-break">{{ duplicateTaskLabel(task) }}</div>
-                        <button
-                          class="btn btn-sm btn-outline-primary"
-                          type="button"
-                          (click)="openDuplicateDocument(duplicateDocumentId)">
-                          <ng-container i18n>Open</ng-container>
-                        </button>
+                        @if (task.result_data?.['duplicate_in_trash']) {
+                          <ng-container *ngTemplateOutlet="openTrash"></ng-container>
+                        } @else {
+                          <button
+                            class="btn btn-sm btn-outline-primary"
+                            type="button"
+                            (click)="openDuplicateDocument(duplicateDocumentId)">
+                            <ng-container i18n>Open</ng-container>
+                          </button>
+                        }
                       </div>
                     </div>
                   </div>
@@ -298,3 +303,10 @@
 } @else if (!loading() || pagedTasks().length > 0) {
   <div class="alert alert-secondary fst-italic" i18n>No tasks match the current filters.</div>
 }
+
+<ng-template #openTrash let-task>
+  <a *pngxIfPermissions="{ action: PermissionAction.Delete, type: PermissionType.Document }"
+    class="btn btn-sm btn-outline-primary" routerLink="/trash" (click)="task && dismissTask(task)">
+    <pngx-bs-icon name="trash" class="me-1"></pngx-bs-icon><ng-container i18n>Open Trash</ng-container>
+  </a>
+</ng-template>

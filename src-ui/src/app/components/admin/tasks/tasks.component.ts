@@ -461,7 +461,7 @@ export class TasksComponent
 
     const duplicateOf = task.result_data?.['duplicate_of']
     if (typeof duplicateOf === 'number') {
-      return $localize`Duplicate of document #${duplicateOf}`
+      return this.duplicateTaskLabel(task)
     }
 
     const errorMessage = task.result_data?.['error_message']
@@ -504,7 +504,10 @@ export class TasksComponent
   }
 
   duplicateTaskLabel(task: PaperlessTask): string {
-    return $localize`Duplicate of document #${this.duplicateDocumentId(task)}`
+    const id = this.duplicateDocumentId(task)
+    return task.result_data?.['duplicate_in_trash']
+      ? $localize`Duplicate of document #${id} (in trash)`
+      : $localize`Duplicate of document #${id}`
   }
 
   openDuplicateDocument(documentId: number) {

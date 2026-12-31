@@ -5,14 +5,17 @@
 # Purpose: Compiles the frontend
 # Notes:
 #  - Does PNPM stuff with Typescript and such
-FROM --platform=$BUILDPLATFORM docker.io/node:24-trixie-slim AS compile-frontend
-
-COPY ./src-ui /src/src-ui
+FROM --platform=$BUILDPLATFORM docker.io/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS compile-frontend
 
 WORKDIR /src/src-ui
+
+# Manifests only, so source changes don't invalidate the dependency layer
+COPY ./src-ui/package.json ./src-ui/pnpm-lock.yaml ./src-ui/pnpm-workspace.yaml ./
 RUN set -eux \
   && corepack enable \
-  && pnpm install
+  && pnpm install --frozen-lockfile
+
+COPY ./src-ui ./
 
 ARG PNGX_TAG_VERSION=
 # Add the tag to the environment file if its a tagged dev build
@@ -158,7 +161,7 @@ ARG RUNTIME_PACKAGES="\
 # Install basic runtime packages.
 # These change very infrequently
 RUN set -eux \
-  echo "Installing system packages" \
+  && echo "Installing system packages" \
     && apt-get update \
     && apt-get install --yes --quiet --no-install-recommends ${RUNTIME_PACKAGES} \
     && echo "Installing pre-built updates" \
@@ -192,7 +195,7 @@ RUN set -eux \
     && apt-get update \
     && apt-get install --yes --quiet --no-install-recommends ${BUILD_PACKAGES} \
   && echo "Installing Python requirements" \
-    && uv export --quiet --no-dev --all-extras --format requirements-txt --output-file requirements.txt \
+    && uv export --quiet --locked --no-dev --all-extras --format requirements-txt --output-file requirements.txt \
     && uv pip install --no-cache --system --no-python-downloads --python-preference system \
       --index https://pypi.org/simple \
       --index https://download.pytorch.org/whl/cpu \

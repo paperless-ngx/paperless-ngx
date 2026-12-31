@@ -8,7 +8,7 @@
     <p class="text-break"><b>{{messageBold}}</b></p>
   }
   @if (message) {
-    <p class="text-break" [innerHTML]="message"></p>
+    <p class="text-break">{{message}}</p>
   }
   <pngx-input-select
     [items]="templates()"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: paperless-ngx\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:38+0000\n"
+"POT-Creation-Date: 2026-12-29 23:46+0000\n"
 "PO-Revision-Date: 2022-02-17 04:17\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -1880,7 +1880,7 @@ msgid "OCR template zones"
 msgstr ""
 
 #: documents/serialisers.py:509 documents/serialisers.py:838
-#: documents/serialisers.py:2983 documents/views.py:377 documents/views.py:642
+#: documents/serialisers.py:2996 documents/views.py:377 documents/views.py:642
 #: documents/views.py:2870 paperless_mail/serialisers.py:146
 msgid "Insufficient permissions."
 msgstr ""
@@ -1917,11 +1917,11 @@ msgstr ""
 msgid "Invalid variable detected."
 msgstr ""
 
-#: documents/serialisers.py:3039
+#: documents/serialisers.py:3052
 msgid "Duplicate document identifiers are not allowed."
 msgstr ""
 
-#: documents/serialisers.py:3069 documents/views.py:5064
+#: documents/serialisers.py:3082 documents/views.py:5064
 #, python-format
 msgid "Documents not found: %(ids)s"
 msgstr ""
