@@ -101,12 +101,8 @@ export interface OcrZoneTestResult {
   error?: string
 }
 
-export interface OcrZoneValue {
-  name: string
-  ocr_language: string
-  date_format?: string
-  order: number
-  value: string | null
+export interface OcrZoneValue extends OcrTemplateZone {
+  value?: string | null
   failed: boolean
 }
 

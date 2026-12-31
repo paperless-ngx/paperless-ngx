@@ -1022,7 +1022,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     return unknown ? $localize`There is no zone named "${unknown}".` : null
   }
 
-  // A partial name can match another zone while typing. Keep format tokens distinct.
+  // A partial name can match another zone while typing, which would mix up their fields
   readonly duplicateNameError = $localize`Zone names must be unique.`
   readonly duplicateNames = new Map<OcrTemplateZone, string>()
 

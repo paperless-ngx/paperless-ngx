@@ -35,8 +35,8 @@ describe('OcrTemplateEditorFieldPreviewComponent', () => {
     })
     fixture = TestBed.createComponent(OcrTemplateEditorFieldPreviewComponent)
     fixture.componentRef.setInput('zones', [
-      { name: 'Date' },
-      { name: 'Total' },
+      { name: 'Date', order: 1 },
+      { name: 'Total', order: 3 },
     ] as OcrTemplateZone[])
     fixture.componentRef.setInput('readZone', readZone)
     fixture.componentRef.setInput('documentId', 1)
@@ -59,7 +59,14 @@ describe('OcrTemplateEditorFieldPreviewComponent', () => {
       expect.objectContaining({
         template_text: 'Bill {Total}',
       }),
-      [expect.objectContaining({ name: 'Total', value: '5', failed: false })]
+      [
+        expect.objectContaining({
+          name: 'Total',
+          order: 3,
+          value: '5',
+          failed: false,
+        }),
+      ]
     )
     show({ advanced: true, template_text: '{{ zones["Date"] }}' })
     expect(testTarget.mock.lastCall[1]).toEqual([

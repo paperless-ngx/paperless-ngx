@@ -58,16 +58,10 @@ export class OcrTemplateEditorFieldPreviewComponent {
         return this.templateService
           .testTarget(
             target,
-            zones.map((zone, order) => {
-              const { raw_text, value, regex_match } = results[order]
-              return {
-                name: zone.name.trim(),
-                ocr_language: zone.ocr_language,
-                date_format: zone.date_format,
-                order,
-                value: value ?? null,
-                failed: regex_match === false || (!!raw_text && !value),
-              }
+            zones.map((zone, i) => {
+              const { raw_text, value, regex_match } = results[i]
+              const failed = regex_match === false || (!!raw_text && !value)
+              return { ...zone, value, failed }
             })
           )
           .pipe(map((result) => this.toPreview(result)))

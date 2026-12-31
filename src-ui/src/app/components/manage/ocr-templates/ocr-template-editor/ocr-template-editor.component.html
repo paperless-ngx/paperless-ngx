@@ -184,7 +184,7 @@
                             <button type="button" ngbDropdownItem (click)="insertZone(target, zone, group)">{{ zone.name }}</button>
                           }
                         </div>
-                        <button type="button" class="btn rounded-end-1" [class.btn-primary]="target.advanced" [class.btn-outline-secondary]="!target.advanced" [attr.aria-pressed]="target.advanced" [disabled]="target.advanced ? toBasicText(target.template_text) === null : !!error" (click)="setAdvanced(target, !target.advanced)" title="Advanced" i18n-title aria-label="Advanced" i18n-aria-label>
+                        <button type="button" class="btn rounded-end-1" [class.btn-primary]="target.advanced" [class.btn-outline-secondary]="!target.advanced" [attr.aria-pressed]="target.advanced" [disabled]="target.advanced && toBasicText(target.template_text) === null" (click)="setAdvanced(target, !target.advanced)" title="Advanced" i18n-title aria-label="Advanced" i18n-aria-label>
                           <pngx-bs-icon name="braces"></pngx-bs-icon>
                         </button>
                       </div>
