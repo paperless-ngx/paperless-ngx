@@ -47,35 +47,37 @@ ENV \
 # Buildx provided, must be defined to use though
 ARG TARGETARCH
 ARG TARGETVARIANT
-# Lock this version
+# Lock this version, update the checksums along with it
 ARG S6_OVERLAY_VERSION=3.2.2.0
+ARG S6_OVERLAY_NOARCH_SHA256=85848f6baab49fb7832a5557644c73c066899ed458dd1601035cf18e7c759f26
+ARG S6_OVERLAY_X86_64_SHA256=5a09e2f1878dc5f7f0211dd7bafed3eee1afe4f813e872fff2ab1957f266c7c0
+ARG S6_OVERLAY_AARCH64_SHA256=50a5d4919e688fafc95ce9cf0055a46f74847517bcf08174bac811de234ec7d2
 
 ARG S6_BUILD_TIME_PKGS="curl \
                         xz-utils"
 
+# hadolint ignore=DL4006
 RUN set -eux \
     && echo "Installing build time packages" \
       && apt-get update \
       && apt-get install --yes --quiet --no-install-recommends ${S6_BUILD_TIME_PKGS} \
     && echo "Determining arch" \
-      && S6_ARCH="" \
-      && if [ "${TARGETARCH}${TARGETVARIANT}" = "amd64" ]; then S6_ARCH="x86_64"; \
-      elif [ "${TARGETARCH}${TARGETVARIANT}" = "arm64" ]; then S6_ARCH="aarch64"; fi\
+      && S6_ARCH="" && S6_ARCH_SHA256="" \
+      && if [ "${TARGETARCH}${TARGETVARIANT}" = "amd64" ]; then S6_ARCH="x86_64"; S6_ARCH_SHA256="${S6_OVERLAY_X86_64_SHA256}"; \
+      elif [ "${TARGETARCH}${TARGETVARIANT}" = "arm64" ]; then S6_ARCH="aarch64"; S6_ARCH_SHA256="${S6_OVERLAY_AARCH64_SHA256}"; fi\
       && if [ -z "${S6_ARCH}" ]; then { echo "Error: Not able to determine arch"; exit 1; }; fi \
     && echo "Installing s6-overlay for ${S6_ARCH}" \
       && curl --fail --silent --no-progress-meter --show-error --location --remote-name-all --parallel --parallel-max 4 \
         "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-noarch.tar.xz" \
-        "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-noarch.tar.xz.sha256" \
         "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-${S6_ARCH}.tar.xz" \
-        "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-${S6_ARCH}.tar.xz.sha256" \
       && echo "Validating s6-archive checksums" \
-        && sha256sum --check ./*.sha256 \
+        && echo "${S6_OVERLAY_NOARCH_SHA256}  s6-overlay-noarch.tar.xz" | sha256sum --check --strict \
+        && echo "${S6_ARCH_SHA256}  s6-overlay-${S6_ARCH}.tar.xz" | sha256sum --check --strict \
       && echo "Unpacking archives" \
         && tar --directory / -Jxpf s6-overlay-noarch.tar.xz \
         && tar --directory / -Jxpf s6-overlay-${S6_ARCH}.tar.xz \
       && echo "Removing downloaded archives" \
         && rm ./*.tar.xz \
-        && rm ./*.sha256 \
     && echo "Cleaning up image" \
       && apt-get --yes purge ${S6_BUILD_TIME_PKGS} \
       && apt-get --yes autoremove --purge \
@@ -102,7 +104,10 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETARCH
 
 # Can be workflow provided, defaults set for manual building
+# Update the checksums along with the version
 ARG JBIG2ENC_VERSION=0.32
+ARG JBIG2ENC_AMD64_SHA256=31e8b82bbe432f8066a8aa3f25b7641aaee476c71d1252e4dffa2dd83de5c930
+ARG JBIG2ENC_ARM64_SHA256=5adacc336f27d51e2c940e7555182fedd1b39395c3bb82e7e95d84bc3f05036e
 
 # Set Python environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -160,6 +165,7 @@ ARG RUNTIME_PACKAGES="\
 
 # Install basic runtime packages.
 # These change very infrequently
+# hadolint ignore=DL4006
 RUN set -eux \
   && echo "Installing system packages" \
     && apt-get update \
@@ -167,6 +173,13 @@ RUN set -eux \
     && echo "Installing pre-built updates" \
       && curl --fail --silent --no-progress-meter --show-error --location --remote-name-all \
         https://github.com/paperless-ngx/builder/releases/download/jbig2enc-trixie-v${JBIG2ENC_VERSION}/jbig2enc_${JBIG2ENC_VERSION}-1_${TARGETARCH}.deb \
+      && echo "Validating jbig2enc checksum" \
+        && case "${TARGETARCH}" in \
+          amd64) JBIG2ENC_SHA256="${JBIG2ENC_AMD64_SHA256}" ;; \
+          arm64) JBIG2ENC_SHA256="${JBIG2ENC_ARM64_SHA256}" ;; \
+          *) echo "Error: No jbig2enc checksum for ${TARGETARCH}"; exit 1 ;; \
+        esac \
+        && echo "${JBIG2ENC_SHA256}  jbig2enc_${JBIG2ENC_VERSION}-1_${TARGETARCH}.deb" | sha256sum --check --strict \
       && echo "Installing jbig2enc" \
         && dpkg --install ./jbig2enc_${JBIG2ENC_VERSION}-1_${TARGETARCH}.deb \
       && echo "Cleaning up image layer" \
