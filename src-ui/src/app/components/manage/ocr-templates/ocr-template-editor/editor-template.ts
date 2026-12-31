@@ -3,30 +3,7 @@ import { OcrTemplateTarget, OcrTemplateZone } from 'src/app/data/ocr-template'
 export const ZONE_TOKEN = /\{([^{}]+)\}/g
 
 export function getTextZoneNames(text: string): string[] {
-  const names = Array.from(text.matchAll(ZONE_TOKEN), (match) =>
-    match[1].trim()
-  )
-  return [...new Set(names)]
-}
-
-export function hasInvalidBraces(text: string): boolean {
-  return /\{\s*\}/.test(text) || /[{}]/.test(text.replace(ZONE_TOKEN, ''))
-}
-
-/** The zones named as zones["name"]. */
-export function getTemplateZoneNames(text: string): string[] {
-  return Array.from(
-    text.matchAll(
-      /\bzones\s*\[\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\]/g
-    ),
-    ([, double, single]) => (double ?? single).replace(/\\(.)/g, '$1')
-  )
-}
-
-export function getTargetZoneNames(target: OcrTemplateTarget): string[] {
-  return target.advanced
-    ? getTemplateZoneNames(target.template_text)
-    : getTextZoneNames(target.template_text)
+  return Array.from(text.matchAll(ZONE_TOKEN), ([, name]) => name.trim())
 }
 
 export function getZonePlaceholder(name: string): string {
@@ -41,16 +18,8 @@ export function toAdvancedText(text: string): string {
 
 /** Returns null if the text does more than insert zones. */
 export function toBasicText(text: string): string | null {
-  const names: string[] = []
-  const rest = text.replace(
-    /\{\{\s*zones\[(?:"([^"\\{}]+)"|'([^'\\{}]+)')\]\s*\}\}/g,
-    (_, double: string, single: string) => {
-      names.push(double ?? single)
-      return '\0'
-    }
-  )
-  if (/[{}]/.test(rest)) return null
-  return rest.replace(/\0/g, () => `{${names.shift()}}`)
+  const basic = text.replace(/\{\{ zones\["([^"]+)"\] \}\}/g, '{$1}')
+  return toAdvancedText(basic) === text ? basic : null
 }
 
 export function isZoneUsed(
@@ -58,8 +27,10 @@ export function isZoneUsed(
   targets: OcrTemplateTarget[]
 ): boolean {
   const name = zone.name.trim()
-  return (
-    !!name &&
-    targets.some((target) => getTargetZoneNames(target).includes(name))
+  return targets.some(({ advanced, template_text }) =>
+    advanced
+      ? template_text.includes(`zones[${JSON.stringify(name)}]`) ||
+        template_text.includes(`zones['${name}']`)
+      : getTextZoneNames(template_text).includes(name)
   )
 }

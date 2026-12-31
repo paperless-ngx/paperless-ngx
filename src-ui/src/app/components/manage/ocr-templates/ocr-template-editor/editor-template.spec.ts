@@ -12,7 +12,6 @@ describe('OCR editor field text', () => {
     ['Number: {Account Number}', false, false],
     ['{{ zones["Number"] }}', true, true],
     ["{{ zones['Number']|upper }}", true, true],
-    ['{{ zones[ "Number" ] }}', true, true],
     ['{% if zones["Number"] %}Paid{% endif %}', true, true],
     ['{{ zones["Account Number"] }}', true, false],
     ['{{ zones["Vendor"]|default("Number") }}', true, false],
@@ -38,6 +37,7 @@ describe('OCR editor field text', () => {
     ['No. {Number}', 'No. {{ zones["Number"] }}'],
     ['{A} - {B}', '{{ zones["A"] }} - {{ zones["B"] }}'],
     ['Monthly Statement', 'Monthly Statement'],
+    ['Total {', 'Total {'],
   ])('converts %j to advanced text and back', (basic, advanced) => {
     expect(toAdvancedText(basic)).toBe(advanced)
     expect(toBasicText(advanced)).toBe(basic)

@@ -67,9 +67,8 @@ import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import {
-  getTargetZoneNames,
+  getTextZoneNames,
   getZonePlaceholder,
-  hasInvalidBraces,
   isZoneUsed,
   toAdvancedText,
   toBasicText,
@@ -1015,10 +1014,9 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   }
 
   fieldError(target: OcrTemplateTarget): string | null {
-    if (!target.advanced && hasInvalidBraces(target.template_text)) {
-      return $localize`Braces can only be used around zone names.`
-    }
-    const unknown = getTargetZoneNames(target).find(
+    // the API checks advanced text
+    if (target.advanced) return null
+    const unknown = getTextZoneNames(target.template_text).find(
       (name) => !this.template.zones.some((zone) => zone.name.trim() === name)
     )
     return unknown ? $localize`There is no zone named "${unknown}".` : null

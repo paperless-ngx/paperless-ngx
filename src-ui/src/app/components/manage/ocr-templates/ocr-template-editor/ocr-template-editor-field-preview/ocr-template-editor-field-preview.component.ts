@@ -16,7 +16,7 @@ import {
   OcrZoneTestResult,
 } from 'src/app/data/ocr-template'
 import { OcrTemplateService } from 'src/app/services/rest/ocr-template.service'
-import { getTargetZoneNames } from '../editor-template'
+import { isZoneUsed } from '../editor-template'
 
 interface FieldPreview {
   value?: string
@@ -48,8 +48,7 @@ export class OcrTemplateEditorFieldPreviewComponent {
   )
 
   private load(target: OcrTemplateTarget): Observable<FieldPreview> {
-    const names = getTargetZoneNames(target)
-    const zones = this.zones().filter((z) => names.includes(z.name.trim()))
+    const zones = this.zones().filter((zone) => isZoneUsed(zone, [target]))
     const reads = zones.map((zone) => this.readZone()(zone))
 
     return (reads.length ? forkJoin(reads) : of([])).pipe(

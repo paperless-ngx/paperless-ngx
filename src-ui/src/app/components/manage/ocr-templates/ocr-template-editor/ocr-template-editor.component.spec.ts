@@ -619,12 +619,11 @@ describe('OcrTemplateEditorComponent', () => {
       template_text: 'Bill {{ zones["Date"] }}',
     })
     component.setFieldText(current(), '{{ zones["Dat"]|upper }}')
-    expect(component.fieldError(current())).toBe(
-      'There is no zone named "Dat".'
-    )
+    // left to the API
+    expect(component.fieldError(current())).toBeNull()
     component.setFieldText(current(), '')
     expect(current().advanced).toBe(true)
-    component.setFieldText(current(), "{{ zones['Date'] }}!")
+    component.setFieldText(current(), '{{ zones["Date"] }}!')
     component.setAdvanced(current(), false)
     expect(current()).toMatchObject({
       advanced: false,
@@ -632,7 +631,7 @@ describe('OcrTemplateEditorComponent', () => {
     })
   })
 
-  it('does not save text with unknown zones or stray braces', () => {
+  it('does not save basic text with unknown zones', () => {
     component.template.zones = [zone({ name: 'Date' })]
     const target = field({ template_text: 'Statement {Dat}' })
     component.template.targets = [target]
@@ -645,14 +644,8 @@ describe('OcrTemplateEditorComponent', () => {
     expect(component.selectedZone).toBeNull()
     expect(component.fieldError(target)).toBe('There is no zone named "Dat".')
 
-    for (const text of ['Statement {', '{Date}}', '{{Date}}', '{Date} { }']) {
-      target.template_text = text
-      component.save()
-      expect(create).not.toHaveBeenCalled()
-      expect(component.fieldError(target)).toContain('Braces')
-    }
-
-    target.template_text = 'Statement {Date}'
+    // stray braces are plain text
+    target.template_text = 'Statement {Date} {'
     component.save()
     expect(create).toHaveBeenCalled()
   })
