@@ -20,12 +20,17 @@ describe('ConfirmDialogComponent', () => {
     component = fixture.componentInstance
     component.title = 'Confirm delete'
     component.messageBold = 'Do you really want to delete document file.pdf?'
-    component.message =
-      'The files for this document will be deleted permanently. This operation cannot be undone.'
+    component.message = 'Delete "Invoice <b>2026</b> &amp; receipts"?'
     component.btnClass = 'btn-danger'
     component.btnCaption = 'Delete document'
 
     fixture.detectChanges()
+  })
+
+  it('should display markup in object names as literal text', () => {
+    expect(
+      fixture.nativeElement.querySelector('.modal-body').textContent
+    ).toContain(component.message)
   })
 
   it('should support alternative', () => {
