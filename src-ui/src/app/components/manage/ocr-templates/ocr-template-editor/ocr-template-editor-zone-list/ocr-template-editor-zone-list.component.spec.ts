@@ -38,9 +38,8 @@ describe('OcrTemplateEditorZoneListComponent', () => {
       {
         target: OcrZoneTarget.CustomField,
         custom_field: 7,
-        source_zones: [],
-        combine_format: '',
         template_text: '',
+        advanced: false,
         order: 0,
       },
     ]
@@ -54,7 +53,7 @@ describe('OcrTemplateEditorZoneListComponent', () => {
 
   it('renders zone names and pages, and marks unused zones', () => {
     component.zones = [zone(), zone({ name: 'Zone 2', page: -1 })]
-    component.targets[0].combine_format = 'No. {Zone 1}'
+    component.targets[0].template_text = 'No. {Zone 1}'
     fixture.detectChanges()
 
     const text = fixture.nativeElement.textContent

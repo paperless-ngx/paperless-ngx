@@ -174,7 +174,7 @@
                         @if (target.advanced) {
                           <textarea rows="2" class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [ngModel]="target.template_text" (ngModelChange)="setFieldText(target, $event)" autocomplete="off" spellcheck="false"></textarea>
                         } @else {
-                          <pngx-ocr-template-zone-input class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [attr.aria-label]="name" [ngModel]="target.combine_format" (ngModelChange)="setFieldText(target, $event)" [zones]="template.zones"></pngx-ocr-template-zone-input>
+                          <pngx-ocr-template-zone-input class="form-control font-monospace" [class.is-invalid]="error" [id]="'field-text-' + $index" [attr.aria-label]="name" [ngModel]="target.template_text" (ngModelChange)="setFieldText(target, $event)" [zones]="template.zones"></pngx-ocr-template-zone-input>
                         }
                         <button type="button" class="btn btn-outline-secondary" ngbDropdownToggle [disabled]="!template.zones.length" title="Insert zone" i18n-title aria-label="Insert zone" i18n-aria-label>
                           <pngx-bs-icon name="plus"></pngx-bs-icon>
@@ -191,7 +191,7 @@
                       @if (error) {
                         <small class="text-danger" role="alert">{{ error }}</small>
                       }
-                      @if (previewing() && previewDocId && !error && !isBlank(target)) {
+                      @if (previewing() && previewDocId && !error && target.template_text.trim()) {
                         <pngx-ocr-template-field-preview class="d-block small mt-1" [target]="target" [zones]="template.zones" [documentId]="previewDocId" [readZone]="readZone"></pngx-ocr-template-field-preview>
                       }
                       @if (target.advanced) {

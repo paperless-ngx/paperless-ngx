@@ -7,7 +7,6 @@ import { TestBed } from '@angular/core/testing'
 import {
   OcrTemplateTarget,
   OcrZoneTransform,
-  OcrZoneValueType,
   ZoneTestRequest,
 } from 'src/app/data/ocr-template'
 import { environment } from 'src/environments/environment'
@@ -39,7 +38,6 @@ describe('OcrTemplateService', () => {
   it('posts a zone test and returns the extraction result', () => {
     const zone: ZoneTestRequest = {
       name: 'Total',
-      value_type: OcrZoneValueType.Text,
       x: 10,
       y: 20,
       width: 100,
@@ -54,7 +52,6 @@ describe('OcrTemplateService', () => {
     const result = {
       raw_text: 'Total: 123',
       value: '123',
-      typed_value: '123',
       regex: '\\d+',
       regex_match: true,
     }

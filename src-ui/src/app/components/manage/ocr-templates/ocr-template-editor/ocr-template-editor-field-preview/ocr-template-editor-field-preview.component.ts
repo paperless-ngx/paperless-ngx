@@ -11,15 +11,12 @@ import {
 } from 'rxjs'
 import {
   OcrTargetTestResult,
+  OcrTemplateTarget,
   OcrTemplateZone,
   OcrZoneTestResult,
 } from 'src/app/data/ocr-template'
 import { OcrTemplateService } from 'src/app/services/rest/ocr-template.service'
-import {
-  EditorTarget,
-  getTemplateZoneNames,
-  toApiTarget,
-} from '../editor-template'
+import { getTargetZoneNames } from '../editor-template'
 
 interface FieldPreview {
   value?: string
@@ -34,7 +31,7 @@ interface FieldPreview {
 export class OcrTemplateEditorFieldPreviewComponent {
   private readonly templateService = inject(OcrTemplateService)
 
-  readonly target = input.required<EditorTarget>()
+  readonly target = input.required<OcrTemplateTarget>()
   readonly zones = input.required<OcrTemplateZone[]>()
   readonly documentId = input.required<number>()
   /** Reads a zone with OCR, or returns what was read before. */
@@ -50,11 +47,8 @@ export class OcrTemplateEditorFieldPreviewComponent {
     )
   )
 
-  private load(target: EditorTarget): Observable<FieldPreview> {
-    const apiTarget = toApiTarget(target)
-    const names = target.advanced
-      ? getTemplateZoneNames(target.template_text)
-      : apiTarget.source_zones
+  private load(target: OcrTemplateTarget): Observable<FieldPreview> {
+    const names = getTargetZoneNames(target)
     const zones = this.zones().filter((z) => names.includes(z.name.trim()))
     const reads = zones.map((zone) => this.readZone()(zone))
 
@@ -64,12 +58,11 @@ export class OcrTemplateEditorFieldPreviewComponent {
         if (error) return of({ message: error })
         return this.templateService
           .testTarget(
-            apiTarget,
+            target,
             zones.map((zone, order) => {
               const { raw_text, value, regex_match } = results[order]
               return {
                 name: zone.name.trim(),
-                value_type: zone.value_type,
                 ocr_language: zone.ocr_language,
                 date_format: zone.date_format,
                 order,

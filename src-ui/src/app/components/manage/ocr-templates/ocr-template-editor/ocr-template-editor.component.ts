@@ -49,11 +49,11 @@ import {
   OCR_BUILTIN_TARGETS,
   OCR_SUPPORTED_FIELD_TYPES,
   OcrTemplate,
+  OcrTemplateTarget,
   OcrTemplateZone,
   OcrZoneTarget,
   OcrZoneTestResult,
   OcrZoneTransform,
-  OcrZoneValueType,
   ZoneTestRequest,
 } from 'src/app/data/ocr-template'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
@@ -67,18 +67,12 @@ import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import {
-  EditorTarget,
-  EditorTemplate,
-  getTemplateZoneNames,
-  getTextZoneNames,
+  getTargetZoneNames,
   getZonePlaceholder,
   hasInvalidBraces,
-  isBlank,
   isZoneUsed,
   toAdvancedText,
-  toApiTemplate,
   toBasicText,
-  toEditorTemplate,
 } from './editor-template'
 import {
   AvailableFields,
@@ -228,7 +222,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.previewResizeObserver.observe(ref.nativeElement)
   }
 
-  template: EditorTemplate = {
+  template: OcrTemplate = {
     id: null,
     name: '',
     match: '',
@@ -332,10 +326,17 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
 
   private editorState(): string {
     return JSON.stringify({
-      ...toApiTemplate(this.template),
+      ...this.withoutBlankFields(),
       sample_document: this.previewDocId ?? null,
       permissions_form: this.permissionsForm,
     })
+  }
+
+  private withoutBlankFields(): OcrTemplate {
+    return {
+      ...this.template,
+      targets: this.template.targets.filter((t) => t.template_text.trim()),
+    }
   }
 
   get canToggleEnabled(): boolean {
@@ -361,7 +362,11 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
       })
 
     if (this.object) {
-      this.template = toEditorTemplate(this.object)
+      this.template = {
+        ...this.object,
+        zones: this.object.zones.map((zone) => ({ ...zone })),
+        targets: this.object.targets.map((target) => ({ ...target })),
+      }
       if (this.template.sample_document) {
         this.setSampleDocument([this.template.sample_document])
       }
@@ -760,7 +765,8 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.template.zones = this.template.zones.filter((z) => z !== zone)
     this.duplicateNames.delete(zone)
     this.template.targets = this.template.targets.filter(
-      (target) => target.combine_format.trim() !== `{${zone.name}}`
+      (target) =>
+        target.advanced || target.template_text.trim() !== `{${zone.name}}`
     )
     if (this.selectedZoneIndex === index) {
       this.selectedZoneIndex = null
@@ -846,7 +852,6 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
   private zoneTestRequest(zone: OcrTemplateZone): ZoneTestRequest {
     return {
       name: zone.name,
-      value_type: zone.value_type ?? OcrZoneValueType.Text,
       x: zone.x,
       y: zone.y,
       width: zone.width,
@@ -871,7 +876,7 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     this.stopOverlayInteraction()
     this.saving.set(true)
     this.template.sample_document = this.previewDocId
-    const template = toApiTemplate(this.template)
+    const template = this.withoutBlankFields()
     const payload = this.permissionsService.currentUserOwnsObject(this.object)
       ? { ...template, ...this.permissionsForm }
       : template
@@ -911,13 +916,13 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     zone.ocr_language = (langs ?? []).join('+')
   }
 
-  protected fieldId(target: EditorTarget): FieldId {
+  protected fieldId(target: OcrTemplateTarget): FieldId {
     return target.target === OcrZoneTarget.CustomField
       ? target.custom_field
       : target.target
   }
 
-  fieldName(target: EditorTarget): string {
+  fieldName(target: OcrTemplateTarget): string {
     const id = this.fieldId(target)
     return this.fieldItems().find((field) => field.id === id)?.name ?? ''
   }
@@ -940,12 +945,10 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
 
   addField(id: FieldId, zone = this.onlyUnusedZone()) {
     const { targets } = this.template
-    const target: EditorTarget = {
+    const target: OcrTemplateTarget = {
       target: typeof id === 'string' ? id : OcrZoneTarget.CustomField,
       custom_field: typeof id === 'number' ? id : null,
-      source_zones: [],
-      combine_format: zone ? `{${zone.name}}` : '',
-      template_text: '',
+      template_text: zone ? `{${zone.name}}` : '',
       advanced: false,
       order: (targets.at(-1)?.order ?? -1) + 1,
     }
@@ -960,32 +963,31 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     )
   }
 
-  private updateField(target: EditorTarget, changes: Partial<EditorTarget>) {
+  private updateField(
+    target: OcrTemplateTarget,
+    changes: Partial<OcrTemplateTarget>
+  ) {
     this.template.targets = this.template.targets.map((t) =>
       this.fieldId(t) === this.fieldId(target) ? { ...t, ...changes } : t
     )
   }
 
-  setFieldText(target: EditorTarget, text: string) {
-    this.updateField(
-      target,
-      target.advanced ? { template_text: text } : { combine_format: text }
-    )
+  setFieldText(target: OcrTemplateTarget, text: string) {
+    this.updateField(target, { template_text: text })
   }
 
   protected readonly toBasicText = toBasicText
-  protected readonly isBlank = isBlank
 
-  setAdvanced(target: EditorTarget, advanced: boolean) {
+  setAdvanced(target: OcrTemplateTarget, advanced: boolean) {
     this.updateField(target, {
       advanced,
-      source_zones: [],
-      template_text: advanced ? toAdvancedText(target.combine_format) : '',
-      combine_format: advanced ? '' : toBasicText(target.template_text),
+      template_text: advanced
+        ? toAdvancedText(target.template_text)
+        : toBasicText(target.template_text),
     })
   }
 
-  removeField(target: EditorTarget) {
+  removeField(target: OcrTemplateTarget) {
     this.template.targets = this.template.targets.filter((t) => t !== target)
   }
 
@@ -993,7 +995,11 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     OcrTemplateEditorZoneInputComponent
   )
 
-  insertZone(target: EditorTarget, zone: OcrTemplateZone, group: HTMLElement) {
+  insertZone(
+    target: OcrTemplateTarget,
+    zone: OcrTemplateZone,
+    group: HTMLElement
+  ) {
     if (!target.advanced) {
       this.zoneInputs()
         .find((zoneInput) => group.contains(zoneInput.element))
@@ -1008,14 +1014,11 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     input.focus()
   }
 
-  fieldError(target: EditorTarget): string | null {
-    if (!target.advanced && hasInvalidBraces(target.combine_format)) {
+  fieldError(target: OcrTemplateTarget): string | null {
+    if (!target.advanced && hasInvalidBraces(target.template_text)) {
       return $localize`Braces can only be used around zone names.`
     }
-    const names = target.advanced
-      ? getTemplateZoneNames(target.template_text)
-      : getTextZoneNames(target.combine_format)
-    const unknown = names.find(
+    const unknown = getTargetZoneNames(target).find(
       (name) => !this.template.zones.some((zone) => zone.name.trim() === name)
     )
     return unknown ? $localize`There is no zone named "${unknown}".` : null
@@ -1036,7 +1039,8 @@ export class OcrTemplateEditorComponent implements OnInit, OnDestroy {
     }
     this.duplicateNames.delete(zone)
     for (const target of this.template.targets) {
-      target.combine_format = target.combine_format.replace(
+      if (target.advanced) continue
+      target.template_text = target.template_text.replace(
         /\{([^{}]*)\}/g,
         (token, tokenName: string) =>
           tokenName.trim() === zone.name.trim() ? `{${name}}` : token
