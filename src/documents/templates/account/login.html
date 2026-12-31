@@ -69,6 +69,7 @@
                         <script type="text/javascript">
                             const form = document.getElementById('social-login');
                             if (form) {
+                                form.querySelector('button').disabled = true;
                                 form.submit();
                             } else {
                                 if (document.getElementsByClassName('oidc-url').length > 0) {
