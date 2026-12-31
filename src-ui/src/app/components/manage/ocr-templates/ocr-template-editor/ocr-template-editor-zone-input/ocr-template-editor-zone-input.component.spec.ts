@@ -79,6 +79,20 @@ describe('OcrTemplateEditorZoneInputComponent', () => {
     expect(window.getSelection().anchorOffset).toBe(2)
   })
 
+  it('removes line breaks the browser adds and keeps the cursor in place', async () => {
+    component.text.set('{Date}{Total}')
+    await update()
+    for (const position of [0, 1]) {
+      box.insertBefore(document.createElement('br'), box.childNodes[position])
+      window.getSelection().collapse(box, position)
+      box.dispatchEvent(new Event('input'))
+      expect(box.querySelector('br')).toBeNull()
+      expect(chips()).toHaveLength(2)
+      expect(window.getSelection().anchorNode).toBe(box)
+      expect(window.getSelection().anchorOffset).toBe(position)
+    }
+  })
+
   it('inserts a zone in place of the last selection', () => {
     window.getSelection().setBaseAndExtent(box.lastChild, 1, box.lastChild, 4)
     box.dispatchEvent(new Event('blur'))

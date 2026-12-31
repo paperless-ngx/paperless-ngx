@@ -83,7 +83,9 @@ export class OcrTemplateEditorZoneInputComponent implements ControlValueAccessor
         node.nodeType === Node.TEXT_NODE &&
         getTextZoneNames(node.textContent).length
     )
-    if (hasTypedZone || text !== this.element.textContent) {
+    // for some reason chrome adds <br>s
+    const hasLineBreak = !!this.element.querySelector('br')
+    if (hasTypedZone || hasLineBreak || text !== this.element.textContent) {
       this.update(text, this.getSelection()[1])
     } else {
       this.onChange(text)
@@ -143,6 +145,10 @@ export class OcrTemplateEditorZoneInputComponent implements ControlValueAccessor
 
   private setCursor(position: number) {
     const selection = window.getSelection()
+    if (position === 0) {
+      selection.collapse(this.element, 0)
+      return
+    }
     for (const node of Array.from(this.element.childNodes)) {
       const { length } = node.textContent
       if (position <= length) {
