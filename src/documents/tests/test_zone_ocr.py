@@ -112,7 +112,7 @@ def make_target(
         template=template,
         target=target,
         template_text=template_text,
-        **kwargs,
+        **{"advanced": True, **kwargs},
     )
 
 
@@ -128,7 +128,8 @@ def make_filled_target(
     make_target(
         template,
         target,
-        f'{{{{ zones["{zone_name}"] }}}}',
+        f"{{{zone_name}}}",
+        advanced=False,
         custom_field=custom_field,
     )
     return zone
@@ -659,11 +660,7 @@ class TestSavedZoneExtraction:
         """
         make_zone(template, "First")
         make_zone(template, "Second")
-        make_target(
-            template,
-            "title",
-            '{{ combine("{Second} / {First}", ["First", "Second"]) }}',
-        )
+        make_target(template, "title", "{Second} / {First}", advanced=False)
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout="one", stderr=""),
             subprocess.CompletedProcess(args=[], returncode=0, stdout="two", stderr=""),
@@ -700,13 +697,12 @@ class TestSavedZoneExtraction:
         field = CustomFieldFactory(name="Paid", data_type="boolean")
         make_filled_target(template, "Title")
         make_filled_target(template, "ASN", "asn")
-        make_filled_target(template, "Created", "created", value_type="date")
+        make_filled_target(template, "Created", "created")
         make_filled_target(
             template,
             "Paid",
             "custom_field",
             custom_field=field,
-            value_type="boolean",
         )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(args=[], returncode=0, stdout=value, stderr="")
@@ -752,13 +748,12 @@ class TestSavedZoneExtraction:
         )
         make_filled_target(template, "Title")
         make_filled_target(template, "ASN", "asn")
-        make_filled_target(template, "Created", "created", value_type="date")
+        make_filled_target(template, "Created", "created")
         make_filled_target(
             template,
             "Number",
             "custom_field",
             custom_field=field,
-            value_type="number",
         )
         make_zone(template, "Unused")
         original_created = document.created
@@ -812,7 +807,6 @@ class TestSavedZoneExtraction:
             "Number",
             "custom_field",
             custom_field=field,
-            value_type="number",
         )
         mock_zone_ocr_run.side_effect = [
             subprocess.CompletedProcess(
@@ -987,7 +981,7 @@ class TestSavedZoneExtraction:
         document.mime_type = "application/pdf"
         make_zone(template, "First", page=1)
         make_zone(template, "Last", page=-1)
-        make_target(template, "title", '{{ combine("", ["First", "Last"]) }}')
+        make_target(template, "title", "{First} {Last}", advanced=False)
         second = make_template("Second")
         make_filled_target(second, "Last again", page=2)
         document.source_path.write_bytes(b"%PDF-1.4")
@@ -1078,7 +1072,7 @@ class TestSavedZoneExtraction:
             - The result has no value and the title is not cleared
         """
         make_zone(template, "Title")
-        make_target(template, "title", '{{ combine("{Unknown}", ["Title"]) }}')
+        make_target(template, "title", "{Unknown}", advanced=False)
         mock_zone_ocr_run.return_value.stdout = "extracted"
 
         results = plan_and_apply_template(
@@ -1112,7 +1106,7 @@ class TestSavedZoneExtraction:
         """
         make_zone(template, "Empty")
         make_zone(template, "Rejected", validation_regex="accepted")
-        make_target(template, "title", '{{ combine("", ["Empty", "Rejected"]) }}')
+        make_target(template, "title", "{Empty} {Rejected}", advanced=False)
         make_filled_target(template, "Invalid", "asn")
         make_filled_target(template, "Unassigned", "custom_field")
         mock_zone_ocr_run.side_effect = [
@@ -1511,11 +1505,7 @@ class TestSavedZoneExtraction:
         make_zone(template, "Day", **failing_zone)
         make_zone(template, "Month")
         make_zone(template, "Year")
-        make_target(
-            template,
-            "title",
-            '{{ combine("{Day}.{Month}.{Year}", ["Day", "Month", "Year"]) }}',
-        )
+        make_target(template, "title", "{Day}.{Month}.{Year}", advanced=False)
         # A zone on a missing page is never read.
         texts = ["05", "2024"] if first_text is None else [first_text, "05", "2024"]
         mock_zone_ocr_run.side_effect = ocr_outputs(*texts)
@@ -1553,11 +1543,7 @@ class TestSavedZoneExtraction:
         """
         make_zone(template, "First")
         make_zone(template, "Second")
-        make_target(
-            template,
-            "title",
-            '{{ combine("{First} / {Second}", ["First", "Second"]) }}',
-        )
+        make_target(template, "title", "{First} / {Second}", advanced=False)
         mock_zone_ocr_run.side_effect = ocr_outputs("", "two")
 
         results = plan_and_apply_template(
@@ -3704,7 +3690,7 @@ class TestRunZoneExtraction:
             - Both fields are written from a single OCR run of the zone
         """
         template = make_template("Statement")
-        make_zone(template, "Date", value_type="date", ocr_language="deu")
+        make_zone(template, "Date", transform="date", ocr_language="deu")
         make_target(template, "created", '{{ zones["Date"] }}')
         make_target(
             template,
@@ -3838,35 +3824,6 @@ class TestRunZoneExtraction:
         ]
         document.refresh_from_db()
         assert document.title == "extracted"
-
-    def test_zone_text_that_does_not_parse_fails_the_zone(
-        self,
-        mock_zone_ocr_run: MagicMock,
-        source: Path,
-    ) -> None:
-        """
-        GIVEN:
-            - A number zone whose text holds no number
-        WHEN:
-            - Extraction is planned
-        THEN:
-            - The zone reading has no value and is reported as parse_failed
-        """
-        template = make_template("Number")
-        make_zone(template, "Amount", value_type="number")
-        mock_zone_ocr_run.side_effect = ocr_outputs("abc")
-
-        [plan] = plan_zone_extraction(
-            source,
-            1,
-            [template],
-            label="test",
-            is_image=True,
-        )
-
-        assert [(r.value, r.reason) for r in plan.readings] == [
-            (None, ZoneOcrReason.PARSE_FAILED),
-        ]
 
 
 @pytest.mark.django_db

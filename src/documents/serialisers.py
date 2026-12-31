@@ -92,9 +92,8 @@ from documents.permissions import restrict_queryset_to_visible
 from documents.permissions import set_permissions_for_objects
 from documents.regex import validate_regex_pattern
 from documents.templating.filepath import validate_filepath_template_and_render
-from documents.templating.ocr_targets import TargetTemplate
 from documents.templating.ocr_targets import TargetTemplateError
-from documents.templating.ocr_targets import compile_target_template
+from documents.templating.ocr_targets import compile_target
 from documents.templating.utils import convert_format_str_to_template_format
 from documents.templating.workflows import validate_workflow_template
 from documents.validators import monetary_validator
@@ -3831,15 +3830,13 @@ class ZoneData(TypedDict):
     zone_source_width: NotRequired[int | None]
     zone_source_height: NotRequired[int | None]
     validation_regex: NotRequired[str]
-    value_type: NotRequired[str]
 
 
 class TargetData(TypedDict):
     """Validated data of one OcrTemplateTargetSerializer."""
 
     template_text: NotRequired[str]
-    source_zones: NotRequired[list[str]]
-    combine_format: NotRequired[str]
+    advanced: NotRequired[bool]
     target: NotRequired[str]
     custom_field: NotRequired[CustomField | None]
     order: NotRequired[int]
@@ -3858,19 +3855,14 @@ def _require_complete(
                 )
 
 
-def _compile_target(template_text: str) -> TargetTemplate:
-    try:
-        return compile_target_template(template_text)
-    except TargetTemplateError as e:
-        raise serializers.ValidationError(f"Invalid template: {e}") from e
-
-
-def _target_references(
-    source_zones: list[str],
-    template_text: str,
-) -> Iterable[str]:
+def _target_references(template_text: str, *, advanced: bool) -> Iterable[str]:
     """The names of the zones a target reads."""
-    return source_zones or _compile_target(template_text).references
+    try:
+        return compile_target(template_text, advanced=advanced).references
+    except TargetTemplateError as e:
+        raise serializers.ValidationError(
+            {"template_text": f"Invalid template: {e}"},
+        ) from e
 
 
 def _require_unique_zone_names(zones: list[ZoneData]) -> None:
@@ -3914,8 +3906,13 @@ class OcrTemplateZoneSerializer(serializers.ModelSerializer[OcrTemplateZone]):
             "zone_source_width",
             "zone_source_height",
             "validation_regex",
-            "value_type",
         ]
+
+    def validate_name(self, value: str) -> str:
+        # Targets name zones as {Zone name}
+        if "{" in value or "}" in value:
+            raise serializers.ValidationError("Zone names cannot contain braces.")
+        return value
 
     def validate_ocr_language(self, value: str) -> str:
         # Tesseract language codes joined by "+", e.g. "deu+eng", "chi_sim" or
@@ -3975,24 +3972,17 @@ class OcrTemplateZoneSerializer(serializers.ModelSerializer[OcrTemplateZone]):
 
 
 class OcrTemplateTargetSerializer(serializers.ModelSerializer[OcrTemplateTarget]):
-    source_zones = serializers.ListField(
-        child=serializers.CharField(max_length=128),
-        required=False,
-    )
-
     class Meta:
         model = OcrTemplateTarget
         fields = [
             "id",
             "target",
             "custom_field",
-            "source_zones",
-            "combine_format",
             "template_text",
+            "advanced",
             "order",
         ]
         extra_kwargs = {
-            "combine_format": {"trim_whitespace": False},
             "template_text": {"trim_whitespace": False},
         }
 
@@ -4014,22 +4004,13 @@ class OcrTemplateTargetSerializer(serializers.ModelSerializer[OcrTemplateTarget]
             )
         return value
 
-    def validate_template_text(self, value: str) -> str:
-        if value:
-            _compile_target(value)
-        return value
-
     def validate(self, attrs: TargetData) -> TargetData:
         _require_complete(self, attrs)
-        source_zones = attrs.get("source_zones")
-        if bool(source_zones) == bool(attrs.get("template_text")):
-            raise serializers.ValidationError(
-                "Set either source_zones or template_text.",
-            )
-        if attrs.get("combine_format") and not source_zones:
-            raise serializers.ValidationError(
-                {"combine_format": "A combine format needs source_zones."},
-            )
+        # Rejects a template which does not compile
+        _target_references(
+            attrs["template_text"],
+            advanced=attrs.get("advanced", False),
+        )
         is_custom_field = (
             attrs.get("target", OcrTemplateTarget.TargetType.CUSTOM_FIELD)
             == OcrTemplateTarget.TargetType.CUSTOM_FIELD
@@ -4065,7 +4046,6 @@ class OcrTemplateZoneTestSerializer(OcrTemplateZoneSerializer):
             "transform",
             "date_format",
             "validation_regex",
-            "value_type",
             "zone_source_width",
             "zone_source_height",
         ]
@@ -4104,14 +4084,6 @@ class OcrTemplateTestResultSerializer(serializers.Serializer[dict[str, Any]]):
 
     raw_text = serializers.CharField(read_only=True, allow_null=True)
     value = serializers.CharField(read_only=True, allow_null=True)
-    typed_value = serializers.CharField(
-        read_only=True,
-        allow_null=True,
-        help_text=(
-            "The value read as the zone's value type, as a target template renders "
-            "it, or null when there is no value or it does not parse."
-        ),
-    )
     regex = serializers.CharField(read_only=True, allow_null=True)
     regex_match = serializers.BooleanField(
         read_only=True,
@@ -4121,7 +4093,7 @@ class OcrTemplateTestResultSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class OcrTemplateZoneValueSerializer(OcrTemplateZoneSerializer):
-    """A zone as the target preview needs it: how to type its text, and the text."""
+    """A zone as the target preview needs it: how to read its text, and the text."""
 
     value = serializers.CharField(
         allow_null=True,
@@ -4142,7 +4114,6 @@ class OcrTemplateZoneValueSerializer(OcrTemplateZoneSerializer):
     class Meta(OcrTemplateZoneSerializer.Meta):
         fields = [
             "name",
-            "value_type",
             "ocr_language",
             "date_format",
             "order",
@@ -4160,8 +4131,8 @@ class OcrTemplateTargetTestSerializer(serializers.Serializer[dict[str, Any]]):
         target = attrs["target"]
         _require_known_zones(
             _target_references(
-                target.get("source_zones", []),
-                target.get("template_text", ""),
+                target["template_text"],
+                advanced=target.get("advanced", False),
             ),
             {zone["name"] for zone in attrs["zones"]},
             field="target",
@@ -4251,12 +4222,12 @@ class OcrTemplateSerializer(MatchRuleSerializer, OwnedObjectSerializer):
                     {"targets": "One target per field is allowed."},
                 )
             sources = [
-                (target.get("source_zones", []), target.get("template_text", ""))
+                (target["template_text"], target.get("advanced", False))
                 for target in targets
             ]
         elif self.instance:
             sources = [
-                (target.source_zones, target.template_text)
+                (target.template_text, target.advanced)
                 for target in self.instance.targets.all()
             ]
         else:
@@ -4270,12 +4241,16 @@ class OcrTemplateSerializer(MatchRuleSerializer, OwnedObjectSerializer):
             zone_names = set()
 
         references: set[str] = set()
-        for source_zones, template_text in sources:
+        for template_text, advanced in sources:
             try:
-                references.update(_target_references(source_zones, template_text))
+                references.update(
+                    _target_references(template_text, advanced=advanced),
+                )
             except serializers.ValidationError as e:
                 # Only a saved target, the request's have been compiled before
-                raise serializers.ValidationError({"targets": e.detail}) from e
+                raise serializers.ValidationError(
+                    {"targets": e.detail["template_text"]},
+                ) from e
         _require_known_zones(references, zone_names, field="targets")
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:

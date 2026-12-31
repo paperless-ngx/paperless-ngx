@@ -77,7 +77,12 @@ def template_payload(**overrides: Any) -> dict[str, Any]:
 
 
 def target_payload(template_text: str, **overrides: Any) -> dict[str, Any]:
-    return {"target": "title", "template_text": template_text, **overrides}
+    return {
+        "target": "title",
+        "template_text": template_text,
+        "advanced": True,
+        **overrides,
+    }
 
 
 def preview_target_payload(
@@ -292,13 +297,13 @@ class TestZoneOcrIndexing:
         )
         OcrTemplateTargetFactory(
             template=template,
-            template_text='{{ zones["Title"] }}',
+            template_text="{Title}",
         )
         OcrTemplateTargetFactory(
             template=template,
             target=OcrTemplateTarget.TargetType.CUSTOM_FIELD,
             custom_field=field,
-            template_text='{{ zones["Invoice code"] }}',
+            template_text="{Invoice code}",
             order=1,
         )
         mock_zone_ocr_run.side_effect = [
@@ -391,7 +396,6 @@ class TestOcrTemplateCreate:
                     y=200,
                     width=800,
                     height=100,
-                    value_type="number",
                 ),
             ],
             targets=[
@@ -413,23 +417,20 @@ class TestOcrTemplateCreate:
         assert result["matching_algorithm"] == MatchingModel.MATCH_ANY
         assert len(result["zones"]) == 1
         assert result["zones"][0]["name"] == "Invoice Number"
-        assert result["zones"][0]["value_type"] == "number"
         ids = [target.pop("id") for target in result["targets"]]
         assert ids == [target.pk for target in OcrTemplateTarget.objects.all()]
         assert result["targets"] == [
             {
                 "target": "custom_field",
                 "custom_field": text_field.pk,
-                "source_zones": [],
-                "combine_format": "",
+                "advanced": True,
                 "template_text": '{{ zones["Invoice Number"] }}',
                 "order": 0,
             },
             {
                 "target": "title",
                 "custom_field": None,
-                "source_zones": [],
-                "combine_format": "",
+                "advanced": True,
                 "template_text": 'Invoice {{ zones["Invoice Number"] }} ',
                 "order": 1,
             },
@@ -1253,6 +1254,29 @@ class TestOcrTemplateValidation:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "Total" in str(response.json()["zones"])
 
+    @pytest.mark.parametrize("name", ["A{1", "A}1"])
+    def test_zone_names_cannot_contain_braces(
+        self,
+        admin_client: APIClient,
+        name: str,
+    ) -> None:
+        """
+        GIVEN:
+            - A zone name with a brace, which a basic target could not name
+        WHEN:
+            - Create is attempted
+        THEN:
+            - 400 is returned for the zone
+        """
+        response = admin_client.post(
+            ENDPOINT,
+            template_payload(zones=[zone_payload(name=name)]),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "braces" in str(response.json()["zones"])
+
     @pytest.mark.parametrize(
         ("targets", "message"),
         [
@@ -1293,6 +1317,16 @@ class TestOcrTemplateValidation:
                 id="document-link",
             ),
             pytest.param(
+                [{"target": "title"}],
+                "This field is required",
+                id="no-template-text",
+            ),
+            pytest.param(
+                [{"target": "title", "template_text": "{Missing}"}],
+                "unknown zones: Missing",
+                id="unknown-zone-in-basic-text",
+            ),
+            pytest.param(
                 [target_payload("x"), target_payload("y")],
                 "One target per field",
                 id="two-titles",
@@ -1308,26 +1342,6 @@ class TestOcrTemplateValidation:
                 ],
                 "One target per field",
                 id="same-custom-field-twice",
-            ),
-            pytest.param(
-                [target_payload("x", source_zones=["A"])],
-                "either source_zones or template_text",
-                id="source-zones-and-template",
-            ),
-            pytest.param(
-                [{"target": "title"}],
-                "either source_zones or template_text",
-                id="neither-source-zones-nor-template",
-            ),
-            pytest.param(
-                [target_payload("x", combine_format="{A}")],
-                "needs source_zones",
-                id="format-without-source-zones",
-            ),
-            pytest.param(
-                [{"target": "title", "source_zones": ["Missing"]}],
-                "unknown zones: Missing",
-                id="unknown-source-zone",
             ),
         ],
     )
@@ -1394,7 +1408,7 @@ class TestOcrTemplateValidation:
         GIVEN:
             - A template with one target
         WHEN:
-            - A PATCH replaces targets with one that has no zones or template
+            - A PATCH replaces targets with one that has no template text
         THEN:
             - The request is rejected and the original target is kept
         """
@@ -1407,7 +1421,7 @@ class TestOcrTemplateValidation:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "non_field_errors" in response.json()["targets"]["0"]
+        assert "template_text" in response.json()["targets"]["0"]
         assert list(target.template.targets.all()) == [target]
 
 
@@ -1645,6 +1659,7 @@ class TestOcrTemplateUpdate:
         OcrTemplateTargetFactory(
             template=template,
             template_text='{{ zones["Zone 1"] }}',
+            advanced=True,
         )
 
         response = admin_client.patch(
@@ -1657,7 +1672,7 @@ class TestOcrTemplateUpdate:
         assert "unknown zones: Zone 1" in str(response.json()["targets"])
         assert list(template.zones.values_list("pk", "name")) == [(zone.pk, "Zone 1")]
 
-    def test_direct_target_is_saved_and_guards_its_zones(
+    def test_basic_target_is_saved_and_guards_its_zones(
         self,
         admin_client: APIClient,
     ) -> None:
@@ -1669,11 +1684,7 @@ class TestOcrTemplateUpdate:
         THEN:
             - The target round trips, and the PATCH is rejected naming the zone
         """
-        target = {
-            "target": "title",
-            "source_zones": ["Start", "End"],
-            "combine_format": "{Start} - {End}",
-        }
+        target = {"target": "title", "template_text": "{Start} - {End}"}
         created = admin_client.post(
             ENDPOINT,
             template_payload(
@@ -1685,7 +1696,7 @@ class TestOcrTemplateUpdate:
         assert created.status_code == status.HTTP_201_CREATED
         [saved] = created.json()["targets"]
         assert {key: saved[key] for key in target} == target
-        assert saved["template_text"] == ""
+        assert saved["advanced"] is False
 
         response = admin_client.patch(
             detail_url(created.json()["id"]),
@@ -2454,7 +2465,6 @@ class TestZonePreview:
         assert response.json() == {
             "raw_text": " 123 ",
             "value": "123",
-            "typed_value": "123",
             "regex": r"\d+",
             "regex_match": True,
         }
@@ -2498,7 +2508,6 @@ class TestZonePreview:
             - The preview is requested
         THEN:
             - regex_match reflects the outcome
-            - The typed value is reported even when the regex does not match
         """
         mock_preview.return_value = ZoneExtraction(raw_text=value, value=value)
 
@@ -2510,45 +2519,6 @@ class TestZonePreview:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["regex_match"] == expected
-        assert response.json()["typed_value"] == value
-
-    @pytest.mark.parametrize(
-        ("value_type", "value", "typed_value"),
-        [
-            pytest.param("money", "1.234,56 EUR", "EUR1234.56", id="money"),
-            pytest.param("number", "abc", None, id="does-not-parse"),
-            pytest.param("text", None, None, id="no-value"),
-        ],
-    )
-    def test_returns_the_typed_value(
-        self,
-        preview_client: APIClient,
-        preview_document: Document,
-        mock_preview: MagicMock,
-        value_type: str,
-        value: str | None,
-        typed_value: str | None,
-    ) -> None:
-        """
-        GIVEN:
-            - A German zone with a value type, whose text parses, does not
-              parse or is missing
-        WHEN:
-            - The preview is requested
-        THEN:
-            - typed_value is the value as a target template renders it, or null
-        """
-        mock_preview.return_value = ZoneExtraction(raw_text=value, value=value)
-
-        response = preview_zone(
-            preview_client,
-            preview_document,
-            value_type=value_type,
-            ocr_language="deu",
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        assert response.json()["typed_value"] == typed_value
 
     @pytest.mark.parametrize(
         "zone",
@@ -2585,7 +2555,7 @@ class TestZonePreview:
 class TestOcrTemplateTargetPreview:
     """Previewing a target template through the test-target endpoint."""
 
-    def test_previews_a_direct_target(self, admin_client: APIClient) -> None:
+    def test_previews_a_basic_target(self, admin_client: APIClient) -> None:
         """
         GIVEN:
             - A target combining two zones
@@ -2597,11 +2567,7 @@ class TestOcrTemplateTargetPreview:
         response = admin_client.post(
             PREVIEW_TARGET_URL,
             {
-                "target": {
-                    "target": "title",
-                    "source_zones": ["A", "B"],
-                    "combine_format": "{A}/{B}",
-                },
+                "target": {"target": "title", "template_text": "{A}/{B}"},
                 "zones": [{"name": "A", "value": "1"}, {"name": "B", "value": "2"}],
             },
             format="json",
@@ -2613,7 +2579,7 @@ class TestOcrTemplateTargetPreview:
     def test_previews_a_target(self, admin_client: APIClient) -> None:
         """
         GIVEN:
-            - A German date zone and a title template formatting it
+            - A zone read as a date and a title template formatting it
         WHEN:
             - A target preview is requested
         THEN:
@@ -2625,9 +2591,8 @@ class TestOcrTemplateTargetPreview:
                 'Statement {{ zones["Date"]|datetime("%Y-%m") }}',
                 {
                     "name": "Date",
-                    "value_type": "date",
                     "ocr_language": "deu",
-                    "value": "13.04.2026",
+                    "value": "2026-04-13",
                 },
             ),
             format="json",
@@ -2657,12 +2622,6 @@ class TestOcrTemplateTargetPreview:
                 id="failed-zone",
             ),
             pytest.param(
-                {"value": "abc", "value_type": "number"},
-                '{{ zones["A"] }}',
-                "incomplete",
-                id="unparseable-zone",
-            ),
-            pytest.param(
                 {"value": "abc"},
                 '{{ zones["A"]|datetime("%Y") }}',
                 "template_failed",
@@ -2679,8 +2638,8 @@ class TestOcrTemplateTargetPreview:
     ) -> None:
         """
         GIVEN:
-            - A zone which is empty, failed or unparsable, or a template which
-              cannot render its value
+            - A zone which is empty or failed, or a template which cannot render
+              its value
         WHEN:
             - A target preview is requested
         THEN:
@@ -2714,7 +2673,8 @@ class TestOcrTemplateTargetPreview:
             PREVIEW_TARGET_URL,
             {
                 "target": target_payload(
-                    '{{ combine("", ["Deu", "Eng"]) }}',
+                    "{Deu} {Eng}",
+                    advanced=False,
                     target="custom_field",
                     custom_field=field.pk,
                 ),
