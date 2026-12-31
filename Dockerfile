@@ -158,7 +158,7 @@ ARG RUNTIME_PACKAGES="\
 # Install basic runtime packages.
 # These change very infrequently
 RUN set -eux \
-  echo "Installing system packages" \
+  && echo "Installing system packages" \
     && apt-get update \
     && apt-get install --yes --quiet --no-install-recommends ${RUNTIME_PACKAGES} \
     && echo "Installing pre-built updates" \
@@ -192,7 +192,7 @@ RUN set -eux \
     && apt-get update \
     && apt-get install --yes --quiet --no-install-recommends ${BUILD_PACKAGES} \
   && echo "Installing Python requirements" \
-    && uv export --quiet --no-dev --all-extras --format requirements-txt --output-file requirements.txt \
+    && uv export --quiet --locked --no-dev --all-extras --format requirements-txt --output-file requirements.txt \
     && uv pip install --no-cache --system --no-python-downloads --python-preference system \
       --index https://pypi.org/simple \
       --index https://download.pytorch.org/whl/cpu \
