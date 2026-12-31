@@ -9,11 +9,14 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import connections
 from django.db.models import QuerySet
+from django.db.models.functions import Length
 
 from documents.models import Document
+from documents.versioning import annotate_effective_content
 from paperless.config import AIConfig
 from paperless_ai.client import AIClient
 from paperless_ai.db import db_connection_released
+from paperless_ai.embedding import build_llm_index_text
 from paperless_ai.indexing import document_id_filters
 from paperless_ai.indexing import exclude_document_ids_filter
 from paperless_ai.indexing import get_rag_prompt_helper
@@ -37,7 +40,7 @@ CHAT_RETRIEVER_TOP_K = 5
 MAX_CHAT_REFERENCES = CHAT_RETRIEVER_TOP_K
 # Used instead of the above when PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS is set
 CHAT_BUDGET_CANDIDATES = 400
-CHAT_BUDGET_MAX_REFERENCES = 30
+CHAT_BUDGET_MAX_DOCUMENTS = 20
 CHAT_WHOLE_DOCUMENT_CHARS = 10_000
 
 
@@ -71,6 +74,28 @@ def _permitted_documents_filter(store, permitted_ids: set[int]):
     return exclude_document_ids_filter(str(pk) for pk in denied_ids)
 
 
+def _short_document_texts(
+    documents: QuerySet[Document],
+    document_ids: list[int],
+) -> dict[int, str]:
+    """The indexed text of those documents that are short enough to be sent whole.
+
+    Long documents are ruled out in the database, so their content isn't loaded.
+    """
+    short_documents = (
+        annotate_effective_content(documents.filter(pk__in=document_ids))
+        .annotate(effective_content_length=Length("effective_content"))
+        .filter(effective_content_length__lte=CHAT_WHOLE_DOCUMENT_CHARS)
+        .defer("content")
+        .prefetch_related("notes", "custom_fields__field")
+    )
+    texts = {doc.pk: build_llm_index_text(doc) for doc in short_documents}
+    # Notes and custom fields count too
+    return {
+        pk: text for pk, text in texts.items() if len(text) <= CHAT_WHOLE_DOCUMENT_CHARS
+    }
+
+
 def _fill_context(
     documents: QuerySet[Document],
     nodes: list["NodeWithScore"],
@@ -78,40 +103,45 @@ def _fill_context(
 ) -> list["NodeWithScore"]:
     """Fill a character budget from passages sorted by best match.
 
-    Every document gets one entry first, so that a long document with many similar
-    passages does not crowd out the others: short documents as a whole, long ones
-    as their best passage. What is left of the budget goes to further passages.
+    The best passages, which chat uses without a budget, come first. Then every
+    document gets one entry, so that a long document with many similar passages
+    does not crowd out the others. What is left of the budget goes to further
+    passages. Short documents are sent as a whole, long ones as passages.
     """
     from llama_index.core.schema import NodeWithScore
     from llama_index.core.schema import TextNode
 
-    contents = dict(
-        documents.filter(
-            pk__in={int(node.metadata["document_id"]) for node in nodes},
-        ).values_list("pk", "content"),
-    )
+    ranked_ids = list(
+        dict.fromkeys(int(node.metadata["document_id"]) for node in nodes),
+    )[:CHAT_BUDGET_MAX_DOCUMENTS]
+    allowed_ids = set(ranked_ids)
+    short_texts = _short_document_texts(documents, ranked_ids)
+
     seen: set[int] = set()
     first: list[NodeWithScore] = []
     further: list[NodeWithScore] = []
-    for node in nodes:
+    for rank, node in enumerate(nodes):
         document_id = int(node.metadata["document_id"])
-        content = contents.get(document_id) or ""
-        is_short = 0 < len(content) <= CHAT_WHOLE_DOCUMENT_CHARS
-        if document_id in seen:
-            if not is_short:
-                further.append(node)
+        if document_id not in allowed_ids:
             continue
+        is_new = document_id not in seen
         seen.add(document_id)
-        if is_short:
-            node = NodeWithScore(
-                node=TextNode(
-                    text=content,
-                    metadata=node.metadata,
-                    excluded_llm_metadata_keys=["document_id"],
-                ),
-                score=node.score,
-            )
-        first.append(node)
+        if document_id in short_texts:
+            if is_new:
+                first.append(
+                    NodeWithScore(
+                        node=TextNode(
+                            text=short_texts[document_id],
+                            metadata=node.metadata,
+                            excluded_llm_metadata_keys=["document_id"],
+                        ),
+                        score=node.score,
+                    ),
+                )
+        elif is_new or rank < CHAT_RETRIEVER_TOP_K:
+            first.append(node)
+        else:
+            further.append(node)
 
     selected: list[NodeWithScore] = []
     for node in first + further:
@@ -138,7 +168,9 @@ def _get_document_references(
     if not candidate_ids:
         return []
 
-    allowed_documents = {doc.pk: doc for doc in documents.filter(pk__in=candidate_ids)}
+    allowed_documents = {
+        doc.pk: doc for doc in documents.filter(pk__in=candidate_ids).defer("content")
+    }
 
     references: list[dict[str, int | str]] = []
     seen_document_ids: set[int] = set()
@@ -364,7 +396,7 @@ def _prepare_chat(
     references = _get_document_references(
         documents,
         top_nodes,
-        CHAT_BUDGET_MAX_REFERENCES if context_chars else MAX_CHAT_REFERENCES,
+        CHAT_BUDGET_MAX_DOCUMENTS if context_chars else MAX_CHAT_REFERENCES,
     )
 
     client = AIClient()
