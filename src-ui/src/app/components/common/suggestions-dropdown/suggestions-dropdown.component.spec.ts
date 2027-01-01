@@ -162,6 +162,17 @@ describe('SuggestionsDropdownComponent', () => {
     expect(component.totalSuggestions).toBe(1)
   })
 
+  it('counts available custom field suggestions', () => {
+    fixture.componentRef.setInput('suggestions', {
+      custom_fields: { 1: { value: 0, quote: 'Balance 0' } },
+    })
+    fixture.componentRef.setInput('customFieldSuggestionCount', 1)
+    expect(component.noSuggestions).toBe(false)
+    expect(component.totalSuggestions).toBe(1)
+    fixture.componentRef.setInput('customFieldSuggestionCount', 0)
+    expect(component.totalSuggestions).toBe(0)
+  })
+
   it('should show when a completed request returned no suggestions', () => {
     fixture.componentRef.setInput('suggestions', {
       correspondents: [],

@@ -21,6 +21,7 @@ class ClassificationPromptContext(PromptContext):
     has_candidates: bool
     additional_instructions: str = ""
     workflow_instructions: str = ""
+    custom_fields: str = ""
 
 
 @dataclass(frozen=True, slots=True)

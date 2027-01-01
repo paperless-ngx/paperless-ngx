@@ -181,6 +181,11 @@ Custom fields let you attach data to documents which does not fit in the existin
 2. Add the field to a document using the "Custom Fields" menu on the document detail page, then enter a value.
 3. Fields can be removed by hovering over the field name revealing a "Remove" button.
 
+With [AI features](ai.md) enabled, you can turn on "Enable AI suggestions" for text, date, integer, number and
+monetary fields. Values found in the document are then offered along with the other AI suggestions, hover over one to see
+the text it came from. The field's name and optional description are sent to the LLM, so a good description can help. Each
+field takes up some of the model's context, so only enable the ones you need.
+
 As with other changes on the document detail page, added or removed fields are not saved until you hit the "Save" button. The same field cannot be added to a document more than once.
 
 !!! note

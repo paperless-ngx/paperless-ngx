@@ -1,4 +1,5 @@
 import datetime
+import json
 from collections.abc import Generator
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -10,6 +11,7 @@ import pytest_mock
 from django.test import override_settings
 from guardian.shortcuts import remove_perm
 
+from documents.models import CustomField
 from documents.models import Document
 from documents.search import TantivyBackend
 from paperless.config import AIConfig
@@ -21,6 +23,7 @@ from paperless_ai.ai_classifier import get_ai_document_classification
 from paperless_ai.ai_classifier import get_language_name
 from paperless_ai.ai_classifier import get_taxonomy_context
 from paperless_ai.client import classification_prompt_budget
+from paperless_ai.custom_fields import FieldExtraction
 from paperless_ai.taxonomy import SimilarDocument
 from paperless_ai.taxonomy import TaxonomyCandidate
 from paperless_ai.taxonomy import TaxonomyCandidates
@@ -226,6 +229,7 @@ def test_use_rag_if_configured(
     assert '"name": "Contractor"' in prompt
     mock_run_llm_query.assert_called_once_with(
         prompt,
+        extraction=None,
         allowed_candidate_ids={
             "tags": {12},
             "document_types": set(),
@@ -1335,3 +1339,88 @@ def test_get_ai_document_classification_localizes_only_new_names(
     assert "Contractor Work" in localization_prompt
     assert result["tags"]["existing_ids"] == [12]  # untouched by localization
     assert result["tags"]["new_names"] == ["Auftragsarbeit"]
+
+
+@pytest.mark.django_db
+@override_settings(LLM_BACKEND="ollama", LLM_MODEL="some_model")
+@patch(
+    "paperless_ai.ai_classifier.get_taxonomy_context",
+    return_value=(None, ["PO 999"]),
+)
+@patch("paperless_ai.client.AIClient.get_llm")
+@pytest.mark.parametrize("language", [None, "fr"])
+def test_combined_classification(get_llm, context, language):
+    content = "Invoice 0007, Qty 0, Total EUR3.00, Weight 1.5 kg, Due 2026-02-01"
+    fields = {
+        i: CustomField(pk=i, name=name, data_type=kind)
+        for i, (name, kind) in enumerate(
+            [
+                ("Invoice", "string"),
+                ("Qty", "integer"),
+                ("Total", "monetary"),
+                ("Weight", "float"),
+                ("Due", "date"),
+                ("PO", "string"),
+            ],
+            start=1,
+        )
+    }
+    fields[3].description = "Including VAT"
+    entries = [
+        {"field": i, "quote": quote, "value": value}
+        for i, (quote, value) in enumerate(
+            [
+                ("Invoice 0007", "0007"),
+                ("Qty 0", 0),
+                ("Total EUR3.00", "EUR3.00"),
+                ("Weight 1.5 kg", 1.5),
+                ("Due 2026-02-01", "2026-02-01"),
+                ("PO 999", "999"),
+                ("Qty 0", "0"),
+            ],
+            start=1,
+        )
+    ]
+    entries.extend(
+        [None, {}, {"field": 5, "quote": "Due 2026-02-01", "value": "2026-02-30"}],
+    )
+    chat = get_llm.return_value.chat
+    chat.return_value.message.content = json.dumps(
+        {"title": "Invoice", "custom_fields": entries},
+    )
+    result = get_ai_document_classification(
+        Document(content=content),
+        output_language=language,
+        extraction=FieldExtraction(fields, content),
+    )
+    assert result["title"] == "Invoice"
+    assert result["custom_fields"] == {
+        item["field"]: {"value": item["value"], "quote": item["quote"]}
+        for item in entries[:5]
+    }
+    assert chat.call_count == (2 if language else 1)
+    first = chat.call_args_list[0]
+    assert "Including VAT" in first.args[0][0].content
+    schema = first.kwargs["format"]
+    assert "custom_fields" in schema["properties"]
+    assert "$ref" not in json.dumps(schema)
+    if language:
+        assert "custom_fields" not in chat.call_args.kwargs["format"]["properties"]
+        assert "EUR3.00" not in chat.call_args.args[0][0].content
+
+
+@pytest.mark.django_db
+@override_settings(LLM_BACKEND="ollama", LLM_MODEL="some_model")
+@patch("paperless_ai.ai_classifier.get_taxonomy_context", return_value=(None, []))
+@patch("paperless_ai.client.AIClient.get_llm")
+def test_oversized_definitions_preserve_normal_classification(get_llm, context):
+    field = CustomField(pk=1, name="Amount", description="total " * 20000)
+    chat = get_llm.return_value.chat
+    chat.return_value.message.content = '{"title":"Bill"}'
+    result = get_ai_document_classification(
+        Document(content="Bill"),
+        extraction=FieldExtraction({1: field}, "Bill"),
+    )
+    assert result["title"] == "Bill"
+    chat.assert_called_once()
+    assert "custom_fields" not in chat.call_args.kwargs["format"]["properties"]

@@ -1,5 +1,11 @@
+export interface CustomFieldSuggestion {
+  value: string | number
+  quote: string
+}
+
 export interface DocumentSuggestions {
   title?: string
+  custom_fields?: Record<number, CustomFieldSuggestion>
 
   tags?: number[]
   suggested_tags?: string[]
@@ -25,6 +31,7 @@ export function mergeSuggestions(
   if (!a) return b
   return {
     title: a.title || b.title,
+    custom_fields: b.custom_fields ?? a.custom_fields,
     tags: union(a.tags, b.tags),
     suggested_tags: union(a.suggested_tags, b.suggested_tags),
     correspondents: union(a.correspondents, b.correspondents),

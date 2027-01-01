@@ -16,6 +16,15 @@
         <tr class="fade" [class.show]="show()">
           <td class="ps-3">
             <button class="btn btn-link p-0 border-0 text-start" type="button" (click)="editField(field)" [disabled]="!permissionsService.currentUserCan(PermissionAction.Change, PermissionType.CustomField)">{{field.name}}</button>
+            @if (aiEnabled() && field.ai_suggestions) {
+              <span class="ms-1 text-muted" ngbTooltip="AI suggestions enabled" i18n-ngbTooltip container="body">
+                <pngx-bs-icon name="stars"></pngx-bs-icon>
+                <span class="visually-hidden" i18n>AI suggestions enabled</span>
+              </span>
+            }
+            @if (field.description) {
+              <small class="field-description d-block text-muted text-truncate">{{field.description}}</small>
+            }
           </td>
           <td>{{getDataType(field)}}</td>
           <td>

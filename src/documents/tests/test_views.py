@@ -32,6 +32,8 @@ from paperless.models import ApplicationConfiguration
 from paperless_ai.exceptions import LLMProviderError
 from paperless_ai.exceptions import LLMTimeoutError
 from paperless_testing.dirs import DirectoriesMixin
+from paperless_testing.factories import CustomFieldFactory
+from paperless_testing.factories import CustomFieldInstanceFactory
 from paperless_testing.factories import UserFactory
 from paperless_testing.http import read_streaming_response
 from paperless_testing.permissions import grant_global
@@ -381,6 +383,64 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         self.path1 = StoragePath.objects.create(name="path1")
         super().setUp()
 
+    @override_settings(AI_ENABLED=True, LLM_BACKEND="ollama", LLM_MODEL="test")
+    @patch("paperless_ai.ai_classifier.get_taxonomy_context", return_value=(None, []))
+    @patch("paperless_ai.client.AIClient.get_llm")
+    def test_custom_field_suggestions(self, get_llm, context):
+        self.document.content = "Invoice 0007"
+        self.document.save()
+        invoice = CustomFieldFactory(name="Invoice ID", ai_suggestions=True)
+        empty = CustomFieldInstanceFactory(
+            document=self.document,
+            field__ai_suggestions=True,
+        )
+        CustomFieldFactory(name="Disabled")
+        CustomFieldInstanceFactory(
+            document=self.document,
+            field__name="Filled",
+            field__ai_suggestions=True,
+            field__data_type="integer",
+            value_int=0,
+        )
+        chat = get_llm.return_value.chat
+        value = {"quote": "Invoice 0007", "value": "0007"}
+        chat.return_value.message.content = json.dumps(
+            {
+                "title": "Bill",
+                "custom_fields": [{"field": invoice.pk, **value}],
+            },
+        )
+        url = f"/api/documents/{self.document.pk}/ai_suggestions/"
+        self.client.force_login(user=self.user)
+        for _ in range(2):
+            response = self.client.get(url)
+            self.assertEqual(response.json()["custom_fields"], {str(invoice.pk): value})
+        chat.assert_called_once()
+        prompt = chat.call_args.args[0][0].content
+        self.assertIn(empty.field.name, prompt)
+        self.assertNotIn("Disabled", prompt)
+        self.assertNotIn("Filled", prompt)
+        self.assertFalse(self.document.custom_fields.filter(field=invoice).exists())
+
+        invoice.description = "Include leading zeros"
+        invoice.save()
+        self.client.get(url)
+        self.assertEqual(chat.call_count, 2)
+        self.assertIn(invoice.description, chat.call_args.args[0][0].content)
+        invoice.ai_suggestions = False
+        invoice.save()
+        self.assertEqual(self.client.get(url).json()["custom_fields"], {})
+        self.assertEqual(chat.call_count, 3)
+        self.assertNotIn(invoice.name, chat.call_args.args[0][0].content)
+
+        requester = UserFactory()
+        grant_global(requester, "view_document", "change_document")
+        self.client.force_login(user=requester)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("custom_fields", response.json())
+        self.assertNotIn(empty.field.name, chat.call_args.args[0][0].content)
+
     @patch("documents.views.get_llm_suggestion_cache")
     @patch("documents.views.refresh_llm_suggestions_cache")
     @override_settings(
@@ -528,6 +588,7 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
             self.document,
             self.user,
             None,
+            extraction=None,
         )
 
     @patch("paperless_ai.ai_classifier.get_ai_document_classification")
@@ -559,6 +620,7 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
             self.document,
             self.user,
             "de-de",
+            extraction=None,
         )
         self.assertEqual(
             get_llm_suggestion_cache(
@@ -598,6 +660,7 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
             self.document,
             self.user,
             "fr-fr",
+            extraction=None,
         )
         self.assertEqual(
             get_llm_suggestion_cache(
@@ -717,6 +780,7 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
             self.document,
             second_user,
             None,
+            extraction=None,
         )
         self.assertIsNotNone(
             get_llm_suggestion_cache(

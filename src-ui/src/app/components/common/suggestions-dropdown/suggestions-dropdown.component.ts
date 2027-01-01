@@ -41,6 +41,7 @@ export class SuggestionsDropdownComponent {
   readonly appliedStoragePath = input<number>(null)
   readonly appliedTitle = input<string>(null)
   readonly appliedCreated = input<string>(null)
+  readonly customFieldSuggestionCount = input(0)
 
   @Output()
   getSuggestions: EventEmitter<SuggestionSource> = new EventEmitter()
@@ -145,7 +146,8 @@ export class SuggestionsDropdownComponent {
     return (
       this.reusableSuggestions +
       this.unappliedTitleSuggestions +
-      this.unappliedDateSuggestions
+      this.unappliedDateSuggestions +
+      this.customFieldSuggestionCount()
     )
   }
 
@@ -181,7 +183,8 @@ export class SuggestionsDropdownComponent {
       !suggestions.suggested_document_types?.length &&
       !suggestions.storage_paths?.length &&
       !suggestions.suggested_storage_paths?.length &&
-      !suggestions.dates?.length
+      !suggestions.dates?.length &&
+      !this.customFieldSuggestionCount()
     )
   }
 }

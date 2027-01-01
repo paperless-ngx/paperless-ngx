@@ -903,6 +903,16 @@ class EmailDocumentDetailSchema(EmailSerializer):
             200: inline_serializer(
                 name="AISuggestions",
                 fields={
+                    "custom_fields": serializers.DictField(
+                        required=False,
+                        child=inline_serializer(
+                            name="CustomFieldSuggestion",
+                            fields={
+                                "value": serializers.JSONField(),
+                                "quote": serializers.CharField(),
+                            },
+                        ),
+                    ),
                     "title": serializers.CharField(allow_null=True),
                     "correspondents": serializers.ListField(
                         child=serializers.IntegerField(),
@@ -1644,6 +1654,7 @@ class DocumentViewSet(
 
         from paperless_ai.ai_classifier import get_ai_document_classification
         from paperless_ai.ai_classifier import get_llm_output_language
+        from paperless_ai.custom_fields import FieldExtraction
         from paperless_ai.matching import extract_unmatched_names
         from paperless_ai.matching import match_correspondents_by_name
         from paperless_ai.matching import match_document_types_by_name
@@ -1658,6 +1669,11 @@ class DocumentViewSet(
             ai_config=ai_config,
             user=request.user,
         )
+        extraction = (
+            FieldExtraction.for_document(doc)
+            if request.user.has_perm("documents.view_customfield")
+            else None
+        )
         # The variant is stored with each cache entry. Keep instruction text out of it.
         instructions = ai_config.llm_additional_instructions
         llm_cache_backend = ":".join(
@@ -1670,6 +1686,9 @@ class DocumentViewSet(
                 f"context={ai_config.llm_context_size}",
                 hashlib.sha256(instructions.encode()).hexdigest()
                 if instructions
+                else "",
+                "fields=" + hashlib.sha256(extraction.definitions.encode()).hexdigest()
+                if extraction
                 else "",
                 f"user={request.user.pk}",
             )
@@ -1699,6 +1718,7 @@ class DocumentViewSet(
                     doc,
                     request.user,
                     output_language,
+                    extraction=extraction,
                 )
             except ValueError as exc:
                 logger.exception(
@@ -1820,6 +1840,8 @@ class DocumentViewSet(
             ),
             "dates": llm_suggestions["dates"],
         }
+        if extraction:
+            resp_data["custom_fields"] = llm_suggestions.get("custom_fields", {})
 
         return Response(resp_data)
 

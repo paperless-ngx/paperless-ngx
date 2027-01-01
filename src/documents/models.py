@@ -1369,6 +1369,17 @@ class CustomField(models.Model):
 
     name = models.CharField(max_length=128)
 
+    description = models.TextField(_("description"), blank=True)
+
+    AI_SUGGESTION_TYPES = (
+        FieldDataType.STRING,
+        FieldDataType.DATE,
+        FieldDataType.INT,
+        FieldDataType.FLOAT,
+        FieldDataType.MONETARY,
+    )
+    ai_suggestions = models.BooleanField(_("enable AI suggestions"), default=False)
+
     data_type = models.CharField(
         _("data type"),
         max_length=50,

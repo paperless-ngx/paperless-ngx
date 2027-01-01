@@ -13,6 +13,7 @@ from paperless_ai.base_model import TaxonomyChoiceDict
 from paperless_ai.base_model import classification_suggestions_to_model
 from paperless_ai.client import AIClient
 from paperless_ai.client import classification_prompt_budget
+from paperless_ai.custom_fields import FieldExtraction
 from paperless_ai.db import db_connection_released
 from paperless_ai.indexing import retrieve_similar_nodes
 from paperless_ai.prompts.context import ClassificationPromptContext
@@ -106,6 +107,10 @@ def get_llm_output_language(ai_config: AIConfig, user: User | None) -> str | Non
     return output_language
 
 
+class PromptTooLargeError(ValueError):
+    pass
+
+
 def build_classification_prompt(
     document: Document,
     config: AIConfig,
@@ -113,12 +118,14 @@ def build_classification_prompt(
     context: list[str] | None = None,
     *,
     workflow_instructions: str = "",
+    extraction: FieldExtraction | None = None,
 ) -> tuple[str, TaxonomyCandidates]:
     """Fit the rendered prompt in one window and allow only IDs shown to the model."""
     from llama_index.core.utils import get_tokenizer
 
     tokenize = get_tokenizer()
-    budget = classification_prompt_budget(config)
+    budget = classification_prompt_budget(config, extraction)
+    definitions = extraction.definitions if extraction else ""
     filename = document.filename or ""
     content = document.get_effective_content() or ""
     candidates = candidates or empty_taxonomy_candidates()
@@ -134,6 +141,7 @@ def build_classification_prompt(
                 has_candidates=bool(taxonomy),
                 additional_instructions=config.llm_additional_instructions,
                 workflow_instructions=workflow_instructions.strip(),
+                custom_fields=definitions,
             ),
         )
         if not examples:
@@ -154,6 +162,9 @@ def build_classification_prompt(
     if taxonomy and len(tokenize(render(""))) + reserved > budget:
         candidates = empty_taxonomy_candidates()
         taxonomy = ""
+
+    if extraction and len(tokenize(render(""))) + reserved > budget:
+        raise PromptTooLargeError
 
     # Bound work on large OCR results to eight characters per available
     # token, then search for a length that fits the fully rendered prompt.
@@ -182,7 +193,7 @@ def build_classification_prompt(
             high = size - 1
     if best is None:
         msg = "PAPERLESS_AI_LLM_CONTEXT_SIZE is too small for the classification prompt"
-        raise ValueError(msg)
+        raise PromptTooLargeError(msg)
     return best, candidates
 
 
@@ -333,17 +344,32 @@ def get_ai_document_classification(
     output_language: str | None = None,
     *,
     workflow_instructions: str = "",
+    extraction: FieldExtraction | None = None,
 ) -> ClassificationSuggestions:
     ai_config = AIConfig()
 
     candidates, context = get_taxonomy_context(document, user)
-    prompt, candidates = build_classification_prompt(
-        document,
-        ai_config,
-        candidates=candidates,
-        context=context,
-        workflow_instructions=workflow_instructions,
-    )
+
+    def build(fields: FieldExtraction | None) -> tuple[str, TaxonomyCandidates]:
+        return build_classification_prompt(
+            document,
+            ai_config,
+            candidates=candidates,
+            context=context,
+            workflow_instructions=workflow_instructions,
+            extraction=fields,
+        )
+
+    try:
+        prompt, candidates = build(extraction)
+    except PromptTooLargeError:
+        if not extraction:
+            raise
+        logger.warning(
+            "Skipping custom field extraction to fit the classification context",
+        )
+        extraction = None
+        prompt, candidates = build(None)
 
     client = AIClient()
     # Hand the pooled DB connection back while the (slow) LLM query runs so it
@@ -352,6 +378,7 @@ def get_ai_document_classification(
         result = client.run_llm_query(
             prompt,
             allowed_candidate_ids=_candidate_id_allowlist(candidates),
+            extraction=extraction,
         )
         suggestions = parse_ai_response(result)
         if output_language:
@@ -380,4 +407,6 @@ def get_ai_document_classification(
                 storage_paths=_localized_choice("storage_paths"),
                 dates=suggestions["dates"],
             )
+    if extraction:
+        suggestions["custom_fields"] = result.get("custom_fields", {})
     return suggestions

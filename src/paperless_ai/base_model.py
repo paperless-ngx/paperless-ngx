@@ -1,5 +1,6 @@
 from typing import Any
 from typing import Final
+from typing import NotRequired
 from typing import TypedDict
 
 from pydantic import BaseModel
@@ -205,6 +206,7 @@ class ClassificationSuggestions(TypedDict):
     document_types: TaxonomyChoiceDict
     storage_paths: TaxonomyChoiceDict
     dates: list[str]
+    custom_fields: NotRequired[dict[int, dict[str, str | int | float]]]
 
 
 def model_to_classification_suggestions(

@@ -1,0 +1,8 @@
+<button type="button" class="btn btn-sm btn-link p-0 border-0 align-baseline text-break"
+  [ngbTooltip]="suggestion().quote" container="body" (click)="accepted.emit()">
+  @if (add()) {
+    {{ field().name }} ({{ formattedValue() }})
+  } @else {
+    {{ formattedValue() }}
+  }
+</button>

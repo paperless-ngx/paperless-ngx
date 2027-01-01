@@ -50,6 +50,7 @@ import { Document, DocumentVersionInfo } from 'src/app/data/document'
 import { DocumentMetadata } from 'src/app/data/document-metadata'
 import { DocumentNote } from 'src/app/data/document-note'
 import {
+  CustomFieldSuggestion,
   DocumentSuggestions,
   mergeSuggestions,
 } from 'src/app/data/document-suggestions'
@@ -143,6 +144,7 @@ import { ShareLinksDialogComponent } from '../common/share-links-dialog/share-li
 import { SuggestionsDropdownComponent } from '../common/suggestions-dropdown/suggestions-dropdown.component'
 import { DocumentNotesComponent } from '../document-notes/document-notes.component'
 import { ComponentWithPermissions } from '../with-permissions/with-permissions.component'
+import { CustomFieldSuggestionComponent } from './custom-field-suggestion.component'
 import { DocumentBarcodesComponent } from './document-barcodes/document-barcodes.component'
 import { DocumentHistoryComponent } from './document-history/document-history.component'
 import { DocumentVersionDropdownComponent } from './document-version-dropdown/document-version-dropdown.component'
@@ -180,6 +182,7 @@ interface IncomingDocumentUpdate {
   imports: [
     PageHeaderComponent,
     CustomFieldsDropdownComponent,
+    CustomFieldSuggestionComponent,
     DocumentNotesComponent,
     DocumentHistoryComponent,
     CheckComponent,
@@ -2056,44 +2059,83 @@ export class DocumentDetailComponent
     return this.customFields()?.find((f) => f.id === instance.field)
   }
 
+  get customFieldSuggestions() {
+    const attached = new Map<number, CustomFieldSuggestion>()
+    const newFields: CustomField[] = []
+    const suggestions = this.suggestions()?.custom_fields
+    if (suggestions && this.userCanEdit) {
+      const values = new Map(
+        this.customFieldFormFields.controls.map(({ value }) => [
+          value.field,
+          value.value,
+        ])
+      )
+      for (const field of this.customFields() ?? []) {
+        const suggestion = suggestions[field.id]
+        if (!suggestion) continue
+        if (!values.has(field.id)) {
+          newFields.push(field)
+        } else if (
+          values.get(field.id) == null ||
+          values.get(field.id) === ''
+        ) {
+          attached.set(field.id, suggestion)
+        }
+      }
+    }
+    return { attached, newFields }
+  }
+
+  acceptFieldSuggestion(fieldId: number) {
+    const suggestion = this.customFieldSuggestions.attached.get(fieldId)
+    if (!suggestion) return
+    const control = this.customFieldFormFields.controls
+      .find((group) => group.value.field === fieldId)
+      .get('value')
+    control.markAsDirty()
+    control.setValue(suggestion.value)
+  }
+
   public getCustomFieldError(index: number) {
     const fieldError = this.error()?.custom_fields?.[index]
     return fieldError?.['non_field_errors'] ?? fieldError?.['value']
   }
 
-  private updateFormForCustomFields(emitEvent: boolean = false) {
-    this.customFieldFormFields.clear({ emitEvent: false })
-    this.document().custom_fields?.forEach((fieldInstance) => {
-      this.customFieldFormFields.push(
-        new FormGroup({
-          field: new FormControl(fieldInstance.field),
-          value: new FormControl(fieldInstance.value),
-        }),
-        { emitEvent }
-      )
+  private customFieldGroup(field: number, value: CustomFieldInstance['value']) {
+    return new FormGroup({
+      field: new FormControl(field),
+      value: new FormControl(value),
     })
   }
 
-  public addField(field: CustomField) {
-    this.document().custom_fields.push({
-      field: field.id,
-      value: null,
-      document: this.documentId(),
-      created: new Date(),
+  private updateFormForCustomFields() {
+    this.customFieldFormFields.clear({ emitEvent: false })
+    this.document().custom_fields?.forEach(({ field, value }) => {
+      this.customFieldFormFields.push(this.customFieldGroup(field, value), {
+        emitEvent: false,
+      })
     })
-    this.updateFormForCustomFields(true)
-    this.documentForm.get('custom_fields').markAsDirty()
-    this.documentForm.updateValueAndValidity()
+  }
+
+  public addField(field: CustomField, value: string | number = null) {
+    const fields = this.customFieldFormFields
+    if (
+      !this.userCanEdit ||
+      fields.controls.some((c) => c.value.field === field.id)
+    )
+      return
+    fields.markAsDirty()
+    fields.push(this.customFieldGroup(field.id, value))
   }
 
   public removeField(fieldInstance: CustomFieldInstance) {
-    this.document().custom_fields.splice(
-      this.document().custom_fields.indexOf(fieldInstance),
-      1
+    const fields = this.customFieldFormFields
+    const index = fields.controls.findIndex(
+      (group) => group.value.field === fieldInstance.field
     )
-    this.updateFormForCustomFields(true)
-    this.documentForm.get('custom_fields').markAsDirty()
-    this.documentForm.updateValueAndValidity()
+    if (index < 0) return
+    fields.markAsDirty()
+    fields.removeAt(index)
   }
 
   editPdf() {

@@ -85,6 +85,7 @@ class TestCustomFieldsAPI(DirectoriesMixin, APITestCase):
                     {
                         "data_type": field_type,
                         "name": name,
+                        "description": "Shown when editing a document.",
                     },
                 ),
                 content_type="application/json",
@@ -95,6 +96,8 @@ class TestCustomFieldsAPI(DirectoriesMixin, APITestCase):
 
             self.assertEqual(data["name"], name)
             self.assertEqual(data["data_type"], field_type)
+            self.assertEqual(data["description"], "Shown when editing a document.")
+            self.assertFalse(data["ai_suggestions"])
 
         resp = self.client.post(
             self.ENDPOINT,
@@ -123,6 +126,19 @@ class TestCustomFieldsAPI(DirectoriesMixin, APITestCase):
                 {"label": "Option 2", "id": "def-456"},
             ],
         )
+
+    def test_opt_in_to_ai_suggestions(self) -> None:
+        for kind, expected in (
+            ("date", status.HTTP_201_CREATED),
+            ("documentlink", status.HTTP_400_BAD_REQUEST),
+        ):
+            response = self.client.post(
+                self.ENDPOINT,
+                {"name": kind, "data_type": kind, "ai_suggestions": True},
+                format="json",
+            )
+            self.assertEqual(response.status_code, expected)
+        self.assertTrue(CustomField.objects.get(name="date").ai_suggestions)
 
     def test_create_custom_field_nonunique_name(self) -> None:
         """

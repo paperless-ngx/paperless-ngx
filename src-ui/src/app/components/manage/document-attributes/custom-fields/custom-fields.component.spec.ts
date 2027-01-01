@@ -21,6 +21,7 @@ import {
   CustomFieldQueryOperator,
 } from 'src/app/data/custom-field-query'
 import { FILTER_CUSTOM_FIELDS_QUERY } from 'src/app/data/filter-rule-type'
+import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import {
@@ -135,6 +136,28 @@ describe('CustomFieldsComponent', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0].cells[0].colSpan).toBe(3)
     expect(rows[0].textContent).toContain('No fields defined.')
+  })
+
+  it('shows descriptions independently of the AI opt-in indicator', () => {
+    const description = 'Total including taxes and fees'
+    component.fields.set([
+      { ...fields[0], description, ai_suggestions: true },
+      fields[1],
+    ])
+    settingsService.set(SETTINGS_KEYS.AI_ENABLED, false)
+    fixture.detectChanges()
+    const rows = fixture.debugElement.queryAll(By.css('tbody tr'))
+    const detail = rows[0].query(By.css('.field-description'))
+    expect(detail.nativeElement.textContent).toBe(description)
+    expect(detail.classes['text-truncate']).toBe(true)
+    expect(rows[1].query(By.css('.field-description'))).toBeNull()
+
+    const stars = By.css('pngx-bs-icon[name="stars"]')
+    expect(rows[0].query(stars)).toBeNull()
+    settingsService.set(SETTINGS_KEYS.AI_ENABLED, true)
+    fixture.detectChanges()
+    expect(rows[0].query(stars)).toBeTruthy()
+    expect(rows[1].query(stars)).toBeNull()
   })
 
   it('links each mobile actions menu to its own toggle', () => {

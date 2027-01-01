@@ -333,7 +333,7 @@ def test_model_conversion_matches_internal_typed_dict_keys():
         - It is converted to ClassificationSuggestions
     THEN:
         - The converted dict's keys exactly match ClassificationSuggestions'
-          declared keys
+          required keys
         - The converted tags dict's keys exactly match TaxonomyChoiceDict's
           declared keys
     """
@@ -341,7 +341,7 @@ def test_model_conversion_matches_internal_typed_dict_keys():
     suggestions = model_to_classification_suggestions(schema)
 
     assert set(suggestions.keys()) == set(
-        ClassificationSuggestions.__annotations__.keys(),
+        ClassificationSuggestions.__required_keys__,
     )
     assert set(suggestions["tags"].keys()) == set(
         TaxonomyChoiceDict.__annotations__.keys(),

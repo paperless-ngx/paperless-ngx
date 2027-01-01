@@ -57,7 +57,7 @@ export class MonetaryComponent extends AbstractInputComponent<string> {
     this.currency = this.parseCurrencyCode(newValue)
     this.monetaryValue = this.parseMonetaryValue(newValue, true)
 
-    this.value = this.getFullValue()
+    super.writeValue(this.getFullValue())
   }
 
   public monetaryValueChange(fixed: boolean = false): void {
