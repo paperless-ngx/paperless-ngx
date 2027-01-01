@@ -38,7 +38,7 @@ repos:
           - json
   # See https://github.com/prettier/prettier/issues/15742 for the fork reason
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: 'v3.10.1'
+    rev: 'v3.10.3'
     hooks:
       - id: prettier
         types_or:
@@ -46,22 +46,22 @@ repos:
           - ts
           - markdown
         additional_dependencies:
-          - prettier@3.10.1
+          - prettier@3.10.3
           - 'prettier-plugin-organize-imports@4.3.0'
   # Python hooks
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-check
       - id: ruff-format
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: "v2.31.2"
+    rev: "v2.31.6"
     hooks:
       - id: pyproject-fmt
         additional_dependencies: [tomli]
   # Dockerfile hooks
   - repo: https://github.com/AleksaC/hadolint-py
-    rev: v2.15.1
+    rev: v2.17.0
     hooks:
       - id: hadolint
   # Shell script hooks
@@ -74,7 +74,7 @@ repos:
         args:
           - "--tab"
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: "v0.11.0.1"
+    rev: "v0.12.0.1"
     hooks:
       - id: shellcheck
   - repo: https://github.com/google/yamlfmt
