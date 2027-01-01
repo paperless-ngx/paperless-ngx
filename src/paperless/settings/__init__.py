@@ -488,6 +488,7 @@ def _parse_paperless_url():
 
 
 PAPERLESS_URL = _parse_paperless_url()
+MCP_ENABLED = get_bool_from_env("PAPERLESS_MCP_ENABLED")
 
 
 def _get_allauth_trusted_proxy_count(trusted_proxies: list[str]) -> int:

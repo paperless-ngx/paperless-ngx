@@ -60,6 +60,99 @@ The REST api provides five different forms of authentication.
     [here](authentication.md#openid-connect-and-social-authentication) for more
     information on social accounts.
 
+## Model Context Protocol (MCP) {#mcp}
+
+The optional MCP server lets a client search and read documents using the
+same permissions as the REST API. It works without Paperless AI.
+
+1. Set `PAPERLESS_MCP_ENABLED=true` and set `PAPERLESS_URL` to your instance's
+   origin, for example `https://paperless.example.com`. Restart the web server.
+2. Create an [API token](#authorization) for a user with permission to view
+   the documents you want to share.
+3. Connect your client using Streamable HTTP at
+   `https://paperless.example.com/mcp/`. Include any configured path prefix
+   before `/mcp/`. Send either `Authorization: Bearer <token>` or
+   `Authorization: Token <token>`. OAuth sign-in is not supported.
+
+!!! warning
+
+    All current MCP tools are read-only, but the token retains all of the user's
+    REST API permissions. Consider using a dedicated account with limited access
+    and connect only to clients you trust. Document text may be sent to the
+    client's model provider.
+
+For the local client examples below, set `PAPERLESS_API_TOKEN` in the
+client's environment to the token value alone. Replace the example URL
+with your own.
+
+### Codex
+
+Add the following to [Codex's configuration](https://developers.openai.com/codex/config-reference/)
+in `~/.codex/config.toml` and restart Codex.
+
+```toml
+[mcp_servers.paperless]
+url = "https://paperless.example.com/mcp/"
+bearer_token_env_var = "PAPERLESS_API_TOKEN"
+```
+
+### Claude Code
+
+Register the server with [Claude Code](https://code.claude.com/docs/en/mcp).
+In a POSIX shell, the single quotes keep the token reference in the
+configuration so Claude Code can expand it at runtime.
+
+```sh
+claude mcp add --transport http paperless https://paperless.example.com/mcp/ \
+  --header 'Authorization: Bearer ${PAPERLESS_API_TOKEN}'
+```
+
+### Claude Desktop and web
+
+Add a [custom connector](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
+with the MCP URL. Under **Request headers**, add `Authorization` with the
+value `Bearer <token>`, replacing `<token>` with your API token. Remote
+connectors run from Anthropic's cloud, so a server reachable only from
+your local network requires a supported tunnel.
+
+### Using the tools
+
+Try asking “What are my newest untagged documents?” or “Find my
+electricity bills from 2025 and link to each document.”
+
+`search_documents` lists documents when called without arguments. Combine
+the following filters to narrow the results.
+
+| Argument                                | Behavior                                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `query`                                 | Run a [full-text search](searching.md#basic-usage_searching) with match highlights.                        |
+| `correspondent`, `document_type`, `tag` | Match a complete name, ignoring case.                                                                      |
+| `created_after`, `created_before`       | Filter by document date in `YYYY-MM-DD` format. Both dates are inclusive.                                  |
+| `inbox`, `untagged`                     | Set either to `true` or `false` to include or exclude matching documents.                                  |
+| `ordering`                              | Sort by `created`, `added` or `title`. Prefix with `-` for descending order. Omit for full-text relevance. |
+| `more_like_id`                          | Find documents similar to a document ID, ranked by relevance. Omit `query` and `ordering`.                 |
+
+Results include links to Paperless, archive serial numbers and metadata
+names the user can view. For example, `search_documents(inbox=true,
+ordering="-added")` lists the most recently added inbox documents first.
+
+Use `get_document(document_id)` to read a result's extracted text and
+custom field values. To read long documents in parts, pass a zero-based
+character `offset` and a character `limit`. For example,
+`get_document(document_id=42, offset=1000, limit=500)` returns up to 500
+characters starting at character 1001. `content_length` gives the full
+text length.
+
+Use `list_tags`, `list_correspondents`, `list_document_types`,
+`list_custom_fields` and `list_storage_paths` to discover IDs and names.
+Each requires the corresponding view permission and accepts an optional
+`name` substring, ignoring case. Custom fields include their type and
+available select options.
+
+Search and list tools accept `page` (starting at 1) and `page_size`
+(1–50). The defaults are 10 documents or 25 metadata items per page.
+Check `count` for the total and `has_more` before requesting the next page.
+
 ## Searching for documents
 
 Full text searching is available on the `/api/documents/` endpoint. The
