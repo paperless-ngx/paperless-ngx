@@ -2653,6 +2653,44 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             {cf_string.id: "a string", cf_int.id: 123},
         )
 
+    def test_upload_with_documentlink_to_unpermitted_document(self) -> None:
+        """
+        GIVEN:
+            - A user who may upload, and another user's document
+        WHEN:
+            - They upload with a document link custom field pointing at it
+        THEN:
+            - The upload is refused, as the same link is on update
+        """
+        # A real id, so a wrongly accepted upload renders a response and fails
+        self.consume_file_mock.return_value = celery.result.AsyncResult(
+            id=str(uuid.uuid4()),
+        )
+        user = UserFactory()
+        grant_global(user, "add_document")
+        self.client.force_authenticate(user=user)
+        other = DocumentFactory(owner=UserFactory())
+        cf_link = CustomField.objects.create(
+            name="link",
+            data_type=CustomField.FieldDataType.DOCUMENTLINK,
+        )
+
+        with SimpleUploadedFile(
+            "simple.pdf",
+            SIMPLE_DIGITAL_PDF.read_bytes(),
+            content_type="application/pdf",
+        ) as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {
+                    "document": f,
+                    "custom_fields": json.dumps({str(cf_link.id): [other.id]}),
+                },
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.consume_file_mock.assert_not_called()
+
     def test_upload_with_custom_fields_errors(self) -> None:
         """
         GIVEN: A document with a source file

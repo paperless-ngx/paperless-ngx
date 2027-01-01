@@ -2484,7 +2484,10 @@ class PostDocumentSerializer(serializers.Serializer[dict[str, Any]]):
         if isinstance(custom_fields, int):
             custom_fields = [custom_fields]
         if isinstance(custom_fields, dict):
-            custom_field_serializer = CustomFieldInstanceSerializer()
+            # The context carries the request, for the document link permission check
+            custom_field_serializer = CustomFieldInstanceSerializer(
+                context=self.context,
+            )
             normalized = {}
             for field_id, value in custom_fields.items():
                 try:
