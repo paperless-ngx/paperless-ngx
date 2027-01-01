@@ -9,6 +9,9 @@ from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework.test import APITestCase
 
+from paperless_ai.chat_history import MAX_CHAT_HISTORY_MESSAGE_LENGTH
+from paperless_ai.chat_history import MAX_CHAT_HISTORY_MESSAGES
+from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_testing.factories import UserFactory
 from paperless_testing.permissions import grant_global
 
@@ -167,3 +170,128 @@ class TestChatStreamingViewUnrestrictedFlag:
         assert (
             mocked_stream_chat.call_args.kwargs["unrestricted"] is expected_unrestricted
         )
+
+
+@pytest.mark.django_db
+class TestChatStreamingViewHistory:
+    @pytest.fixture
+    def mocked_stream_chat(self, mocker: MockerFixture) -> mock.MagicMock:
+        mocker.patch("documents.views.AIConfig").return_value.ai_enabled = True
+        return mocker.patch(
+            "paperless_ai.chat.stream_chat_with_documents",
+            return_value=iter(()),
+        )
+
+    def test_history_defaults_to_empty(
+        self,
+        admin_client: APIClient,
+        mocked_stream_chat: mock.MagicMock,
+    ) -> None:
+        """
+        GIVEN:
+            - A chat request without a history field
+        WHEN:
+            - It is posted
+        THEN:
+            - stream_chat_with_documents receives an empty history
+        """
+        resp = admin_client.post(
+            "/api/documents/chat/",
+            data={"q": "What was the invoice amount?"},
+            format="json",
+        )
+
+        assert resp.status_code == status.HTTP_200_OK
+        assert mocked_stream_chat.call_args.kwargs["history"] == []
+
+    def test_history_is_passed_through(
+        self,
+        admin_client: APIClient,
+        mocked_stream_chat: mock.MagicMock,
+    ) -> None:
+        """
+        GIVEN:
+            - A follow-up question with the previous turn as history
+        WHEN:
+            - It is posted
+        THEN:
+            - stream_chat_with_documents receives the history in order
+        """
+        resp = admin_client.post(
+            "/api/documents/chat/",
+            data={
+                "q": "What was the invoice amount?",
+                "history": [
+                    {
+                        "role": "user",
+                        "content": "At which company were the carpets cleaned?",
+                    },
+                    {
+                        "role": "assistant",
+                        "content": "BrightClean Carpet Services Ltd.",
+                    },
+                ],
+            },
+            format="json",
+        )
+
+        assert resp.status_code == status.HTTP_200_OK
+        assert mocked_stream_chat.call_args.kwargs["history"] == [
+            ChatHistoryMessage(
+                role="user",
+                content="At which company were the carpets cleaned?",
+            ),
+            ChatHistoryMessage(
+                role="assistant",
+                content="BrightClean Carpet Services Ltd.",
+            ),
+        ]
+
+    @pytest.mark.parametrize(
+        "history",
+        [
+            pytest.param(
+                [{"role": "user", "content": "hi"}] * (MAX_CHAT_HISTORY_MESSAGES + 1),
+                id="too_many_messages",
+            ),
+            pytest.param(
+                [
+                    {
+                        "role": "user",
+                        "content": "x" * (MAX_CHAT_HISTORY_MESSAGE_LENGTH + 1),
+                    },
+                ],
+                id="message_too_long",
+            ),
+            pytest.param(
+                [{"role": "system", "content": "hi"}],
+                id="invalid_role",
+            ),
+            pytest.param(
+                [{"role": "user", "content": ""}],
+                id="empty_content",
+            ),
+        ],
+    )
+    def test_invalid_history_is_rejected(
+        self,
+        admin_client: APIClient,
+        mocked_stream_chat: mock.MagicMock,
+        history: list[dict[str, str]],
+    ) -> None:
+        """
+        GIVEN:
+            - A chat request whose history breaks one of the limits
+        WHEN:
+            - It is posted
+        THEN:
+            - The request is rejected and the chat is never started
+        """
+        resp = admin_client.post(
+            "/api/documents/chat/",
+            data={"q": "What was the invoice amount?", "history": history},
+            format="json",
+        )
+
+        assert resp.status_code == status.HTTP_400_BAD_REQUEST
+        mocked_stream_chat.assert_not_called()

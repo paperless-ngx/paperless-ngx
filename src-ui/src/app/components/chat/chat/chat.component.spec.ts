@@ -6,7 +6,11 @@ import { NavigationEnd, Router } from '@angular/router'
 import { RouterTestingModule } from '@angular/router/testing'
 import { Subject } from 'rxjs'
 import {
-  CHAT_METADATA_DELIMITER,
+  CHAT_HISTORY_MAX_MESSAGE_LENGTH,
+  CHAT_HISTORY_MAX_MESSAGES,
+  ChatEvent,
+  ChatEventType,
+  ChatMessage,
   ChatService,
 } from 'src/app/services/chat.service'
 import { ChatComponent } from './chat.component'
@@ -17,7 +21,7 @@ describe('ChatComponent', () => {
   let chatService: ChatService
   let router: Router
   let routerEvents$: Subject<NavigationEnd>
-  let mockStream$: Subject<string>
+  let mockStream$: Subject<ChatEvent>
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -35,7 +39,7 @@ describe('ChatComponent', () => {
       .spyOn(router, 'events', 'get')
       .mockReturnValue(routerEvents$.asObservable())
     chatService = TestBed.inject(ChatService)
-    mockStream$ = new Subject<string>()
+    mockStream$ = new Subject<ChatEvent>()
     jest
       .spyOn(chatService, 'streamChat')
       .mockReturnValue(mockStream$.asObservable())
@@ -80,12 +84,12 @@ describe('ChatComponent', () => {
     expect(messagesEl.querySelector('.spinner-border')).not.toBeNull()
     expect(messagesEl.textContent).toContain('Thinking...')
 
-    mockStream$.next('Hi')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi' })
     expect(component.messages()[1].content).toBe('H')
     fixture.detectChanges()
     expect(messagesEl.querySelector('.spinner-border')).toBeNull()
     expect(messagesEl.querySelector('.chat-markdown.streaming')).not.toBeNull()
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: ' there' })
     // advance time to process the typewriter effect
     await jest.runAllTimersAsync()
     await fixture.whenStable()
@@ -106,13 +110,15 @@ describe('ChatComponent', () => {
     )
   })
 
-  it('should parse references from the metadata trailer without showing it', () => {
+  it('should keep references separate from the answer', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next(
-      `Hi there${CHAT_METADATA_DELIMITER}{"references":[{"id":42,"title":"Bread Recipe"}]}`
-    )
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
+    mockStream$.next({
+      type: ChatEventType.REFERENCES,
+      data: [{ id: 42, title: 'Bread Recipe' }],
+    })
     jest.advanceTimersByTime(1000)
 
     expect(component.messages()[1].content).toBe('Hi there')
@@ -125,9 +131,11 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next(
-      `Hi there${CHAT_METADATA_DELIMITER}{"references":[{"id":42,"title":"Bread Recipe"}]}`
-    )
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
+    mockStream$.next({
+      type: ChatEventType.REFERENCES,
+      data: [{ id: 42, title: 'Bread Recipe' }],
+    })
     fixture.detectChanges()
     expect(fixture.nativeElement.querySelector('.chat-references')).toBeNull()
 
@@ -140,36 +148,245 @@ describe('ChatComponent', () => {
     expect(link.getAttribute('href')).toContain('/documents/42')
   })
 
-  it('should remove delimiter fragments that were already streamed', () => {
+  it('should send previous messages as history', () => {
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    component.input.set('How much was it?')
+    component.sendMessage()
+
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      undefined,
+      'How much was it?',
+      [
+        { role: 'user', content: 'Who cleaned the carpets?' },
+        { role: 'assistant', content: 'BrightClean.' },
+      ]
+    )
+  })
+
+  it('should leave out failed, empty and streaming messages from history', () => {
+    component.messages.set([
+      { role: 'user', content: 'First question' },
+      { role: 'assistant', content: 'Oops', isError: true },
+      { role: 'assistant', content: '   ' },
+      { role: 'assistant', content: 'Partial', isStreaming: true },
+    ])
+    component.input.set('Next question')
+    component.sendMessage()
+
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      undefined,
+      'Next question',
+      [{ role: 'user', content: 'First question' }]
+    )
+  })
+
+  it('should cap history to the most recent messages and the length limit', () => {
+    const messages: ChatMessage[] = Array.from(
+      { length: CHAT_HISTORY_MAX_MESSAGES + 2 },
+      (_, i) => ({
+        role: i % 2 === 0 ? 'user' : 'assistant',
+        content: `${i}`.padEnd(CHAT_HISTORY_MAX_MESSAGE_LENGTH + 10, 'x'),
+      })
+    )
+    component.messages.set(messages)
+    component.input.set('Next question')
+    component.sendMessage()
+
+    const history = (chatService.streamChat as jest.Mock).mock.calls[0][2]
+    expect(history).toHaveLength(CHAT_HISTORY_MAX_MESSAGES)
+    expect(history[0].content.startsWith('2')).toBe(true)
+    expect(
+      history.every(
+        (m: ChatMessage) => m.content.length === CHAT_HISTORY_MAX_MESSAGE_LENGTH
+      )
+    ).toBe(true)
+  })
+
+  it('should archive the conversation when the document changes', () => {
+    component.ngOnInit()
+    const previous: ChatMessage[] = [
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ]
+    component.messages.set(previous)
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    expect(component.messages()).toEqual([])
+    expect(component.previousConversations()).toEqual([
+      { label: undefined, messages: previous },
+    ])
+    expect(component.conversationLabel()).toBe('Now asking about this document')
+
+    component.input.set('How much was it?')
+    component.sendMessage()
+
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      7,
+      'How much was it?',
+      []
+    )
+  })
+
+  it('should label the divider when returning to all documents', () => {
+    component.ngOnInit()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    component.messages.set([{ role: 'user', content: 'Doc question' }])
+    routerEvents$.next(new NavigationEnd(2, '/dashboard', '/dashboard'))
+
+    expect(component.conversationLabel()).toBe('Now asking about all documents')
+  })
+
+  it('should keep each earlier conversation with the label it started with', () => {
+    component.ngOnInit()
+    component.messages.set([{ role: 'user', content: 'First' }])
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    component.messages.set([{ role: 'user', content: 'Second' }])
+    component.startNewConversation()
+    component.messages.set([{ role: 'user', content: 'Third' }])
+    fixture.detectChanges()
+
+    expect(component.previousConversations()).toEqual([
+      { label: undefined, messages: [{ role: 'user', content: 'First' }] },
+      {
+        label: 'Now asking about this document',
+        messages: [{ role: 'user', content: 'Second' }],
+      },
+    ])
+    expect(component.conversationLabel()).toBe('New chat')
+    const dividers = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('.chat-divider')
+    ).map((d) => d.textContent.trim())
+    expect(dividers).toEqual(['Now asking about this document', 'New chat'])
+  })
+
+  it('should not archive an empty conversation', () => {
+    component.ngOnInit()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    routerEvents$.next(new NavigationEnd(2, '/documents/8', '/documents/8'))
+
+    expect(component.previousConversations()).toEqual([])
+    expect(component.conversationLabel()).toBeUndefined()
+  })
+
+  it('should relabel an empty conversation instead of archiving it', () => {
+    component.ngOnInit()
+    component.messages.set([{ role: 'user', content: 'Question' }])
+    component.startNewConversation()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    expect(component.previousConversations()).toHaveLength(1)
+    expect(component.conversationLabel()).toBe('Now asking about this document')
+  })
+
+  it('should keep updating an answer archived while it streams', async () => {
+    component.ngOnInit()
+    component.input.set('Hello')
+    component.sendMessage()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi' })
+    await jest.runAllTimersAsync()
+
+    expect(component.previousConversations()[0].messages[1].content).toBe('Hi')
+  })
+
+  it('should keep history when navigating within the same document', () => {
+    component.ngOnInit()
+    routerEvents$.next(new NavigationEnd(1, '/documents/7', '/documents/7'))
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    routerEvents$.next(
+      new NavigationEnd(2, '/documents/7/notes', '/documents/7/notes')
+    )
+
+    component.input.set('How much was it?')
+    component.sendMessage()
+
+    expect((chatService.streamChat as jest.Mock).mock.calls[0][2]).toHaveLength(
+      2
+    )
+  })
+
+  it('should start a new conversation without removing old messages', () => {
+    component.messages.set([
+      { role: 'user', content: 'Who cleaned the carpets?' },
+      { role: 'assistant', content: 'BrightClean.' },
+    ])
+    fixture.detectChanges()
+
+    const findButton = (): HTMLButtonElement =>
+      Array.from<HTMLButtonElement>(
+        fixture.nativeElement.querySelectorAll('button')
+      ).find((b) => b.textContent.includes('New chat'))
+    const button = findButton()
+    expect(button.disabled).toBe(false)
+    button.click()
+    fixture.detectChanges()
+
+    expect(component.messages()).toEqual([])
+    expect(component.previousConversations()[0].messages).toHaveLength(2)
+    expect(
+      fixture.nativeElement.querySelector('.chat-previous').textContent
+    ).toContain('BrightClean.')
+    // The divider waits for the new conversation's first message.
+    expect(fixture.nativeElement.querySelector('.chat-divider')).toBeNull()
+    // Nothing to leave yet, so the button is hidden.
+    expect(findButton()).toBeUndefined()
+
+    component.input.set('Unrelated question')
+    component.sendMessage()
+    fixture.detectChanges()
+    expect(
+      fixture.nativeElement.querySelector('.chat-divider').textContent
+    ).toContain('New chat')
+    expect(chatService.streamChat).toHaveBeenCalledWith(
+      undefined,
+      'Unrelated question',
+      []
+    )
+  })
+
+  it('should not allow a new conversation while an answer is streaming', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next(`Hi there${CHAT_METADATA_DELIMITER.slice(0, 8)}`)
-    jest.advanceTimersByTime(1000)
-    expect(component.messages()[1].content).toBe(
-      `Hi there${CHAT_METADATA_DELIMITER.slice(0, 8)}`
-    )
+    expect(component.canStartNewConversation).toBe(false)
+  })
 
-    mockStream$.next(
-      `Hi there${CHAT_METADATA_DELIMITER}{"references":[{"id":42,"title":"Bread Recipe"}]}`
-    )
-    jest.advanceTimersByTime(1000)
+  it('should display a failed answer but omit it from follow-up history', async () => {
+    component.input.set('Hello')
+    component.sendMessage()
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Partial' })
+    mockStream$.next({ type: ChatEventType.ERROR, data: 'Answer failed' })
+    mockStream$.complete()
+    await jest.runAllTimersAsync()
 
-    expect(component.messages()[1].content).toBe('Hi there')
-    expect(component.messages()[1].references).toEqual([
-      { id: 42, title: 'Bread Recipe' },
-    ])
+    expect(component.messages()[1].content).toBe('Partial\n\nAnswer failed')
+    expect(component.loading()).toBe(false)
+    component.input.set('Try again')
+    component.sendMessage()
+    expect(chatService.streamChat).toHaveBeenLastCalledWith(
+      undefined,
+      'Try again',
+      [{ role: 'user', content: 'Hello' }]
+    )
   })
 
   it('should handle errors during streaming', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next('Partial')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Partial' })
     mockStream$.error('Error')
     expect(component.messages()[1].content).toBe(
       'Partial\n\n⚠️ Error receiving response.'
     )
+    expect(component.messages()[1].isError).toBe(true)
     expect(component.loading()).toBe(false)
   })
 
@@ -177,7 +394,7 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
 
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
     mockStream$.complete()
     expect(component.messages()[1].isStreaming).toBe(true)
     expect(component.loading()).toBe(true)
@@ -193,7 +410,7 @@ describe('ChatComponent', () => {
     component.sendMessage()
 
     const answer = 'A'.repeat(660)
-    mockStream$.next(answer)
+    mockStream$.next({ type: ChatEventType.CONTENT, data: answer })
     mockStream$.complete()
 
     expect(component.messages()[1].content.length).toBeGreaterThan(0)
@@ -210,7 +427,7 @@ describe('ChatComponent', () => {
     component.sendMessage()
 
     const answer = 'A'.repeat(3000)
-    mockStream$.next(answer)
+    mockStream$.next({ type: ChatEventType.CONTENT, data: answer })
     mockStream$.complete()
 
     jest.advanceTimersByTime(800)
@@ -230,7 +447,7 @@ describe('ChatComponent', () => {
     for (let i = 0; i < 20; i++) {
       answer += 'A'.repeat(100)
       const visibleBefore = component.messages()[1].content.length
-      mockStream$.next(answer)
+      mockStream$.next({ type: ChatEventType.CONTENT, data: 'A'.repeat(100) })
       jest.advanceTimersByTime(10)
       expect(
         component.messages()[1].content.length - visibleBefore
@@ -255,7 +472,7 @@ describe('ChatComponent', () => {
     fixture.detectChanges()
     expect(messagesEl.textContent).toContain('Still thinking...')
 
-    mockStream$.next('Hi')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi' })
     expect(component.slowResponse()).toBe(false)
   })
 
@@ -263,10 +480,12 @@ describe('ChatComponent', () => {
     component.input.set('Hello')
     component.sendMessage()
     fixture.detectChanges()
-    const stopButton = fixture.nativeElement.querySelector('.chat-input button')
+    const stopButton = fixture.nativeElement.querySelector(
+      '.chat-input button[aria-label="Stop"]'
+    )
     expect(stopButton.getAttribute('aria-label')).toBe('Stop')
 
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
     jest.advanceTimersByTime(20)
     stopButton.click()
 
@@ -293,7 +512,7 @@ describe('ChatComponent', () => {
   it('should clear the conversation', () => {
     component.input.set('Hello')
     component.sendMessage()
-    mockStream$.next('Hi there')
+    mockStream$.next({ type: ChatEventType.CONTENT, data: 'Hi there' })
     fixture.detectChanges()
 
     fixture.nativeElement.querySelector('button[title="Clear chat"]').click()
@@ -309,6 +528,19 @@ describe('ChatComponent', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Answers come from your documents'
     )
+  })
+
+  it('should clear earlier conversations too', () => {
+    component.messages.set([{ role: 'user', content: 'First' }])
+    component.startNewConversation()
+    component.messages.set([{ role: 'user', content: 'Second' }])
+    fixture.detectChanges()
+
+    fixture.nativeElement.querySelector('button[title="Clear chat"]').click()
+
+    expect(component.messages()).toEqual([])
+    expect(component.previousConversations()).toEqual([])
+    expect(component.conversationLabel()).toBeUndefined()
   })
 
   it('should enqueue typewriter chunks correctly', () => {

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
+from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_ai.prompts.render import PromptContext
 from paperless_ai.prompts.render import PromptName
 
@@ -44,3 +45,10 @@ class ChatQaPromptContext(PromptContext):
 class ChatRefinePromptContext(PromptContext):
     template_name: ClassVar[PromptName] = PromptName.CHAT_REFINE
     output_language: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class ChatCondensePromptContext(PromptContext):
+    template_name: ClassVar[PromptName] = PromptName.CHAT_CONDENSE
+    history: tuple[ChatHistoryMessage, ...]
+    question: str

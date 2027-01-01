@@ -8,6 +8,19 @@
   white-space: pre-wrap;
 }
 
+// Earlier conversations stay readable but step back from the current one.
+.chat-previous {
+  opacity: 0.6;
+}
+
+.chat-divider {
+  font-size: 0.75rem;
+
+  hr {
+    opacity: 0.15;
+  }
+}
+
 .dropdown-toggle::after {
   display: none;
 }

@@ -1,5 +1,7 @@
 import pytest
 
+from paperless_ai.chat_history import ChatHistoryMessage
+from paperless_ai.prompts.context import ChatCondensePromptContext
 from paperless_ai.prompts.context import ChatQaPromptContext
 from paperless_ai.prompts.context import ChatRefinePromptContext
 from paperless_ai.prompts.context import ClassificationPromptContext
@@ -28,6 +30,32 @@ class TestRenderPrompt:
 
         assert result == ""
 
+    def test_renders_chat_condense_history_in_order(self) -> None:
+        """
+        GIVEN:
+            - A ChatCondensePromptContext with one user and one assistant turn
+        WHEN:
+            - render_prompt() is called
+        THEN:
+            - Both turns appear labelled and in order, before the follow-up
+        """
+        context = ChatCondensePromptContext(
+            history=(
+                ChatHistoryMessage(role="user", content="Who cleaned the carpets?"),
+                ChatHistoryMessage(role="assistant", content="BrightClean {Ltd}."),
+            ),
+            question="What was the invoice amount?",
+        )
+
+        result = render_prompt(context)
+
+        assert (
+            "User: Who cleaned the carpets?\nAssistant: BrightClean {Ltd}.\n"
+            "---------------------\n"
+            "Follow-up question: What was the invoice amount?\n"
+            "Standalone question:"
+        ) in result
+
 
 _MINIMAL_CONTEXTS = {
     PromptName.CLASSIFICATION: ClassificationPromptContext(
@@ -49,6 +77,7 @@ _MINIMAL_CONTEXTS = {
     ),
     PromptName.CHAT_QA: ChatQaPromptContext(output_language=None),
     PromptName.CHAT_REFINE: ChatRefinePromptContext(output_language=None),
+    PromptName.CHAT_CONDENSE: ChatCondensePromptContext(history=(), question="q"),
 }
 
 

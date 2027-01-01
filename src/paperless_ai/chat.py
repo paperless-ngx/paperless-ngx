@@ -1,8 +1,10 @@
 import json
 import logging
 from collections.abc import AsyncIterator
+from collections.abc import Sequence
 from contextlib import aclosing
 from typing import TYPE_CHECKING
+from typing import Literal
 from typing import NamedTuple
 
 from asgiref.sync import sync_to_async
@@ -11,6 +13,8 @@ from django.db.models import QuerySet
 
 from documents.models import Document
 from paperless.config import AIConfig
+from paperless_ai.chat_history import MAX_CHAT_HISTORY_MESSAGE_LENGTH
+from paperless_ai.chat_history import ChatHistoryMessage
 from paperless_ai.client import AIClient
 from paperless_ai.db import db_connection_released
 from paperless_ai.indexing import document_id_filters
@@ -18,6 +22,7 @@ from paperless_ai.indexing import exclude_document_ids_filter
 from paperless_ai.indexing import get_rag_prompt_helper
 from paperless_ai.indexing import load_or_build_index
 from paperless_ai.indexing import read_store
+from paperless_ai.prompts.context import ChatCondensePromptContext
 from paperless_ai.prompts.context import ChatQaPromptContext
 from paperless_ai.prompts.context import ChatRefinePromptContext
 from paperless_ai.prompts.render import render_prompt
@@ -29,11 +34,16 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("paperless_ai.chat")
 
-CHAT_METADATA_DELIMITER = "\n\n__PAPERLESS_CHAT_METADATA__"
 CHAT_ERROR_MESSAGE = "Sorry, something went wrong while generating a response."
 CHAT_NO_CONTENT_MESSAGE = "Sorry, I couldn't find any content to answer your question."
 CHAT_RETRIEVER_TOP_K = 5
 MAX_CHAT_REFERENCES = CHAT_RETRIEVER_TOP_K
+# Assistant answers are cut to their opening before the rewrite: the subject a
+# follow-up refers to is almost always stated there, and the rest only costs
+# context.
+CONDENSE_ASSISTANT_MESSAGE_LENGTH = 500
+# Room left for the rewritten question, which is one short line.
+CONDENSE_NUM_OUTPUT = 256
 
 
 def _build_chat_prompt(output_language: str | None) -> str:
@@ -44,6 +54,76 @@ def _build_refine_prompt(output_language: str | None) -> str:
     return render_prompt(
         ChatRefinePromptContext(output_language=output_language),
     )
+
+
+def _build_condense_prompt(
+    question: str,
+    history: Sequence[ChatHistoryMessage],
+) -> str:
+    return render_prompt(
+        ChatCondensePromptContext(history=tuple(history), question=question),
+    )
+
+
+def _trim_history_for_condense(
+    question: str,
+    history: Sequence[ChatHistoryMessage],
+    context_size: int,
+) -> list[ChatHistoryMessage]:
+    """Shorten assistant answers, then drop the oldest messages until the
+    rewrite prompt fits the context window with room for the output."""
+    from llama_index.core.utils import get_tokenizer
+
+    tokenizer = get_tokenizer()
+    trimmed = [
+        ChatHistoryMessage(
+            role=message.role,
+            content=message.content[:CONDENSE_ASSISTANT_MESSAGE_LENGTH],
+        )
+        if message.role == "assistant"
+        else message
+        for message in history
+    ]
+    budget = context_size - CONDENSE_NUM_OUTPUT
+    while (
+        trimmed and len(tokenizer(_build_condense_prompt(question, trimmed))) > budget
+    ):
+        trimmed.pop(0)
+    return trimmed
+
+
+async def _condense_question(
+    llm: "LLM",
+    question: str,
+    history: Sequence[ChatHistoryMessage],
+    context_size: int,
+) -> str:
+    """Rewrite a follow-up into a standalone question, so retrieval and the
+    answer can find what it refers to. Falls back to the question as asked
+    when there is no usable history or the rewrite fails."""
+    trimmed = await sync_to_async(_trim_history_for_condense)(
+        question,
+        history,
+        context_size,
+    )
+    if not trimmed:
+        return question
+
+    try:
+        # Awaited so that a disconnect cancels the LLM request
+        response = await llm.acomplete(_build_condense_prompt(question, trimmed))
+    except Exception as e:
+        logger.warning("Failed to rewrite chat follow-up question: %s", e)
+        return question
+
+    condensed = response.text.strip()
+    if len(condensed) >= 2 and condensed[0] == condensed[-1] and condensed[0] in "\"'":
+        condensed = condensed[1:-1].strip()
+    # An empty reply is no better than the question as asked
+    if not condensed or len(condensed) > MAX_CHAT_HISTORY_MESSAGE_LENGTH:
+        return question
+    logger.debug("Rewrote chat question %r as %r", question, condensed)
+    return condensed
 
 
 def _build_document_reference(
@@ -106,11 +186,8 @@ def _get_document_references(
     return references
 
 
-def _format_chat_metadata_trailer(references: list[dict[str, int | str]]) -> str:
-    return (
-        f"{CHAT_METADATA_DELIMITER}"
-        f"{json.dumps({'references': references}, separators=(',', ':'))}"
-    )
+def _chat_event(event: Literal["content", "references", "error"], data: object) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
 
 
 async def stream_chat_with_documents(
@@ -119,6 +196,7 @@ async def stream_chat_with_documents(
     *,
     unrestricted: bool = False,
     output_language: str | None = None,
+    history: Sequence[ChatHistoryMessage] = (),
 ) -> AsyncIterator[str]:
     try:
         async with aclosing(
@@ -127,13 +205,14 @@ async def stream_chat_with_documents(
                 documents,
                 unrestricted=unrestricted,
                 output_language=output_language,
+                history=history,
             ),
         ) as chunks:
             async for chunk in chunks:
                 yield chunk
     except Exception as e:
         logger.exception("Failed to stream document chat response: %s", e)
-        yield CHAT_ERROR_MESSAGE
+        yield _chat_event("error", CHAT_ERROR_MESSAGE)
 
 
 async def _stream_chat_with_documents(
@@ -142,15 +221,30 @@ async def _stream_chat_with_documents(
     *,
     unrestricted: bool = False,
     output_language: str | None = None,
+    history: Sequence[ChatHistoryMessage] = (),
 ) -> AsyncIterator[str]:
+    client: AIClient | None = None
+    if history:
+        client = await sync_to_async(_prepare_rewrite)(documents)
+        if client is None:
+            yield _chat_event("content", CHAT_NO_CONTENT_MESSAGE)
+            return
+        query_str = await _condense_question(
+            client.llm,
+            query_str,
+            history,
+            client.settings.llm_context_size,
+        )
+
     prepared = await sync_to_async(_prepare_chat)(
         query_str,
         documents,
         unrestricted=unrestricted,
         output_language=output_language,
+        client=client,
     )
     if prepared is None:
-        yield CHAT_NO_CONTENT_MESSAGE
+        yield _chat_event("content", CHAT_NO_CONTENT_MESSAGE)
         return
 
     logger.debug("Document chat query: %s", query_str)
@@ -180,12 +274,12 @@ async def _stream_chat_with_documents(
     # provider stream, so a disconnect releases the LLM request immediately.
     async with aclosing(provider_stream), aclosing(chunks):
         if first_chunk is not None:
-            yield first_chunk
+            yield _chat_event("content", first_chunk)
         async for chunk in chunks:
-            yield chunk
+            yield _chat_event("content", chunk)
 
     if prepared.references:
-        yield _format_chat_metadata_trailer(prepared.references)
+        yield _chat_event("references", prepared.references)
 
 
 class _PreparedChat(NamedTuple):
@@ -238,12 +332,24 @@ def _build_synthesizer(
     )
 
 
+def _prepare_rewrite(documents: QuerySet[Document]) -> AIClient | None:
+    """The blocking setup for rewriting a follow-up question. Returns None when
+    there are no documents to ask about, so no LLM request is spent on it."""
+    if not documents.exists():
+        return None
+    client = AIClient()
+    # Don't pin the pooled DB connection for the LLM round trip. See #12976.
+    connections.close_all()
+    return client
+
+
 def _prepare_chat(
     query_str: str,
     documents: QuerySet[Document],
     *,
     unrestricted: bool,
     output_language: str | None,
+    client: AIClient | None = None,
 ) -> _PreparedChat | None:
     """Everything before the answer streams, all of it blocking: ORM queries,
     the index read lock and its thread-bound sqlite connection, the query
@@ -299,7 +405,7 @@ def _prepare_chat(
 
     references = _get_document_references(documents, top_nodes)
 
-    client = AIClient()
+    client = client or AIClient()
     # Chunk size limit equal to the context size lets llama_index pack the retrieved
     # chunks into as few LLM calls as the window allows, instead of one call per
     # embedding-sized chunk.
