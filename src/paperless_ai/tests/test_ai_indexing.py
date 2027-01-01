@@ -614,11 +614,9 @@ def test_retrieve_similar_nodes_truncates_query_to_embedding_chunk_size(
             "paperless_ai.indexing.llm_index_exists",
         ) as mock_vector_store_exists,
         patch("llama_index.core.retrievers.VectorIndexRetriever") as mock_retriever_cls,
-        patch("paperless_ai.indexing.truncate_content") as mock_truncate_content,
     ):
         mock_vector_store_exists.return_value = True
         mock_load_or_build_index.return_value = MagicMock()
-        mock_truncate_content.return_value = "wrong helper"
 
         mock_retriever = MagicMock()
         mock_retriever.retrieve.return_value = []
@@ -626,9 +624,11 @@ def test_retrieve_similar_nodes_truncates_query_to_embedding_chunk_size(
 
         indexing.retrieve_similar_nodes(real_document, top_k=3)
 
-        mock_truncate_content.assert_not_called()
         query_text = mock_retriever.retrieve.call_args.args[0]
-        assert query_text
+        assert query_text == indexing.truncate_embedding_query(
+            f"{real_document.title}\n{real_document.content}",
+            chunk_size=32,
+        )
         assert "word199" not in query_text
 
 

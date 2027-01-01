@@ -43,6 +43,31 @@ LLM_SYSTEM_PROMPT = (
 PLACEHOLDER_API_KEY: Final = "fake"
 
 
+CLASSIFICATION_OUTPUT_TOKENS: Final = 512
+
+
+def classification_prompt_budget(config: AIConfig) -> int:
+    """Estimated user prompt space after response and provider overhead."""
+    from llama_index.core.utils import get_tokenizer
+
+    tokenize = get_tokenizer()
+    # Allow for chat framing and tokenizer differences. Ollama constrains
+    # decoding with the schema, OpenAI-like backends receive a tool definition.
+    margin = max(128, config.llm_context_size // 20)
+    overhead = len(tokenize(LLM_SYSTEM_PROMPT)) + margin
+    if config.llm_backend == LLMBackend.OPENAI_LIKE:
+        from llama_index.core.program.function_program import get_function_tool
+
+        tool = get_function_tool(DocumentClassifierSchema)
+        overhead += len(tokenize(json.dumps(tool.metadata.to_openai_tool())))
+        overhead += len(tokenize(_tool_instruction(tool.metadata.name)))
+    return config.llm_context_size - overhead - CLASSIFICATION_OUTPUT_TOKENS
+
+
+def _tool_instruction(name: str | None) -> str:
+    return f"\n\nAnswer by calling the {name} tool. Do not write the answer as text."
+
+
 class AIClient:
     """
     A client for interacting with an LLM backend.
@@ -152,8 +177,7 @@ class AIClient:
         tool = get_function_tool(DocumentClassifierSchema)
         user_msg = ChatMessage(
             role="user",
-            content=f"{prompt}\n\n"
-            f"Answer by calling the {tool.metadata.name} tool. Do not write the answer as text.",
+            content=prompt + _tool_instruction(tool.metadata.name),
         )
         with self._normalize_errors():
             result = self.llm.chat_with_tools(

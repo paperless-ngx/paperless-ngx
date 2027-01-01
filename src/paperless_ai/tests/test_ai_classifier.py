@@ -15,15 +15,16 @@ from documents.search import TantivyBackend
 from paperless.config import AIConfig
 from paperless_ai.ai_classifier import TAXONOMY_CANDIDATE_TOP_K
 from paperless_ai.ai_classifier import _fulltext_similar_documents
+from paperless_ai.ai_classifier import build_classification_prompt
 from paperless_ai.ai_classifier import build_localization_prompt
-from paperless_ai.ai_classifier import build_prompt_with_rag
-from paperless_ai.ai_classifier import build_prompt_without_rag
 from paperless_ai.ai_classifier import get_ai_document_classification
 from paperless_ai.ai_classifier import get_language_name
 from paperless_ai.ai_classifier import get_taxonomy_context
+from paperless_ai.client import classification_prompt_budget
 from paperless_ai.taxonomy import SimilarDocument
 from paperless_ai.taxonomy import TaxonomyCandidate
 from paperless_ai.taxonomy import TaxonomyCandidates
+from paperless_ai.taxonomy import empty_taxonomy_candidates
 from paperless_testing.factories import DocumentFactory
 from paperless_testing.factories import TagFactory
 from paperless_testing.factories import UserFactory
@@ -182,7 +183,6 @@ def test_get_ai_document_classification_failure(mock_run_llm_query, mock_documen
 
 @pytest.mark.django_db
 @patch("paperless_ai.client.AIClient.run_llm_query")
-@patch("paperless_ai.ai_classifier.build_prompt_with_rag")
 @patch("paperless_ai.ai_classifier.build_taxonomy_candidates")
 @patch("paperless_ai.ai_classifier.retrieve_similar_nodes")
 @override_settings(
@@ -194,7 +194,6 @@ def test_get_ai_document_classification_failure(mock_run_llm_query, mock_documen
 def test_use_rag_if_configured(
     mock_retrieve,
     mock_build_candidates,
-    mock_build_prompt_with_rag,
     mock_run_llm_query,
     mock_document,
 ):
@@ -215,12 +214,12 @@ def test_use_rag_if_configured(
         correspondents=[],
         storage_paths=[],
     )
-    mock_build_prompt_with_rag.return_value = "Prompt with RAG"
     mock_run_llm_query.return_value = NESTED_SUGGESTIONS
     get_ai_document_classification(mock_document)
-    mock_build_prompt_with_rag.assert_called_once()
+    prompt = mock_run_llm_query.call_args.args[0]
+    assert '"name": "Contractor"' in prompt
     mock_run_llm_query.assert_called_once_with(
-        "Prompt with RAG",
+        prompt,
         allowed_candidate_ids={
             "tags": {12},
             "document_types": set(),
@@ -232,10 +231,10 @@ def test_use_rag_if_configured(
 
 @pytest.mark.django_db
 @patch("paperless_ai.client.AIClient.run_llm_query")
-@patch("paperless_ai.ai_classifier.build_prompt_with_rag")
+@patch("paperless_ai.ai_classifier.build_classification_prompt")
 @override_settings(LLM_BACKEND="ollama", LLM_MODEL="some_model")
 def test_use_rag_prompt_even_without_embedding_backend(
-    mock_build_prompt_with_rag,
+    mock_build_classification_prompt,
     mock_run_llm_query,
     mock_document,
 ):
@@ -248,10 +247,13 @@ def test_use_rag_prompt_even_without_embedding_backend(
         - The RAG-context prompt builder is still used (fed by the full-text
           fallback's context/candidates instead of the vector store's)
     """
-    mock_build_prompt_with_rag.return_value = "Prompt with RAG"
+    mock_build_classification_prompt.return_value = (
+        "Prompt with RAG",
+        empty_taxonomy_candidates(),
+    )
     mock_run_llm_query.return_value = NESTED_SUGGESTIONS
     get_ai_document_classification(mock_document)
-    mock_build_prompt_with_rag.assert_called_once()
+    mock_build_classification_prompt.assert_called_once()
 
 
 @pytest.mark.django_db
@@ -265,23 +267,23 @@ def test_prompt_with_without_rag(mock_document):
     GIVEN:
         - A document and an AIConfig
     WHEN:
-        - build_prompt_without_rag(), build_prompt_with_rag(), and
+        - build_classification_prompt() with and without examples and
           build_localization_prompt() are called
     THEN:
-        - build_prompt_without_rag() has no similar-documents section
-        - build_prompt_with_rag() includes the similar-documents context
+        - Without examples the prompt has no similar-documents section
+        - build_classification_prompt() includes the similar-documents context
         - build_localization_prompt() asks to rewrite only names/title and
           not to translate correspondents or dates
     """
     config = AIConfig()
-    prompt = build_prompt_without_rag(mock_document, config)
+    prompt, _ = build_classification_prompt(mock_document, config)
     assert "Additional context from similar documents" not in prompt
     assert "for generated" not in prompt
 
-    prompt = build_prompt_with_rag(
+    prompt, _ = build_classification_prompt(
         mock_document,
         config,
-        context="Context from similar documents",
+        context=["Context from similar documents"],
     )
     assert "Additional context from similar documents" in prompt
     assert "Context from similar documents" in prompt
@@ -290,6 +292,75 @@ def test_prompt_with_without_rag(mock_document):
     assert "Rewrite only the" in prompt
     assert "Do not translate correspondents or dates" in prompt
     assert '"tag_ids":[]' in prompt
+
+
+@pytest.mark.django_db
+@override_settings(LLM_BACKEND="ollama", LLM_CONTEXT_SIZE=8192)
+def test_classification_preserves_complete_document_independent_of_embedding_chunks(
+    mock_document,
+):
+    content = "\n".join(f"Line item {i}" for i in range(500)) + "\nTotal due: 120"
+    mock_document.get_effective_content.return_value = content
+    with override_settings(LLM_EMBEDDING_CHUNK_SIZE=32):
+        prompt, _ = build_classification_prompt(mock_document, AIConfig())
+    assert prompt.endswith(content)
+    assert prompt.count("Line item 300") == 1
+    assert build_classification_prompt(mock_document, AIConfig())[0] == prompt
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("backend", ["ollama", "openai-like"])
+@override_settings(LLM_CONTEXT_SIZE=4096)
+def test_classification_fits_rendered_prompt_and_keeps_both_ends(
+    mock_document,
+    backend,
+):
+    from llama_index.core.utils import get_tokenizer
+
+    with override_settings(LLM_BACKEND=backend):
+        config = AIConfig()
+    mock_document.get_effective_content.return_value = (
+        "Invoice ABC\n" + "商品 123.45 " * 5000 + "合計 999"
+    )
+    candidates = empty_taxonomy_candidates()
+    candidates["tags"].append(TaxonomyCandidate(id=1, name="Bills", weight=1.0))
+    prompt, shown = build_classification_prompt(
+        mock_document,
+        config,
+        candidates,
+        ["Closest match", "Less similar " * 2000],
+    )
+    assert len(get_tokenizer()(prompt)) <= classification_prompt_budget(config)
+    assert "Invoice ABC" in prompt
+    assert "[... omitted ...]" in prompt
+    assert "合計 999" in prompt
+    assert "Closest match" in prompt
+    assert "Less similar" not in prompt
+    assert "Bills" in prompt
+    assert shown == candidates
+
+
+@pytest.mark.django_db
+@override_settings(LLM_BACKEND="ollama", LLM_CONTEXT_SIZE=1536)
+def test_classification_omits_oversized_candidates_from_prompt_and_allowlist(
+    mock_document,
+):
+    candidates = empty_taxonomy_candidates()
+    candidates["tags"] = [
+        TaxonomyCandidate(id=i, name="商品" * 60, weight=1.0) for i in range(10)
+    ]
+    prompt, shown = build_classification_prompt(mock_document, AIConfig(), candidates)
+    assert "matched_*" not in prompt
+    assert "商品" not in prompt
+    assert shown == empty_taxonomy_candidates()
+    assert mock_document.content in prompt
+
+
+@pytest.mark.django_db
+@override_settings(LLM_BACKEND="ollama", LLM_CONTEXT_SIZE=128)
+def test_classification_rejects_impossibly_small_window(mock_document):
+    with pytest.raises(ValueError, match="PAPERLESS_AI_LLM_CONTEXT_SIZE"):
+        build_classification_prompt(mock_document, AIConfig())
 
 
 def test_get_language_name_falls_back_to_language_code():
@@ -360,8 +431,7 @@ def test_get_taxonomy_context_assembles_rag_text_and_candidates():
         candidates, context = get_taxonomy_context(document, user=None)
 
     assert candidates["tags"][0]["name"] == "Bloodwork"
-    assert "TITLE: Neighbour Title" in context
-    assert "Content of neighbour document" in context
+    assert context == ["TITLE: Neighbour Title\nContent of neighbour document"]
 
 
 @pytest.mark.django_db
@@ -429,10 +499,10 @@ def test_get_taxonomy_context_preserves_similarity_order_and_distinct_documents(
             max_docs=2,
         )
 
-    assert context == (
-        "TITLE: Most Similar\nMost similar content\n\n"
-        "TITLE: Second Most Similar\nSecond most similar content"
-    )
+    assert context == [
+        "TITLE: Most Similar\nMost similar content",
+        "TITLE: Second Most Similar\nSecond most similar content",
+    ]
 
 
 @pytest.mark.django_db
@@ -454,7 +524,7 @@ class TestClassifierEffectiveContent:
         THEN:
             - It contains the newest version's content
         """
-        prompt = build_prompt_without_rag(self._root_with_version(), AIConfig())
+        prompt, _ = build_classification_prompt(self._root_with_version(), AIConfig())
 
         assert "latest text" in prompt
         assert "stale text" not in prompt
@@ -481,7 +551,7 @@ class TestClassifierEffectiveContent:
         ):
             _candidates, context = get_taxonomy_context(document, user=None)
 
-        assert context == "TITLE: Statement\nlatest text"
+        assert context == ["TITLE: Statement\nlatest text"]
 
 
 @pytest.mark.django_db
@@ -500,7 +570,7 @@ def test_get_taxonomy_context_no_similar_docs():
     with patch("paperless_ai.ai_classifier.retrieve_similar_nodes", return_value=[]):
         candidates, context = get_taxonomy_context(document, user=None)
 
-    assert context == ""
+    assert context == []
     assert candidates == {
         "tags": [],
         "document_types": [],
@@ -510,6 +580,7 @@ def test_get_taxonomy_context_no_similar_docs():
 
 
 @pytest.mark.django_db
+@override_settings(LLM_EMBEDDING_BACKEND=None)
 def test_get_taxonomy_context_uses_fulltext_fallback_when_no_embedding_backend(
     mocker: pytest_mock.MockerFixture,
 ) -> None:
@@ -687,9 +758,10 @@ class TestGetTaxonomyContextVisibility:
 
         _candidates, context = get_taxonomy_context(document, None)
 
-        assert "Public neighbour" in context
-        assert "Secret neighbour" not in context
-        assert "secret text" not in context
+        context_text = "\n".join(context)
+        assert "Public neighbour" in context_text
+        assert "Secret neighbour" not in context_text
+        assert "secret text" not in context_text
 
     @pytest.mark.django_db
     @override_settings(LLM_EMBEDDING_BACKEND="huggingface")
@@ -1068,7 +1140,7 @@ def test_get_taxonomy_context_retrieval_failure_degrades_to_no_hints(mock_retrie
         "correspondents": [],
         "storage_paths": [],
     }
-    assert rag_context == ""
+    assert rag_context == []
 
 
 @pytest.mark.django_db
@@ -1103,16 +1175,16 @@ def test_get_taxonomy_context_candidate_building_failure_degrades_to_no_hints(
         "correspondents": [],
         "storage_paths": [],
     }
-    assert rag_context == ""
+    assert rag_context == []
 
 
 @pytest.mark.django_db
-def test_build_prompt_without_rag_includes_taxonomy_block():
+def test_build_classification_prompt_includes_taxonomy_block():
     """
     GIVEN:
         - Non-empty taxonomy candidates
     WHEN:
-        - build_prompt_without_rag() is called with candidates
+        - build_classification_prompt() is called with candidates
     THEN:
         - The candidate and single-call reconciliation instructions appear
         - Complete name suggestions remain mandatory
@@ -1126,7 +1198,7 @@ def test_build_prompt_without_rag_includes_taxonomy_block():
         "correspondents": [],
         "storage_paths": [],
     }
-    prompt = build_prompt_without_rag(
+    prompt, _ = build_classification_prompt(
         document,
         config,
         candidates=candidates,
@@ -1141,12 +1213,12 @@ def test_build_prompt_without_rag_includes_taxonomy_block():
 
 
 @pytest.mark.django_db
-def test_build_prompt_without_rag_identical_when_no_candidates():
+def test_build_classification_prompt_identical_when_no_candidates():
     """
     GIVEN:
         - Empty taxonomy candidates
     WHEN:
-        - build_prompt_without_rag() is called with those empty values, and
+        - build_classification_prompt() is called with those empty values, and
           separately with no candidates at all
     THEN:
         - Both prompts are identical
@@ -1160,12 +1232,12 @@ def test_build_prompt_without_rag_identical_when_no_candidates():
         "correspondents": [],
         "storage_paths": [],
     }
-    with_empty_hints = build_prompt_without_rag(
+    with_empty_hints, _ = build_classification_prompt(
         document,
         config,
         candidates=empty_candidates,
     )
-    with_no_hints = build_prompt_without_rag(document, config)
+    with_no_hints, _ = build_classification_prompt(document, config)
 
     assert with_empty_hints == with_no_hints
     assert "Available " not in with_no_hints
@@ -1173,12 +1245,12 @@ def test_build_prompt_without_rag_identical_when_no_candidates():
 
 
 @pytest.mark.django_db
-def test_build_prompt_without_rag_never_includes_assigned_metadata():
+def test_build_classification_prompt_never_includes_assigned_metadata():
     """
     GIVEN:
         - A document with assigned taxonomy metadata
     WHEN:
-        - build_prompt_without_rag() is called
+        - build_classification_prompt() is called
     THEN:
         - Assigned metadata is absent so it cannot anchor classification
     """
@@ -1187,7 +1259,7 @@ def test_build_prompt_without_rag_never_includes_assigned_metadata():
     assigned_tag = TagFactory.create(name="Bloodwork")
     document.tags.add(assigned_tag)
 
-    prompt = build_prompt_without_rag(document, config)
+    prompt, _ = build_classification_prompt(document, config)
 
     assert "Bloodwork" not in prompt
     assert "already assigned" not in prompt
