@@ -433,6 +433,12 @@ class ApplicationConfiguration(AbstractSingletonModel):
         max_length=32,
     )
 
+    llm_additional_instructions = models.TextField(
+        verbose_name=_("Additional instructions for AI suggestions"),
+        blank=True,
+        null=True,
+    )
+
     llm_request_timeout = models.PositiveSmallIntegerField(
         verbose_name=_("Sets the LLM timeout in seconds"),
         null=True,

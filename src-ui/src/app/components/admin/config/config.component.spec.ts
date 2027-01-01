@@ -11,6 +11,7 @@ import {
   ConfigCategory,
   ConfigSection,
   OutputTypeConfig,
+  PaperlessConfig,
 } from 'src/app/data/paperless-config'
 import { ConfigService } from 'src/app/services/config.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -94,6 +95,20 @@ describe('ConfigComponent', () => {
     expect(component.initialConfig).toEqual({
       output_type: OutputTypeConfig.PDF_A,
     })
+  })
+
+  it('saves multiline instructions for AI suggestions', () => {
+    const instructions = 'Keep titles short.\nOmit dates.'
+    const save = jest
+      .spyOn(configService, 'saveConfig')
+      .mockReturnValue(of({} as PaperlessConfig))
+    component.configForm.patchValue({
+      llm_additional_instructions: instructions,
+    })
+    component.saveConfig()
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ llm_additional_instructions: instructions })
+    )
   })
 
   it('should support discard changes', () => {

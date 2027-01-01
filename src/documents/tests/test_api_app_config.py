@@ -12,6 +12,7 @@ from PIL.PngImagePlugin import PngInfo
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from paperless.config import AIConfig
 from paperless.models import ApplicationConfiguration
 from paperless.models import ColorConvertChoices
 from paperless_testing.dirs import DirectoriesMixin
@@ -155,6 +156,7 @@ class TestApiAppConfig(DirectoriesMixin, APITestCase):
                 "llm_api_key": None,
                 "llm_endpoint": None,
                 "llm_output_language": None,
+                "llm_additional_instructions": None,
                 "llm_request_timeout": None,
             },
         )
@@ -1042,6 +1044,24 @@ class TestApiAppConfig(DirectoriesMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
         self.assertEqual(ApplicationConfiguration.objects.count(), 1)
+
+    @override_settings(LLM_ADDITIONAL_INSTRUCTIONS="Use short titles.")
+    def test_ai_instructions_override_and_reset(self) -> None:
+        for value in ("Omit dates.\nInclude invoice numbers.", ""):
+            response = self.client.patch(
+                f"{self.ENDPOINT}1/",
+                {"llm_additional_instructions": value},
+                format="json",
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(
+                response.data["llm_additional_instructions"],
+                value or None,
+            )
+            self.assertEqual(
+                AIConfig().llm_additional_instructions,
+                value or "Use short titles.",
+            )
 
     def test_update_llm_embedding_api_key(self) -> None:
         """

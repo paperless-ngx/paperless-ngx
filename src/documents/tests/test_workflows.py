@@ -5927,6 +5927,37 @@ class TestApplyAISuggestionsWorkflowAction(
         self.doc.refresh_from_db()
         return changed
 
+    @override_settings(
+        LLM_ADDITIONAL_INSTRUCTIONS="Keep titles short.",
+        LLM_OUTPUT_LANGUAGE=None,
+    )
+    def test_instructions_are_scoped_to_the_action(self) -> None:
+        guidance = "Include the invoice number. {{ filename }}"
+        with (
+            mock.patch(
+                "paperless_ai.ai_classifier.get_taxonomy_context",
+                return_value=(None, []),
+            ),
+            mock.patch("paperless_ai.ai_classifier.AIClient") as client,
+        ):
+            query = client.return_value.run_llm_query
+            query.return_value = SUGGESTIONS
+            for instructions in (guidance, ""):
+                action = self.make_action(ai_additional_instructions=instructions)
+                apply_ai_suggestions_to_document(action, self.doc)
+                prompt = query.call_args.args[0]
+                self.assertIn("Keep titles short.", prompt)
+                self.assertEqual(guidance in prompt, bool(instructions))
+                if instructions:
+                    self.assertLess(
+                        prompt.index("Keep titles short."),
+                        prompt.index(guidance),
+                    )
+                    self.assertLess(
+                        prompt.index(guidance),
+                        prompt.index(self.doc.content),
+                    )
+
     def test_fields_persist_when_tags_are_applied_in_the_same_run(self) -> None:
         """
         GIVEN:

@@ -119,4 +119,6 @@ export interface WorkflowAction extends ObjectWithId {
   ai_create_missing?: boolean
 
   ai_overwrite_existing?: boolean
+
+  ai_additional_instructions?: string
 }

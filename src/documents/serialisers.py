@@ -3413,6 +3413,7 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
             "ai_suggestion_fields",
             "ai_create_missing",
             "ai_overwrite_existing",
+            "ai_additional_instructions",
         ]
 
     def validate(self, attrs):

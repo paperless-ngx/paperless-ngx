@@ -766,6 +766,7 @@ class TestApiWorkflows(DirectoriesMixin, APITestCase):
                 "ai_suggestion_fields": ["title", "tags", "correspondent"],
                 "ai_create_missing": True,
                 "ai_overwrite_existing": True,
+                "ai_additional_instructions": "Include invoice numbers.",
             },
         )
 
@@ -777,6 +778,7 @@ class TestApiWorkflows(DirectoriesMixin, APITestCase):
         )
         self.assertTrue(action.ai_create_missing)
         self.assertTrue(action.ai_overwrite_existing)
+        self.assertEqual(action.ai_additional_instructions, "Include invoice numbers.")
 
     def test_api_create_apply_ai_suggestions_action_requires_fields(self) -> None:
         """

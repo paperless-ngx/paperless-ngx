@@ -361,7 +361,12 @@ class TestViews(DirectoriesMixin, TestCase):
         )
 
 
-@override_settings(LLM_CONTEXT_SIZE=8192, LLM_MODEL=None, LLM_ENDPOINT=None)
+@override_settings(
+    LLM_CONTEXT_SIZE=8192,
+    LLM_MODEL=None,
+    LLM_ENDPOINT=None,
+    LLM_ADDITIONAL_INSTRUCTIONS="",
+)
 class TestAISuggestions(DirectoriesMixin, TestCase):
     def setUp(self) -> None:
         self.user = UserFactory(username="testuser", superuser=True)
@@ -609,12 +614,12 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
         LLM_MODEL="model-a",
         LLM_ENDPOINT="http://endpoint-a",
     )
-    def test_ai_suggestions_cache_key_includes_model_endpoint_and_context_size(
+    def test_ai_suggestions_cache_varies_with_model_endpoint_and_prompt(
         self,
         mock_get_ai_classification,
     ) -> None:
-        """Changing the context size invalidates suggestions for the same model
-        and endpoint."""
+        """Changing the context size or instructions invalidates suggestions
+        for the same model and endpoint."""
         mock_get_ai_classification.return_value = {
             "title": "Answer A",
             "tags": {"existing_ids": [], "new_names": []},
@@ -646,6 +651,13 @@ class TestAISuggestions(DirectoriesMixin, TestCase):
             )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(mock_get_ai_classification.call_count, 2)
+
+        with override_settings(LLM_ADDITIONAL_INSTRUCTIONS="Exclude dates."):
+            response = self.client.get(
+                f"/api/documents/{self.document.pk}/ai_suggestions/",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(mock_get_ai_classification.call_count, 3)
 
     @patch("paperless_ai.ai_classifier.get_ai_document_classification")
     @override_settings(

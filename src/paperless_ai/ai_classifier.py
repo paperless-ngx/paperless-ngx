@@ -111,6 +111,8 @@ def build_classification_prompt(
     config: AIConfig,
     candidates: TaxonomyCandidates | None = None,
     context: list[str] | None = None,
+    *,
+    workflow_instructions: str = "",
 ) -> tuple[str, TaxonomyCandidates]:
     """Fit the rendered prompt in one window and allow only IDs shown to the model."""
     from llama_index.core.utils import get_tokenizer
@@ -130,6 +132,8 @@ def build_classification_prompt(
                 content=text,
                 taxonomy_block=taxonomy,
                 has_candidates=bool(taxonomy),
+                additional_instructions=config.llm_additional_instructions,
+                workflow_instructions=workflow_instructions.strip(),
             ),
         )
         if not examples:
@@ -327,6 +331,8 @@ def get_ai_document_classification(
     document: Document,
     user: User | None = None,
     output_language: str | None = None,
+    *,
+    workflow_instructions: str = "",
 ) -> ClassificationSuggestions:
     ai_config = AIConfig()
 
@@ -336,6 +342,7 @@ def get_ai_document_classification(
         ai_config,
         candidates=candidates,
         context=context,
+        workflow_instructions=workflow_instructions,
     )
 
     client = AIClient()
