@@ -64,6 +64,7 @@ import localeNl from '@angular/common/locales/nl'
 import localeNo from '@angular/common/locales/no'
 import localePl from '@angular/common/locales/pl'
 import localePt from '@angular/common/locales/pt'
+import localePtPt from '@angular/common/locales/pt-PT'
 import localeRo from '@angular/common/locales/ro'
 import localeRu from '@angular/common/locales/ru'
 import localeSk from '@angular/common/locales/sk'
@@ -106,7 +107,7 @@ registerLocaleData(localeNl)
 registerLocaleData(localeNo)
 registerLocaleData(localePl)
 registerLocaleData(localePt, 'pt-BR')
-registerLocaleData(localePt, 'pt-PT')
+registerLocaleData(localePtPt)
 registerLocaleData(localeRo)
 registerLocaleData(localeRu)
 registerLocaleData(localeSk)
