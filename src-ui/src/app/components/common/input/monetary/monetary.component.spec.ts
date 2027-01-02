@@ -147,7 +147,10 @@ describe('MonetaryComponent', () => {
   })
 })
 
-describe('MonetaryComponent (Alternate Locale)', () => {
+describe.each([
+  ['pt-BR', 'BRL'],
+  ['pt-PT', 'EUR'],
+])('MonetaryComponent (%s)', (locale, currency) => {
   let component: MonetaryComponent
   let fixture: ComponentFixture<MonetaryComponent>
 
@@ -155,7 +158,7 @@ describe('MonetaryComponent (Alternate Locale)', () => {
     await TestBed.configureTestingModule({
       imports: [MonetaryComponent],
       providers: [
-        { provide: LOCALE_ID, useValue: 'pt-BR' }, // Brazilian Portuguese
+        { provide: LOCALE_ID, useValue: locale },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
       ],
@@ -168,6 +171,8 @@ describe('MonetaryComponent (Alternate Locale)', () => {
   })
 
   it('should set the default currency code based on LOCALE_ID', () => {
-    expect(component.defaultCurrencyCode).toEqual('BRL')
+    component.writeValue(null)
+    expect(component.defaultCurrencyCode).toEqual(currency)
+    expect(component.currency).toEqual(currency)
   })
 })
