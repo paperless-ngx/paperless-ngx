@@ -252,6 +252,23 @@ def mailbox_login(mailbox: MailBox, account: MailAccount) -> None:
         ) from e
 
 
+def refresh_expired_token(account: MailAccount) -> bool:
+    """
+    Refreshes the OAuth token of the account if it has expired. Returns False
+    if it needed a refresh and that failed.
+    """
+    if not (
+        account.is_token
+        and account.expiration is not None
+        and account.expiration < timezone.now()
+    ):
+        return True
+    if not PaperlessMailOAuth2Manager().refresh_account_oauth_token(account):
+        return False
+    account.refresh_from_db()
+    return True
+
+
 @shared_task
 def apply_mail_action(
     result: list,
@@ -275,6 +292,10 @@ def apply_mail_action(
         message_date = make_aware(message_date)
 
     try:
+        # The token may have expired while the documents were queued. If the
+        # refresh fails, the login below fails and records that
+        refresh_expired_token(account)
+
         with get_mailbox(
             server=account.imap_server,
             port=account.imap_port,
@@ -693,16 +714,8 @@ class MailAccountHandler(LoggingMixin):
                 account.imap_port,
                 account.imap_security,
             ) as M:
-                if (
-                    account.is_token
-                    and account.expiration is not None
-                    and account.expiration < timezone.now()
-                ):
-                    manager = PaperlessMailOAuth2Manager()
-                    if manager.refresh_account_oauth_token(account):
-                        account.refresh_from_db()
-                    else:
-                        return total_processed_files
+                if not refresh_expired_token(account):
+                    return total_processed_files
 
                 supports_gmail_labels = "X-GM-EXT-1" in M.client.capabilities
                 supports_auth_plain = "AUTH=PLAIN" in M.client.capabilities
@@ -721,13 +734,14 @@ class MailAccountHandler(LoggingMixin):
                         self.log.debug(f"Rule {rule}: Skipping disabled rule")
                         continue
                     try:
-                        total_processed_files += self._handle_mail_rule(
+                        processed_files = self._handle_mail_rule(
                             M,
                             rule,
                             supports_gmail_labels=supports_gmail_labels,
                             consumed_messages=consumed_messages,
                         )
-                        if total_processed_files > 0 and rule.stop_processing:
+                        total_processed_files += processed_files
+                        if processed_files > 0 and rule.stop_processing:
                             self.log.debug(
                                 f"Rule {rule}: Stopping processing rules due to stop_processing flag",
                             )
