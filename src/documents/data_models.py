@@ -44,6 +44,7 @@ class DocumentMetadataOverrides:
     actor_id: int | None = None
     remote_ocr: bool = False
     barcodes: list[StoredBarcode] | None = None
+    title_template: str | None = None
 
     def update(self, other: "DocumentMetadataOverrides") -> "DocumentMetadataOverrides":
         """
@@ -52,9 +53,9 @@ class DocumentMetadataOverrides:
 
         The update is an in-place modification of self
         """
-        # only if empty
-        if other.title is not None:
+        if other.title is not None or other.title_template is not None:
             self.title = other.title
+            self.title_template = other.title_template
         if other.correspondent_id is not None:
             self.correspondent_id = other.correspondent_id
         if other.document_type_id is not None:
