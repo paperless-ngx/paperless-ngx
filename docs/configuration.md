@@ -1164,22 +1164,11 @@ used with the OpenAI-compatible backend to target a custom provider or local gat
 as `num_ctx` so models with very large native context windows are not loaded at their maximum
 context by default.
 
+    Document chat adds passages from further documents until about 80% of this size is used, so a
+    larger value lets it read more documents. Do not set it higher than what the LLM server
+    actually uses.
+
     Defaults to 8192.
-
-#### [`PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS=<int>`](#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS) {#PAPERLESS_AI_LLM_CHAT_CONTEXT_CHARS}
-
-: The approximate number of characters of document text sent to the LLM for a chat question. By
-default, chat uses the five best matching passages. If set, up to 20 documents are considered: the
-five best passages come first, then every other document once, then further passages of long
-documents until the budget is used up. Documents of up to 10,000 characters are sent whole.
-Metadata such as the title is not counted, and if nothing fits the budget, the five best passages
-are sent anyway.
-
-    Choose a value that fits [`PAPERLESS_AI_LLM_CONTEXT_SIZE`](#PAPERLESS_AI_LLM_CONTEXT_SIZE),
-    which is in tokens. Text that exceeds the context size is split over several LLM calls per
-    question, and larger values take longer to answer in any case.
-
-    Defaults to 0, which disables the budget.
 
 #### [`PAPERLESS_AI_LLM_REQUEST_TIMEOUT=<int>`](#PAPERLESS_AI_LLM_REQUEST_TIMEOUT) {#PAPERLESS_AI_LLM_REQUEST_TIMEOUT}
 
