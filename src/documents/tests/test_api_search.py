@@ -7,6 +7,7 @@ import time_machine
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import Permission
+from django.contrib.auth.models import User
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
@@ -64,6 +65,43 @@ class TestDocumentSearchApi(DirectoriesMixin, APITestCase):
         hit = self.client.get(url).data["results"][0]
         self.assertIsNone(hit["__search_hit__"]["note_highlights"])
         self.assertEqual(hit["notes"], [])
+
+    def test_note_search_requires_view_note(self) -> None:
+        user = UserFactory()
+        grant_global(user, "view_document")
+        doc = DocumentFactory(title="Visible document", owner=user)
+        Note.objects.create(document=doc, user=self.user, note="Private reminder")
+        get_backend().add_or_update(doc)
+        self.client.force_authenticate(user)
+
+        for query in (
+            "notes:reminder",
+            "notes.note:reminder",
+            "notes.user:temp_admin",
+            "title:Visible OR notes.note:reminder",
+            "title:Visible AND NOT notes.note:reminder",
+            "notes.note:rem*",
+        ):
+            with self.subTest(query=query):
+                response = self.client.get("/api/documents/", {"query": query})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        response = self.client.get("/api/documents/", {"query": "title:Visible"})
+        self.assertEqual(response.data["count"], 1)
+
+        response = self.client.get(
+            "/api/documents/",
+            {"text": "Visible", "query": "notes.note:reminder"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        grant_global(user, "view_note")
+        self.client.force_authenticate(User.objects.get(pk=user.pk))
+        response = self.client.get(
+            "/api/documents/",
+            {"query": "notes.note:reminder"},
+        )
+        self.assertEqual(response.data["count"], 1)
 
     def test_search(self) -> None:
         d1 = Document.objects.create(
