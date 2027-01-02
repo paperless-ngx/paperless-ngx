@@ -606,6 +606,25 @@ class TestConsumer(
         self.assertEqual(document.archive_serial_number, 123)
         self._assert_first_last_send_progress()
 
+    def test_literal_title_override(self) -> None:
+        title = "Invoice {{ added_year }}"
+        with self.get_consumer(
+            self.get_test_file(),
+            DocumentMetadataOverrides(title=title),
+        ) as consumer:
+            consumer.run()
+
+        self.assertEqual(Document.objects.get().title, title)
+
+    def test_title_override_precedence(self) -> None:
+        overrides = DocumentMetadataOverrides(title="Original")
+        overrides.update(DocumentMetadataOverrides(title_template="{{ added_year }}"))
+        self.assertIsNone(overrides.title)
+        self.assertEqual(overrides.title_template, "{{ added_year }}")
+        overrides.update(DocumentMetadataOverrides(title="Replacement"))
+        self.assertIsNone(overrides.title_template)
+        self.assertEqual(overrides.title, "Replacement")
+
     def testOverrideTitlePlaceholders(self) -> None:
         c = Correspondent.objects.create(name="Correspondent Name")
         dt = DocumentType.objects.create(name="DocType Name")
@@ -615,7 +634,7 @@ class TestConsumer(
             DocumentMetadataOverrides(
                 correspondent_id=c.pk,
                 document_type_id=dt.pk,
-                title="{{correspondent}}{{document_type}} {{added_month}}-{{added_year_short}}",
+                title_template="{{correspondent}}{{document_type}} {{added_month}}-{{added_year_short}}",
             ),
         ) as consumer:
             consumer.run()

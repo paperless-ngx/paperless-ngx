@@ -154,7 +154,8 @@ def apply_assignment_to_overrides(
         overrides.owner_id = action.assign_owner.pk
 
     if action.assign_title:
-        overrides.title = action.assign_title
+        overrides.title = None
+        overrides.title_template = action.assign_title
 
     if any(
         [

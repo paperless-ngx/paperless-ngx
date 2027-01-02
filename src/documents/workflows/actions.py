@@ -72,10 +72,9 @@ def build_workflow_action_context(
     )
 
     filename = document.original_file if document.original_file else ""
+    title = (overrides.title_template or overrides.title) if overrides else None
     return {
-        "title": overrides.title
-        if overrides and overrides.title
-        else str(document.original_file),
+        "title": title or str(document.original_file),
         "doc_url": "",
         "correspondent": correspondent_obj.name if correspondent_obj else "",
         "document_type": document_type_obj.name if document_type_obj else "",

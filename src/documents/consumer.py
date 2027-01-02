@@ -925,11 +925,13 @@ class ConsumerPlugin(
             title = self.input_doc.original_file.stem
 
         if self.metadata.title is not None:
+            title = self.metadata.title
+        elif self.metadata.title_template is not None:
             try:
-                title = self._parse_title_placeholders(self.metadata.title)
+                title = self._parse_title_placeholders(self.metadata.title_template)
             except Exception as e:
                 self.log.error(
-                    f"Error occurred parsing title override '{self.metadata.title}', falling back to original. Exception: {e}",
+                    f"Error occurred parsing title override '{self.metadata.title_template}', falling back to original. Exception: {e}",
                 )
 
         file_for_checksum = (
@@ -1123,7 +1125,7 @@ class ConsumerPlugin(
         A custom field listed without a value is not a supplied value.
         """
         targets = set()
-        if self.metadata.title is not None:
+        if self.metadata.title is not None or self.metadata.title_template is not None:
             targets.add(field_key(OcrTemplateZone.TargetType.TITLE, None))
         if self.metadata.asn is not None:
             targets.add(field_key(OcrTemplateZone.TargetType.ASN, None))
