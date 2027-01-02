@@ -1164,6 +1164,10 @@ used with the OpenAI-compatible backend to target a custom provider or local gat
 as `num_ctx` so models with very large native context windows are not loaded at their maximum
 context by default.
 
+    Document chat adds passages from further documents until about 80% of this size is used, so a
+    larger value lets it read more documents. Do not set it higher than what the LLM server
+    actually uses.
+
     Defaults to 8192.
 
 #### [`PAPERLESS_AI_LLM_REQUEST_TIMEOUT=<int>`](#PAPERLESS_AI_LLM_REQUEST_TIMEOUT) {#PAPERLESS_AI_LLM_REQUEST_TIMEOUT}

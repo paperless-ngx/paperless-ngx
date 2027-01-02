@@ -33,7 +33,13 @@ CHAT_METADATA_DELIMITER = "\n\n__PAPERLESS_CHAT_METADATA__"
 CHAT_ERROR_MESSAGE = "Sorry, something went wrong while generating a response."
 CHAT_NO_CONTENT_MESSAGE = "Sorry, I couldn't find any content to answer your question."
 CHAT_RETRIEVER_TOP_K = 5
-MAX_CHAT_REFERENCES = CHAT_RETRIEVER_TOP_K
+CHAT_MAX_DOCUMENTS = 20
+# Passages to search for further documents, as one long document can hold many
+# of the best matches.
+CHAT_CANDIDATE_TOP_K = 400
+# Token counts are estimates and run low for some models, so leave headroom.
+CHAT_CONTEXT_FILL_RATIO = 0.8
+MAX_CHAT_REFERENCES = CHAT_MAX_DOCUMENTS
 
 
 def _build_chat_prompt(output_language: str | None) -> str:
@@ -64,6 +70,47 @@ def _permitted_documents_filter(store, permitted_ids: set[int]):
     if len(permitted_ids) <= len(denied_ids):
         return document_id_filters(str(pk) for pk in permitted_ids)
     return exclude_document_ids_filter(str(pk) for pk in denied_ids)
+
+
+def _select_nodes(
+    nodes: list["NodeWithScore"],
+    query_str: str,
+    *,
+    config: AIConfig,
+    llm: "LLM",
+    output_language: str | None,
+) -> list["NodeWithScore"]:
+    """Keep the best passages and add the best passage of each further document,
+    best match first, while everything still fits into a single LLM call."""
+    from llama_index.core.prompts import PromptTemplate
+    from llama_index.core.schema import MetadataMode
+
+    selected = nodes[:CHAT_RETRIEVER_TOP_K]
+    seen = {node.metadata.get("document_id") for node in selected}
+
+    context_size = int(config.llm_context_size * CHAT_CONTEXT_FILL_RATIO)
+    prompt_helper = get_rag_prompt_helper(
+        chunk_size=context_size,
+        context_size=context_size,
+    )
+    prompt = PromptTemplate(
+        template=_build_chat_prompt(output_language),
+    ).partial_format(query_str=query_str)
+    texts = [node.get_content(metadata_mode=MetadataMode.LLM) for node in selected]
+
+    for node in nodes[CHAT_RETRIEVER_TOP_K:]:
+        if len(seen) >= CHAT_MAX_DOCUMENTS:
+            break
+        document_id = node.metadata.get("document_id")
+        if document_id in seen:
+            continue
+        texts.append(node.get_content(metadata_mode=MetadataMode.LLM))
+        if len(prompt_helper.repack(prompt, texts, llm=llm)) > 1:
+            break
+        seen.add(document_id)
+        selected.append(node)
+
+    return selected
 
 
 def _get_document_references(
@@ -274,7 +321,7 @@ def _prepare_chat(
         index = load_or_build_index(config, store)
         retriever = VectorIndexRetriever(
             index=index,
-            similarity_top_k=CHAT_RETRIEVER_TOP_K,
+            similarity_top_k=CHAT_CANDIDATE_TOP_K,
             filters=filters,
         )
 
@@ -297,9 +344,16 @@ def _prepare_chat(
         logger.warning("No nodes found for the given documents.")
         return None
 
+    client = AIClient()
+    top_nodes = _select_nodes(
+        top_nodes,
+        query_str,
+        config=config,
+        llm=client.llm,
+        output_language=output_language,
+    )
     references = _get_document_references(documents, top_nodes)
 
-    client = AIClient()
     # Chunk size limit equal to the context size lets llama_index pack the retrieved
     # chunks into as few LLM calls as the window allows, instead of one call per
     # embedding-sized chunk.
