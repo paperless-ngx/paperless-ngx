@@ -481,6 +481,8 @@ class TantivyBackend:
         self,
         query: str,
         search_mode: SearchMode,
+        *,
+        allow_notes: bool = True,
     ) -> tantivy.Query:
         """Parse a user query string into a Tantivy Query object."""
         tz = get_current_timezone()
@@ -490,7 +492,12 @@ class TantivyBackend:
         elif search_mode is SearchMode.TITLE:
             return parse_simple_title_query(self._index, query)
         else:
-            return parse_user_query(self._index, query, tz)
+            return parse_user_query(
+                self._index,
+                query,
+                tz,
+                allow_notes=allow_notes,
+            )
 
     def _apply_permission_filter(
         self,
@@ -943,11 +950,16 @@ class TantivyBackend:
             List of document IDs in the requested order
         """
         self._ensure_open()
-        user_query = self._parse_query(query, search_mode)
+        allow_notes = user is None or user.has_perm("documents.view_note")
+        user_query = self._parse_query(query, search_mode, allow_notes=allow_notes)
         if filter_query is not None:
             user_query = user_query.and_must_match(
                 tantivy.Query.const_score_query(
-                    self._parse_query(filter_query, SearchMode.QUERY),
+                    self._parse_query(
+                        filter_query,
+                        SearchMode.QUERY,
+                        allow_notes=allow_notes,
+                    ),
                     0.0,  # zero so doesn't affect relevance
                 ),
             )

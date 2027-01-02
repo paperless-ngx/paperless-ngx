@@ -3,6 +3,7 @@ from __future__ import annotations
 import functools
 import logging
 import unicodedata
+from dataclasses import fields
 from functools import cache
 from typing import TYPE_CHECKING
 from typing import Final
@@ -529,6 +530,8 @@ def parse_user_query(
     index: tantivy.Index,
     raw_query: str,
     tz: tzinfo,
+    *,
+    allow_notes: bool = True,
 ) -> tantivy.Query:
     """
     Parse user query through whoosh-compat, then widen its leaves and emit,
@@ -569,6 +572,24 @@ def parse_user_query(
     )
     if result.diagnostics:
         raise _diagnostics_to_error(result.diagnostics)
+
+    if not allow_notes:
+        stack = [result.ast]
+        while stack:
+            node = stack.pop()
+            field = getattr(node, "field", None)
+            if field is not None and field.name == "notes":
+                raise SearchQueryError(
+                    "Permission to view notes is required for note searches.",
+                )
+            for node_field in fields(node):
+                value = getattr(node, node_field.name)
+                if isinstance(value, wc.ast.Node):
+                    stack.append(value)
+                elif isinstance(value, tuple):
+                    stack.extend(
+                        child for child in value if isinstance(child, wc.ast.Node)
+                    )
 
     fuzzy_on = settings.ADVANCED_FUZZY_SEARCH_THRESHOLD is not None
     cjk = _has_cjk(raw_query)
